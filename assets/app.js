@@ -15,7 +15,7 @@ function accountIcon(here) {
   const label = signedIn ? "Il mio account" : "Accedi";
   const pic = signedIn && localStorage.getItem("lpr-avatar");
   return `<a class="acct${signedIn ? " on" : ""}" href="account.html" aria-label="${label}" title="${label}"${here === "account.html" ? ' aria-current="page"' : ""}>${
-    pic ? `<img src="${esc(pic)}" alt="">` : `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>`}</a>`;
+    pic ? `<img src="${esc(pic)}" alt="" width="36" height="36" style="width:36px;height:36px;border-radius:50%;object-fit:cover">` : `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>`}</a>`;
 }
 export async function refreshAccountIcon() {
   const user = JSON.parse(localStorage.getItem("lpr-session") || "null")?.user;
