@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#77071b">
-  <link rel="stylesheet" href="assets/style.css?v=19">
+  <link rel="stylesheet" href="assets/style.css?v=20">
 </head>
 <body>
   <main>
@@ -17,7 +17,7 @@
   </main>
   <script type="module">
     import { mainColor, applyTheme } from "./assets/brand.js";
-    import { renderChrome, loadSeason, getJson, todayIso, fmtDay, parseIso, esc, showError, staffMark, loadImages, av } from "./assets/app.js";
+    import { renderChrome, loadSeason, getJson, todayIso, fmtDay, parseIso, esc, showError, staffMark, loadImages, av, loadPosts, postCard } from "./assets/app.js";
     renderChrome();
     const $ = id => document.getElementById(id);
     const DAYS = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
@@ -55,6 +55,10 @@
         $("title").hidden = true; $("hero").hidden = false; $("heroTitle").textContent = name;
         if (im.cover[s]) $("hero").style.setProperty("--cover", `url("${im.cover[s]}")`);
         $("logo").innerHTML = av("s", s, name, "xl");
+        loadPosts(s).then(posts => {
+          if (!posts.length || !$("posts")) return;
+          $("posts").innerHTML = posts.map(p => postCard(p, d.storeName)).join(""); $("postsBox").hidden = false;
+        });
         if (im.logo[s]) {
           mainColor(im.logo[s]).then(c => c && applyTheme(c)).catch(() => {});
         }
@@ -74,6 +78,7 @@
           ${r ? `<div class="card hero"><div class="muted">Arene LPR · ${esc(d.meta.season.name)}</div>
             <div class="big">${r.pos}° posto</div>
             <div><strong>${r.participations} presenze</strong> · ${r.tappe} ${r.tappe === 1 ? "tappa giocata" : "tappe giocate"} · media ${r.average.toFixed(1)} · ${r.distinctPlayers} giocatori diversi</div></div>` : ""}
+          <div id="postsBox" hidden><h2>Eventi e avvisi</h2><div id="posts"></div></div>
           <h2>Tappe</h2>
           <div class="card"><ol class="timeline">${evs(s).map(e => `
             <li><span><strong>Tappa ${e.round}</strong> <span class="muted">${esc(fmtDay(e.date))}</span></span>

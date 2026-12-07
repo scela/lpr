@@ -8,7 +8,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#77071b">
-  <link rel="stylesheet" href="assets/style.css?v=19">
+  <link rel="stylesheet" href="assets/style.css?v=20">
 </head>
 <body>
   <div id="splash" class="splash" hidden>
@@ -31,6 +31,7 @@
       <input type="search" id="find" list="findlist" placeholder="Cerca un giocatore o un negozio…" aria-label="Cerca un giocatore o un negozio" autocomplete="off">
     </div>
     <div class="card hero" id="countdown" hidden></div>
+    <div id="postsBox" hidden><h2>Eventi e avvisi</h2><div id="posts"></div></div>
     <h2>Prossimi giorni</h2>
     <div id="upcoming"><p class="muted">Caricamento…</p></div>
     <h2>Viaggiatore: top 5</h2>
@@ -38,7 +39,7 @@
       <p><a href="classifiche.html">Classifica completa →</a></p></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av } from "./assets/app.js";
+    import { renderChrome, loadSeason, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av, loadPosts, postCard } from "./assets/app.js";
     import { rankList } from "./assets/rank.js";
     // Entry screen: shown once per browser session.
     const splash = document.getElementById("splash");
@@ -52,6 +53,11 @@
     const box = document.getElementById("upcoming");
     try {
       const d = await loadSeason();
+      loadPosts().then(posts => {
+        if (!posts.length) return;
+        document.getElementById("posts").innerHTML = posts.slice(0, 6).map(p => postCard(p, d.storeName)).join("");
+        document.getElementById("postsBox").hidden = false;
+      });
       // Global search: players and stores, jumps to their page on exact match.
       const targets = new Map([
         ...d.players.map(p => [p.name.toLowerCase(), `giocatore.html?p=${encodeURIComponent(p.id)}`]),

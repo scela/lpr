@@ -155,3 +155,32 @@ async function fillAvatars() {
 }
 let avQueued = false;
 const queueAvatars = () => { if (!avQueued) { avQueued = true; requestAnimationFrame(() => { avQueued = false; fillAvatars(); }); } };
+
+// Store/staff posts from the gestionale (read live). Upcoming events first (by date),
+// then announcements from the last 30 days. store: optional store id filter.
+export async function loadPosts(store) {
+  try {
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js");
+    const since = new Date(Date.now() - 30 * 864e5).toISOString(), now = new Date(Date.now() - 6 * 36e5).toISOString();
+    const q = `posts?published=eq.true${store ? `&store_id=eq.${encodeURIComponent(store)}` : ""}`
+      + `&or=(starts_at.gte."${now}",and(starts_at.is.null,created_at.gte."${since}"))&select=*&order=created_at.desc&limit=30`;
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${q}`, { headers: { apikey: SUPABASE_KEY } });
+    if (!res.ok) return [];
+    const posts = await res.json();
+    const ev = posts.filter(p => p.starts_at).sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+    return [...ev, ...posts.filter(p => !p.starts_at)];
+  } catch { return []; }
+}
+const KIND = { evento: "Evento", avviso: "Avviso", live: "Live", articolo: "Articolo" };
+export function postCard(p, storeName = {}) {
+  const when = p.starts_at ? new Date(p.starts_at).toLocaleString("it-IT", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "";
+  const who = p.store_id ? storeLink(p.store_id, storeName[p.store_id] ?? p.store_id) : "<strong>Staff LPR</strong>";
+  const url = /^https?:\/\//.test(p.url ?? "") ? p.url : "";
+  return `<article class="card post">
+    <div class="post-head"><span class="badge ${p.kind === "evento" ? "inv" : p.kind === "live" ? "inv-v" : "out"}">${KIND[p.kind] ?? esc(p.kind)}</span> ${who}</div>
+    <h3>${esc(p.title)}</h3>
+    ${when ? `<div class="post-when">📅 ${esc(when)}</div>` : ""}
+    ${p.body ? `<p>${esc(p.body).replace(/\n/g, "<br>")}</p>` : ""}
+    ${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">Apri il link →</a>` : ""}
+  </article>`;
+}
