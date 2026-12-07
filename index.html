@@ -8,7 +8,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#77071b">
-  <link rel="stylesheet" href="assets/style.css?v=5">
+  <link rel="stylesheet" href="assets/style.css?v=6">
 </head>
 <body>
   <main>
@@ -22,7 +22,7 @@
       <p><a href="classifiche.html">Classifica completa →</a></p></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, todayIso, addDays, parseIso, fmtDay, esc, showError } from "./assets/app.js";
+    import { renderChrome, loadSeason, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError } from "./assets/app.js";
     import { rankList } from "./assets/rank.js";
     renderChrome();
     const box = document.getElementById("upcoming");
@@ -49,7 +49,7 @@
       list.sort((a, b) => a.date.localeCompare(b.date) || a.store.localeCompare(b.store));
       box.innerHTML = note + (list.length ? list.map(e => `
         <div class="card">${e.date === today ? '<span class="tag today">OGGI</span> ' : ""}
-          <strong>${esc(d.storeName[e.store])}</strong> · Tappa ${e.round}
+          <strong>${storeLink(e.store, d.storeName[e.store])}</strong> · Tappa ${e.round}
           <div class="muted">${esc(fmtDay(e.date))}</div></div>`).join("")
         : `<p class="empty">Nessuna tappa in programma.</p>`);
       rankList(document.getElementById("top5"), d.standings.viaggiatore.slice(0, 5), d.playerName);

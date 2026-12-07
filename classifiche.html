@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#77071b">
-  <link rel="stylesheet" href="assets/style.css?v=5">
+  <link rel="stylesheet" href="assets/style.css?v=6">
 </head>
 <body>
   <main>
@@ -51,7 +51,7 @@
         const rows = d.standings.storeRanking ?? [];
         const top = rows[0]?.participations || 1, medals = ["Oro", "Argento", "Bronzo"];
         $("list").innerHTML = rows.map((r, i) => `
-          <li><span class="pos">${i + 1}</span><span class="name">${esc(d.storeName[r.store])}${medals[i] ? badge("inv", medals[i]) : ""}</span>
+          <li><span class="pos">${i + 1}</span><a class="name" href="negozio.html?s=${r.store}">${esc(d.storeName[r.store])}${medals[i] ? badge("inv", medals[i]) : ""}</a>
             <span class="pts">${r.participations}</span>
             <span class="track"><span class="fill" style="width:${Math.max(2, (100 * r.participations) / top).toFixed(1)}%"></span></span>
             <span class="sub muted">${r.tappe} ${r.tappe === 1 ? "tappa" : "tappe"} · media ${r.average.toFixed(1)} · ${r.distinctPlayers} giocatori diversi</span></li>`).join("");

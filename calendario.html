@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#77071b">
-  <link rel="stylesheet" href="assets/style.css?v=5">
+  <link rel="stylesheet" href="assets/style.css?v=6">
 </head>
 <body>
   <main>
@@ -21,12 +21,12 @@
     <div id="week"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, todayIso, addDays, parseIso, fmtDay, esc, showError } from "./assets/app.js";
+    import { renderChrome, loadSeason, todayIso, addDays, parseIso, fmtDay, esc, storeLink, getJson, showError } from "./assets/app.js";
     renderChrome();
     const $ = id => document.getElementById(id);
     const monday = iso => addDays(iso, -((parseIso(iso).getDay() + 6) % 7));
     try {
-      const d = await loadSeason();
+      const [d, info] = await Promise.all([loadSeason(), getJson("content/stores.json").catch(() => ({}))]);
       const today = todayIso();
       let start = monday(today);
       function draw() {
@@ -38,7 +38,8 @@
           const day = addDays(start, i);
           const evs = d.events.filter(e => e.date === day).sort((a, b) => d.storeName[a.store].localeCompare(d.storeName[b.store]));
           html += `<section class="day${day === today ? " is-today" : ""}"><h3>${esc(fmtDay(day))}</h3>${
-            evs.length ? evs.map(e => `<div class="card"><strong>${esc(d.storeName[e.store])}</strong> · Tappa ${e.round}
+            evs.length ? evs.map(e => `<div class="card"><strong>${storeLink(e.store, d.storeName[e.store])}</strong> · Tappa ${e.round}${info[e.store]?.time ? ` · ore ${info[e.store].time}` : ""}
+              ${info[e.store]?.address ? `<div class="muted">📍 <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(info[e.store].address)}" target="_blank" rel="noopener">${esc(info[e.store].address)}</a></div>` : ""}
               ${e.players ? `<div class="muted">${e.players} giocatori</div>` : ""}</div>`).join("")
             : `<p class="muted">Nessuna tappa</p>`}</section>`;
         }

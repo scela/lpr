@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#77071b">
-  <link rel="stylesheet" href="assets/style.css?v=5">
+  <link rel="stylesheet" href="assets/style.css?v=6">
 </head>
 <body>
   <main>
@@ -49,6 +49,8 @@
             <span class="sub muted">${n} ${n === 1 ? "mazzo" : "mazzi"}</span></li>`).join("")
           : `<li class="empty">Nessun dato per questo filtro.</li>`;
       }
+      const pre = new URLSearchParams(location.search).get("store");
+      if (pre) $("store").value = pre;
       $("store").onchange = draw; $("scope").onchange = draw;
       draw();
     } catch (err) { showError($("list"), err); }

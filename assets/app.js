@@ -3,6 +3,7 @@ const NAV = [
   ["index.html", "Bacheca"],
   ["classifiche.html", "Classifiche"],
   ["calendario.html", "Calendario"],
+  ["negozio.html", "Negozi"],
   ["metagame.html", "Metagame"],
   ["giocatore.html", "Giocatore"],
   ["halloffame.html", "Hall of Fame"],
@@ -57,3 +58,6 @@ export function showError(el, err) {
   console.error(err);
   el.innerHTML = `<p class="empty">Dati non disponibili al momento. Riprova tra poco.</p>`;
 }
+
+// Link to a store page.
+export const storeLink = (id, name) => `<a href="negozio.html?s=${encodeURIComponent(id)}">${esc(name)}</a>`;
