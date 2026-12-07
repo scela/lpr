@@ -30,7 +30,7 @@ export function renderChrome() {
   const footer = document.createElement("footer");
   footer.className = "site";
   footer.innerHTML = `Lega Pauper Roma · progetto no-profit della community<br>
-    Contatti: <a href="mailto:legapauperroma@gmail.com">legapauperroma@gmail.com</a> · <a href="staff.html">Staff</a> · <a href="privacy.html">Privacy</a> · <a href="account.html">Area giocatori</a> · <a href="gestione.html">Area negozi</a> · <a href="admin.html">Area staff</a><br>
+    Contatti: <a href="mailto:legapauperroma@gmail.com">legapauperroma@gmail.com</a> · <a href="staff.html">Staff</a> · <a href="privacy.html">Privacy</a> · <a href="account.html">Il mio account</a> · <a href="gestione.html">Area negozi</a> · <a href="admin.html">Area staff</a><br>
     Sito non ufficiale, non affiliato a Wizards of the Coast. Magic: The Gathering è un marchio di Wizards of the Coast LLC.`;
   document.body.append(footer);
 }

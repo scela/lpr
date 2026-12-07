@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Area giocatori · Lega Pauper Roma</title>
+  <title>Il mio account · Lega Pauper Roma</title>
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <meta name="theme-color" content="#77071b">
-  <link rel="stylesheet" href="assets/style.css?v=15">
+  <link rel="stylesheet" href="assets/style.css?v=16">
 </head>
 <body>
   <main>
-    <h1>Area giocatori</h1>
+    <h1>Il mio account</h1>
 
     <section id="auth" hidden>
       <div class="tabs" role="tablist">
@@ -26,11 +26,13 @@
         <button class="primary" type="submit" id="authBtn">Accedi</button>
         <p class="error" id="authErr"></p><p class="ok" id="authOk"></p>
       </form>
-      <p class="muted">Non serve un account per vedere classifiche e calendario: l'account serve per collegarti al tuo nome in classifica e gestire la tua privacy.</p>
+      <p class="muted">Un solo account per tutto: giocatori, negozi e staff entrano da qui con la stessa email. Se il tuo account è abilitato per un negozio o per lo staff, dopo l'accesso trovi qui i pulsanti per le rispettive aree.</p>
+      <p class="muted">Non serve un account per vedere classifiche e calendario.</p>
     </section>
 
     <section id="me" hidden>
       <div class="controls"><span class="muted" id="who"></span><button id="logout" type="button">Esci</button></div>
+      <div id="roles" class="btn-row" hidden></div>
       <div id="claimBox"></div>
     </section>
     <datalist id="playerList"></datalist>
@@ -66,7 +68,15 @@
       const user = currentUser();
       if (!user) { $("auth").hidden = false; $("me").hidden = true; return; }
       $("auth").hidden = true; $("me").hidden = false; $("who").textContent = user.email;
-      const [claim] = await api(`player_claims?user_id=eq.${user.id}&status=eq.approved&select=*,players(id,name,hidden,avatar_url)`);
+      const [[claim], admin, stores] = await Promise.all([
+        api(`player_claims?user_id=eq.${user.id}&status=eq.approved&select=*,players(id,name,hidden,avatar_url)`),
+        api(`admins?user_id=eq.${user.id}&select=user_id`), api(`store_members?user_id=eq.${user.id}&select=store_id`)]);
+      // Same account, extra areas: shown only when the account is enabled for them.
+      const roles = [];
+      if (admin.length) roles.push(`<a class="btn-main" href="admin.html">Area staff</a>`);
+      if (admin.length || stores.length) roles.push(`<a class="btn-alt" href="gestione.html">Area negozi</a>`);
+      $("roles").innerHTML = roles.join(""); $("roles").hidden = !roles.length;
+      $("roles").style.gridTemplateColumns = `repeat(${roles.length || 1}, 1fr)`; $("roles").style.marginBottom = "1rem";
       if (!claim) {
         const players = await api("players?select=name&order=name");
         $("playerList").innerHTML = players.map(p => `<option value="${esc(p.name)}">`).join("");

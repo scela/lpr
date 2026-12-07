@@ -171,3 +171,5 @@ a.store-card.has-logo { display: grid; grid-template-columns: 48px 1fr; gap: .8r
 a.store-card.has-logo .pic { width: 48px; height: 48px; }
 .upload { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; }
 .upload input[type=file] { max-width: 100%; }
+.btn-main, .btn-alt { text-align: center; }
+.btn-row .btn-main, .btn-row .btn-alt { padding: .75rem .3rem; font-size: .95rem; }
