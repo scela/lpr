@@ -111,6 +111,25 @@ for (const r of calRows.slice(1)) {
     events.push({ id, store, round: i + 1, date, players: results.filter(x => x.event === id).length });
   });
 }
+// Privacy: players who asked to be hidden (flag "hidden" in the gestionale) get an
+// anonymous id and name everywhere in the public data. Their results still count.
+const anonOf = new Map(); // real slug -> anonymous id
+try {
+  const sbConf = await readFile("assets/supabase-config.js", "utf8");
+  const sbUrl = /SUPABASE_URL = "([^"]+)"/.exec(sbConf)[1], sbKey = /SUPABASE_KEY = "([^"]+)"/.exec(sbConf)[1];
+  const res = await fetch(`${sbUrl}/rest/v1/players?hidden=eq.true&select=name,aliases`, { headers: { apikey: sbKey } });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  for (const p of await res.json()) for (const n of [p.name, ...(p.aliases ?? [])]) {
+    const id = slug(n);
+    if (players.has(id) && !anonOf.has(id)) anonOf.set(id, `anonimo-${anonOf.size + 1}`);
+  }
+} catch (e) { warnings.push(`Privacy list not loaded (${e.message}): hidden players are shown`); }
+for (const [real, anon] of anonOf) {
+  players.delete(real); players.set(anon, { id: anon, name: "Giocatore anonimo" });
+  for (const r of results) if (r.player === real) r.player = anon;
+}
+const pid = name => { const id = slug(name); return anonOf.get(id) ?? id; };
+
 // Diagnostic: if no date was recognized, record the first rows so the format can be fixed.
 if (!events.length) warnings.push(`Calendar: no dates parsed. First rows: ${JSON.stringify(calRows.slice(0, 4))}`);
 
@@ -195,7 +214,7 @@ function invites(storeTables, viaggTable) {
   const out = { stores: {}, campione: null, viaggiatore: [] };
   for (const [player, [{ store }]] of holders) (out.stores[store] ??= []).push(player);
   const invited = new Set(holders.keys());
-  if (conf.campione) { out.campione = slug(conf.campione); invited.add(out.campione); }
+  if (conf.campione) { out.campione = pid(conf.campione); invited.add(out.campione); }
   out.viaggiatore = viaggTable.filter(r => !invited.has(r.player)).slice(0, conf.viaggiatore).map(r => r.player);
   out.quota = quota;
   return out;
@@ -215,11 +234,15 @@ function storeRanking() {
 }
 
 // ---------- write ----------
-const season = cfg.season;
+// Only public, non-personal settings go out; the champion is published as a player id.
+const { invites: _inv, ...season } = cfg.season;
+// Warnings mention player names: drop those of hidden players.
+const hiddenNames = [...anonOf.keys()];
+const safeWarnings = warnings.filter(w => !hiddenNames.some(id => slug(w).includes(id)));
 const viaggTable = viaggiatore();
 const storeTables = Object.fromEntries([...stores.keys()].map(s => [s, storeStandings(s)]));
 const out = {
-  meta: { season, warnings }, // no timestamp: keeps the git diff empty when nothing changed
+  meta: { season, warnings: safeWarnings }, // no timestamp: keeps the git diff empty when nothing changed
   stores: [...stores.values()], players: [...players.values()], archetypes: [...archetypes.values()],
   events, results,
   standings: {

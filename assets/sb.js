@@ -40,3 +40,15 @@ export async function api(path, { method = "GET", body, prefer } = {}) {
   return data;
 }
 export const rpc = (fn, args) => api(`rpc/${fn}`, { method: "POST", body: args });
+
+// Player self-registration. Supabase may require email confirmation first.
+export async function signUp(email, password) {
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/signup?redirect_to=${encodeURIComponent(location.href.split("#")[0])}`, {
+    method: "POST", headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password }),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.msg || data.error_description || "Registrazione non riuscita");
+  if (data.access_token) save({ ...data, expires_at: Date.now() / 1000 + data.expires_in });
+  return { needsConfirmation: !data.access_token };
+}

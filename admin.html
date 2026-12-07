@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Area staff · Lega Pauper Roma</title>
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <meta name="theme-color" content="#77071b">
+  <link rel="stylesheet" href="assets/style.css?v=9">
+</head>
+<body>
+  <main>
+    <h1>Area staff</h1>
+
+    <section id="login" hidden>
+      <p class="muted">Accesso riservato allo staff LPR.</p>
+      <form id="loginForm" class="card form">
+        <label>Email <input type="email" id="email" required autocomplete="username"></label>
+        <label>Password <input type="password" id="password" required autocomplete="current-password"></label>
+        <button class="primary" type="submit">Entra</button>
+        <p class="error" id="loginErr"></p>
+      </form>
+    </section>
+
+    <section id="app" hidden>
+      <div class="controls"><span class="muted" id="who"></span>
+        <a href="gestione.html">Area negozi →</a>
+        <button id="logout" type="button">Esci</button></div>
+      <div class="tabs" role="tablist">
+        <button role="tab" data-tab="claims" aria-selected="true">Richieste giocatori</button>
+        <button role="tab" data-tab="accounts" aria-selected="false">Account negozi e staff</button>
+      </div>
+      <p class="ok" id="msg"></p>
+
+      <div id="tab-claims">
+        <p class="muted">Un giocatore registrato chiede di essere collegato a un nome in classifica. Approva solo se sei sicuro che sia lui/lei.</p>
+        <div id="pending"></div>
+        <h2>Già collegati</h2>
+        <div id="approved"></div>
+      </div>
+
+      <div id="tab-accounts" hidden>
+        <p class="muted">Il negozio (o il membro dello staff) deve prima registrarsi da <a href="account.html">Area giocatori → Registrati</a>. Poi inserisci qui la sua email.</p>
+        <form id="linkForm" class="card form">
+          <label>Email dell'account <input type="email" id="lEmail" required></label>
+          <label>Negozio <select id="lStore"><option value="">— nessuno —</option></select></label>
+          <label class="consent"><span><input type="checkbox" id="lAdmin"> Rendi membro dello staff (accesso completo)</span></label>
+          <button class="primary" type="submit">Collega</button>
+          <p class="error" id="linkErr"></p>
+        </form>
+        <h2>Account collegati</h2>
+        <div id="accounts"></div>
+      </div>
+    </section>
+  </main>
+  <script type="module">
+    import { renderChrome, esc } from "./assets/app.js";
+    import { signIn, signOut, currentUser, api, rpc } from "./assets/sb.js";
+    renderChrome();
+    const $ = id => document.getElementById(id);
+    const stores = {};
+    const say = (t, err = false) => { $("msg").textContent = t; $("msg").className = err ? "error" : "ok"; };
+    const when = d => new Date(d).toLocaleDateString("it-IT", { day: "numeric", month: "short" });
+
+    $("loginForm").onsubmit = async e => {
+      e.preventDefault(); $("loginErr").textContent = "";
+      try { await signIn($("email").value.trim(), $("password").value); start(); }
+      catch { $("loginErr").textContent = "Email o password non corretti."; }
+    };
+    $("logout").onclick = () => { signOut(); location.reload(); };
+    document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
+      document.querySelectorAll("[data-tab]").forEach(x => x.setAttribute("aria-selected", x === b));
+      for (const t of ["claims", "accounts"]) $(`tab-${t}`).hidden = t !== b.dataset.tab;
+    });
+
+    async function start() {
+      const user = currentUser();
+      if (!user) { $("login").hidden = false; $("app").hidden = true; return; }
+      try {
+        const admin = await api(`admins?user_id=eq.${user.id}&select=user_id`);
+        if (!admin.length) { $("login").hidden = false; $("loginErr").textContent = "Questo account non fa parte dello staff LPR."; signOut(); return; }
+        $("login").hidden = true; $("app").hidden = false; $("who").textContent = user.email;
+        const list = await api("stores?select=id,name&order=name");
+        list.forEach(s => stores[s.id] = s.name);
+        $("lStore").innerHTML += list.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join("");
+        await Promise.all([drawClaims(), drawAccounts()]);
+      } catch (err) { say(err.message, true); }
+    }
+
+    async function drawClaims() {
+      const claims = await api("player_claims?select=*,players(name)&status=neq.rejected&order=created_at");
+      const pend = claims.filter(c => c.status === "pending"), ok = claims.filter(c => c.status === "approved");
+      $("pending").innerHTML = pend.length ? pend.map(c => `
+        <div class="card resrow-claim"><p><strong>${esc(c.players?.name ?? "?")}</strong> ← ${esc(c.email ?? "")} <span class="muted">(${when(c.created_at)})</span></p>
+          <div class="btn-row"><button class="primary" data-ok="${c.user_id}">Approva</button><button data-no="${c.user_id}">Rifiuta</button></div></div>`).join("")
+        : `<p class="muted">Nessuna richiesta in attesa.</p>`;
+      $("approved").innerHTML = ok.length ? `<div class="card">${ok.map(c => `
+        <p>${esc(c.players?.name ?? "?")} ← ${esc(c.email ?? "")} <button data-del="${c.user_id}" type="button">Scollega</button></p>`).join("")}</div>`
+        : `<p class="muted">Nessuno.</p>`;
+      const decide = (uid, status) => api(`player_claims?user_id=eq.${uid}`, { method: "PATCH", body: { status, decided_at: new Date().toISOString() } });
+      document.querySelectorAll("[data-ok]").forEach(b => b.onclick = () => act(() => decide(b.dataset.ok, "approved"), "Richiesta approvata."));
+      document.querySelectorAll("[data-no]").forEach(b => b.onclick = () => act(() => decide(b.dataset.no, "rejected"), "Richiesta rifiutata."));
+      document.querySelectorAll("[data-del]").forEach(b => b.onclick = () => act(() => api(`player_claims?user_id=eq.${b.dataset.del}`, { method: "DELETE" }), "Account scollegato."));
+    }
+    async function act(fn, okText) {
+      try { await fn(); say(okText); await drawClaims(); }
+      catch (err) { say(/one_approved/.test(err.message) ? "Questo nome è già collegato a un altro account." : err.message, true); }
+    }
+
+    async function drawAccounts() {
+      const rows = await rpc("staff_list_accounts", {});
+      $("accounts").innerHTML = rows.length ? `<div class="card">${rows.map(r => `
+        <p>${esc(r.email)} · ${r.store_id ? esc(stores[r.store_id] ?? r.store_id) : ""}${r.is_admin ? ` <span class="pill approved">staff</span>` : ""}</p>`).join("")}</div>`
+        : `<p class="muted">Nessun account collegato.</p>`;
+    }
+    $("linkForm").onsubmit = async e => {
+      e.preventDefault(); $("linkErr").textContent = "";
+      const store = $("lStore").value, admin = $("lAdmin").checked;
+      if (!store && !admin) { $("linkErr").textContent = "Scegli un negozio o spunta staff."; return; }
+      try {
+        await rpc("staff_link_account", { p_email: $("lEmail").value, p_store: store || null, p_make_admin: admin });
+        say("Account collegato."); e.target.reset(); await drawAccounts();
+      } catch (err) { $("linkErr").textContent = err.message; }
+    };
+    start();
+  </script>
+</body>
+</html>

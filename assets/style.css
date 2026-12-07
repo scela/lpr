@@ -136,3 +136,8 @@ button.primary { background: var(--red); color: var(--bg); border: 0; font-weigh
 .btn-main { background: var(--red); color: var(--bg); box-shadow: 0 4px 14px #55040f40; }
 .btn-alt { border: 2px solid var(--gold); color: var(--red); background: transparent; font-size: .95rem; }
 body.noscroll { overflow: hidden; }
+.btn-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; width: 100%; }
+.btn-row .btn-alt { padding: .75rem .3rem; font-size: .9rem; }
+.pill { display: inline-block; padding: .1rem .5rem; border-radius: 999px; font-size: .75rem; font-weight: 700; background: var(--line); }
+.pill.pending { background: #fff3cd; color: #7a5b00; } .pill.approved { background: #dff1e1; color: #1e6b2a; } .pill.rejected { background: #fde2e1; color: #8a1c13; }
+.consent span { font-weight: 400; display: block; } .consent input { width: auto !important; margin-right: .4rem; }

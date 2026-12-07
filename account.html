@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Area giocatori · Lega Pauper Roma</title>
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <meta name="theme-color" content="#77071b">
+  <link rel="stylesheet" href="assets/style.css?v=9">
+</head>
+<body>
+  <main>
+    <h1>Area giocatori</h1>
+
+    <section id="auth" hidden>
+      <div class="tabs" role="tablist">
+        <button role="tab" data-mode="login" aria-selected="true">Accedi</button>
+        <button role="tab" data-mode="signup" aria-selected="false">Registrati</button>
+      </div>
+      <form id="authForm" class="card form">
+        <label>Email <input type="email" id="email" required autocomplete="username"></label>
+        <label>Password <input type="password" id="password" required minlength="8" autocomplete="current-password"></label>
+        <label id="consentBox" hidden class="consent"><span><input type="checkbox" id="consent">
+          Ho letto l'<a href="privacy.html" target="_blank">informativa privacy</a> e acconsento al trattamento dei dati per gestire il mio account.</span></label>
+        <button class="primary" type="submit" id="authBtn">Accedi</button>
+        <p class="error" id="authErr"></p><p class="ok" id="authOk"></p>
+      </form>
+      <p class="muted">Non serve un account per vedere classifiche e calendario: l'account serve per collegarti al tuo nome in classifica e gestire la tua privacy.</p>
+    </section>
+
+    <section id="me" hidden>
+      <div class="controls"><span class="muted" id="who"></span><button id="logout" type="button">Esci</button></div>
+      <div id="claimBox"></div>
+    </section>
+    <datalist id="playerList"></datalist>
+  </main>
+  <script type="module">
+    import { renderChrome, esc } from "./assets/app.js";
+    import { signIn, signUp, signOut, currentUser, api, rpc } from "./assets/sb.js";
+    renderChrome();
+    const $ = id => document.getElementById(id);
+    let mode = "login";
+    document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => {
+      mode = b.dataset.mode;
+      document.querySelectorAll("[data-mode]").forEach(x => x.setAttribute("aria-selected", x === b));
+      $("authBtn").textContent = mode === "login" ? "Accedi" : "Crea account";
+      $("consentBox").hidden = mode === "login";
+      $("password").autocomplete = mode === "login" ? "current-password" : "new-password";
+    });
+    $("authForm").onsubmit = async e => {
+      e.preventDefault(); $("authErr").textContent = ""; $("authOk").textContent = "";
+      const email = $("email").value.trim(), pw = $("password").value;
+      try {
+        if (mode === "signup") {
+          if (!$("consent").checked) { $("authErr").textContent = "Serve il consenso per creare l'account."; return; }
+          const r = await signUp(email, pw);
+          if (r.needsConfirmation) { $("authOk").textContent = "Account creato! Controlla la tua email e clicca il link di conferma, poi accedi."; return; }
+        } else await signIn(email, pw);
+        show();
+      } catch (err) { $("authErr").textContent = mode === "login" ? "Email o password non corretti (o email non ancora confermata)." : err.message; }
+    };
+    $("logout").onclick = () => { signOut(); location.reload(); };
+
+    async function show() {
+      const user = currentUser();
+      if (!user) { $("auth").hidden = false; $("me").hidden = true; return; }
+      $("auth").hidden = true; $("me").hidden = false; $("who").textContent = user.email;
+      const [claim] = await api(`player_claims?user_id=eq.${user.id}&select=*,players(id,name,hidden)`);
+      if (!claim || claim.status === "rejected") {
+        const players = await api("players?select=name&order=name");
+        $("playerList").innerHTML = players.map(p => `<option value="${esc(p.name)}">`).join("");
+        $("claimBox").innerHTML = `
+          ${claim?.status === "rejected" ? `<p class="error">La richiesta precedente non è stata approvata. Se è un errore, scrivi allo staff.</p>` : ""}
+          <form id="claimForm" class="card form">
+            <label>Chi sei in classifica? <input list="playerList" id="pname" required placeholder="Scrivi il tuo nome e sceglilo dall'elenco"></label>
+            <p class="muted">Lo staff LPR verificherà la richiesta prima di collegare il tuo account al nome. Se non hai ancora giocato una tappa, il tuo nome non è nell'elenco: torna dopo la prima tappa.</p>
+            <button class="primary" type="submit">Invia richiesta</button><p class="error" id="claimErr"></p>
+          </form>`;
+        $("claimForm").onsubmit = async e => {
+          e.preventDefault();
+          const name = $("pname").value.trim();
+          const [p] = await api(`players?name=ilike.${encodeURIComponent(name)}&select=id`);
+          if (!p) { $("claimErr").textContent = "Nome non trovato: sceglilo dai suggerimenti."; return; }
+          try {
+            if (claim) await api(`player_claims?user_id=eq.${user.id}`, { method: "DELETE" });
+            await api("player_claims", { method: "POST", body: { user_id: user.id, player_id: p.id } }); show();
+          } catch (err) { $("claimErr").textContent = err.message; }
+        };
+        return;
+      }
+      const p = claim.players;
+      if (claim.status === "pending") {
+        $("claimBox").innerHTML = `<div class="card"><p>Richiesta per <strong>${esc(p.name)}</strong> <span class="pill pending">in attesa</span></p>
+          <p class="muted">Lo staff la approverà a breve.</p><button type="button" id="cancel">Annulla richiesta</button></div>`;
+        $("cancel").onclick = async () => { await api(`player_claims?user_id=eq.${user.id}`, { method: "DELETE" }); show(); };
+        return;
+      }
+      $("claimBox").innerHTML = `
+        <div class="card hero"><div class="muted">Il tuo profilo</div><div class="big">${esc(p.name)}</div>
+          <p><a href="giocatore.html?p=${encodeURIComponent(slug(p.name))}" style="color:var(--gold-light)">Vedi le tue statistiche →</a></p></div>
+        <h2>Privacy</h2>
+        <div class="card form">
+          <label class="consent"><span><input type="checkbox" id="hidden"${p.hidden ? " checked" : ""}>
+            Nascondi il mio nome nelle pagine pubbliche (comparirò come "Giocatore anonimo").</span></label>
+          <p class="muted">I tuoi risultati restano validi per classifiche e inviti. La modifica appare sul sito entro un'ora.</p>
+          <p class="ok" id="privOk"></p>
+        </div>`;
+      $("hidden").onchange = async e => {
+        try { await rpc("set_my_privacy", { p_hidden: e.target.checked }); $("privOk").textContent = "Preferenza salvata."; }
+        catch (err) { $("privOk").textContent = err.message; }
+      };
+    }
+    // Same slug rule as scripts/fetch-data.mjs.
+    const slug = s => s.replace(/\s+/g, " ").trim().normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    // Back from the confirmation email: Supabase appends #access_token=... (or #error=...).
+    if (location.hash.includes("access_token")) { history.replaceState(null, "", location.pathname); $("auth").hidden = false; $("authOk").textContent = "Email confermata! Ora accedi con email e password."; }
+    else if (location.hash.includes("error")) { history.replaceState(null, "", location.pathname); $("auth").hidden = false; $("authErr").textContent = "Link di conferma scaduto o non valido: registrati di nuovo."; }
+    else show();
+  </script>
+</body>
+</html>
