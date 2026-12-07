@@ -173,3 +173,5 @@ a.store-card.has-logo .pic { width: 48px; height: 48px; }
 .upload input[type=file] { max-width: 100%; }
 .btn-main, .btn-alt { text-align: center; }
 .btn-row .btn-main, .btn-row .btn-alt { padding: .75rem .3rem; font-size: .95rem; }
+.acct img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.acct:has(img) { background: var(--gold); padding: 0; overflow: hidden; }

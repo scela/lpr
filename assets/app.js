@@ -9,12 +9,26 @@ const NAV = [
   ["regolamento.html", "Regolamento"],
 ];
 
-// Account button (top right): filled when signed in.
+// Account button (top right): your profile picture when signed in (cached, then refreshed).
 function accountIcon(here) {
   const signedIn = !!localStorage.getItem("lpr-session");
   const label = signedIn ? "Il mio account" : "Accedi";
-  return `<a class="acct${signedIn ? " on" : ""}" href="account.html" aria-label="${label}" title="${label}"${here === "account.html" ? ' aria-current="page"' : ""}>
-    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></a>`;
+  const pic = signedIn && localStorage.getItem("lpr-avatar");
+  return `<a class="acct${signedIn ? " on" : ""}" href="account.html" aria-label="${label}" title="${label}"${here === "account.html" ? ' aria-current="page"' : ""}>${
+    pic ? `<img src="${esc(pic)}" alt="">` : `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>`}</a>`;
+}
+export async function refreshAccountIcon() {
+  const user = JSON.parse(localStorage.getItem("lpr-session") || "null")?.user;
+  if (!user) return;
+  try {
+    const { api } = await import("./sb.js");
+    const [c] = await api(`player_claims?user_id=eq.${user.id}&status=eq.approved&select=players(avatar_url)`);
+    const url = c?.players?.avatar_url;
+    if ((url ?? null) === localStorage.getItem("lpr-avatar")) return;
+    url ? localStorage.setItem("lpr-avatar", url) : localStorage.removeItem("lpr-avatar");
+    const a = document.querySelector("header.site .acct");
+    if (a) a.outerHTML = accountIcon(location.pathname.split("/").pop());
+  } catch { /* keep the cached icon */ }
 }
 
 export function renderChrome() {
@@ -27,6 +41,7 @@ export function renderChrome() {
     ([href, label]) => `<a href="${href}"${href === here ? ' aria-current="page"' : ""}>${label}</a>`
   ).join("")}</nav>${accountIcon(here)}</div>`;
   document.body.prepend(header);
+  refreshAccountIcon();
   const footer = document.createElement("footer");
   footer.className = "site";
   footer.innerHTML = `Lega Pauper Roma · progetto no-profit della community<br>

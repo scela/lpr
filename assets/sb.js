@@ -16,7 +16,7 @@ async function authCall(grant, body) {
 }
 
 export const signIn = (email, password) => authCall("password", { email, password });
-export function signOut() { save(null); }
+export function signOut() { save(null); localStorage.removeItem("lpr-avatar"); }
 export function currentUser() { return session?.user ?? null; }
 
 // Keeps the user signed in "forever": the access token lasts 1 hour and is renewed
