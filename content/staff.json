@@ -18,5 +18,7 @@
     "what": "Gestisce tutti i nostri social creando contenuti per la community e per farci conoscere anche fuori dalla provincia.",
     "ask": "Scrivigli se pensi di avere qualcosa da dire e se pensi che il Pauper romano vada divulgato ben oltre il Raccordo." },
   { "name": "TBA", "role": "Responsabile streaming", "what": "Cerchiamo qualcuno!", "ask": "" },
-  { "name": "TBA", "role": "Il cugino di tutti", "what": "", "ask": "" }
+  { "name": "Francesco Scelsa", "role": "Sito web e gestionale",
+    "what": "Classe 2001. Ha creato e mantiene il sito della lega e il gestionale dei negozi.",
+    "ask": "Se qualcosa sul sito non funziona o hai un'idea per migliorarlo, scrivi a lui." }
 ]
