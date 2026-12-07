@@ -7,19 +7,18 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#77071b">
-  <link rel="stylesheet" href="assets/style.css?v=12">
+  <link rel="stylesheet" href="assets/style.css?v=13">
 </head>
 <body>
   <main>
     <h1 id="title">Cerca un giocatore</h1>
     <div class="controls">
       <input type="search" id="q" list="players" placeholder="Scrivi il tuo nome…" aria-label="Nome del giocatore" autocomplete="off">
-      <datalist id="players"></datalist>
     </div>
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, fmtDay, esc, showError, staffMark } from "./assets/app.js";
+    import { renderChrome, loadSeason, fmtDay, esc, showError, staffMark, suggest } from "./assets/app.js";
     renderChrome();
     const $ = id => document.getElementById(id);
     const pct = x => `${Math.round(x * 100)}%`;
@@ -27,8 +26,8 @@
     try {
       const d = await loadSeason();
       const byName = new Map(d.players.map(p => [p.name.toLowerCase(), p.id]));
-      $("players").innerHTML = [...d.players].sort((a, b) => a.name.localeCompare(b.name))
-        .map(p => `<option value="${esc(p.name)}">`).join("");
+      suggest($("q"), d.players.map(p => ({ name: p.name, href: `giocatore.html?p=${encodeURIComponent(p.id)}`, tag: staffMark(p.id), id: p.id })),
+        it => { history.replaceState(null, "", `?p=${it.id}`); show(it.id); });
       const archName = Object.fromEntries(d.archetypes.map(a => [a.id, a.name]));
       const eventDate = Object.fromEntries(d.events.map(e => [e.id, e.date]));
       const inv = d.invites ?? { stores: {}, viaggiatore: [] };
@@ -83,7 +82,6 @@
         if (id) { history.replaceState(null, "", `?p=${id}`); show(id); }
       };
       $("q").addEventListener("change", go);
-      $("q").addEventListener("input", go);
       const start = new URLSearchParams(location.search).get("p");
       if (start && d.playerName[start]) $("q").value = d.playerName[start];
       show(start);

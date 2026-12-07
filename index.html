@@ -8,7 +8,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#77071b">
-  <link rel="stylesheet" href="assets/style.css?v=12">
+  <link rel="stylesheet" href="assets/style.css?v=13">
 </head>
 <body>
   <div id="splash" class="splash" hidden>
@@ -29,7 +29,6 @@
     <img class="home-logo" src="assets/img/logo.png" alt="Lega Pauper Roma" width="150" height="150">
     <div class="controls">
       <input type="search" id="find" list="findlist" placeholder="Cerca un giocatore o un negozio…" aria-label="Cerca un giocatore o un negozio" autocomplete="off">
-      <datalist id="findlist"></datalist>
     </div>
     <div class="card hero" id="countdown" hidden></div>
     <h2>Prossimi giorni</h2>
@@ -39,7 +38,7 @@
       <p><a href="classifiche.html">Classifica completa →</a></p></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError } from "./assets/app.js";
+    import { renderChrome, loadSeason, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest } from "./assets/app.js";
     import { rankList } from "./assets/rank.js";
     // Entry screen: shown once per browser session.
     const splash = document.getElementById("splash");
@@ -58,11 +57,10 @@
         ...d.players.map(p => [p.name.toLowerCase(), `giocatore.html?p=${encodeURIComponent(p.id)}`]),
         ...d.stores.map(s => [s.name.toLowerCase(), `negozio.html?s=${encodeURIComponent(s.id)}`]),
       ]);
-      document.getElementById("findlist").innerHTML = [...d.stores, ...d.players].map(x => `<option value="${esc(x.name)}">`).join("");
-      const find = document.getElementById("find");
-      const jump = () => { const url = targets.get(find.value.trim().toLowerCase()); if (url) location.href = url; };
-      find.addEventListener("change", jump);
-      find.addEventListener("keydown", e => { if (e.key === "Enter") jump(); });
+      suggest(document.getElementById("find"), [
+        ...d.stores.map(x => ({ name: x.name, href: `negozio.html?s=${encodeURIComponent(x.id)}`, tag: ` <span class="muted">· negozio</span>` })),
+        ...d.players.map(x => ({ name: x.name, href: `giocatore.html?p=${encodeURIComponent(x.id)}`, tag: staffMark(x.id) })),
+      ]);
       const today = todayIso(), end = addDays(today, 2);
       const s = d.meta.season, cd = document.getElementById("countdown");
       if (s.final) {

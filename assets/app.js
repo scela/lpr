@@ -74,3 +74,31 @@ export function showError(el, err) {
 
 // Link to a store page.
 export const storeLink = (id, name) => `<a href="negozio.html?s=${encodeURIComponent(id)}">${esc(name)}</a>`;
+
+// Search suggestions under an input (replaces <datalist>, which can't show the STAFF mark).
+// items: [{ name, href, tag? }]; tag is extra HTML shown after the name.
+export function suggest(input, items, onPick = it => (location.href = it.href)) {
+  const norm = t => t.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  const box = document.createElement("ul");
+  box.className = "suggest"; box.hidden = true;
+  input.parentElement.classList.add("suggest-wrap");
+  input.after(box);
+  input.removeAttribute("list");
+  let shown = [];
+  const draw = () => {
+    const q = norm(input.value);
+    shown = q.length < 2 ? [] : items.filter(it => norm(it.name).includes(q))
+      .sort((a, b) => norm(a.name).startsWith(q) === norm(b.name).startsWith(q) ? a.name.localeCompare(b.name) : norm(a.name).startsWith(q) ? -1 : 1)
+      .slice(0, 8);
+    box.innerHTML = shown.map((it, i) => `<li><a href="${it.href}" data-i="${i}">${esc(it.name)}${it.tag ?? ""}</a></li>`).join("");
+    box.hidden = !shown.length;
+  };
+  input.addEventListener("input", draw);
+  input.addEventListener("focus", draw);
+  input.addEventListener("keydown", e => { if (e.key === "Enter" && shown[0]) { e.preventDefault(); box.hidden = true; input.value = shown[0].name; onPick(shown[0]); } });
+  box.addEventListener("click", e => {
+    const a = e.target.closest("a"); if (!a) return;
+    e.preventDefault(); const it = shown[a.dataset.i]; box.hidden = true; input.value = it.name; onPick(it);
+  });
+  document.addEventListener("click", e => { if (e.target !== input && !box.contains(e.target)) box.hidden = true; });
+}

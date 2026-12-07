@@ -153,3 +153,10 @@ body.noscroll { overflow: hidden; }
   background: var(--red); color: var(--gold-light, #e8c27a); border: 1px solid var(--gold);
   font-size: .62rem; font-weight: 800; letter-spacing: .08em; line-height: 1.5; text-decoration: none; }
 h1 .staff-tag { font-size: .4em; }
+
+/* Search suggestions */
+.suggest-wrap { position: relative; }
+.suggest { position: absolute; left: 0; right: 0; top: 100%; z-index: 20; margin: .25rem 0 0; padding: .3rem 0; list-style: none;
+  background: var(--card, #fffdf8); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 24px #55040f26; max-height: 60vh; overflow-y: auto; }
+.suggest a { display: block; padding: .55rem .9rem; color: inherit; text-decoration: none; }
+.suggest a:hover, .suggest a:focus { background: var(--gold-light); }
