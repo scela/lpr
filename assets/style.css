@@ -36,8 +36,8 @@ button { cursor: pointer; }
 .rank .pos { color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
 .rank .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rank .pts { font-weight: 800; font-variant-numeric: tabular-nums; }
-.rank .track { grid-column: 2 / 4; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
-.rank .fill { height: 100%; background: var(--accent); border-radius: 3px; }
+.rank .track { display: block; grid-column: 2 / 4; height: 10px; background: var(--line); border-radius: 5px; overflow: hidden; }
+.rank .fill { display: block; height: 100%; background: var(--accent); border-radius: 5px; } /* spans are inline: block is needed for width */
 .rank li:nth-child(-n+3) .pos { color: var(--accent); font-weight: 800; }
 .rank .sub { grid-column: 2 / 4; }
 input[type="search"] { font: inherit; width: 100%; max-width: 320px; color: var(--text); background: var(--card);
