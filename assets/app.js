@@ -3,6 +3,7 @@ const NAV = [
   ["index.html", "Bacheca"],
   ["classifiche.html", "Classifiche"],
   ["calendario.html", "Calendario"],
+  ["metagame.html", "Metagame"],
 ];
 
 export function renderChrome() {

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Metagame · Lega Pauper Roma</title>
+  <link rel="stylesheet" href="assets/style.css?v=2">
+</head>
+<body>
+  <main>
+    <h1>Metagame</h1>
+    <div class="controls">
+      <select id="store" aria-label="Negozio"><option value="">Tutti i negozi</option></select>
+      <select id="scope" aria-label="Piazzamenti">
+        <option value="all">Tutti i giocatori</option>
+        <option value="win">Solo i vincitori di tappa</option>
+      </select>
+    </div>
+    <p class="muted" id="explain"></p>
+    <div class="card"><ol class="rank" id="list"><li class="muted">Caricamento…</li></ol></div>
+  </main>
+  <script type="module">
+    import { renderChrome, loadSeason, esc, showError } from "./assets/app.js";
+    renderChrome();
+    const $ = id => document.getElementById(id);
+    try {
+      const d = await loadSeason();
+      const archName = Object.fromEntries(d.archetypes.map(a => [a.id, a.name]));
+      [...d.stores].sort((a, b) => a.name.localeCompare(b.name))
+        .forEach(s => $("store").insertAdjacentHTML("beforeend", `<option value="${s.id}">${esc(s.name)}</option>`));
+      function draw() {
+        const store = $("store").value, onlyWin = $("scope").value === "win";
+        const rows = d.results.filter(r => (!store || r.store === store) && (!onlyWin || r.rank === 1));
+        const known = rows.filter(r => r.archetype);
+        const counts = new Map();
+        known.forEach(r => counts.set(r.archetype, (counts.get(r.archetype) ?? 0) + 1));
+        const list = [...counts].sort((a, b) => b[1] - a[1]);
+        const top = list[0]?.[1] || 1;
+        // Shares are computed only on entries with a known archetype (stores often skip it).
+        $("explain").textContent = `${known.length} mazzi con archetipo noto su ${rows.length} registrati` +
+          (rows.length > known.length ? ` (${rows.length - known.length} senza archetipo, esclusi dal conteggio).` : ".");
+        $("list").innerHTML = list.length ? list.map(([id, n], i) => `
+          <li><span class="pos">${i + 1}</span><span class="name">${esc(archName[id] ?? id)}</span>
+            <span class="pts">${Math.round((100 * n) / known.length)}%</span>
+            <span class="track"><span class="fill" style="width:${Math.max(2, (100 * n) / top).toFixed(1)}%"></span></span>
+            <span class="sub muted">${n} ${n === 1 ? "mazzo" : "mazzi"}</span></li>`).join("")
+          : `<li class="empty">Nessun dato per questo filtro.</li>`;
+      }
+      $("store").onchange = draw; $("scope").onchange = draw;
+      draw();
+    } catch (err) { showError($("list"), err); }
+  </script>
+</body>
+</html>
