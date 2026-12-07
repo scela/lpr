@@ -43,14 +43,15 @@ export async function loadSeason() {
   data.storeName = Object.fromEntries(data.stores.map(s => [s.id, s.name]));
   data.playerName = Object.fromEntries(data.players.map(p => [p.id, p.name]));
   // Staff members get a mark next to their name (names from content/staff.json).
-  try { (await getJson("content/staff.json")).forEach(m => STAFF.add(slugify(m.name))); } catch { /* mark is optional */ }
+  try { (await getJson("content/staff.json")).forEach(m => STAFF.set(slugify(m.name), m.role)); } catch { /* mark is optional */ }
   return data;
 }
 
-const STAFF = new Set();
+const STAFF = new Map(); // player id -> staff role
 export const slugify = s => s.replace(/\s+/g, " ").trim().normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
   .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-export const staffMark = id => STAFF.has(id) ? ` <span class="staff-tag" title="Staff LPR">STAFF</span>` : "";
+export const staffMark = (id, withRole = false) => !STAFF.has(id) ? ""
+  : ` <span class="staff-tag" title="Staff LPR · ${esc(STAFF.get(id))}">STAFF${withRole ? ` · ${esc(STAFF.get(id))}` : ""}</span>`;
 
 export async function getJson(url) {
   const res = await fetch(url, { cache: "no-cache" });

@@ -152,7 +152,7 @@ body.noscroll { overflow: hidden; }
 .staff-tag { display: inline-block; vertical-align: middle; margin-left: .35em; padding: .05em .45em; border-radius: 6px;
   background: var(--red); color: var(--gold-light, #e8c27a); border: 1px solid var(--gold);
   font-size: .62rem; font-weight: 800; letter-spacing: .08em; line-height: 1.5; text-decoration: none; }
-h1 .staff-tag { font-size: .4em; }
+h1 .staff-tag { font-size: .42em; letter-spacing: .05em; white-space: nowrap; }
 
 /* Search suggestions */
 .suggest-wrap { position: relative; }
