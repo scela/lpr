@@ -7,17 +7,17 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#77071b">
-  <link rel="stylesheet" href="assets/style.css?v=18">
+  <link rel="stylesheet" href="assets/style.css?v=19">
 </head>
 <body>
   <main>
-    <header id="hero" class="store-hero" hidden><div class="store-hero-in"><img id="logo" class="pic" alt="" hidden><h1 id="heroTitle"></h1></div></header>
+    <header id="hero" class="store-hero" hidden><div class="store-hero-in"><span id="logo"></span><h1 id="heroTitle"></h1></div></header>
     <h1 id="title">I negozi della lega</h1>
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
     import { mainColor, applyTheme } from "./assets/brand.js";
-    import { renderChrome, loadSeason, getJson, todayIso, fmtDay, parseIso, esc, showError, staffMark, loadImages } from "./assets/app.js";
+    import { renderChrome, loadSeason, getJson, todayIso, fmtDay, parseIso, esc, showError, staffMark, loadImages, av } from "./assets/app.js";
     renderChrome();
     const $ = id => document.getElementById(id);
     const DAYS = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
@@ -41,8 +41,8 @@
         const ids = [...d.stores].sort((a, b) => a.name.localeCompare(b.name)).map(s => s.id);
         $("out").innerHTML = `<p class="muted">Tocca un negozio per classifica, prossime tappe e metagame.</p>` + ids.map(s => {
           const i = info[s] ?? {}, n = nextOf(s);
-          return `<a class="card store-card${im.logo[s] ? " has-logo" : ""}" href="negozio.html?s=${s}">
-            ${im.logo[s] ? `<img class="pic sm" src="${esc(im.logo[s])}" alt="">` : ""}<div><strong>${esc(i.name ?? d.storeName[s])}</strong> ${i.area ? `<span class="muted">· ${esc(i.area)}</span>` : ""}
+          return `<a class="card store-card has-logo" href="negozio.html?s=${s}">
+            ${av("s", s, i.name ?? d.storeName[s], "md")}<div><strong>${esc(i.name ?? d.storeName[s])}</strong> ${i.area ? `<span class="muted">· ${esc(i.area)}</span>` : ""}
             <div class="muted">Tappe: ${esc(when(s))}</div>
             ${n ? `<div>Prossima: <strong>Tappa ${n.round}</strong>, ${esc(fmtDay(n.date))}</div>` : ""}</div></a>`;
         }).join("");
@@ -54,8 +54,8 @@
         // Header: cover image (or store colour) with logo and name on top.
         $("title").hidden = true; $("hero").hidden = false; $("heroTitle").textContent = name;
         if (im.cover[s]) $("hero").style.setProperty("--cover", `url("${im.cover[s]}")`);
+        $("logo").innerHTML = av("s", s, name, "xl");
         if (im.logo[s]) {
-          $("logo").src = im.logo[s]; $("logo").hidden = false;
           mainColor(im.logo[s]).then(c => c && applyTheme(c)).catch(() => {});
         }
         const table = d.standings.stores[s] ?? [];
@@ -80,7 +80,7 @@
               <span class="who">${e.players ? `${e.players} giocatori` : e.date >= today ? (e.date === today ? "oggi" : "in programma") : "—"}</span></li>`).join("")}</ol></div>
           <h2>Classifica</h2>
           <div class="card"><ol class="rank">${table.slice(0, 10).map((p, k) => `
-            <li><span class="pos">${k + 1}</span><a class="name" href="giocatore.html?p=${p.player}">${esc(d.playerName[p.player])}${staffMark(p.player)}</a>
+            <li><span class="pos">${k + 1}</span><a class="name" href="giocatore.html?p=${p.player}">${av("p", p.player, d.playerName[p.player])}${esc(d.playerName[p.player])}${staffMark(p.player)}</a>
               <span class="pts">${p.points}</span>
               <span class="track"><span class="fill" style="width:${Math.max(2, 100 * p.points / table[0].points).toFixed(1)}%"></span></span>
               ${invited.has(p.player) ? `<span class="sub"><span class="badge inv">INVITO</span></span>` : ""}</li>`).join("") || `<li class="empty">Ancora nessun risultato.</li>`}</ol>

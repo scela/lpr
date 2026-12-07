@@ -8,7 +8,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#77071b">
-  <link rel="stylesheet" href="assets/style.css?v=18">
+  <link rel="stylesheet" href="assets/style.css?v=19">
 </head>
 <body>
   <div id="splash" class="splash" hidden>
@@ -38,7 +38,7 @@
       <p><a href="classifiche.html">Classifica completa →</a></p></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest } from "./assets/app.js";
+    import { renderChrome, loadSeason, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av } from "./assets/app.js";
     import { rankList } from "./assets/rank.js";
     // Entry screen: shown once per browser session.
     const splash = document.getElementById("splash");
@@ -58,8 +58,8 @@
         ...d.stores.map(s => [s.name.toLowerCase(), `negozio.html?s=${encodeURIComponent(s.id)}`]),
       ]);
       suggest(document.getElementById("find"), [
-        ...d.stores.map(x => ({ name: x.name, href: `negozio.html?s=${encodeURIComponent(x.id)}`, tag: ` <span class="muted">· negozio</span>` })),
-        ...d.players.map(x => ({ name: x.name, href: `giocatore.html?p=${encodeURIComponent(x.id)}`, tag: staffMark(x.id) })),
+        ...d.stores.map(x => ({ name: x.name, href: `negozio.html?s=${encodeURIComponent(x.id)}`, tag: ` <span class="muted">· negozio</span>`, av: av("s", x.id, x.name) })),
+        ...d.players.map(x => ({ name: x.name, href: `giocatore.html?p=${encodeURIComponent(x.id)}`, tag: staffMark(x.id), av: av("p", x.id, x.name) })),
       ]);
       const today = todayIso(), end = addDays(today, 2);
       const s = d.meta.season, cd = document.getElementById("countdown");

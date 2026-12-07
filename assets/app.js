@@ -41,6 +41,7 @@ export function renderChrome() {
     ([href, label]) => `<a href="${href}"${href === here ? ' aria-current="page"' : ""}>${label}</a>`
   ).join("")}</nav>${accountIcon(here)}</div>`;
   document.body.prepend(header);
+  new MutationObserver(queueAvatars).observe(document.body, { childList: true, subtree: true });
   refreshAccountIcon();
   const footer = document.createElement("footer");
   footer.className = "site";
@@ -106,7 +107,7 @@ export function showError(el, err) {
 }
 
 // Link to a store page.
-export const storeLink = (id, name) => `<a href="negozio.html?s=${encodeURIComponent(id)}">${esc(name)}</a>`;
+export const storeLink = (id, name) => `<a href="negozio.html?s=${encodeURIComponent(id)}">${av("s", id, name)}${esc(name)}</a>`;
 
 // Search suggestions under an input (replaces <datalist>, which can't show the STAFF mark).
 // items: [{ name, href, tag? }]; tag is extra HTML shown after the name.
@@ -123,7 +124,7 @@ export function suggest(input, items, onPick = it => (location.href = it.href)) 
     shown = q.length < 2 ? [] : items.filter(it => norm(it.name).includes(q))
       .sort((a, b) => norm(a.name).startsWith(q) === norm(b.name).startsWith(q) ? a.name.localeCompare(b.name) : norm(a.name).startsWith(q) ? -1 : 1)
       .slice(0, 8);
-    box.innerHTML = shown.map((it, i) => `<li><a href="${it.href}" data-i="${i}">${esc(it.name)}${it.tag ?? ""}</a></li>`).join("");
+    box.innerHTML = shown.map((it, i) => `<li><a href="${it.href}" data-i="${i}">${it.av ?? ""}${esc(it.name)}${it.tag ?? ""}</a></li>`).join("");
     box.hidden = !shown.length;
   };
   input.addEventListener("input", draw);
@@ -135,3 +136,22 @@ export function suggest(input, items, onPick = it => (location.href = it.href)) 
   });
   document.addEventListener("click", e => { if (e.target !== input && !box.contains(e.target)) box.hidden = true; });
 }
+
+// Picture next to every player/store name: initials first, replaced by the real
+// picture (if any) as soon as the pictures are loaded. kind: "p" player, "s" store.
+const initialsOf = n => String(n ?? "").split(/\s+/).filter(w => /^[\p{L}\d]/u.test(w)).slice(0, 2).map(w => w[0].toUpperCase()).join("") || "?";
+export const av = (kind, id, name, size = "") =>
+  `<span class="av${kind === "s" ? " av-s" : ""}${size ? " " + size : ""}" data-av="${kind}:${esc(id)}" aria-hidden="true">${esc(initialsOf(name))}</span>`;
+async function fillAvatars() {
+  const els = document.querySelectorAll("[data-av]:not([data-done])");
+  if (!els.length) return;
+  const im = await loadImages();
+  els.forEach(el => {
+    el.dataset.done = "1";
+    const [k, id] = el.dataset.av.split(/:(.*)/s);
+    const url = k === "p" ? im.player[id] : im.logo[id];
+    if (url) el.innerHTML = `<img src="${esc(url)}" alt="" loading="lazy">`;
+  });
+}
+let avQueued = false;
+const queueAvatars = () => { if (!avQueued) { avQueued = true; requestAnimationFrame(() => { avQueued = false; fillAvatars(); }); } };

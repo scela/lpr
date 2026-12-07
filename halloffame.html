@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#77071b">
-  <link rel="stylesheet" href="assets/style.css?v=18">
+  <link rel="stylesheet" href="assets/style.css?v=19">
 </head>
 <body>
   <main>
@@ -20,14 +20,14 @@
     <div id="arenas"></div>
   </main>
   <script type="module">
-    import { renderChrome, getJson, esc, showError } from "./assets/app.js";
+    import { renderChrome, getJson, esc, showError, av, slugify } from "./assets/app.js";
     renderChrome();
     try {
       const hof = await getJson("content/hall-of-fame.json");
       document.getElementById("champions").innerHTML = [...hof.champions].reverse()
-        .map(([season, name]) => `<li><span class="muted">${esc(season)}</span><span class="who">${esc(name)}</span></li>`).join("");
+        .map(([season, name]) => `<li><span class="muted">${esc(season)}</span><span class="who">${av("p", slugify(name), name)}${esc(name)}</span></li>`).join("");
       const medal = (cls, label, [store, tappe, pres]) =>
-        `<div class="${cls}"><b>${label}</b>${esc(store)}<div class="muted">${pres} presenze · ${tappe} tappe</div></div>`;
+        `<div class="${cls}"><b>${label}</b>${av("s", slugify(store), store)}${esc(store)}<div class="muted">${pres} presenze · ${tappe} tappe</div></div>`;
       document.getElementById("arenas").innerHTML = [...hof.arenas].reverse().map(([season, g, s, b]) => `
         <div class="card"><strong>${esc(season)}</strong>
           <div class="podium" style="margin-top:.5rem">${medal("gold", "Oro", g)}${medal("silver", "Argento", s)}${medal("bronze", "Bronzo", b)}</div></div>`).join("");

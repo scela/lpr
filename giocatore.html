@@ -7,18 +7,18 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#77071b">
-  <link rel="stylesheet" href="assets/style.css?v=18">
+  <link rel="stylesheet" href="assets/style.css?v=19">
 </head>
 <body>
   <main>
-    <div class="title-row"><img id="pic" class="pic" alt="" hidden><h1 id="title">Cerca un giocatore</h1></div>
+    <div class="title-row"><span id="pic"></span><h1 id="title">Cerca un giocatore</h1></div>
     <div class="controls">
       <input type="search" id="q" list="players" placeholder="Scrivi il tuo nome…" aria-label="Nome del giocatore" autocomplete="off">
     </div>
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages } from "./assets/app.js";
+    import { renderChrome, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av } from "./assets/app.js";
     renderChrome();
     const $ = id => document.getElementById(id);
     const pct = x => `${Math.round(x * 100)}%`;
@@ -26,7 +26,7 @@
     try {
       const d = await loadSeason();
       const byName = new Map(d.players.map(p => [p.name.toLowerCase(), p.id]));
-      suggest($("q"), d.players.map(p => ({ name: p.name, href: `giocatore.html?p=${encodeURIComponent(p.id)}`, tag: staffMark(p.id), id: p.id })),
+      suggest($("q"), d.players.map(p => ({ name: p.name, href: `giocatore.html?p=${encodeURIComponent(p.id)}`, tag: staffMark(p.id), av: av("p", p.id, p.name), id: p.id })),
         it => { history.replaceState(null, "", `?p=${it.id}`); show(it.id); });
       const archName = Object.fromEntries(d.archetypes.map(a => [a.id, a.name]));
       const eventDate = Object.fromEntries(d.events.map(e => [e.id, e.date]));
@@ -34,10 +34,10 @@
 
       function show(id) {
         const name = d.playerName[id];
-        if (!name) { $("pic").hidden = true; $("title").textContent = "Cerca un giocatore"; $("out").innerHTML = `<p class="muted">Scrivi il nome come compare nelle classifiche.</p>`; return; }
+        if (!name) { $("pic").innerHTML = ""; $("title").textContent = "Cerca un giocatore"; $("out").innerHTML = `<p class="muted">Scrivi il nome come compare nelle classifiche.</p>`; return; }
         document.title = `${name} · Lega Pauper Roma`;
         $("title").innerHTML = esc(name) + staffMark(id, true);
-        loadImages().then(im => { const u = im.player[id]; $("pic").hidden = !u; if (u) $("pic").src = u; });
+        $("pic").innerHTML = av("p", id, name, "lg");
         const mine = d.results.filter(r => r.player === id);
         const vIdx = d.standings.viaggiatore.findIndex(r => r.player === id);
         const v = d.standings.viaggiatore[vIdx];
@@ -68,7 +68,7 @@
           ${stores.map(({ s, pos, row, tappe }) => `
             <div class="card">
               <div style="display:flex;justify-content:space-between;gap:.5rem;align-items:baseline">
-                <a href="negozio.html?s=${s}"><strong>${esc(d.storeName[s])}</strong></a>
+                <a href="negozio.html?s=${s}">${av("s", s, d.storeName[s])}<strong>${esc(d.storeName[s])}</strong></a>
                 <span><strong>${pos + 1}°</strong> <span class="muted">· ${row.points} pt</span></span></div>
               <div class="muted">Miglior tappa ${row.best} pt (conta per il Viaggiatore) · winrate ${pct(row.winrate)}</div>
               <ol class="timeline" style="margin-top:.4rem">${tappe.map(r => `
