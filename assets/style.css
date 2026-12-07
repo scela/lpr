@@ -106,3 +106,21 @@ footer.site { max-width: 960px; margin: 2rem auto 0; padding: 1.2rem 1rem 2rem; 
 .hero .badge { background: var(--gold-light); color: var(--red-dark); }
 a.store-card { display: block; color: inherit; text-decoration: none; }
 a.store-card strong { color: var(--red); }
+
+/* Store area forms */
+.form { display: grid; gap: .7rem; }
+.form label { display: grid; gap: .25rem; font-weight: 600; font-size: .9rem; }
+.form input, .form textarea, .form select { font: inherit; color: var(--text); background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: .55rem .7rem; width: 100%; }
+button.primary { background: var(--red); color: var(--bg); border: 0; font-weight: 700; padding: .7rem 1rem; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.resrow { display: grid; grid-template-columns: 1.6rem 1fr 4.8rem 3.6rem; gap: .35rem; align-items: center; padding: .5rem 0; border-bottom: 1px solid var(--line); }
+.resrow::before { content: attr(data-pos); color: var(--muted); font-weight: 700; text-align: right; grid-row: 1 / 3; grid-column: 1; }
+.resrow .r-name { grid-column: 2; grid-row: 1; }
+.resrow .r-swiss { grid-column: 3; grid-row: 1; }
+.resrow .r-pts { grid-column: 4; grid-row: 1; color: var(--red); font-weight: 800; text-align: center; }
+.resrow .r-arch { grid-column: 2; grid-row: 2; }
+.resrow .r-topl { grid-column: 3; grid-row: 2; font-weight: 500; display: flex; gap: .3rem; align-items: center; }
+.resrow .r-topl input { width: auto; }
+.resrow .r-del { grid-column: 4; grid-row: 2; padding: .3rem .5rem; }
+.error { color: #b3261e; font-weight: 600; }
+.ok { color: #2e7d32; font-weight: 600; min-height: 1em; }
