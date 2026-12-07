@@ -44,7 +44,14 @@ const clean = s => (s ?? "").replace(/\s+/g, " ").trim();
 const slug = s => clean(s).normalize("NFKD").replace(/[̀-ͯ]/g, "")
   .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const toInt = s => { const n = Number(String(s).replace(",", ".")); return Number.isFinite(n) ? n : null; };
-const toIsoDate = s => { const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(clean(s)); return m ? `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}` : null; };
+// Accepts "d/m/yyyy" (optionally followed by a time) or ISO "yyyy-mm-dd".
+const toIsoDate = s => {
+  const v = clean(s);
+  let m = /(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/.exec(v);
+  if (m) return `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+  m = /(\d{4})-(\d{2})-(\d{2})/.exec(v);
+  return m ? `${m[1]}-${m[2]}-${m[3]}` : null;
+};
 const canonArch = raw => { const r = clean(raw); return r ? (archAliases[r] ?? r) : null; };
 const canonPlayer = raw => { const r = clean(raw); return playerAliases[r] ?? r; };
 
@@ -92,6 +99,8 @@ for (const r of calRows.slice(1)) {
     events.push({ id, store, round: i + 1, date, players: results.filter(x => x.event === id).length });
   });
 }
+// Diagnostic: if no date was recognized, record the first rows so the format can be fixed.
+if (!events.length) warnings.push(`Calendar: no dates parsed. First rows: ${JSON.stringify(calRows.slice(0, 4))}`);
 
 // ---------- standings ----------
 const BEST_N_STORE = 6; // store ranking: best 6 tappe
