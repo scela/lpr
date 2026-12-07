@@ -1,0 +1,28 @@
+{
+  "champions": [
+    ["Winter 2019", "Riccardo De Caria"], ["Autumn 2021", "Pietro Carocci"], ["Winter 2022", "Davide Caracciolo"],
+    ["Spring 2022", "Giorgio Venditti"], ["Autumn 2022", "Francesco Brugnami"], ["Winter 2023", "Riccardo Ceridono"],
+    ["Spring 2023", "Leonardo Tozzi"], ["Autumn 2023", "Francesco Brugnami"], ["Winter 2024", "Mattia Stifanelli"],
+    ["Spring 2024", "Matteo Bassetto"], ["Autumn 2024", "Gianluca Croce"], ["Winter 2025", "Diego Zaccagnini"],
+    ["Spring 2025", "Dario Fiorenza"], ["Autumn 2025", "Jacopo Tumiati"], ["Winter 2026", "Simone Antonelli"],
+    ["Spring 2026", "Diego De Angelis"], ["Autumn 2026", "Daniele Calanna"]
+  ],
+  "arenas": [
+    ["Autumn 2021", ["Fireball Ostia", 10, 150], ["Torre del Minotauro", 10, 125], ["Victorian Monkey", 10, 75]],
+    ["Winter 2022", ["Wildfire", 10, 151], ["Fireball Ostia", 10, 150], ["Victorian Monkey", 10, 99]],
+    ["Spring 2022", ["Torre del Minotauro", 10, 173], ["Fireball Ostia", 10, 170], ["Galactus Tuscolana", 10, 95]],
+    ["Autumn 2022", ["Fireball Ostia", 10, 196], ["Torre del Minotauro", 10, 169], ["Victorian Monkey", 10, 114]],
+    ["Winter 2023", ["Torre del Minotauro", 10, 188], ["Fireball Ostia", 10, 157], ["Victorian Monkey", 10, 153]],
+    ["Spring 2023", ["Torre del Minotauro", 8, 210], ["Galactus Tiburtina", 8, 126], ["Galactus Tuscolana", 8, 124]],
+    ["Autumn 2023", ["Torre del Minotauro", 9, 160], ["Nerd Paradise", 9, 145], ["Golden Store", 9, 138]],
+    ["Winter 2024", ["Torre del Minotauro", 9, 180], ["Nerd Paradise", 9, 170], ["Golden Store", 9, 159]],
+    ["Spring 2024", ["Torre del Minotauro", 9, 213], ["Covo del Nerd", 9, 191], ["Nerd Paradise", 8, 180]],
+    ["Autumn 2024", ["Covo del Nerd", 8, 224], ["Torre del Minotauro", 8, 180], ["Golden Store", 8, 148]],
+    ["Winter 2025", ["Mana Rock", 8, 162], ["Covo del Nerd", 8, 139], ["Golden Store", 8, 120]],
+    ["Spring 2025", ["Covo del Nerd", 8, 168], ["Torre del Minotauro", 8, 165], ["Mana Rock", 8, 122]],
+    ["Autumn 2025", ["Covo del Nerd", 8, 192], ["Torre del Minotauro", 8, 147], ["Power Nine", 8, 129]],
+    ["Winter 2026", ["Covo del Nerd", 8, 193], ["Torre del Minotauro", 8, 186], ["Nerd Paradise", 8, 109]],
+    ["Spring 2026", ["Covo del Nerd", 8, 299], ["Torre del Minotauro", 8, 181], ["Wildfire", 8, 133]],
+    ["Autumn 2026", ["Covo del Nerd", 8, 232], ["Torre del Minotauro", 8, 183], ["Nerd Paradise", 8, 114]]
+  ]
+}

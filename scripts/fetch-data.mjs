@@ -164,16 +164,70 @@ function metagame() {
   };
 }
 
+// ---------- invites to the Finale LPR (provisional, Regolamento rules) ----------
+// Store invites: top N of each store ranking. A player who qualifies in several
+// stores keeps the invite where his store winrate is highest (tie: more points)
+// and frees the others, which slide down to the next player. Then the reigning
+// Campione di Roma, then Viaggiatore invites to the best players without one.
+function invites(storeTables, viaggTable) {
+  const conf = cfg.season.invites ?? { stores: {}, viaggiatore: 0 };
+  const quota = Object.fromEntries(Object.entries(conf.stores).map(([name, n]) => [slug(name), n]));
+  for (const id of Object.keys(quota)) if (!storeTables[id]) warnings.push(`Invites: unknown store "${id}"`);
+  const excluded = new Map(); // store -> Set(players removed from that store's invites)
+  let holders;
+  for (let guard = 0; guard < 100; guard++) {
+    holders = new Map(); // player -> [{store, row}]
+    for (const [store, n] of Object.entries(quota)) {
+      const ex = excluded.get(store) ?? new Set();
+      (storeTables[store] ?? []).filter(r => !ex.has(r.player)).slice(0, n)
+        .forEach(row => holders.set(row.player, [...(holders.get(row.player) ?? []), { store, row }]));
+    }
+    const dup = [...holders].filter(([, list]) => list.length > 1);
+    if (!dup.length) break;
+    for (const [player, list] of dup) {
+      list.sort((a, b) => b.row.winrate - a.row.winrate || b.row.points - a.row.points);
+      for (const { store } of list.slice(1)) {
+        if (!excluded.has(store)) excluded.set(store, new Set());
+        excluded.get(store).add(player);
+      }
+    }
+  }
+  const out = { stores: {}, campione: null, viaggiatore: [] };
+  for (const [player, [{ store }]] of holders) (out.stores[store] ??= []).push(player);
+  const invited = new Set(holders.keys());
+  if (conf.campione) { out.campione = slug(conf.campione); invited.add(out.campione); }
+  out.viaggiatore = viaggTable.filter(r => !invited.has(r.player)).slice(0, conf.viaggiatore).map(r => r.player);
+  out.quota = quota;
+  return out;
+}
+
+// ---------- store ranking (Arene LPR): total participations ----------
+function storeRanking() {
+  return [...stores.keys()].map(id => {
+    const rs = results.filter(r => r.store === id);
+    const perEvent = new Map();
+    rs.forEach(r => perEvent.set(r.event, (perEvent.get(r.event) ?? 0) + 1));
+    const tappe = perEvent.size;
+    return { store: id, participations: rs.length, tappe, average: tappe ? rs.length / tappe : 0,
+      biggest: Math.max(0, ...perEvent.values()), distinctPlayers: new Set(rs.map(r => r.player)).size };
+  }) // Tiebreaks (Regolamento): average, biggest tappa, distinct players.
+    .sort((a, b) => b.participations - a.participations || b.average - a.average || b.biggest - a.biggest || b.distinctPlayers - a.distinctPlayers);
+}
+
 // ---------- write ----------
 const season = cfg.season;
+const viaggTable = viaggiatore();
+const storeTables = Object.fromEntries([...stores.keys()].map(s => [s, storeStandings(s)]));
 const out = {
   meta: { season, warnings }, // no timestamp: keeps the git diff empty when nothing changed
   stores: [...stores.values()], players: [...players.values()], archetypes: [...archetypes.values()],
   events, results,
   standings: {
-    viaggiatore: viaggiatore(),
-    stores: Object.fromEntries([...stores.keys()].map(s => [s, storeStandings(s)])),
+    viaggiatore: viaggTable,
+    stores: storeTables,
+    storeRanking: storeRanking(),
   },
+  invites: invites(storeTables, viaggTable),
   metagame: metagame(),
 };
 await mkdir(`data/${season.id}`, { recursive: true });

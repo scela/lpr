@@ -49,3 +49,32 @@ input[type="search"] { font: inherit; width: 100%; max-width: 320px; color: var(
 .day.is-today h3 { color: var(--accent); }
 footer.site { max-width: 960px; margin: 2rem auto; padding: 1rem; color: var(--muted); font-size: .8rem; border-top: 1px solid var(--line); }
 @media (min-width: 720px) { h1 { font-size: 1.9rem; } }
+
+/* Badges for Finale LPR invites */
+.badge { display: inline-block; font-size: .7rem; font-weight: 700; letter-spacing: .03em; padding: .05rem .45rem;
+  border-radius: 999px; vertical-align: middle; margin-left: .3rem; }
+.badge.inv { background: var(--accent); color: #111; }
+.badge.inv-v { background: var(--accent-2); color: #111; }
+.badge.out { background: var(--line); color: var(--muted); }
+.rank li.cut { border-bottom: 2px dashed var(--accent); }
+.legend { display: flex; flex-wrap: wrap; gap: .6rem; margin: -.3rem 0 .8rem; font-size: .85rem; color: var(--muted); }
+
+/* Staff and Hall of Fame cards */
+.grid { display: grid; gap: .7rem; grid-template-columns: 1fr; }
+@media (min-width: 640px) { .grid { grid-template-columns: 1fr 1fr; } }
+.person { display: grid; grid-template-columns: 56px 1fr; gap: .8rem; align-items: start; }
+.avatar { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; font-weight: 800;
+  background: linear-gradient(135deg, var(--accent), #b7771d); color: #111; font-size: 1.1rem; object-fit: cover; }
+.person h3 { margin: 0; font-size: 1.05rem; }
+.person .role { color: var(--accent); font-size: .85rem; font-weight: 600; margin-bottom: .3rem; }
+.person p { margin: .2rem 0; font-size: .92rem; }
+.timeline { list-style: none; margin: 0; padding: 0; }
+.timeline li { display: flex; justify-content: space-between; gap: 1rem; padding: .55rem 0; border-bottom: 1px solid var(--line); }
+.timeline li:first-child .who { color: var(--accent); }
+.timeline .who { font-weight: 700; text-align: right; }
+.podium { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; font-size: .85rem; }
+.podium div { background: var(--bg); border-radius: 8px; padding: .4rem .5rem; }
+.podium b { display: block; font-size: .7rem; text-transform: uppercase; letter-spacing: .05em; }
+.gold b { color: #e0a93b; } .silver b { color: #c0c7d1; } .bronze b { color: #c98a5a; }
+.hero { background: linear-gradient(135deg, #2a2213, var(--card)); border-color: #4a3a1a; }
+.hero .big { font-size: 2rem; font-weight: 800; color: var(--accent); line-height: 1; }

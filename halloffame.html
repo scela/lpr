@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hall of Fame · Lega Pauper Roma</title>
+  <link rel="stylesheet" href="assets/style.css?v=3">
+</head>
+<body>
+  <main>
+    <h1>Hall of Fame</h1>
+    <h2>Campioni Pauper di Roma</h2>
+    <p class="muted">I vincitori della Finale LPR, la Sfida dei Campioni, stagione per stagione.</p>
+    <div class="card"><ol class="timeline" id="champions"></ol></div>
+    <h2>Arene LPR</h2>
+    <p class="muted">I tre negozi con più presenze di ogni stagione: Arena d'Oro, d'Argento e di Bronzo.</p>
+    <div id="arenas"></div>
+  </main>
+  <script type="module">
+    import { renderChrome, getJson, esc, showError } from "./assets/app.js";
+    renderChrome();
+    try {
+      const hof = await getJson("content/hall-of-fame.json");
+      document.getElementById("champions").innerHTML = [...hof.champions].reverse()
+        .map(([season, name]) => `<li><span class="muted">${esc(season)}</span><span class="who">${esc(name)}</span></li>`).join("");
+      const medal = (cls, label, [store, tappe, pres]) =>
+        `<div class="${cls}"><b>${label}</b>${esc(store)}<div class="muted">${pres} presenze · ${tappe} tappe</div></div>`;
+      document.getElementById("arenas").innerHTML = [...hof.arenas].reverse().map(([season, g, s, b]) => `
+        <div class="card"><strong>${esc(season)}</strong>
+          <div class="podium" style="margin-top:.5rem">${medal("gold", "Oro", g)}${medal("silver", "Argento", s)}${medal("bronze", "Bronzo", b)}</div></div>`).join("");
+    } catch (err) { showError(document.getElementById("champions"), err); }
+  </script>
+</body>
+</html>

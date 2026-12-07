@@ -1,0 +1,22 @@
+[
+  { "name": "Ivano di Gioia", "role": "Referente LPI, Tesoriere",
+    "what": "Tiene su la baracca e si interfaccia con i piani alti.",
+    "ask": "Chiedi a lui per info generali sul circuito." },
+  { "name": "Giorgio Venditti", "role": "Coordinatore generale",
+    "what": "Crea spazi di aggregazione per i giocatori e si interfaccia con i negozi del circuito.",
+    "ask": "Parla con lui se vuoi discutere di figurine, fare gossip sui tornei a Roma e dintorni o hai idee per migliorare il circuito Pauper." },
+  { "name": "Alessio Di Lorenzo", "role": "Coordinatore eventi speciali",
+    "what": "Coordina tutti i retroscena degli eventi a Roma organizzati o ospitati dai negozi.",
+    "ask": "Se vuoi organizzare un evento a Roma o contribuire alla sua realizzazione è la persona da contattare." },
+  { "name": "Riccardo Fasano", "role": "Tecnico informatico",
+    "what": "Mantiene e aggiorna i gestionali di circuito.",
+    "ask": "Se riscontri problemi con classifiche, buoni o altro puoi rompergli le scatole." },
+  { "name": "Francesco Il Grande", "role": "Moderatore della community",
+    "what": "Gestisce il gruppo WhatsApp e monitora il metagame romano.",
+    "ask": "Se vuoi rendere pubblica la tua lista mandala a lui; se ti bannano dal gruppo prenditela con lui." },
+  { "name": "Yuri Kanbay", "role": "Responsabile dei social",
+    "what": "Gestisce tutti i nostri social creando contenuti per la community e per farci conoscere anche fuori dalla provincia.",
+    "ask": "Scrivigli se pensi di avere qualcosa da dire e se pensi che il Pauper romano vada divulgato ben oltre il Raccordo." },
+  { "name": "TBA", "role": "Responsabile streaming", "what": "Cerchiamo qualcuno!", "ask": "" },
+  { "name": "TBA", "role": "Il cugino di tutti", "what": "", "ask": "" }
+]

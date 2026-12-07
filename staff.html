@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Staff · Lega Pauper Roma</title>
+  <link rel="stylesheet" href="assets/style.css?v=3">
+</head>
+<body>
+  <main>
+    <h1>Lo staff</h1>
+    <p class="muted">Non lo facciamo per soldi, non veniamo pagati da nessuno: tutto ciò che raccogliamo torna nel montepremi,
+      nello streaming, nei judge e in tutto ciò che serve al circuito. Lo facciamo per passione e per amore del formato.
+      Ci trovi su WhatsApp.</p>
+    <div class="grid" id="staff"><p class="muted">Caricamento…</p></div>
+    <p class="muted" style="margin-top:1.5rem"><em>Stay Hungry, Stay Pauper.</em></p>
+  </main>
+  <script type="module">
+    import { renderChrome, getJson, esc, showError } from "./assets/app.js";
+    renderChrome();
+    const box = document.getElementById("staff");
+    const initials = n => n.split(/\s+/).filter(w => /^[A-Z]/.test(w)).slice(0, 2).map(w => w[0]).join("");
+    try {
+      const staff = await getJson("content/staff.json");
+      box.innerHTML = staff.map(p => `
+        <article class="card person">
+          ${p.photo ? `<img class="avatar" src="${esc(p.photo)}" alt="">` : `<div class="avatar" aria-hidden="true">${p.name === "TBA" ? "?" : esc(initials(p.name))}</div>`}
+          <div><h3>${p.name === "TBA" ? "Posto libero" : esc(p.name)}</h3><div class="role">${esc(p.role)}</div>
+            ${p.what ? `<p>${esc(p.what)}</p>` : ""}${p.ask ? `<p class="muted">${esc(p.ask)}</p>` : ""}</div>
+        </article>`).join("");
+    } catch (err) { showError(box, err); }
+  </script>
+</body>
+</html>

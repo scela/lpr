@@ -4,24 +4,26 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Classifiche · Lega Pauper Roma</title>
-  <link rel="stylesheet" href="assets/style.css?v=2">
+  <link rel="stylesheet" href="assets/style.css?v=3">
 </head>
 <body>
   <main>
     <h1>Classifiche</h1>
     <div class="tabs" role="tablist">
       <button role="tab" data-tab="viaggiatore" aria-selected="true">Viaggiatore</button>
-      <button role="tab" data-tab="negozi" aria-selected="false">Negozi</button>
+      <button role="tab" data-tab="negozi" aria-selected="false">Per negozio</button>
+      <button role="tab" data-tab="arene" aria-selected="false">Arene</button>
     </div>
     <div class="controls">
       <select id="store" hidden aria-label="Negozio"></select>
       <input type="search" id="q" placeholder="Cerca giocatore…" aria-label="Cerca giocatore">
     </div>
     <p class="muted" id="explain"></p>
+    <div class="legend" id="legend"></div>
     <div class="card"><ol class="rank" id="list"><li class="muted">Caricamento…</li></ol></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, showError } from "./assets/app.js";
+    import { renderChrome, loadSeason, esc, showError } from "./assets/app.js";
     import { rankList } from "./assets/rank.js";
     renderChrome();
     const $ = id => document.getElementById(id);
@@ -31,31 +33,70 @@
       const stores = [...d.stores].sort((a, b) => a.name.localeCompare(b.name));
       $("store").innerHTML = stores.map(s => `<option value="${s.id}">${s.name}</option>`).join("");
       const params = new URLSearchParams(location.search);
-      let tab = params.get("tab") === "negozi" ? "negozi" : "viaggiatore";
+      let tab = ["negozi", "arene"].includes(params.get("tab")) ? params.get("tab") : "viaggiatore";
       if (params.get("store")) $("store").value = params.get("store");
+
+      const inv = d.invites ?? { stores: {}, viaggiatore: [], quota: {} };
+      const storeOf = {}; // player -> store where he currently holds a store invite
+      for (const [store, list] of Object.entries(inv.stores)) list.forEach(p => (storeOf[p] = store));
+      const viagg = new Set(inv.viaggiatore);
+      const badge = (cls, txt) => `<span class="badge ${cls}">${txt}</span>`;
+
+      function drawArene() {
+        $("explain").textContent = "Negozi ordinati per presenze totali nella stagione. I primi tre diventano Arena d'Oro, d'Argento e di Bronzo.";
+        $("legend").innerHTML = "";
+        const rows = d.standings.storeRanking ?? [];
+        const top = rows[0]?.participations || 1, medals = ["Oro", "Argento", "Bronzo"];
+        $("list").innerHTML = rows.map((r, i) => `
+          <li><span class="pos">${i + 1}</span><span class="name">${esc(d.storeName[r.store])}${medals[i] ? badge("inv", medals[i]) : ""}</span>
+            <span class="pts">${r.participations}</span>
+            <span class="track"><span class="fill" style="width:${Math.max(2, (100 * r.participations) / top).toFixed(1)}%"></span></span>
+            <span class="sub muted">${r.tappe} ${r.tappe === 1 ? "tappa" : "tappe"} · media ${r.average.toFixed(1)} · ${r.distinctPlayers} giocatori diversi</span></li>`).join("");
+      }
 
       function draw() {
         document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === tab));
         $("store").hidden = tab !== "negozi";
+        $("q").hidden = tab === "arene";
+        if (tab === "arene") return drawArene();
         const q = $("q").value.trim().toLowerCase();
-        let rows, sub;
+        let rows, sub, cutAt;
         if (tab === "viaggiatore") {
           rows = d.standings.viaggiatore;
-          sub = r => `${r.storesVisited} negozi · winrate ${pct(r.winrate)}`;
+          sub = r => `${r.storesVisited} ${r.storesVisited === 1 ? "negozio" : "negozi"} · winrate ${pct(r.winrate)}` +
+            (viagg.has(r.player) ? badge("inv-v", "INVITO VIAGGIATORE")
+              : storeOf[r.player] ? badge("out", `invito ${esc(d.storeName[storeOf[r.player]])}`)
+              : r.player === inv.campione ? badge("out", "Campione di Roma") : "");
           $("explain").textContent = "Somma del miglior risultato di ogni giocatore in ciascun negozio della lega.";
+          $("legend").innerHTML = `${badge("inv-v", "INVITO VIAGGIATORE")} i ${inv.viaggiatore.length} migliori senza altri inviti (provvisorio)`;
+          const last = rows.findIndex(r => r.player === inv.viaggiatore.at(-1));
+          cutAt = last;
         } else {
-          rows = d.standings.stores[$("store").value] ?? [];
-          sub = r => `${r.events} tappe · winrate ${pct(r.winrate)} · migliore ${r.best}`;
+          const store = $("store").value;
+          rows = d.standings.stores[store] ?? [];
+          const n = inv.quota?.[store] ?? 0;
+          const mine = new Set(inv.stores[store] ?? []);
+          sub = r => `${r.events} ${r.events === 1 ? "tappa" : "tappe"} · winrate ${pct(r.winrate)} · migliore ${r.best}` +
+            (mine.has(r.player) ? badge("inv", "INVITO")
+              : storeOf[r.player] ? badge("out", `invito ${esc(d.storeName[storeOf[r.player]])}`) : "");
           $("explain").textContent = "Somma delle 6 migliori tappe del giocatore in questo negozio.";
+          $("legend").innerHTML = n
+            ? `${badge("inv", "INVITO")} ${n} ${n === 1 ? "invito" : "inviti"} alla Finale LPR per questo negozio (provvisorio)`
+            : "Nessun invito previsto per questo negozio in questa stagione.";
+          cutAt = rows.findIndex(r => r.player === [...mine].at(-1));
         }
         // Keep the real position when filtering by name.
         const ranked = rows.map((r, i) => ({ ...r, _pos: i }));
         const shown = q ? ranked.filter(r => (d.playerName[r.player] ?? r.player).toLowerCase().includes(q)) : ranked;
         rankList($("list"), shown, d.playerName, sub);
-        if (q) $("list").querySelectorAll(".pos").forEach((el, i) => (el.textContent = shown[i]._pos + 1));
-        // Bars are always scaled on the real leader, not on the filtered one.
-        if (q && rows[0]) $("list").querySelectorAll(".fill").forEach((el, i) =>
-          (el.style.width = `${Math.max(2, (100 * shown[i].points) / rows[0].points)}%`));
+        const lis = $("list").querySelectorAll("li");
+        shown.forEach((r, i) => {
+          if (!lis[i]) return;
+          lis[i].querySelector(".pos").textContent = r._pos + 1;
+          if (!q && r._pos === cutAt) lis[i].classList.add("cut"); // dashed line under the last invite
+          // Bars are always scaled on the real leader, not on the filtered one.
+          if (rows[0]) lis[i].querySelector(".fill").style.width = `${Math.max(2, (100 * r.points) / rows[0].points)}%`;
+        });
       }
       document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { tab = b.dataset.tab; draw(); });
       $("store").onchange = draw;

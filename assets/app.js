@@ -4,9 +4,13 @@ const NAV = [
   ["classifiche.html", "Classifiche"],
   ["calendario.html", "Calendario"],
   ["metagame.html", "Metagame"],
+  ["halloffame.html", "Hall of Fame"],
+  ["staff.html", "Staff"],
 ];
 
 export function renderChrome() {
+  // Keep the active tab visible in the horizontally scrollable menu on phones.
+  requestAnimationFrame(() => document.querySelector('nav.main a[aria-current="page"]')?.scrollIntoView({ inline: "center", block: "nearest" }));
   const here = location.pathname.split("/").pop() || "index.html";
   const header = document.createElement("header");
   header.className = "site";
@@ -16,7 +20,8 @@ export function renderChrome() {
   document.body.prepend(header);
   const footer = document.createElement("footer");
   footer.className = "site";
-  footer.innerHTML = `Lega Pauper Roma · progetto no-profit della community · <a href="privacy.html">Privacy</a><br>
+  footer.innerHTML = `Lega Pauper Roma · progetto no-profit della community<br>
+    Contatti: <a href="mailto:legapauperroma@gmail.com">legapauperroma@gmail.com</a> · <a href="staff.html">Staff</a> · <a href="privacy.html">Privacy</a><br>
     Sito non ufficiale, non affiliato a Wizards of the Coast. Magic: The Gathering è un marchio di Wizards of the Coast LLC.`;
   document.body.append(footer);
 }
@@ -31,7 +36,7 @@ export async function loadSeason() {
   return data;
 }
 
-async function getJson(url) {
+export async function getJson(url) {
   const res = await fetch(url, { cache: "no-cache" });
   if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
   return res.json();
