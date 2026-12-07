@@ -8,9 +8,17 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#77071b">
-  <link rel="stylesheet" href="assets/style.css?v=7">
+  <link rel="stylesheet" href="assets/style.css?v=8">
 </head>
 <body>
+  <div id="splash" class="splash" hidden>
+    <div class="splash-in">
+      <img src="assets/img/logo.png" alt="Lega Pauper Roma" width="220" height="220">
+      <p>Il circuito Pauper dei negozi di Roma</p>
+      <a class="btn-main" href="#" id="enter">Entra</a>
+      <a class="btn-alt" href="gestione.html">Area negozi e staff</a>
+    </div>
+  </div>
   <main>
     <h1 class="visually-hidden">Lega Pauper Roma</h1>
     <img class="home-logo" src="assets/img/logo.png" alt="Lega Pauper Roma" width="150" height="150">
@@ -28,6 +36,14 @@
   <script type="module">
     import { renderChrome, loadSeason, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError } from "./assets/app.js";
     import { rankList } from "./assets/rank.js";
+    // Entry screen: shown once per browser session.
+    const splash = document.getElementById("splash");
+    if (!sessionStorage.getItem("lpr-entered")) { splash.hidden = false; document.body.classList.add("noscroll"); }
+    document.getElementById("enter").onclick = e => {
+      e.preventDefault(); sessionStorage.setItem("lpr-entered", "1");
+      splash.classList.add("out"); document.body.classList.remove("noscroll");
+      setTimeout(() => (splash.hidden = true), 350);
+    };
     renderChrome();
     const box = document.getElementById("upcoming");
     try {
