@@ -39,7 +39,7 @@ button { cursor: pointer; }
 .tabs { display: flex; gap: .3rem; margin-bottom: 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: .25rem; }
 .tabs button { flex: 1; white-space: nowrap; padding: .5rem .4rem; border: 0; background: transparent; font-weight: 600; color: var(--muted); }
 .tabs button[aria-selected="true"] { background: var(--red); color: var(--bg); }
-input[type="search"] { width: 100%; max-width: 360px; }
+input[type="search"] { width: 100%; max-width: 420px; }
 
 /* Horizontal bar ranking: leader is always 100% width. */
 .rank { list-style: none; padding: 0; margin: 0; }

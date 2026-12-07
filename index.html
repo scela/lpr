@@ -14,6 +14,10 @@
   <main>
     <h1 class="visually-hidden">Lega Pauper Roma</h1>
     <img class="home-logo" src="assets/img/logo.png" alt="Lega Pauper Roma" width="150" height="150">
+    <div class="controls">
+      <input type="search" id="find" list="findlist" placeholder="Cerca un giocatore o un negozio…" aria-label="Cerca un giocatore o un negozio" autocomplete="off">
+      <datalist id="findlist"></datalist>
+    </div>
     <div class="card hero" id="countdown" hidden></div>
     <h2>Prossimi giorni</h2>
     <div id="upcoming"><p class="muted">Caricamento…</p></div>
@@ -28,6 +32,16 @@
     const box = document.getElementById("upcoming");
     try {
       const d = await loadSeason();
+      // Global search: players and stores, jumps to their page on exact match.
+      const targets = new Map([
+        ...d.players.map(p => [p.name.toLowerCase(), `giocatore.html?p=${encodeURIComponent(p.id)}`]),
+        ...d.stores.map(s => [s.name.toLowerCase(), `negozio.html?s=${encodeURIComponent(s.id)}`]),
+      ]);
+      document.getElementById("findlist").innerHTML = [...d.stores, ...d.players].map(x => `<option value="${esc(x.name)}">`).join("");
+      const find = document.getElementById("find");
+      const jump = () => { const url = targets.get(find.value.trim().toLowerCase()); if (url) location.href = url; };
+      find.addEventListener("change", jump);
+      find.addEventListener("keydown", e => { if (e.key === "Enter") jump(); });
       const today = todayIso(), end = addDays(today, 2);
       const s = d.meta.season, cd = document.getElementById("countdown");
       if (s.final) {
