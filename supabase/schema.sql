@@ -81,10 +81,12 @@ create table posts (                   -- events/announcements for the Bacheca
   created_at timestamptz not null default now()
 );
 
--- ---------- helpers ----------
-create function is_admin() returns boolean language sql stable security definer set search_path = public as
+-- ---------- helpers (private schema: not exposed by the REST API) ----------
+create schema if not exists private;
+grant usage on schema private to anon, authenticated;
+create function private.is_admin() returns boolean language sql stable security definer set search_path = public as
   $$ select exists (select 1 from admins where user_id = auth.uid()) $$;
-create function can_edit_store(s text) returns boolean language sql stable security definer set search_path = public as
+create function private.can_edit_store(s text) returns boolean language sql stable security definer set search_path = public, private as
   $$ select is_admin() or exists (select 1 from store_members where user_id = auth.uid() and store_id = s) $$;
 
 -- ---------- row level security ----------
@@ -105,27 +107,27 @@ create policy read_all on players for select using (true);
 create policy read_all on archetypes for select using (true);
 create policy read_all on events for select using (true);
 create policy read_all on results for select using (true);
-create policy read_published on posts for select using (published or can_edit_store(store_id) or is_admin());
-create policy read_own on store_members for select using (user_id = auth.uid() or is_admin());
+create policy read_published on posts for select using (published or private.can_edit_store(store_id) or private.is_admin());
+create policy read_own on store_members for select using (user_id = auth.uid() or private.is_admin());
 create policy read_own on admins for select using (user_id = auth.uid());
 
 -- Admins manage reference data.
-create policy admin_all on seasons for all using (is_admin()) with check (is_admin());
-create policy admin_all on stores for all using (is_admin()) with check (is_admin());
-create policy admin_all on store_members for all using (is_admin()) with check (is_admin());
-create policy admin_all on archetypes for all using (is_admin()) with check (is_admin());
+create policy admin_all on seasons for all using (private.is_admin()) with check (private.is_admin());
+create policy admin_all on stores for all using (private.is_admin()) with check (private.is_admin());
+create policy admin_all on store_members for all using (private.is_admin()) with check (private.is_admin());
+create policy admin_all on archetypes for all using (private.is_admin()) with check (private.is_admin());
 
 -- Stores can add new players (picked from autocomplete first); only admins rename/merge.
 create policy store_insert on players for insert with check (auth.uid() is not null);
-create policy admin_update on players for update using (is_admin());
+create policy admin_update on players for update using (private.is_admin());
 
 -- Stores manage their own tappe and results.
-create policy store_events on events for all using (can_edit_store(store_id)) with check (can_edit_store(store_id));
+create policy store_events on events for all using (private.can_edit_store(store_id)) with check (private.can_edit_store(store_id));
 create policy store_results on results for all
-  using (can_edit_store((select store_id from events where id = event_id)))
-  with check (can_edit_store((select store_id from events where id = event_id)));
+  using (private.can_edit_store((select store_id from events where id = event_id)))
+  with check (private.can_edit_store((select store_id from events where id = event_id)));
 
 -- Stores post for themselves; "featured" is reserved to admins.
 create policy store_posts on posts for all
-  using (can_edit_store(store_id) or (store_id is null and is_admin()))
-  with check ((can_edit_store(store_id) or (store_id is null and is_admin())) and (not featured or is_admin()));
+  using (private.can_edit_store(store_id) or (store_id is null and private.is_admin()))
+  with check ((private.can_edit_store(store_id) or (store_id is null and private.is_admin())) and (not featured or private.is_admin()));
