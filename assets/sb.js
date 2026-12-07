@@ -19,11 +19,29 @@ export const signIn = (email, password) => authCall("password", { email, passwor
 export function signOut() { save(null); }
 export function currentUser() { return session?.user ?? null; }
 
+// Keeps the user signed in "forever": the access token lasts 1 hour and is renewed
+// with the refresh token, which Supabase keeps valid as long as it is used.
+// Another tab may have renewed it already, so always re-read the stored session first;
+// on network errors keep the session (offline is not a logout).
+const stored = () => JSON.parse(localStorage.getItem(KEY) || "null");
 async function token() {
+  session = stored();
   if (!session) return null;
   if (session.expires_at - 60 < Date.now() / 1000) {
-    try { await authCall("refresh_token", { refresh_token: session.refresh_token }); }
-    catch { save(null); return null; }
+    const used = session.refresh_token;
+    let res;
+    try {
+      res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+        method: "POST", headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ refresh_token: used }),
+      });
+    } catch { return null; } // offline: try again next time
+    if (res.ok) { const data = await res.json(); save({ ...data, expires_at: Date.now() / 1000 + data.expires_in }); }
+    else {
+      const now = stored(); // renewed meanwhile by another tab?
+      if (now && now.refresh_token !== used) { session = now; return session.access_token; }
+      if (res.status >= 400 && res.status < 500) save(null); // really expired or revoked
+      return null;
+    }
   }
   return session.access_token;
 }

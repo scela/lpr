@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#77071b">
-  <link rel="stylesheet" href="assets/style.css?v=11">
+  <link rel="stylesheet" href="assets/style.css?v=12">
 </head>
 <body>
   <main>
@@ -19,7 +19,7 @@
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, fmtDay, esc, showError } from "./assets/app.js";
+    import { renderChrome, loadSeason, fmtDay, esc, showError, staffMark } from "./assets/app.js";
     renderChrome();
     const $ = id => document.getElementById(id);
     const pct = x => `${Math.round(x * 100)}%`;
@@ -37,7 +37,7 @@
         const name = d.playerName[id];
         if (!name) { $("title").textContent = "Cerca un giocatore"; $("out").innerHTML = `<p class="muted">Scrivi il nome come compare nelle classifiche.</p>`; return; }
         document.title = `${name} · Lega Pauper Roma`;
-        $("title").textContent = name;
+        $("title").innerHTML = esc(name) + staffMark(id);
         const mine = d.results.filter(r => r.player === id);
         const vIdx = d.standings.viaggiatore.findIndex(r => r.player === id);
         const v = d.standings.viaggiatore[vIdx];

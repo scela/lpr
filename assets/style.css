@@ -147,3 +147,9 @@ body.noscroll { overflow: hidden; }
 .pill { display: inline-block; padding: .1rem .5rem; border-radius: 999px; font-size: .75rem; font-weight: 700; background: var(--line); }
 .pill.pending { background: #fff3cd; color: #7a5b00; } .pill.approved { background: #dff1e1; color: #1e6b2a; } .pill.rejected { background: #fde2e1; color: #8a1c13; }
 .consent span { font-weight: 400; display: block; } .consent input { width: auto !important; margin-right: .4rem; }
+
+/* Staff mark next to player names */
+.staff-tag { display: inline-block; vertical-align: middle; margin-left: .35em; padding: .05em .45em; border-radius: 6px;
+  background: var(--red); color: var(--gold-light, #e8c27a); border: 1px solid var(--gold);
+  font-size: .62rem; font-weight: 800; letter-spacing: .08em; line-height: 1.5; text-decoration: none; }
+h1 .staff-tag { font-size: .4em; }

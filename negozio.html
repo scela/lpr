@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#77071b">
-  <link rel="stylesheet" href="assets/style.css?v=11">
+  <link rel="stylesheet" href="assets/style.css?v=12">
 </head>
 <body>
   <main>
@@ -15,7 +15,7 @@
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, getJson, todayIso, fmtDay, parseIso, esc, showError } from "./assets/app.js";
+    import { renderChrome, loadSeason, getJson, todayIso, fmtDay, parseIso, esc, showError, staffMark } from "./assets/app.js";
     renderChrome();
     const $ = id => document.getElementById(id);
     const DAYS = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
@@ -72,7 +72,7 @@
               <span class="who">${e.players ? `${e.players} giocatori` : e.date >= today ? (e.date === today ? "oggi" : "in programma") : "—"}</span></li>`).join("")}</ol></div>
           <h2>Classifica</h2>
           <div class="card"><ol class="rank">${table.slice(0, 10).map((p, k) => `
-            <li><span class="pos">${k + 1}</span><a class="name" href="giocatore.html?p=${p.player}">${esc(d.playerName[p.player])}</a>
+            <li><span class="pos">${k + 1}</span><a class="name" href="giocatore.html?p=${p.player}">${esc(d.playerName[p.player])}${staffMark(p.player)}</a>
               <span class="pts">${p.points}</span>
               <span class="track"><span class="fill" style="width:${Math.max(2, 100 * p.points / table[0].points).toFixed(1)}%"></span></span>
               ${invited.has(p.player) ? `<span class="sub"><span class="badge inv">INVITO</span></span>` : ""}</li>`).join("") || `<li class="empty">Ancora nessun risultato.</li>`}</ol>
