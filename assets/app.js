@@ -7,6 +7,7 @@ const NAV = [
   ["giocatore.html", "Giocatore"],
   ["halloffame.html", "Hall of Fame"],
   ["staff.html", "Staff"],
+  ["regolamento.html", "Regolamento"],
 ];
 
 export function renderChrome() {
