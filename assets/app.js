@@ -14,7 +14,7 @@ export function renderChrome() {
   const here = location.pathname.split("/").pop() || "index.html";
   const header = document.createElement("header");
   header.className = "site";
-  header.innerHTML = `<div class="bar"><a class="brand" href="index.html">LPR</a><nav class="main">${NAV.map(
+  header.innerHTML = `<div class="bar"><a class="brand" href="index.html" aria-label="Lega Pauper Roma, home"><img src="assets/img/mark-light.png" alt=""><span>LPR</span></a><nav class="main">${NAV.map(
     ([href, label]) => `<a href="${href}"${href === here ? ' aria-current="page"' : ""}>${label}</a>`
   ).join("")}</nav></div>`;
   document.body.prepend(header);
