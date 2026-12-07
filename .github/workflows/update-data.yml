@@ -1,0 +1,27 @@
+# Rebuilds data/*.json from the public Google Sheet and commits it if changed.
+# GitHub Pages then serves the updated JSON. If the fetch or validation fails,
+# nothing is committed and the site keeps showing the last good data.
+name: Update data
+on:
+  schedule:
+    - cron: "17 * * * *"   # hourly (UTC)
+  workflow_dispatch: {}     # manual "Run workflow" button
+permissions:
+  contents: write
+concurrency: update-data
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/fetch-data.mjs
+      - name: Commit if changed
+        run: |
+          git config user.name "lpr-bot"
+          git config user.email "lpr-bot@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || git commit -m "data: update $(date -u +%F' '%H:%M)"
+          git push
