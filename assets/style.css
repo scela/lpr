@@ -126,9 +126,10 @@ button.primary { background: var(--red); color: var(--bg); border: 0; font-weigh
 .ok { color: #2e7d32; font-weight: 600; min-height: 1em; }
 
 /* Entry screen */
+[hidden] { display: none !important; }
 .splash { position: fixed; inset: 0; z-index: 100; background: radial-gradient(circle at 50% 35%, #fffaf1, var(--bg) 70%);
   display: grid; place-items: center; padding: 1.5rem; transition: opacity .35s; }
-.splash.out { opacity: 0; }
+.splash.out { opacity: 0; pointer-events: none; }
 .splash-in { text-align: center; display: grid; gap: .9rem; justify-items: center; max-width: 340px; width: 100%; }
 .splash-in img { width: 220px; height: auto; }
 .splash-in p { margin: 0; color: var(--muted); }
