@@ -84,15 +84,27 @@ for (const [storeRaw, roundRaw, playerRaw, leagueRaw, deckRaw, roundsRaw, swissR
   });
 }
 
-// Calendar: header "Tappa 1..N", one row per store, dd/mm/yyyy dates.
+// Calendar: header "Tappa 1..N", one row per store. Dates are either numeric
+// (d/m/yyyy) or Italian text without year ("24 novembre"): for the latter the
+// year starts at season.calendarStartYear and goes up when the month wraps.
+const MONTHS = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio",
+  "agosto", "settembre", "ottobre", "novembre", "dicembre"];
 const events = [];
 for (const r of calRows.slice(1)) {
   const storeName = clean(r[0]); if (!storeName) continue;
   const store = slug(storeName);
   if (!stores.has(store)) stores.set(store, { id: store, name: storeName });
-  let prev = null;
+  let prev = null, year = cfg.season.calendarStartYear, lastMonth = 0;
   r.slice(1).forEach((d, i) => {
-    const date = toIsoDate(d); if (!date) return;
+    let date = toIsoDate(d);
+    const m = /^(\d{1,2})\s+([a-zà]+)/i.exec(clean(d));
+    if (!date && m && MONTHS.includes(m[2].toLowerCase())) {
+      const month = MONTHS.indexOf(m[2].toLowerCase()) + 1;
+      if (month < lastMonth) year++;
+      lastMonth = month;
+      date = `${year}-${String(month).padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+    }
+    if (!date) return;
     if (prev && date < prev) warnings.push(`Calendar order: ${storeName} tappa ${i + 1} (${date}) is before tappa ${i}`);
     prev = date;
     const id = `${store}-${i + 1}`;
