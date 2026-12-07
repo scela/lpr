@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Classifiche · Lega Pauper Roma</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <main>
+    <h1>Classifiche</h1>
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="viaggiatore" aria-selected="true">Viaggiatore</button>
+      <button role="tab" data-tab="negozi" aria-selected="false">Negozi</button>
+    </div>
+    <div class="controls">
+      <select id="store" hidden aria-label="Negozio"></select>
+      <input type="search" id="q" placeholder="Cerca giocatore…" aria-label="Cerca giocatore">
+    </div>
+    <p class="muted" id="explain"></p>
+    <div class="card"><ol class="rank" id="list"><li class="muted">Caricamento…</li></ol></div>
+  </main>
+  <script type="module">
+    import { renderChrome, loadSeason, showError } from "./assets/app.js";
+    import { rankList } from "./assets/rank.js";
+    renderChrome();
+    const $ = id => document.getElementById(id);
+    const pct = x => `${Math.round(x * 100)}%`;
+    try {
+      const d = await loadSeason();
+      const stores = [...d.stores].sort((a, b) => a.name.localeCompare(b.name));
+      $("store").innerHTML = stores.map(s => `<option value="${s.id}">${s.name}</option>`).join("");
+      const params = new URLSearchParams(location.search);
+      let tab = params.get("tab") === "negozi" ? "negozi" : "viaggiatore";
+      if (params.get("store")) $("store").value = params.get("store");
+
+      function draw() {
+        document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === tab));
+        $("store").hidden = tab !== "negozi";
+        const q = $("q").value.trim().toLowerCase();
+        let rows, sub;
+        if (tab === "viaggiatore") {
+          rows = d.standings.viaggiatore;
+          sub = r => `${r.storesVisited} negozi · winrate ${pct(r.winrate)}`;
+          $("explain").textContent = "Somma del miglior risultato di ogni giocatore in ciascun negozio della lega.";
+        } else {
+          rows = d.standings.stores[$("store").value] ?? [];
+          sub = r => `${r.events} tappe · winrate ${pct(r.winrate)} · migliore ${r.best}`;
+          $("explain").textContent = "Somma delle 6 migliori tappe del giocatore in questo negozio.";
+        }
+        // Keep the real position when filtering by name.
+        const ranked = rows.map((r, i) => ({ ...r, _pos: i }));
+        const shown = q ? ranked.filter(r => (d.playerName[r.player] ?? r.player).toLowerCase().includes(q)) : ranked;
+        rankList($("list"), shown, d.playerName, sub);
+        if (q) $("list").querySelectorAll(".pos").forEach((el, i) => (el.textContent = shown[i]._pos + 1));
+        // Bars are always scaled on the real leader, not on the filtered one.
+        if (q && rows[0]) $("list").querySelectorAll(".fill").forEach((el, i) =>
+          (el.style.width = `${Math.max(2, (100 * shown[i].points) / rows[0].points)}%`));
+      }
+      document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { tab = b.dataset.tab; draw(); });
+      $("store").onchange = draw;
+      $("q").oninput = draw;
+      draw();
+    } catch (err) { showError($("list"), err); }
+  </script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calendario · Lega Pauper Roma</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <main>
+    <h1>Calendario</h1>
+    <div class="controls">
+      <button id="prev" aria-label="Settimana precedente">←</button>
+      <strong id="range"></strong>
+      <button id="next" aria-label="Settimana successiva">→</button>
+      <button id="now">Oggi</button>
+    </div>
+    <div id="week"><p class="muted">Caricamento…</p></div>
+  </main>
+  <script type="module">
+    import { renderChrome, loadSeason, todayIso, addDays, parseIso, fmtDay, esc, showError } from "./assets/app.js";
+    renderChrome();
+    const $ = id => document.getElementById(id);
+    const monday = iso => addDays(iso, -((parseIso(iso).getDay() + 6) % 7));
+    try {
+      const d = await loadSeason();
+      const today = todayIso();
+      let start = monday(today);
+      function draw() {
+        const end = addDays(start, 6);
+        const short = iso => parseIso(iso).toLocaleDateString("it-IT", { day: "numeric", month: "short" });
+        $("range").textContent = `${short(start)} – ${short(end)}`;
+        let html = "";
+        for (let i = 0; i < 7; i++) {
+          const day = addDays(start, i);
+          const evs = d.events.filter(e => e.date === day).sort((a, b) => d.storeName[a.store].localeCompare(d.storeName[b.store]));
+          html += `<section class="day${day === today ? " is-today" : ""}"><h3>${esc(fmtDay(day))}</h3>${
+            evs.length ? evs.map(e => `<div class="card"><strong>${esc(d.storeName[e.store])}</strong> · Tappa ${e.round}
+              ${e.players ? `<div class="muted">${e.players} giocatori</div>` : ""}</div>`).join("")
+            : `<p class="muted">Nessuna tappa</p>`}</section>`;
+        }
+        $("week").innerHTML = html;
+      }
+      $("prev").onclick = () => { start = addDays(start, -7); draw(); };
+      $("next").onclick = () => { start = addDays(start, 7); draw(); };
+      $("now").onclick = () => { start = monday(today); draw(); };
+      draw();
+    } catch (err) { showError($("week"), err); }
+  </script>
+</body>
+</html>

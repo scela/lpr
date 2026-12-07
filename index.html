@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lega Pauper Roma</title>
+  <meta name="description" content="Lega Pauper Roma: classifiche, calendario e tappe della lega di Magic Pauper a Roma.">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <main>
+    <h1>Lega Pauper Roma</h1>
+    <p class="muted" id="season"></p>
+    <h2>Prossimi giorni</h2>
+    <div id="upcoming"><p class="muted">Caricamento…</p></div>
+    <h2>Viaggiatore: top 5</h2>
+    <div class="card"><ol class="rank" id="top5"></ol>
+      <p><a href="classifiche.html">Classifica completa →</a></p></div>
+  </main>
+  <script type="module">
+    import { renderChrome, loadSeason, todayIso, addDays, fmtDay, esc, showError } from "./assets/app.js";
+    import { rankList } from "./assets/rank.js";
+    renderChrome();
+    const box = document.getElementById("upcoming");
+    try {
+      const d = await loadSeason();
+      document.getElementById("season").textContent = `Stagione ${d.meta.season.name}`;
+      const today = todayIso(), end = addDays(today, 2);
+      let list = d.events.filter(e => e.date >= today && e.date <= end);
+      let note = "";
+      if (!list.length) { // nothing in the next 3 days: show the next scheduled ones
+        list = d.events.filter(e => e.date >= today).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 5);
+        note = `<p class="muted">Nessuna tappa nei prossimi 3 giorni. Le prossime in calendario:</p>`;
+      }
+      list.sort((a, b) => a.date.localeCompare(b.date) || a.store.localeCompare(b.store));
+      box.innerHTML = note + (list.length ? list.map(e => `
+        <div class="card">${e.date === today ? '<span class="tag today">OGGI</span> ' : ""}
+          <strong>${esc(d.storeName[e.store])}</strong> · Tappa ${e.round}
+          <div class="muted">${esc(fmtDay(e.date))}</div></div>`).join("")
+        : `<p class="empty">Nessuna tappa in programma.</p>`);
+      rankList(document.getElementById("top5"), d.standings.viaggiatore.slice(0, 5), d.playerName);
+    } catch (err) { showError(box, err); }
+  </script>
+</body>
+</html>
