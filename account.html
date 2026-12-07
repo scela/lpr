@@ -66,36 +66,30 @@
       const user = currentUser();
       if (!user) { $("auth").hidden = false; $("me").hidden = true; return; }
       $("auth").hidden = true; $("me").hidden = false; $("who").textContent = user.email;
-      const [claim] = await api(`player_claims?user_id=eq.${user.id}&select=*,players(id,name,hidden)`);
-      if (!claim || claim.status === "rejected") {
+      const [claim] = await api(`player_claims?user_id=eq.${user.id}&status=eq.approved&select=*,players(id,name,hidden)`);
+      if (!claim) {
         const players = await api("players?select=name&order=name");
         $("playerList").innerHTML = players.map(p => `<option value="${esc(p.name)}">`).join("");
         $("claimBox").innerHTML = `
-          ${claim?.status === "rejected" ? `<p class="error">La richiesta precedente non è stata approvata. Se è un errore, scrivi allo staff.</p>` : ""}
           <form id="claimForm" class="card form">
             <label>Chi sei in classifica? <input list="playerList" id="pname" required placeholder="Scrivi il tuo nome e sceglilo dall'elenco"></label>
-            <p class="muted">Lo staff LPR verificherà la richiesta prima di collegare il tuo account al nome. Se non hai ancora giocato una tappa, il tuo nome non è nell'elenco: torna dopo la prima tappa.</p>
-            <button class="primary" type="submit">Invia richiesta</button><p class="error" id="claimErr"></p>
+            <p class="muted">Se non hai ancora giocato una tappa non sei nell'elenco: scrivi nome e cognome come li dirai al negozio.</p>
+            <button class="primary" type="submit">Collega il mio account</button><p class="error" id="claimErr"></p>
           </form>`;
-        $("claimForm").onsubmit = async e => {
-          e.preventDefault();
-          const name = $("pname").value.trim();
-          const [p] = await api(`players?name=ilike.${encodeURIComponent(name)}&select=id`);
-          if (!p) { $("claimErr").textContent = "Nome non trovato: sceglilo dai suggerimenti."; return; }
-          try {
-            if (claim) await api(`player_claims?user_id=eq.${user.id}`, { method: "DELETE" });
-            await api("player_claims", { method: "POST", body: { user_id: user.id, player_id: p.id } }); show();
-          } catch (err) { $("claimErr").textContent = err.message; }
+        const link = async (name, isNew) => {
+          try { await rpc("claim_player", { p_name: name, p_new: isNew }); show(); }
+          catch (err) {
+            if (err.message !== "NOT_FOUND") { $("claimErr").textContent = err.message; return; }
+            // Not in the rankings yet: confirm it is a new player (avoids typos creating duplicates).
+            $("claimErr").innerHTML = `«${esc(name)}» non è ancora in classifica. Controlla di averlo scritto bene, poi:
+              <button type="button" id="newName">Sono un nuovo giocatore, usa questo nome</button>`;
+            $("newName").onclick = () => link(name, true);
+          }
         };
+        $("claimForm").onsubmit = e => { e.preventDefault(); $("claimErr").textContent = ""; link($("pname").value, false); };
         return;
       }
       const p = claim.players;
-      if (claim.status === "pending") {
-        $("claimBox").innerHTML = `<div class="card"><p>Richiesta per <strong>${esc(p.name)}</strong> <span class="pill pending">in attesa</span></p>
-          <p class="muted">Lo staff la approverà a breve.</p><button type="button" id="cancel">Annulla richiesta</button></div>`;
-        $("cancel").onclick = async () => { await api(`player_claims?user_id=eq.${user.id}`, { method: "DELETE" }); show(); };
-        return;
-      }
       $("claimBox").innerHTML = `
         <div class="card hero"><div class="muted">Il tuo profilo</div><div class="big">${esc(p.name)}</div>
           <p><a href="giocatore.html?p=${encodeURIComponent(slug(p.name))}" style="color:var(--gold-light)">Vedi le tue statistiche →</a></p></div>
@@ -105,7 +99,9 @@
             Nascondi il mio nome nelle pagine pubbliche (comparirò come "Giocatore anonimo").</span></label>
           <p class="muted">I tuoi risultati restano validi per classifiche e inviti. La modifica appare sul sito entro un'ora.</p>
           <p class="ok" id="privOk"></p>
-        </div>`;
+        </div>
+        <p class="muted">Non sei tu? <button type="button" id="unlink">Scollega il mio account da questo nome</button></p>`;
+      $("unlink").onclick = async () => { await api(`player_claims?user_id=eq.${user.id}`, { method: "DELETE" }); show(); };
       $("hidden").onchange = async e => {
         try { await rpc("set_my_privacy", { p_hidden: e.target.checked }); $("privOk").textContent = "Preferenza salvata."; }
         catch (err) { $("privOk").textContent = err.message; }

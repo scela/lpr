@@ -28,15 +28,14 @@
         <a href="gestione.html">Area negozi →</a>
         <button id="logout" type="button">Esci</button></div>
       <div class="tabs" role="tablist">
-        <button role="tab" data-tab="claims" aria-selected="true">Richieste giocatori</button>
+        <button role="tab" data-tab="claims" aria-selected="true">Giocatori collegati</button>
         <button role="tab" data-tab="accounts" aria-selected="false">Account negozi e staff</button>
       </div>
       <p class="ok" id="msg"></p>
 
       <div id="tab-claims">
-        <p class="muted">Un giocatore registrato chiede di essere collegato a un nome in classifica. Approva solo se sei sicuro che sia lui/lei.</p>
+        <p class="muted">I giocatori collegano da soli il proprio account a un nome (a fiducia). Se qualcuno si è collegato al nome sbagliato o di un altro, premi Scollega.</p>
         <div id="pending"></div>
-        <h2>Già collegati</h2>
         <div id="approved"></div>
       </div>
 
@@ -92,14 +91,14 @@
       const claims = await api("player_claims?select=*,players(name)&status=neq.rejected&order=created_at");
       const pend = claims.filter(c => c.status === "pending"), ok = claims.filter(c => c.status === "approved");
       $("pending").innerHTML = pend.length ? pend.map(c => `
-        <div class="card resrow-claim"><p><strong>${esc(c.players?.name ?? "?")}</strong> ← ${esc(c.email ?? "")} <span class="muted">(${when(c.created_at)})</span></p>
+        <div class="card resrow-claim"><p><strong>${esc(c.players?.name ?? c.requested_name ?? "?")}</strong>${c.players ? "" : ` <span class="pill pending">nuovo giocatore</span>`} ← ${esc(c.email ?? "")} <span class="muted">(${when(c.created_at)})</span></p>
           <div class="btn-row"><button class="primary" data-ok="${c.user_id}">Approva</button><button data-no="${c.user_id}">Rifiuta</button></div></div>`).join("")
-        : `<p class="muted">Nessuna richiesta in attesa.</p>`;
+        : "";
       $("approved").innerHTML = ok.length ? `<div class="card">${ok.map(c => `
         <p>${esc(c.players?.name ?? "?")} ← ${esc(c.email ?? "")} <button data-del="${c.user_id}" type="button">Scollega</button></p>`).join("")}</div>`
-        : `<p class="muted">Nessuno.</p>`;
+        : `<p class="muted">Nessun giocatore collegato.</p>`;
       const decide = (uid, status) => api(`player_claims?user_id=eq.${uid}`, { method: "PATCH", body: { status, decided_at: new Date().toISOString() } });
-      document.querySelectorAll("[data-ok]").forEach(b => b.onclick = () => act(() => decide(b.dataset.ok, "approved"), "Richiesta approvata."));
+      document.querySelectorAll("[data-ok]").forEach(b => b.onclick = () => act(() => rpc("staff_approve_claim", { p_user: b.dataset.ok }), "Richiesta approvata."));
       document.querySelectorAll("[data-no]").forEach(b => b.onclick = () => act(() => decide(b.dataset.no, "rejected"), "Richiesta rifiutata."));
       document.querySelectorAll("[data-del]").forEach(b => b.onclick = () => act(() => api(`player_claims?user_id=eq.${b.dataset.del}`, { method: "DELETE" }), "Account scollegato."));
     }
