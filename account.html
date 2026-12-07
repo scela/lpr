@@ -7,7 +7,7 @@
   <title>Area giocatori · Lega Pauper Roma</title>
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <meta name="theme-color" content="#77071b">
-  <link rel="stylesheet" href="assets/style.css?v=14">
+  <link rel="stylesheet" href="assets/style.css?v=15">
 </head>
 <body>
   <main>
@@ -37,7 +37,7 @@
   </main>
   <script type="module">
     import { renderChrome, esc } from "./assets/app.js";
-    import { signIn, signUp, signOut, currentUser, api, rpc } from "./assets/sb.js";
+    import { signIn, signUp, signOut, currentUser, api, rpc, uploadImage } from "./assets/sb.js";
     renderChrome();
     const $ = id => document.getElementById(id);
     let mode = "login";
@@ -66,7 +66,7 @@
       const user = currentUser();
       if (!user) { $("auth").hidden = false; $("me").hidden = true; return; }
       $("auth").hidden = true; $("me").hidden = false; $("who").textContent = user.email;
-      const [claim] = await api(`player_claims?user_id=eq.${user.id}&status=eq.approved&select=*,players(id,name,hidden)`);
+      const [claim] = await api(`player_claims?user_id=eq.${user.id}&status=eq.approved&select=*,players(id,name,hidden,avatar_url)`);
       if (!claim) {
         const players = await api("players?select=name&order=name");
         $("playerList").innerHTML = players.map(p => `<option value="${esc(p.name)}">`).join("");
@@ -91,8 +91,15 @@
       }
       const p = claim.players;
       $("claimBox").innerHTML = `
-        <div class="card hero"><div class="muted">Il tuo profilo</div><div class="big">${esc(p.name)}</div>
+        <div class="card hero"><div class="muted">Il tuo profilo</div>
+          <div class="title-row">${p.avatar_url ? `<img class="pic" src="${esc(p.avatar_url)}" alt="">` : ""}<div class="big">${esc(p.name)}</div></div>
           <p><a href="giocatore.html?p=${encodeURIComponent(slug(p.name))}" style="color:var(--gold-light)">Vedi le tue statistiche →</a></p></div>
+        <h2>Foto profilo</h2>
+        <div class="card form">
+          <label class="upload">Scegli una foto (verrà ritagliata quadrata) <input type="file" id="photo" accept="image/*"></label>
+          ${p.avatar_url ? `<button type="button" id="noPhoto">Rimuovi la foto</button>` : ""}
+          <p class="ok" id="photoMsg"></p>
+        </div>
         <h2>Privacy</h2>
         <div class="card form">
           <label class="consent"><span><input type="checkbox" id="hidden"${p.hidden ? " checked" : ""}>
@@ -101,6 +108,13 @@
           <p class="ok" id="privOk"></p>
         </div>
         <p class="muted">Non sei tu? <button type="button" id="unlink">Scollega il mio account da questo nome</button></p>`;
+      $("photo").onchange = async e => {
+        const f = e.target.files[0]; if (!f) return;
+        $("photoMsg").className = "ok"; $("photoMsg").textContent = "Caricamento…";
+        try { const url = await uploadImage(`players/${p.id}`, f); await rpc("set_avatar", { p_kind: "players", p_id: p.id, p_url: url }); show(); }
+        catch (err) { $("photoMsg").className = "error"; $("photoMsg").textContent = err.message; }
+      };
+      if ($("noPhoto")) $("noPhoto").onclick = async () => { await rpc("set_avatar", { p_kind: "players", p_id: p.id, p_url: null }); show(); };
       $("unlink").onclick = async () => { await api(`player_claims?user_id=eq.${user.id}`, { method: "DELETE" }); show(); };
       $("hidden").onchange = async e => {
         try { await rpc("set_my_privacy", { p_hidden: e.target.checked }); $("privOk").textContent = "Preferenza salvata."; }

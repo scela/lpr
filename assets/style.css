@@ -160,3 +160,14 @@ h1 .staff-tag { font-size: .42em; letter-spacing: .05em; white-space: nowrap; }
   background: var(--card, #fffdf8); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 24px #55040f26; max-height: 60vh; overflow-y: auto; }
 .suggest a { display: block; padding: .55rem .9rem; color: inherit; text-decoration: none; }
 .suggest a:hover, .suggest a:focus { background: var(--gold-light); }
+
+/* Profile pictures */
+.pic { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold); background: var(--red); vertical-align: middle; }
+.pic.sm { width: 40px; height: 40px; }
+.title-row { display: flex; align-items: center; gap: .8rem; }
+.title-row h1 { margin: 0; }
+.cover { display: block; width: 100%; aspect-ratio: 3 / 1; object-fit: cover; border-radius: 14px; border: 2px solid var(--gold); margin: .5rem 0 1rem; }
+a.store-card.has-logo { display: grid; grid-template-columns: 48px 1fr; gap: .8rem; align-items: center; }
+a.store-card.has-logo .pic { width: 48px; height: 48px; }
+.upload { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; }
+.upload input[type=file] { max-width: 100%; }

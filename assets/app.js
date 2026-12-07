@@ -35,6 +35,23 @@ export function renderChrome() {
   document.body.append(footer);
 }
 
+// Profile pictures saved in the gestionale (read live, so changes show at once).
+let imagesPromise;
+export function loadImages() {
+  imagesPromise ??= (async () => {
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js");
+    const get = async q => (await fetch(`${SUPABASE_URL}/rest/v1/${q}`, { headers: { apikey: SUPABASE_KEY } })).json();
+    const [players, stores] = await Promise.all([
+      get("players?avatar_url=not.is.null&hidden=eq.false&select=name,avatar_url"), get("stores?select=id,logo_url,cover_url")]);
+    return {
+      player: Object.fromEntries(players.map(p => [slugify(p.name), p.avatar_url])),
+      logo: Object.fromEntries(stores.filter(x => x.logo_url).map(x => [x.id, x.logo_url])),
+      cover: Object.fromEntries(stores.filter(x => x.cover_url).map(x => [x.id, x.cover_url])),
+    };
+  })().catch(() => ({ player: {}, logo: {}, cover: {} }));
+  return imagesPromise;
+}
+
 // Loads the current season (or ?season=<id>) and adds lookup maps.
 export async function loadSeason() {
   const wanted = new URLSearchParams(location.search).get("season");

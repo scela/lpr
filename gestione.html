@@ -7,7 +7,7 @@
   <title>Area negozi · Lega Pauper Roma</title>
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <meta name="theme-color" content="#77071b">
-  <link rel="stylesheet" href="assets/style.css?v=14">
+  <link rel="stylesheet" href="assets/style.css?v=15">
 </head>
 <body>
   <main>
@@ -33,6 +33,7 @@
         <button role="tab" data-tab="cal" aria-selected="true">Calendario</button>
         <button role="tab" data-tab="res" aria-selected="false">Risultati</button>
         <button role="tab" data-tab="posts" aria-selected="false">Avvisi</button>
+        <button role="tab" data-tab="prof" aria-selected="false">Profilo</button>
       </div>
       <p class="ok" id="msg"></p>
 
@@ -60,6 +61,18 @@
         <datalist id="archList"></datalist>
       </div>
 
+      <div id="tab-prof" hidden>
+        <div class="card form">
+          <h3>Logo</h3>
+          <div class="upload"><img id="logoImg" class="pic" alt="" hidden><input type="file" id="logoFile" accept="image/*"></div>
+          <p class="muted">Viene ritagliato quadrato e mostrato rotondo.</p>
+          <h3>Immagine di copertina</h3>
+          <img id="coverImg" class="cover" alt="" hidden><input type="file" id="coverFile" accept="image/*">
+          <p class="muted">Formato largo (3:1), per esempio una foto del negozio o dei tavoli da gioco.</p>
+          <div class="btn-row" style="grid-template-columns:1fr 1fr"><button type="button" id="logoDel">Rimuovi logo</button><button type="button" id="coverDel">Rimuovi copertina</button></div>
+        </div>
+      </div>
+
       <div id="tab-posts" hidden>
         <form id="postForm" class="card form">
           <label>Tipo <select id="pKind"><option value="evento">Evento</option><option value="avviso">Avviso</option><option value="live">Live streaming</option></select></label>
@@ -75,7 +88,7 @@
   </main>
   <script type="module">
     import { renderChrome, esc } from "./assets/app.js";
-    import { signIn, signOut, currentUser, api, rpc } from "./assets/sb.js";
+    import { signIn, signOut, currentUser, api, rpc, uploadImage } from "./assets/sb.js";
     renderChrome();
     const $ = id => document.getElementById(id);
     const today = new Date().toISOString().slice(0, 10);
@@ -124,12 +137,31 @@
     $("store").onchange = reload; $("season").onchange = reload;
     document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
       document.querySelectorAll("[data-tab]").forEach(x => x.setAttribute("aria-selected", x === b));
-      for (const t of ["cal", "res", "posts"]) $(`tab-${t}`).hidden = t !== b.dataset.tab;
+      for (const t of ["cal", "res", "posts", "prof"]) $(`tab-${t}`).hidden = t !== b.dataset.tab;
     });
+
+    // ---------- store profile (logo + cover) ----------
+    async function drawProfile() {
+      const [st] = await api(`stores?id=eq.${storeId()}&select=logo_url,cover_url`);
+      $("logoImg").hidden = !st?.logo_url; if (st?.logo_url) $("logoImg").src = st.logo_url;
+      $("coverImg").hidden = !st?.cover_url; if (st?.cover_url) $("coverImg").src = st.cover_url;
+    }
+    const setLogo = url => rpc("set_avatar", { p_kind: "stores", p_id: storeId(), p_url: url });
+    const setCover = url => rpc("set_store_cover", { p_store: storeId(), p_url: url });
+    const pick = (input, w, h, save) => input.onchange = async () => {
+      const f = input.files[0]; if (!f) return;
+      say("Caricamento…");
+      try { await save(await uploadImage(`stores/${storeId()}`, f, w, h)); input.value = ""; say("Immagine salvata."); await drawProfile(); }
+      catch (err) { say(err.message, true); }
+    };
+    pick($("logoFile"), 400, 400, setLogo);
+    pick($("coverFile"), 1200, 400, setCover);
+    $("logoDel").onclick = async () => { await setLogo(null); drawProfile(); };
+    $("coverDel").onclick = async () => { await setCover(null); drawProfile(); };
 
     async function reload() {
       state.events = await api(`events?store_id=eq.${storeId()}&season_id=eq.${seasonId()}&select=*&order=round`);
-      drawCalendar(); drawEventSelect(); await drawPosts();
+      drawCalendar(); drawEventSelect(); await drawPosts(); await drawProfile();
     }
 
     // ---------- calendar ----------
