@@ -6,7 +6,7 @@ export function rankList(ol, rows, names, subline = () => "") {
   const top = rows[0]?.points || 1;
   ol.innerHTML = rows.length ? rows.map((r, i) => `
     <li><span class="pos">${i + 1}</span>
-      <span class="name">${esc(names[r.player] ?? r.player)}</span>
+      <a class="name" href="giocatore.html?p=${encodeURIComponent(r.player)}">${esc(names[r.player] ?? r.player)}</a>
       <span class="pts">${r.points}</span>
       <span class="track"><span class="fill" style="width:${Math.max(2, (100 * r.points) / top).toFixed(1)}%"></span></span>
       ${subline(r) ? `<span class="sub muted">${subline(r)}</span>` : ""}

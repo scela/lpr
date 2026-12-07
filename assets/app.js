@@ -4,6 +4,7 @@ const NAV = [
   ["classifiche.html", "Classifiche"],
   ["calendario.html", "Calendario"],
   ["metagame.html", "Metagame"],
+  ["giocatore.html", "Giocatore"],
   ["halloffame.html", "Hall of Fame"],
   ["staff.html", "Staff"],
 ];
