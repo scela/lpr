@@ -1,15 +1,21 @@
 // Shared helpers for every page: data loading, header/footer, date formatting.
 const NAV = [
-  ["index.html", "Bacheca"],
   ["classifiche.html", "Classifiche"],
   ["calendario.html", "Calendario"],
   ["negozio.html", "Negozi"],
   ["metagame.html", "Metagame"],
-  ["giocatore.html", "Giocatore"],
   ["halloffame.html", "Hall of Fame"],
   ["staff.html", "Staff"],
   ["regolamento.html", "Regolamento"],
 ];
+
+// Account button (top right): filled when signed in.
+function accountIcon(here) {
+  const signedIn = !!localStorage.getItem("lpr-session");
+  const label = signedIn ? "Il mio account" : "Accedi";
+  return `<a class="acct${signedIn ? " on" : ""}" href="account.html" aria-label="${label}" title="${label}"${here === "account.html" ? ' aria-current="page"' : ""}>
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></a>`;
+}
 
 export function renderChrome() {
   // Keep the active tab visible in the horizontally scrollable menu on phones.
@@ -19,7 +25,7 @@ export function renderChrome() {
   header.className = "site";
   header.innerHTML = `<div class="bar"><a class="brand" href="index.html" aria-label="Lega Pauper Roma, home"><img src="assets/img/mark-light.png" alt=""><span>LPR</span></a><nav class="main">${NAV.map(
     ([href, label]) => `<a href="${href}"${href === here ? ' aria-current="page"' : ""}>${label}</a>`
-  ).join("")}</nav></div>`;
+  ).join("")}</nav>${accountIcon(here)}</div>`;
   document.body.prepend(header);
   const footer = document.createElement("footer");
   footer.className = "site";
