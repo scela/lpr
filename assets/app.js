@@ -221,32 +221,9 @@ export async function loadStoreInfo() {
   return base;
 }
 
-// Easter egg: hovering the wolf in the header makes it turn to the menu and breathe fire.
+// Hovering the wolf in the header makes it turn towards the menu.
 function wolfFire(brand) {
   const img = brand?.querySelector("img"); if (!img) return;
-  let timer = null;
-  const puff = () => {
-    const r = img.getBoundingClientRect();
-    // On hover the wolf turns to face the menu: its mouth is then near the right edge of the image.
-    const x = r.left + r.width * 0.92, y = r.top + r.height * 0.34;
-    for (let k = 0; k < 3; k++) {
-      const p = document.createElement("span");
-      p.className = "flame";
-      const size = 5 + Math.random() * 9;
-      p.style.cssText = `left:${x}px;top:${y}px;width:${size}px;height:${size}px`;
-      document.body.append(p);
-      const ang = (Math.random() - 0.5) * 0.35 - 0.04; // a jet to the right
-      const dist = 60 + Math.random() * 130;
-      const dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist - Math.random() * 4;
-      const at = f => `translate(calc(-50% + ${dx * f}px), calc(-50% + ${dy * f * f}px))`;
-      p.animate([
-        { transform: `${at(0)} scale(.5)`, opacity: 1, backgroundColor: "#fffbe0" },
-        { transform: `${at(.25)} scale(1)`, opacity: 1, backgroundColor: "#ffd23f", offset: .2 },
-        { transform: `${at(.6)} scale(1.6)`, opacity: .9, backgroundColor: "#ff7a1a", offset: .55 },
-        { transform: `${at(1)} scale(2.4)`, opacity: 0, backgroundColor: "#a3150a" },
-      ], { duration: 380 + Math.random() * 260, easing: "cubic-bezier(.15,.6,.35,1)" }).onfinish = () => p.remove();
-    }
-  };
-  brand.addEventListener("mouseenter", () => { brand.classList.add("roar"); puff(); timer ??= setInterval(puff, 28); });
-  brand.addEventListener("mouseleave", () => { brand.classList.remove("roar"); clearInterval(timer); timer = null; });
+  brand.addEventListener("mouseenter", () => brand.classList.add("roar"));
+  brand.addEventListener("mouseleave", () => brand.classList.remove("roar"));
 }
