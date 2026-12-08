@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=25">
+  <link rel="stylesheet" href="assets/style.css?v=26">
 </head>
 <body>
   <main>
@@ -99,14 +99,27 @@
               <div class="fact-v">${esc(i.area ?? "Roma")}</div>
               <div class="muted">${esc(i.address)}${i.verify ? " (da verificare)" : ""}</div></a>` : ""}
           </div>
-          ${r ? `<div class="card hero"><div class="muted">Arene LPR · ${esc(d.meta.season.name)}</div>
-            <div class="big">${r.pos}° posto</div>
-            <div><strong>${r.participations} presenze</strong> · ${r.tappe} ${r.tappe === 1 ? "tappa giocata" : "tappe giocate"} · media ${r.average.toFixed(1)} · ${r.distinctPlayers} giocatori diversi</div></div>` : ""}
+          ${r ? `<section class="arena card">
+            <div class="arena-medal${r.pos <= 3 ? ` m${r.pos}` : ""}"><span class="arena-pos">${r.pos}<sup>°</sup></span></div>
+            <div class="arena-body">
+              <div class="arena-k">Arene LPR · ${esc(d.meta.season.name)}</div>
+              <div class="arena-title">${r.pos <= 3 ? ["Arena d'Oro", "Arena d'Argento", "Arena di Bronzo"][r.pos - 1] : `${r.pos}° posto`} <span>su ${d.standings.storeRanking.length} negozi</span></div>
+              <dl class="arena-stats">
+                <div><dt>Presenze</dt><dd>${r.participations}</dd></div>
+                <div><dt>Tappe</dt><dd>${r.tappe}</dd></div>
+                <div><dt>Media</dt><dd>${r.average.toFixed(1).replace(".", ",")}</dd></div>
+                <div><dt>Giocatori</dt><dd>${r.distinctPlayers}</dd></div>
+              </dl>
+            </div></section>` : ""}
           <div id="postsBox" hidden><h2>Eventi e avvisi</h2><div id="posts"></div></div>
           <h2>Tappe</h2>
-          <div class="card"><ol class="timeline">${evs(s).map(e => `
-            <li><span><strong>Tappa ${e.round}</strong> <span class="muted">${esc(fmtDay(e.date))}</span></span>
-              <span class="who">${e.players ? `${e.players} giocatori` : e.date >= today ? (e.date === today ? "oggi" : "in programma") : "—"}</span></li>`).join("")}</ol></div>
+          <ol class="tappe">${evs(s).map(e => {
+            const dt = parseIso(e.date), st = e.players ? "done" : e.date === next?.date ? "next" : e.date < today ? "past" : "todo";
+            return `<li class="tappa ${st}">
+              <span class="tappa-n">${e.round}</span>
+              <span class="tappa-d"><b>${dt.getDate()}</b>${esc(dt.toLocaleDateString("it-IT", { month: "short" }).replace(".", ""))} <i>${esc(dt.toLocaleDateString("it-IT", { weekday: "short" }).replace(".", ""))}</i></span>
+              <span class="tappa-s">${e.players ? `<b>${e.players}</b> giocatori` : st === "next" ? (e.date === today ? "oggi" : "prossima") : st === "past" ? "in attesa" : ""}</span></li>`;
+          }).join("")}</ol>
           <h2>Classifica</h2>
           <div class="card"><ol class="rank">${table.slice(0, 10).map((p, k) => `
             <li><span class="pos">${k + 1}</span><a class="name" href="giocatore.html?p=${p.player}">${av("p", p.player, d.playerName[p.player])}${esc(d.playerName[p.player])}${staffMark(p.player)}</a>
