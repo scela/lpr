@@ -81,7 +81,7 @@ export function wolfFire(wrap) {
       // Born at random moments within this frame: after this frame's step each one has
       // travelled only its own share, so the jet stays attached to the mouth even on slow frames.
       const vx = Math.cos(ang) * sp, vy = Math.sin(ang) * sp, back = Math.random() * dt;
-      spawn(ox + 4 - vx * back, oy + (Math.random() - 0.5) * 3 - vy * back, vx, vy, 5 + Math.random() * 4, 0);
+      spawn(ox - 6 - vx * back, oy + (Math.random() - 0.5) * 3 - vy * back, vx, vy, 5 + Math.random() * 4, 0);
     }
     ctx.clearRect(0, 0, W, H);
     ctx.fillStyle = COLOR;
