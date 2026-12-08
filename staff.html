@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=54">
+  <link rel="stylesheet" href="assets/style.css?v=55">
 </head>
 <body>
   <main>
@@ -19,18 +19,21 @@
     <p class="muted" style="margin-top:1.5rem"><em>Stay Hungry, Stay Pauper.</em></p>
   </main>
   <script type="module">
-    import { renderChrome, getJson, getContent, esc, showError, loadImages, slugify } from "./assets/app.js";
+    import { renderChrome, getJson, getContent, esc, showError, loadImages, slugify, loadSeason } from "./assets/app.js";
     renderChrome();
     const box = document.getElementById("staff");
     const initials = n => n.split(/\s+/).filter(w => /^[A-Z]/.test(w)).slice(0, 2).map(w => w[0]).join("");
     try {
-      const [staff, im] = await Promise.all([getContent("staff"), loadImages()]);
+      const [staff, im, d, hof] = await Promise.all([getContent("staff"), loadImages(), loadSeason().catch(() => null), getContent("hall-of-fame").catch(() => null)]);
+      // A staff member who plays in the league opens their player profile.
+      const champs = new Set((hof?.champions ?? []).map(c => slugify(c[1])));
+      const hasProfile = n => n !== "TBA" && (d?.playerName?.[slugify(n)] || champs.has(slugify(n)));
       box.innerHTML = staff.map(p => `
-        <article class="card person">
+        <${hasProfile(p.name) ? `a class="card person linked" href="giocatore.html?p=${encodeURIComponent(slugify(p.name))}"` : `article class="card person"`}>
           ${(p.photo || im.player[slugify(p.name)]) ? `<img class="avatar" src="${esc(p.photo || im.player[slugify(p.name)])}" alt="">` : `<div class="avatar" aria-hidden="true">${p.name === "TBA" ? "?" : esc(initials(p.name))}</div>`}
           <div><h3>${p.name === "TBA" ? "Posto libero" : esc(p.name)}</h3><div class="role">${esc(p.role)}</div>
-            ${p.what ? `<p>${esc(p.what)}</p>` : ""}${p.ask ? `<p class="muted">${esc(p.ask)}</p>` : ""}</div>
-        </article>`).join("");
+            ${p.what ? `<p>${esc(p.what)}</p>` : ""}${p.ask ? `<p class="muted">${esc(p.ask)}</p>` : ""}${hasProfile(p.name) ? `<span class="go">Vedi il profilo giocatore →</span>` : ""}</div>
+        </${hasProfile(p.name) ? "a" : "article"}>`).join("");
     } catch (err) { showError(box, err); }
   </script>
 </body>

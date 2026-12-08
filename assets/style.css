@@ -589,3 +589,7 @@ a.todo-btn { color: var(--on-red); text-decoration: none; position: relative; }
 .cover-edit:hover { background: #000000a0; }
 .cover-edit.busy { opacity: .5; pointer-events: none; }
 a.shop-kicker { text-decoration: none; } a.shop-kicker:hover { color: var(--red); }
+a.person.linked { color: var(--text); text-decoration: none; transition: border-color .2s, transform .15s; }
+a.person.linked:hover { border-color: var(--gold); }
+a.person.linked:active { transform: translateY(1px); }
+.person .go { display: block; margin-top: .5rem; font-family: var(--sans); font-size: .78rem; font-weight: 600; color: var(--gold-light); }
