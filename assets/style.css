@@ -840,3 +840,15 @@ p { margin: .7rem 0; }
 .title-gladius { display: block; height: 34px; width: auto; margin: -.6rem 0 1.4rem; filter: saturate(.75) drop-shadow(0 2px 3px rgb(var(--shade) / .25)); }
 /* Official wordmark under the wolf (replaces the old "Lega Pauper Roma" lettering of the logo) */
 .home-wordmark { position: absolute; left: 50%; top: 72.5%; width: 80%; height: auto; transform: translateX(-50%); pointer-events: none; z-index: 2; }
+/* Iscritti: per-account management panel */
+.users .u-manage { margin-top: .8rem; padding: .4rem 1rem 1rem; border-radius: var(--radius-sm); background: var(--card-2); display: grid; gap: .2rem; }
+.u-manage section { padding-top: .7rem; }
+.u-manage section + section { border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent); margin-top: .5rem; }
+.u-manage h4 { margin: 0 0 .5rem; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.u-manage .u-acts { margin-top: .6rem; }
+.u-manage .um-player { display: flex; gap: .8rem; align-items: center; }
+.u-manage .um-pic { width: 52px; height: 52px; flex: none; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--line); font-family: var(--font-head, serif); font-size: 1.3rem; color: var(--burgundy, #77071b); }
+.u-manage .um-pic img { width: 100%; height: 100%; object-fit: cover; }
+.u-manage .um-store { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; align-items: center; }
+.u-manage .um-store select { flex: 1 1 12rem; }
+.u-manage .small { font-size: .8rem; }

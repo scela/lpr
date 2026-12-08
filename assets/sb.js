@@ -1,5 +1,5 @@
 // Minimal Supabase client (Auth + REST) on plain fetch: no external library.
-import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js?v=79";
+import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js?v=80";
 
 const KEY = "lpr-session";
 let session = JSON.parse(localStorage.getItem(KEY) || "null");
@@ -69,7 +69,7 @@ export const rpc = (fn, args) => api(`rpc/${fn}`, { method: "POST", body: args }
 
 // Player self-registration. Supabase may require email confirmation first.
 export async function signUp(email, password) {
-  const res = await fetch(`${SUPABASE_URL}/auth/v1/signup?redirect_to=${encodeURIComponent(location.href.split("#")[0])}`, {
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/signup?redirect_to=${encodeURIComponent(back)}`, {
     method: "POST", headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
     body: JSON.stringify({ email, password }),
   });
@@ -99,8 +99,8 @@ export async function uploadImage(folder, file, width = 400, height = 400) {
 }
 
 // Password reset: Supabase emails a link back to this page with #access_token=...&type=recovery.
-export async function requestPasswordReset(email) {
-  const res = await fetch(`${SUPABASE_URL}/auth/v1/recover?redirect_to=${encodeURIComponent(location.href.split("#")[0])}`, {
+export async function requestPasswordReset(email, back = location.href.split("#")[0]) {
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/recover?redirect_to=${encodeURIComponent(back)}`, {
     method: "POST", headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ email }),
   });
   if (!res.ok && res.status !== 429) throw new Error("Invio non riuscito, riprova tra poco");
