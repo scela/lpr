@@ -7,17 +7,17 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=23">
+  <link rel="stylesheet" href="assets/style.css?v=24">
 </head>
 <body>
   <main>
     <header id="hero" class="store-hero" hidden><div class="store-hero-in"><span id="logo"></span><h1 id="heroTitle"></h1></div></header>
-    <h1 id="title">I negozi della lega</h1>
+    <div id="listHead"><h1 id="title">Tappe e negozi</h1><div id="secTabs"></div></div>
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
     import { mainColor, applyTheme } from "./assets/brand.js";
-    import { renderChrome, loadSeason, getJson, todayIso, fmtDay, parseIso, esc, showError, staffMark, loadImages, av, loadPosts, postCard } from "./assets/app.js";
+    import { renderChrome, loadSeason, getJson, todayIso, fmtDay, parseIso, esc, showError, staffMark, loadImages, av, loadPosts, postCard, sectionTabs } from "./assets/app.js";
     renderChrome();
     const $ = id => document.getElementById(id);
     const DAYS = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
@@ -38,6 +38,7 @@
       const linksHtml = s => Object.entries(info[s]?.links ?? {}).map(([k, u]) => `<a href="${esc(u)}" rel="noopener" target="_blank">${esc(k)}</a>`).join(" · ");
 
       function list() {
+        $("secTabs").innerHTML = sectionTabs("neg");
         const ids = [...d.stores].sort((a, b) => a.name.localeCompare(b.name)).map(s => s.id);
         $("out").innerHTML = `<p class="muted">Tocca un negozio per classifica, prossime tappe e metagame.</p>` + ids.map(s => {
           const i = info[s] ?? {}, n = nextOf(s);
@@ -52,7 +53,7 @@
         const i = info[s] ?? {}, r = rankPos[s], name = i.name ?? d.storeName[s];
         document.title = `${name} · Lega Pauper Roma`;
         // Header: cover image (or store colour) with logo and name on top.
-        $("title").hidden = true; $("hero").hidden = false; $("heroTitle").textContent = name;
+        $("listHead").hidden = true; $("hero").hidden = false; $("heroTitle").textContent = name;
         if (im.cover[s]) $("hero").style.setProperty("--cover", `url("${im.cover[s]}")`);
         $("logo").innerHTML = av("s", s, name, "xl");
         loadPosts(s).then(posts => {

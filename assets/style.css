@@ -262,3 +262,9 @@ h1 .staff-tag { font-size: .3em; letter-spacing: .08em; white-space: nowrap; }
   .rank li:hover { background: rgb(var(--shade) / .05); }
 }
 .card { position: relative; }
+
+/* Section tabs as links (Tappe e negozi) */
+.tabs a { flex: 1; text-align: center; white-space: nowrap; padding: .65rem .6rem; color: var(--muted); text-decoration: none; font-weight: 600;
+  border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color .2s, border-color .2s; }
+.tabs a:hover { color: var(--text); }
+.tabs a[aria-current="page"] { color: var(--text); border-bottom-color: var(--gold); }

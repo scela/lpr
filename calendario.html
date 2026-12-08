@@ -7,11 +7,12 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=23">
+  <link rel="stylesheet" href="assets/style.css?v=24">
 </head>
 <body>
   <main>
-    <h1>Calendario</h1>
+    <h1>Tappe e negozi</h1>
+    <div id="secTabs"></div>
     <div class="controls">
       <button id="prev" aria-label="Settimana precedente">←</button>
       <strong id="range"></strong>
@@ -21,8 +22,9 @@
     <div id="week"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, todayIso, addDays, parseIso, fmtDay, esc, storeLink, getJson, showError } from "./assets/app.js";
+    import { renderChrome, loadSeason, todayIso, addDays, parseIso, fmtDay, esc, storeLink, getJson, showError, sectionTabs } from "./assets/app.js";
     renderChrome();
+    document.getElementById("secTabs").innerHTML = sectionTabs("cal");
     const $ = id => document.getElementById(id);
     const monday = iso => addDays(iso, -((parseIso(iso).getDay() + 6) % 7));
     try {

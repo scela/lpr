@@ -1,8 +1,7 @@
 // Shared helpers for every page: data loading, header/footer, date formatting.
 const NAV = [
   ["classifiche.html", "Classifiche"],
-  ["calendario.html", "Calendario"],
-  ["negozio.html", "Negozi"],
+  ["calendario.html", "Tappe e negozi", ["negozio.html"]],
   ["metagame.html", "Metagame"],
   ["halloffame.html", "Hall of Fame"],
   ["staff.html", "Staff"],
@@ -38,7 +37,7 @@ export function renderChrome() {
   const header = document.createElement("header");
   header.className = "site";
   header.innerHTML = `<div class="bar"><a class="brand" href="index.html" aria-label="Lega Pauper Roma, home"><img src="assets/img/mark-light.png" alt=""><span>LPR</span></a><nav class="main">${NAV.map(
-    ([href, label]) => `<a href="${href}"${href === here ? ' aria-current="page"' : ""}>${label}</a>`
+    ([href, label, also = []]) => `<a href="${href}"${href === here || also.includes(here) ? ' aria-current="page"' : ""}>${label}</a>`
   ).join("")}</nav>${accountIcon(here)}</div>`;
   document.body.prepend(header);
   // Light that follows the mouse on the hovered block (see .card::after in style.css).
@@ -190,3 +189,8 @@ export function postCard(p, storeName = {}) {
     ${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">Apri il link →</a>` : ""}
   </article>`;
 }
+
+// Shared tabs for the "Tappe e negozi" section (calendario.html + negozio.html).
+export const sectionTabs = active => `<nav class="tabs section-tabs" aria-label="Tappe e negozi">
+  <a href="calendario.html"${active === "cal" ? ' aria-current="page"' : ""}>Calendario</a>
+  <a href="negozio.html"${active === "neg" ? ' aria-current="page"' : ""}>Negozi</a></nav>`;
