@@ -7,7 +7,7 @@
   <title>Gestione · Lega Pauper Roma</title>
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=49">
+  <link rel="stylesheet" href="assets/style.css?v=53">
 </head>
 <body>
   <main>
@@ -24,79 +24,123 @@
     </section>
 
     <section id="app" hidden>
-      <div class="controls shop-controls"><span class="muted" id="who"></span>
-        <button id="logout" type="button" class="link-btn">Esci</button></div>
-      <div class="card" id="staffNote" hidden>
-        <p style="margin-top:0"><strong>Accesso staff.</strong> Puoi correggere date e risultati delle tappe di tutti i negozi, e gli archetipi.</p>
-        <a class="btn-alt" href="gestione.html">Vai alle tappe dei negozi →</a>
-        <p class="muted">Account, collegamenti dei giocatori e dati dei negozi li gestisce solo il responsabile del sito.</p>
+      <p class="muted" id="who" hidden></p>
+      <nav class="panel-nav" id="panelNav" role="tablist" aria-label="Sezioni del pannello">
+        <button role="tab" data-tab="home" aria-selected="true">Panoramica</button>
+        <button role="tab" data-tab="req" data-owner aria-selected="false">Richieste</button>
+        <button role="tab" data-tab="users" data-owner aria-selected="false">Iscritti</button>
+        <button role="tab" data-tab="shops" data-owner aria-selected="false">Negozi</button>
+        <button role="tab" data-tab="seasons" aria-selected="false">Stagioni</button>
+        <button role="tab" data-tab="arch" aria-selected="false">Archetipi</button>
+        <button role="tab" data-tab="players" data-owner aria-selected="false">Giocatori</button>
+        <button role="tab" data-tab="content" aria-selected="false">Staff e Hall of Fame</button>
+      </nav>
+      <p class="ok" id="msg" role="status"></p>
+
+      <div id="tab-home"><p class="muted">Caricamento…</p></div>
+
+      <div id="tab-req" hidden>
+        <p class="muted">Negozi e staff si registrano dal sito e chiedono l'accesso: approvando, l'account entra subito nella sua area.</p>
+        <div id="requests"></div>
       </div>
 
-      <div id="ownerArea" hidden>
-        <div class="tabs" role="tablist">
-          <button role="tab" data-tab="home" aria-selected="true">Panoramica</button>
-          <button role="tab" data-tab="req" aria-selected="false">Richieste</button>
-          <button role="tab" data-tab="users" aria-selected="false">Iscritti</button>
-          <button role="tab" data-tab="shops" aria-selected="false">Negozi</button>
-        </div>
-        <p class="ok" id="msg"></p>
-
-        <div id="tab-home"><p class="muted">Caricamento…</p></div>
-
-        <div id="tab-req" hidden>
-          <p class="muted">Negozi e staff si registrano dal sito e chiedono l'accesso: approvando, l'account entra subito nella sua area.</p>
-          <div id="requests"></div>
-        </div>
-
-        <div id="tab-users" hidden>
-          <div class="controls"><input type="search" id="uFind" placeholder="Cerca per email o nome…" aria-label="Cerca iscritti">
-            <select id="uFilter" aria-label="Filtro">
-              <option value="">Tutti</option><option value="player">Giocatori collegati</option><option value="nolink">Senza nome collegato</option>
-              <option value="store">Negozi</option><option value="staff">Staff</option><option value="unconfirmed">Email non confermata</option>
-            </select></div>
-          <p class="muted" id="uCount"></p>
-          <ol class="card users" id="users"></ol>
-          <details class="card" id="manual"><summary>Collega un account a mano</summary>
-            <form id="linkForm" class="form">
-              <label>Email dell'account <input type="email" id="lEmail" required></label>
-              <label>Negozio <select id="lStore"><option value="">— nessuno —</option></select></label>
-              <label class="consent"><span><input type="checkbox" id="lAdmin"> Rendi membro dello staff (corregge tappe e archetipi di tutti i negozi)</span></label>
-              <button class="primary" type="submit">Collega</button>
-              <p class="error" id="linkErr"></p>
-            </form>
-          </details>
-        </div>
-
-        <div id="tab-shops" hidden>
-          <p class="muted" id="shopSeason"></p>
-          <ol class="card shops" id="shops"></ol>
-        </div>
+      <div id="tab-users" hidden>
+        <div class="controls"><input type="search" id="uFind" placeholder="Cerca per email o nome…" aria-label="Cerca iscritti">
+          <select id="uFilter" aria-label="Filtro">
+            <option value="">Tutti</option><option value="player">Giocatori collegati</option><option value="nolink">Senza nome collegato</option>
+            <option value="store">Negozi</option><option value="staff">Staff</option><option value="unconfirmed">Email non confermata</option>
+          </select></div>
+        <p class="muted" id="uCount"></p>
+        <ol class="card users" id="users"></ol>
+        <details class="card" id="manual"><summary>Collega un account a mano</summary>
+          <form id="linkForm" class="form">
+            <label>Email dell'account <input type="email" id="lEmail" required></label>
+            <label>Negozio <select id="lStore"><option value="">— nessuno —</option></select></label>
+            <label class="consent"><span><input type="checkbox" id="lAdmin"> Rendi membro dello staff</span></label>
+            <button class="primary" type="submit">Collega</button>
+            <p class="error" id="linkErr"></p>
+          </form>
+        </details>
       </div>
+
+      <div id="tab-shops" hidden>
+        <p class="muted" id="shopSeason"></p>
+        <ol class="card shops" id="shops"></ol>
+      </div>
+
+      <div id="tab-seasons" hidden>
+        <p class="muted">Date, quote di inviti per negozio, inviti Viaggiatore e Campione di Roma. Le classifiche usano subito questi numeri.</p>
+        <div class="controls"><select id="seaPick" aria-label="Stagione"></select><button type="button" id="seaNew">+ Nuova stagione</button></div>
+        <form id="seaForm" class="card form"></form>
+      </div>
+
+      <div id="tab-arch" hidden>
+        <p class="muted">Correggi i nomi scritti male o unisci due archetipi uguali: i risultati passano tutti sul nome giusto e il vecchio nome resta come alias.</p>
+        <div class="controls"><input type="search" id="aFind" placeholder="Cerca archetipo…" aria-label="Cerca archetipo">
+          <select id="aSort" aria-label="Ordina"><option value="name">A–Z</option><option value="n">Più giocati</option><option value="few">Meno giocati</option></select></div>
+        <p class="muted" id="aCount"></p>
+        <ol class="card users edit-list" id="archs"></ol>
+        <details class="card"><summary>Aggiungi un archetipo</summary>
+          <form id="aNew" class="form"><label>Nome <input id="aNewName" required minlength="3"></label>
+            <button class="primary" type="submit">Aggiungi</button></form>
+        </details>
+      </div>
+
+      <div id="tab-players" hidden>
+        <h2>Possibili doppioni</h2>
+        <p class="muted">Nomi molto simili tra loro. Unendo, tutti i risultati passano sul nome che tieni e l'altro diventa un alias.</p>
+        <ol class="card users edit-list" id="dups"><li class="muted">Caricamento…</li></ol>
+        <h2>Cerca un giocatore</h2>
+        <div class="controls"><input type="search" id="pFind" placeholder="Nome del giocatore…" aria-label="Cerca giocatore"></div>
+        <ol class="card users edit-list" id="plist"></ol>
+      </div>
+
+      <div id="tab-content" hidden>
+        <section id="hofEd"></section>
+        <section id="staffEd"></section>
+      </div>
+      <datalist id="playerNames"></datalist><datalist id="archNames"></datalist>
     </section>
   </main>
   <script type="module">
-    import { renderChrome, esc } from "./assets/app.js";
+    import { renderChrome, esc, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js";
     import { signIn, signOut, currentUser, api, rpc } from "./assets/sb.js";
     renderChrome();
     const $ = id => document.getElementById(id);
-    const S = { stores: [], users: [], requests: [], events: [], season: null };
+    const S = { role: null, stores: [], seasons: [], users: [], requests: [], events: [], season: null, players: null, archs: null };
     const today = new Date().toISOString().slice(0, 10);
-    const say = (t, err = false) => { $("msg").textContent = t; $("msg").className = err ? "error" : "ok"; };
+    const say = (t, err = false) => { $("msg").textContent = t; $("msg").className = err ? "error" : "ok"; if (t) $("msg").scrollIntoView({ block: "nearest" }); };
+    // Errors from a database function that does not exist yet mean the SQL update was not pasted.
+    const fail = err => say(/could not find|does not exist|schema cache/i.test(err.message)
+      ? "Manca l'aggiornamento del database: incolla l'SQL che ti ho mandato in chat e riprova." : err.message, true);
     const when = d => d ? new Date(d).toLocaleDateString("it-IT", { day: "numeric", month: "short", year: "2-digit" }) : "mai";
     const storeName = id => S.stores.find(s => s.id === id)?.name ?? id;
-    const TABS = ["home", "req", "users", "shops"];
-    const tab = name => document.querySelector(`[data-tab="${name}"]`).click();
+    const owner = () => S.role === "owner";
+    let TABS = [];
+    const tab = name => document.querySelector(`[data-tab="${name}"]`)?.click();
+    // Two taps for anything that removes or merges: the first one asks "Sicuro?".
+    const sure = b => { if (b.dataset.sure) return true; b.dataset.sure = 1; b.textContent = "Sicuro? Tocca di nuovo"; return false; };
+    const slug = s => s.replace(/\s+/g, " ").trim().normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    // PostgREST returns at most 1000 rows per call: page through.
+    async function all(path) {
+      const out = [];
+      for (let off = 0; ; off += 1000) {
+        const page = await api(`${path}${path.includes("?") ? "&" : "?"}limit=1000&offset=${off}`);
+        out.push(...page); if (page.length < 1000) return out;
+      }
+    }
 
     $("loginForm").onsubmit = async e => {
       e.preventDefault(); $("loginErr").textContent = "";
       try { await signIn($("email").value.trim(), $("password").value); start(); }
       catch { $("loginErr").textContent = "Email o password non corretti."; }
     };
-    $("logout").onclick = () => { signOut(); location.href = "index.html"; };
+    const loaders = { players: () => loadPlayers(), arch: () => loadArchs(), content: () => loadContent() };
     document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
       document.querySelectorAll("[data-tab]").forEach(x => x.setAttribute("aria-selected", x === b));
-      for (const t of TABS) $(`tab-${t}`).hidden = t !== b.dataset.tab;
-      history.replaceState(null, "", `#${b.dataset.tab}`);
+      for (const t of ["home", "req", "users", "shops", "seasons", "arch", "players", "content"]) $(`tab-${t}`).hidden = t !== b.dataset.tab;
+      history.replaceState(null, "", `#${b.dataset.tab}`); say("");
+      loaders[b.dataset.tab]?.();
     });
     document.addEventListener("click", e => { const g = e.target.closest("[data-goto]"); if (g) tab(g.dataset.goto); });
 
@@ -106,56 +150,90 @@
       try {
         const admin = await api(`admins?user_id=eq.${user.id}&select=role`);
         if (!admin.length) { $("login").hidden = false; $("loginErr").textContent = "Questo account non fa parte dello staff LPR."; signOut(); return; }
+        S.role = admin[0].role;
         $("login").hidden = true; $("app").hidden = false; $("who").textContent = user.email;
-        if (admin[0].role !== "owner") { $("title").textContent = "Area staff"; $("staffNote").hidden = false; return; }
-        $("ownerArea").hidden = false;
+        await refreshAccountIcon();
+        const me = whoAmI();
+        $("title").textContent = owner() ? "Pannello di gestione" : "Area staff";
+        $("title").after(ownBar([...(me?.player ? [[`giocatore.html?p=${encodeURIComponent(me.player.slug)}`, "Il tuo profilo giocatore"]] : []), ["gestione.html", "Tappe dei negozi"]]));
+        // Staff see the same panel with only their sections.
+        document.querySelectorAll("[data-owner]").forEach(b => b.hidden = !owner());
+        TABS = [...document.querySelectorAll("[data-tab]")].filter(b => !b.hidden).map(b => b.dataset.tab);
         await loadAll();
         const want = location.hash.slice(1);
-        if (TABS.includes(want)) tab(want);
-      } catch (err) { say(err.message, true); }
+        if (TABS.includes(want) && want !== "home") tab(want);
+      } catch (err) { fail(err); }
     }
 
     async function loadAll() {
       const [stores, seasons, users, requests] = await Promise.all([
         api("stores?select=id,name,area,active&order=name"),
-        api("seasons?select=id,name,starts_on,ends_on&order=starts_on.desc"),
-        rpc("owner_list_users", {}).catch(() => null),
-        rpc("owner_list_requests", {}).catch(() => []),
+        api("seasons?select=id,name,starts_on,ends_on,final_on,invites&order=starts_on.desc"),
+        owner() ? rpc("owner_list_users", {}).catch(() => null) : [],
+        owner() ? rpc("owner_list_requests", {}).catch(() => []) : [],
       ]);
-      S.stores = stores; S.users = users; S.requests = requests;
-      S.season = seasons.find(s => s.starts_on <= today && today <= s.ends_on) ?? seasons[0];
+      S.stores = stores; S.seasons = seasons; S.users = users; S.requests = requests;
+      S.season = seasons.find(s => s.starts_on <= today && today <= s.ends_on) ?? seasons.find(s => s.starts_on > today) ?? seasons[0];
       S.events = S.season ? await api(`events?season_id=eq.${S.season.id}&select=id,store_id,round,played_on,results(count)&order=played_on`) : [];
       S.events.forEach(e => e.n = e.results?.[0]?.count ?? 0);
       $("lStore").innerHTML = `<option value="">— nessuno —</option>` + stores.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join("");
-      drawHome(); drawRequests(); drawUsers(); drawShops();
-      document.querySelector('[data-tab="req"]').textContent = `Richieste${requests.length ? ` (${requests.length})` : ""}`;
+      drawHome(); drawSeasonPick();
+      if (owner()) {
+        drawRequests(); drawUsers(); drawShops();
+        document.querySelector('[data-tab="req"]').textContent = `Richieste${requests.length ? ` (${requests.length})` : ""}`;
+      }
     }
 
     // ---------- overview ----------
+    const kpi = (n, label, go, hot) => go.includes(".") ? `<a class="kpi${hot ? " hot" : ""}" href="${go}"><b>${n}</b><span>${label}</span></a>`
+      : `<button type="button" class="kpi${hot ? " hot" : ""}" data-goto="${go}"><b>${n}</b><span>${label}</span></button>`;
+    const todo = (go, title, sub, cls = "") => `<div class="todo"><${go.includes(".") ? `a href="${go}"` : `button type="button" data-goto="${go}"`} class="todo-btn ${cls}"><b>${title}</b><span>${sub}</span></${go.includes(".") ? "a" : "button"}></div>`;
     function drawHome() {
+      const missing = S.events.filter(e => e.played_on < today && !e.n);
+      const played = S.events.filter(e => e.n).length;
+      const missTodo = () => missing.length ? (() => {
+        const shops = [...new Set(missing.map(e => e.store_id))];
+        return todo(shops.length === 1 ? `gestione.html?s=${encodeURIComponent(shops[0])}` : owner() ? "shops" : "gestione.html",
+          `${missing.length} ${missing.length === 1 ? "tappa senza risultati" : "tappe senza risultati"}`, esc(shops.map(storeName).join(", ")));
+      })() : "";
+      const invitesSet = S.season?.invites?.stores && Object.keys(S.season.invites.stores).length;
+      const seasonTodo = S.season && (!invitesSet || !S.season.final_on)
+        ? todo("seasons", `Completa la stagione ${esc(S.season.name)}`, !invitesSet ? "Mancano le quote di inviti per negozio" : "Manca la data della finale", "today") : "";
+      const good = `<div class="card all-good"><b>Tutto in ordine.</b> <span class="muted">Niente in sospeso.</span></div>`;
+      if (!owner()) {
+        $("tab-home").innerHTML = `
+          <p class="muted">Puoi correggere date e risultati delle tappe di tutti i negozi, stagioni, archetipi e Hall of Fame.</p>
+          <div class="kpis">
+            ${kpi(`${played}/${S.events.length}`, "tappe con risultati", "gestione.html")}
+            ${kpi(missing.length, missing.length === 1 ? "tappa da compilare" : "tappe da compilare", "gestione.html", missing.length)}
+          </div>
+          <h2>Da fare</h2>${[missTodo(), seasonTodo].join("") || good}
+          <h2>Scorciatoie</h2>
+          <div class="btn-row"><a class="btn-alt" href="gestione.html">Tappe dei negozi</a><a class="btn-alt" href="classifiche.html">Classifiche</a><a class="btn-alt" href="metagame.html">Metagame</a></div>`;
+        return;
+      }
       const U = S.users ?? [];
       const week = new Date(Date.now() - 7 * 864e5).toISOString();
-      const missing = S.events.filter(e => e.played_on < today && !e.n);
       const withAccount = new Set(U.flatMap(u => u.stores));
       const noAccount = S.stores.filter(s => s.active && !withAccount.has(s.id));
-      const kpi = (n, label, go, hot) => `<button type="button" class="kpi${hot ? " hot" : ""}" data-goto="${go}"><b>${n}</b><span>${label}</span></button>`;
+      const fresh = U.filter(u => u.created_at > week).length;
       $("tab-home").innerHTML = `
         ${S.users === null ? `<div class="card error">Manca una funzione nel database per vedere gli iscritti: incolla l'SQL che ti ho mandato in chat.</div>` : ""}
         <div class="kpis">
           ${kpi(S.requests.length, S.requests.length === 1 ? "richiesta in attesa" : "richieste in attesa", "req", S.requests.length)}
-          ${kpi(U.length, `iscritti${U.filter(u => u.created_at > week).length ? ` · +${U.filter(u => u.created_at > week).length} questa settimana` : ""}`, "users")}
+          ${kpi(U.length, `iscritti${fresh ? ` · +${fresh} questa settimana` : ""}`, "users")}
           ${kpi(U.filter(u => u.player_id).length, "giocatori collegati", "users")}
           ${kpi(`${S.stores.filter(s => withAccount.has(s.id)).length}/${S.stores.filter(s => s.active).length}`, "negozi con account", "shops")}
         </div>
         <h2>Da fare</h2>
         ${[
-          S.requests.length ? `<button class="todo-btn" data-goto="req"><b>${S.requests.length === 1 ? "1 richiesta di accesso" : `${S.requests.length} richieste di accesso`}</b><span>Approva o rifiuta negozi e staff</span></button>` : "",
-          missing.length ? `<button class="todo-btn" data-goto="shops"><b>${missing.length} ${missing.length === 1 ? "tappa senza risultati" : "tappe senza risultati"}</b><span>${esc([...new Set(missing.map(e => storeName(e.store_id)))].join(", "))}</span></button>` : "",
-          noAccount.length ? `<button class="todo-btn today" data-goto="shops"><b>${noAccount.length} ${noAccount.length === 1 ? "negozio senza account" : "negozi senza account"}</b><span>Non possono ancora inserire i risultati dal sito</span></button>` : "",
-        ].filter(Boolean).map(x => `<div class="todo">${x}</div>`).join("") || `<div class="card all-good"><b>Tutto in ordine.</b> <span class="muted">Nessuna richiesta e nessuna tappa in sospeso.</span></div>`}
+          S.requests.length ? todo("req", S.requests.length === 1 ? "1 richiesta di accesso" : `${S.requests.length} richieste di accesso`, "Approva o rifiuta negozi e staff") : "",
+          missTodo(), seasonTodo,
+          noAccount.length ? todo("shops", `${noAccount.length} ${noAccount.length === 1 ? "negozio senza account" : "negozi senza account"}`, "Non possono ancora inserire i risultati dal sito", "today") : "",
+        ].join("") || good}
         <h2>Scorciatoie</h2>
         <div class="btn-row">
-          <a class="btn-alt" href="gestione.html">Area negozi</a>
+          <a class="btn-alt" href="gestione.html">Tappe dei negozi</a>
           <a class="btn-alt" href="classifiche.html">Classifiche</a>
           <a class="btn-alt" href="https://supabase.com/dashboard/project/znpdruvxaxnyrpuzrsvv" target="_blank" rel="noopener">Database</a>
         </div>`;
@@ -204,8 +282,6 @@
               · iscritto ${when(u.created_at)} · ultimo accesso ${when(u.last_sign_in_at)}</div></div>
           ${acts.length ? `<div class="u-acts">${acts.join("")}</div>` : ""}</li>`;
       }).join("") || `<li class="muted">Nessun account trovato.</li>`;
-      // Two taps for anything that removes access: the first one asks "Sicuro?".
-      const sure = b => { if (b.dataset.sure) return true; b.dataset.sure = 1; b.textContent = "Sicuro? Tocca di nuovo"; return false; };
       document.querySelectorAll("[data-unclaim]").forEach(b => b.onclick = async () => {
         if (!sure(b)) return;
         try { await api(`player_claims?user_id=eq.${b.dataset.unclaim}`, { method: "DELETE" }); say("Nome scollegato."); await loadAll(); } catch (err) { say(err.message, true); }
@@ -216,7 +292,6 @@
       });
     }
     $("uFind").oninput = drawUsers; $("uFilter").onchange = drawUsers;
-    const slug = s => s.replace(/\s+/g, " ").trim().normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
     $("linkForm").onsubmit = async e => {
       e.preventDefault(); $("linkErr").textContent = "";
@@ -239,6 +314,317 @@
           <span class="sh-stat">${evs.length ? `${done}/${evs.length} tappe con risultati` : "nessuna data"}${miss ? ` · <b class="miss">${miss} da compilare</b>` : ""}</span></li>`;
       }).join("");
     }
+    // ---------- seasons (all staff) ----------
+    let seaCur = null;
+    const seaLabel = s => `${esc(s.name)}${s === S.season ? " · in corso" : ""}`;
+    function drawSeasonPick() {
+      $("seaPick").innerHTML = S.seasons.map(s => `<option value="${esc(s.id)}">${seaLabel(s)}</option>`).join("");
+      if (seaCur !== "__new" && !S.seasons.some(s => s.id === seaCur)) seaCur = S.season?.id ?? null;
+      if (seaCur !== "__new") $("seaPick").value = seaCur ?? "";
+      drawSeason();
+    }
+    $("seaPick").onchange = () => { seaCur = $("seaPick").value; drawSeason(); };
+    $("seaNew").onclick = () => { seaCur = "__new"; drawSeason(); $("sName").focus(); };
+    function drawSeason() {
+      const isNew = seaCur === "__new";
+      const s = isNew ? { id: "", name: "", starts_on: "", ends_on: "", final_on: "", invites: {} } : S.seasons.find(x => x.id === seaCur);
+      if (!s) { $("seaForm").innerHTML = `<p class="muted">Nessuna stagione: creane una.</p>`; return; }
+      const inv = s.invites ?? {}, q = inv.stores ?? {};
+      const shops = S.stores.filter(st => st.active || q[st.id]);
+      const num = (attr, v) => `<input type="number" inputmode="numeric" min="0" max="30" ${attr} value="${Number(v) || 0}">`;
+      $("seaForm").innerHTML = `
+        <h3>${isNew ? "Nuova stagione" : esc(s.name)}</h3>
+        ${isNew ? `<label>Codice <input id="sId" required pattern="[a-z0-9\\-]+" placeholder="es. 2027-autumn">
+          <small class="muted">Solo minuscole, numeri e trattini. Non si cambia più.</small></label>` : ""}
+        <label>Nome <input id="sName" required value="${esc(s.name)}" placeholder="es. Autunno 2027"></label>
+        <div class="grid3">
+          <label>Inizio <input type="date" id="sStart" required value="${s.starts_on ?? ""}"></label>
+          <label>Fine <input type="date" id="sEnd" required value="${s.ends_on ?? ""}"></label>
+          <label>Finale <input type="date" id="sFinal" value="${s.final_on ?? ""}"></label>
+        </div>
+        <h3>Inviti alla finale</h3>
+        <p class="muted small">Quanti giocatori invita ogni negozio (classifica delle sue migliori 6 tappe). Lascia 0 se il negozio non partecipa.</p>
+        <div class="inv-grid">${shops.map(st => `<label><span>${esc(st.name)}</span>${num(`data-q="${esc(st.id)}"`, q[st.id])}</label>`).join("")}</div>
+        <div class="inv-grid"><label><span>Viaggiatore</span>${num(`id="sVia"`, inv.viaggiatore)}</label></div>
+        <label>Campione di Roma (invitato di diritto)
+          <input id="sCamp" list="playerNames" autocomplete="off" value="${esc(inv.campione ?? "")}" placeholder="Nome del giocatore"></label>
+        <p class="inv-total" id="sTot"></p>
+        <button class="primary" type="submit">${isNew ? "Crea la stagione" : "Salva le modifiche"}</button>`;
+      const total = () => {
+        const n = [...$("seaForm").querySelectorAll("[data-q]")].reduce((a, i) => a + (Number(i.value) || 0), 0) + (Number($("sVia").value) || 0) + ($("sCamp").value.trim() ? 1 : 0);
+        $("sTot").innerHTML = `Totale inviti: <b>${n}</b>`;
+      };
+      $("seaForm").oninput = total; total();
+      ensurePlayers();
+    }
+    $("seaForm").onsubmit = async e => {
+      e.preventDefault();
+      const isNew = seaCur === "__new", old = S.seasons.find(x => x.id === seaCur);
+      const stores = {};
+      $("seaForm").querySelectorAll("[data-q]").forEach(i => { if (Number(i.value) > 0) stores[i.dataset.q] = Number(i.value); });
+      const body = {
+        name: $("sName").value.trim(), starts_on: $("sStart").value, ends_on: $("sEnd").value, final_on: $("sFinal").value || null,
+        invites: { ...(old?.invites ?? {}), stores, viaggiatore: Number($("sVia").value) || 0, campione: $("sCamp").value.replace(/\s+/g, " ").trim() || null },
+      };
+      if (body.ends_on < body.starts_on) return say("La fine della stagione è prima dell'inizio.", true);
+      if (body.final_on && body.final_on < body.ends_on) return say("La finale è prima della fine della stagione.", true);
+      const btn = $("seaForm").querySelector(".primary"); btn.disabled = true;
+      try {
+        if (isNew) {
+          const id = $("sId").value.trim();
+          if (S.seasons.some(x => x.id === id)) throw new Error("Esiste già una stagione con questo codice.");
+          await api("seasons", { method: "POST", body: { id, ...body }, prefer: "return=minimal" });
+          seaCur = id;
+        } else {
+          const rows = await api(`seasons?id=eq.${encodeURIComponent(seaCur)}`, { method: "PATCH", body, prefer: "return=representation" });
+          if (!rows?.length) throw new Error("Non hai il permesso di modificare le stagioni: manca l'aggiornamento del database.");
+        }
+        await loadAll(); say(isNew ? "Stagione creata." : "Stagione salvata.");
+      } catch (err) { fail(err); btn.disabled = false; }
+    };
+
+    // ---------- shared: rename / merge lists ----------
+    const norm = s => (s ?? "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase();
+    const listOf = kind => kind === "arch" ? S.archs : S.players;
+    function inlineEd(li, html) { const box = li.querySelector(".inline-ed"); box.innerHTML = html; box.hidden = false; box.querySelector("input")?.select(); }
+    function bindEdits(el, kind) {
+      const what = kind === "arch" ? "archetipo" : "giocatore";
+      el.addEventListener("click", e => {
+        const b = e.target.closest("[data-act]"); if (!b) return;
+        const li = b.closest("li"), it = listOf(kind).find(x => x.id === li.dataset.id);
+        if (b.dataset.act === "close") { li.querySelector(".inline-ed").hidden = true; return; }
+        if (b.dataset.act === "ren") inlineEd(li, `<form class="form inline-form" data-do="ren">
+            <label>Nome corretto <input name="v" required minlength="2" value="${esc(it.name)}"></label>
+            <p class="muted small">Il vecchio nome resta come alias, così le ricerche lo trovano ancora.</p>
+            <div class="btn-row two"><button class="primary" type="submit">Salva</button><button type="button" data-act="close">Annulla</button></div></form>`);
+        if (b.dataset.act === "merge") inlineEd(li, `<form class="form inline-form" data-do="merge">
+            <label>Unisci «${esc(it.name)}» a <input name="v" required list="${kind === "arch" ? "archNames" : "playerNames"}" autocomplete="off" placeholder="Scegli il ${what} giusto…"></label>
+            <p class="muted small">«${esc(it.name)}» sparisce: ${it.n === 1 ? "il suo risultato passa" : `i suoi ${it.n} risultati passano`} al ${what} scelto.${kind === "player" ? " Se erano nella stessa tappa, resta il risultato del nome che tieni." : ""}</p>
+            <div class="btn-row two"><button class="primary" type="submit">Unisci</button><button type="button" data-act="close">Annulla</button></div></form>`);
+      });
+      el.addEventListener("submit", async e => {
+        e.preventDefault();
+        const f = e.target, li = f.closest("li"), list = listOf(kind), it = list.find(x => x.id === li.dataset.id);
+        const v = f.v.value.replace(/\s+/g, " ").trim(), btn = f.querySelector(".primary");
+        try {
+          if (f.dataset.do === "ren") {
+            if (v === it.name) { li.querySelector(".inline-ed").hidden = true; return; }
+            if (list.some(x => x.id !== it.id && x.name.toLowerCase() === v.toLowerCase())) throw new Error(`Esiste già «${v}»: usa Unisci.`);
+            btn.disabled = true;
+            if (kind === "arch") {
+              const aliases = [...new Set([...(it.aliases ?? []), it.name])].filter(x => x.toLowerCase() !== v.toLowerCase());
+              await api(`archetypes?id=eq.${encodeURIComponent(it.id)}`, { method: "PATCH", body: { name: v, aliases } });
+            } else await rpc("rename_player", { p_id: it.id, p_name: v });
+            say(`«${it.name}» ora si chiama «${v}».`);
+          } else {
+            const into = list.find(x => x.name.toLowerCase() === v.toLowerCase());
+            if (!into) throw new Error("Nome non trovato: sceglilo dall'elenco che compare mentre scrivi.");
+            if (into.id === it.id) throw new Error("Hai scelto lo stesso nome.");
+            if (!sure(btn)) return;
+            btn.disabled = true;
+            const n = await rpc(kind === "arch" ? "merge_archetypes" : "merge_players", { p_from: it.id, p_into: into.id });
+            say(`«${it.name}» unito a «${into.name}»: ${n} ${n === 1 ? "risultato spostato" : "risultati spostati"}.`);
+          }
+          await (kind === "arch" ? loadArchs(true) : loadPlayers(true));
+        } catch (err) { fail(err); btn.disabled = false; }
+      });
+    }
+    const editRow = (it, main) => `<li data-id="${esc(it.id)}"><div class="u-main">${main}</div>
+      <div class="u-acts"><button type="button" data-act="ren">Rinomina</button><button type="button" data-act="merge">Unisci a…</button></div>
+      <div class="inline-ed" hidden></div></li>`;
+    const alsoKnown = it => it.aliases?.length ? `<div class="muted">Anche: ${esc(it.aliases.join(", "))}</div>` : "";
+    const nRes = n => `<span class="muted">· ${n} ${n === 1 ? "risultato" : "risultati"}</span>`;
+
+    // ---------- archetypes (all staff) ----------
+    async function loadArchs(force) {
+      if (S.archs && !force) return drawArchs();
+      try {
+        S.archs = await all("archetypes?select=id,name,aliases,results(count)&order=name");
+        S.archs.forEach(a => a.n = a.results?.[0]?.count ?? 0);
+        $("archNames").innerHTML = S.archs.map(a => `<option value="${esc(a.name)}">`).join("");
+        drawArchs();
+      } catch (err) { fail(err); }
+    }
+    function drawArchs() {
+      const q = norm($("aFind").value.trim()), sort = $("aSort").value;
+      const list = S.archs.filter(a => !q || norm(a.name).includes(q) || (a.aliases ?? []).some(x => norm(x).includes(q)))
+        .sort((a, b) => sort === "n" ? b.n - a.n : sort === "few" ? a.n - b.n || a.name.localeCompare(b.name) : a.name.localeCompare(b.name));
+      $("aCount").textContent = `${list.length} archetipi${q ? ` su ${S.archs.length}` : ""} · ${S.archs.filter(a => !a.n).length} mai usati`;
+      $("archs").innerHTML = list.map(a => editRow(a, `<strong>${esc(a.name)}</strong> ${nRes(a.n)}${alsoKnown(a)}`)).join("") || `<li class="muted">Nessun archetipo trovato.</li>`;
+    }
+    $("aFind").oninput = drawArchs; $("aSort").onchange = drawArchs;
+    bindEdits($("archs"), "arch");
+    $("aNew").onsubmit = async e => {
+      e.preventDefault();
+      const name = $("aNewName").value.replace(/\s+/g, " ").trim(), id = slug(name);
+      try {
+        if (S.archs.some(a => a.id === id || a.name.toLowerCase() === name.toLowerCase())) throw new Error(`«${name}» esiste già.`);
+        await api("archetypes", { method: "POST", body: { id, name, aliases: [] }, prefer: "return=minimal" });
+        e.target.reset(); say(`Archetipo «${name}» aggiunto.`); await loadArchs(true);
+      } catch (err) { fail(err); }
+    };
+
+    // ---------- players (owner: merge and rename) ----------
+    let playersLoading = null;
+    function ensurePlayers() { return S.players ? Promise.resolve() : playersLoading ??= loadPlayers(true); }
+    async function loadPlayers(force) {
+      if (S.players && !force) return drawPlayers();
+      try {
+        S.players = await all("players?select=id,name,aliases,hidden,results(count)&order=name");
+        S.players.forEach(p => p.n = p.results?.[0]?.count ?? 0);
+        $("playerNames").innerHTML = S.players.map(p => `<option value="${esc(p.name)}">`).join("");
+        if (owner()) { drawDups(); drawPlayers(); }
+      } catch (err) { fail(err); } finally { playersLoading = null; }
+    }
+    function drawPlayers() {
+      if (!S.players) return;
+      const q = norm($("pFind").value.trim());
+      if (q.length < 2) { $("plist").innerHTML = `<li class="muted">Scrivi almeno 2 lettere. ${S.players.length} giocatori in archivio.</li>`; return; }
+      const list = S.players.filter(p => norm(p.name).includes(q) || (p.aliases ?? []).some(x => norm(x).includes(q)));
+      $("plist").innerHTML = list.slice(0, 40).map(p => editRow(p, `<a href="giocatore.html?p=${encodeURIComponent(slug(p.name))}"><strong>${esc(p.name)}</strong></a>
+          ${p.hidden ? `<span class="pill">anonimo</span>` : ""} ${nRes(p.n)}${alsoKnown(p)}`)).join("")
+        + (list.length > 40 ? `<li class="muted">Altri ${list.length - 40}: scrivi qualche lettera in più.</li>` : "") || `<li class="muted">Nessun giocatore trovato.</li>`;
+    }
+    $("pFind").oninput = drawPlayers;
+    bindEdits($("plist"), "player");
+
+    // Likely duplicates: same letters ignoring spaces/accents, swapped name and surname, or one typo.
+    const NOTDUP = "lpr-notdup";
+    function lev1(a, b) {
+      if (Math.abs(a.length - b.length) > 1) return false;
+      let i = 0; while (i < a.length && a[i] === b[i]) i++;
+      return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i);
+    }
+    function drawDups() {
+      const P = S.players, parent = P.map((_, i) => i);
+      const find = i => parent[i] === i ? i : (parent[i] = find(parent[i]));
+      const join = (a, b) => { parent[find(a)] = find(b); };
+      const k1 = P.map(p => slug(p.name).replace(/-/g, "")), k2 = P.map(p => slug(p.name).split("-").sort().join(""));
+      for (const keys of [k1, k2]) { const seen = new Map(); keys.forEach((k, i) => seen.has(k) ? join(i, seen.get(k)) : seen.set(k, i)); }
+      const byFirst = new Map(); k1.forEach((k, i) => { if (k.length >= 7) (byFirst.get(k[0]) ?? byFirst.set(k[0], []).get(k[0])).push(i); });
+      for (const ids of byFirst.values()) for (let x = 0; x < ids.length; x++) for (let y = x + 1; y < ids.length; y++)
+        if (k1[ids[x]] !== k1[ids[y]] && lev1(k1[ids[x]], k1[ids[y]])) join(ids[x], ids[y]);
+      const groups = new Map(); P.forEach((p, i) => { const r = find(i); (groups.get(r) ?? groups.set(r, []).get(r)).push(p); });
+      const skip = new Set(JSON.parse(localStorage.getItem(NOTDUP) || "[]"));
+      const list = [...groups.values()].filter(g => g.length > 1).map(g => g.sort((a, b) => b.n - a.n))
+        .filter(g => !skip.has(g.map(p => p.id).sort().join("+")));
+      $("dups").innerHTML = list.map(g => `<li data-group="${g.map(p => p.id).sort().join("+")}">
+          <div class="u-main">${g.map(p => `<a href="giocatore.html?p=${encodeURIComponent(slug(p.name))}"><strong>${esc(p.name)}</strong></a> ${nRes(p.n)}`).join("<br>")}</div>
+          <div class="u-acts">${g.map(p => `<button type="button" data-keep="${p.id}">Tieni «${esc(p.name)}»</button>`).join("")}
+            <button type="button" data-notdup>Sono persone diverse</button></div></li>`).join("")
+        || `<li class="all-good"><b>Nessun doppione evidente.</b> <span class="muted">Se ne trovi uno, cercalo qui sotto e usa Unisci.</span></li>`;
+    }
+    $("dups").onclick = async e => {
+      const li = e.target.closest("li[data-group]"); if (!li) return;
+      if (e.target.closest("[data-notdup]")) {
+        const skip = JSON.parse(localStorage.getItem(NOTDUP) || "[]"); skip.push(li.dataset.group);
+        localStorage.setItem(NOTDUP, JSON.stringify(skip)); li.remove(); return;
+      }
+      const b = e.target.closest("[data-keep]"); if (!b || !sure(b)) return;
+      const into = b.dataset.keep, from = li.dataset.group.split("+").filter(id => id !== into);
+      li.querySelectorAll("button").forEach(x => x.disabled = true);
+      try {
+        let n = 0; for (const id of from) n += await rpc("merge_players", { p_from: id, p_into: into });
+        say(`Giocatori uniti: ${n} ${n === 1 ? "risultato spostato" : "risultati spostati"}.`); await loadPlayers(true);
+      } catch (err) { fail(err); li.querySelectorAll("button").forEach(x => x.disabled = false); }
+    };
+    loaders.players = () => S.players ? (drawDups(), drawPlayers()) : loadPlayers(true);
+    loaders.seasons = () => ensurePlayers();
+
+    // ---------- staff page + Hall of Fame ----------
+    const C = { hof: null, staff: null };
+    async function saveContent(key, data) {
+      await api("site_content?on_conflict=key", { method: "POST", body: { key, data, updated_at: new Date().toISOString() }, prefer: "resolution=merge-duplicates,return=minimal" });
+    }
+    async function loadContent() {
+      if (C.hof) return;
+      try {
+        const [hof, staff] = await Promise.all([getContent("hall-of-fame"), owner() ? getContent("staff") : null]);
+        C.hof = structuredClone(hof); C.staff = staff && structuredClone(staff);
+        ensurePlayers(); drawHof(); drawStaff();
+      } catch (err) { fail(err); }
+    }
+    const MEDALS = ["Oro", "Argento", "Bronzo"];
+    function drawHof() {
+      const ch = C.hof.champions, ar = C.hof.arenas;
+      const stores = new Set([...S.stores.map(s => s.name), ...ar.flatMap(r => r.slice(1).map(x => x[0]))]);
+      const del = (k, i) => `<button type="button" class="x" data-del="${k}" data-i="${i}" aria-label="Rimuovi">✕</button>`;
+      $("hofEd").innerHTML = `
+        <h2>Hall of Fame</h2>
+        <form class="card form" id="hofForm">
+          <datalist id="storeNames">${[...stores].map(s => `<option value="${esc(s)}">`).join("")}</datalist>
+          <h3>Campioni di Roma</h3>
+          <div class="ed-head c2"><span>Stagione</span><span>Campione</span></div>
+          ${ch.map((r, i) => ({ r, i })).reverse().map(({ r, i }) => `<div class="ed-row c2">
+            <input data-k="c" data-i="${i}" data-j="0" value="${esc(r[0])}" placeholder="es. Winter 2027" aria-label="Stagione">
+            <input data-k="c" data-i="${i}" data-j="1" value="${esc(r[1])}" list="playerNames" autocomplete="off" placeholder="Nome" aria-label="Campione">${del("c", i)}</div>`).join("")}
+          <button type="button" data-add="c">+ Aggiungi campione</button>
+          <h3>Arene</h3>
+          <p class="muted small">I tre negozi con più presenze di ogni stagione, in ordine: oro, argento, bronzo.</p>
+          <div class="ed-head c3"><span>Negozio</span><span>Tappe</span><span>Presenze</span></div>
+          ${ar.map((r, i) => ({ r, i })).reverse().map(({ r, i }) => `<fieldset class="arena-ed">
+            <div class="ed-row c1"><input data-k="a" data-i="${i}" data-j="0" value="${esc(r[0])}" placeholder="Stagione" aria-label="Stagione">${del("a", i)}</div>
+            ${[1, 2, 3].map(j => `<div class="ed-row c3">
+              <input class="medal m${j}" data-k="a" data-i="${i}" data-j="${j}" data-m="0" value="${esc(r[j]?.[0] ?? "")}" list="storeNames" autocomplete="off" placeholder="Negozio" aria-label="Negozio ${MEDALS[j - 1]}">
+              <input data-k="a" data-i="${i}" data-j="${j}" data-m="1" type="number" min="0" value="${r[j]?.[1] ?? ""}" placeholder="Tappe" aria-label="Tappe">
+              <input data-k="a" data-i="${i}" data-j="${j}" data-m="2" type="number" min="0" value="${r[j]?.[2] ?? ""}" placeholder="Presenze" aria-label="Presenze"></div>`).join("")}
+          </fieldset>`).join("")}
+          <button type="button" data-add="a">+ Aggiungi stagione delle arene</button>
+          <button class="primary" type="submit">Salva la Hall of Fame</button>
+        </form>`;
+    }
+    function drawStaff() {
+      if (!owner()) { $("staffEd").innerHTML = `<p class="muted">La pagina Staff la modifica solo il responsabile del sito.</p>`; return; }
+      $("staffEd").innerHTML = `
+        <h2>Pagina Staff</h2>
+        <form class="card form" id="staffForm">
+          <p class="muted small">La foto è quella del profilo giocatore con lo stesso nome. Chi è in questa lista ha il segno STAFF nelle classifiche.</p>
+          ${C.staff.map((p, i) => `<fieldset class="staff-ed">
+            <div class="ed-row c2"><label>Nome <input data-k="s" data-i="${i}" data-f="name" required value="${esc(p.name)}" list="playerNames" autocomplete="off"></label>
+              <label>Ruolo <input data-k="s" data-i="${i}" data-f="role" value="${esc(p.role ?? "")}"></label></div>
+            <label>Cosa fa <textarea data-k="s" data-i="${i}" data-f="what" rows="3">${esc(p.what ?? "")}</textarea></label>
+            <label>Per cosa contattarlo <textarea data-k="s" data-i="${i}" data-f="ask" rows="3">${esc(p.ask ?? "")}</textarea></label>
+            <div class="u-acts">${i ? `<button type="button" data-move="-1" data-i="${i}">↑ Su</button>` : ""}${i < C.staff.length - 1 ? `<button type="button" data-move="1" data-i="${i}">↓ Giù</button>` : ""}
+              <button type="button" data-del="s" data-i="${i}">Rimuovi</button></div>
+          </fieldset>`).join("")}
+          <button type="button" data-add="s">+ Aggiungi una persona</button>
+          <button class="primary" type="submit">Salva la pagina Staff</button>
+        </form>`;
+    }
+    $("tab-content").addEventListener("input", e => {
+      const t = e.target, i = Number(t.dataset.i), v = t.type === "number" ? (t.value === "" ? null : Number(t.value)) : t.value;
+      if (t.dataset.k === "c") C.hof.champions[i][t.dataset.j] = v;
+      if (t.dataset.k === "a") {
+        const r = C.hof.arenas[i], j = Number(t.dataset.j);
+        if (!j) r[0] = v; else (r[j] ??= ["", null, null])[t.dataset.m] = v;
+      }
+      if (t.dataset.k === "s") C.staff[i][t.dataset.f] = v;
+    });
+    $("tab-content").addEventListener("click", e => {
+      const b = e.target.closest("[data-add],[data-del],[data-move]"); if (!b) return;
+      const i = Number(b.dataset.i);
+      if (b.dataset.add === "c") C.hof.champions.push(["", ""]);
+      if (b.dataset.add === "a") C.hof.arenas.push(["", ["", null, null], ["", null, null], ["", null, null]]);
+      if (b.dataset.add === "s") C.staff.push({ name: "", role: "", what: "", ask: "" });
+      if (b.dataset.del) { if (!sure(b)) return; ({ c: C.hof.champions, a: C.hof.arenas, s: C.staff })[b.dataset.del].splice(i, 1); }
+      if (b.dataset.move) { const j = i + Number(b.dataset.move); [C.staff[i], C.staff[j]] = [C.staff[j], C.staff[i]]; }
+      b.dataset.add === "s" || b.dataset.move || b.dataset.del === "s" ? drawStaff() : drawHof();
+      if (b.dataset.add) [...$(b.dataset.add === "s" ? "staffEd" : "hofEd").querySelectorAll(b.dataset.add === "s" ? "fieldset" : "input")]
+        .at(b.dataset.add === "s" ? -1 : 0)?.focus();
+    });
+    $("tab-content").addEventListener("submit", async e => {
+      e.preventDefault();
+      const isHof = e.target.id === "hofForm", btn = e.target.querySelector(".primary");
+      const clean = s => (s ?? "").replace(/\s+/g, " ").trim();
+      const data = isHof ? {
+        champions: C.hof.champions.map(r => [clean(r[0]), clean(r[1])]).filter(r => r[0] && r[1]),
+        arenas: C.hof.arenas.filter(r => clean(r[0])).map(r => [clean(r[0]), ...[1, 2, 3].map(j => [clean(r[j]?.[0]), r[j]?.[1] ?? 0, r[j]?.[2] ?? 0])]),
+      } : C.staff.filter(p => clean(p.name)).map(p => ({ ...p, name: clean(p.name), role: clean(p.role), what: (p.what ?? "").trim(), ask: (p.ask ?? "").trim() }));
+      btn.disabled = true;
+      try { await saveContent(isHof ? "hall-of-fame" : "staff", data); say(isHof ? "Hall of Fame salvata: è già online." : "Pagina Staff salvata: è già online."); }
+      catch (err) { fail(err); } finally { btn.disabled = false; }
+    });
+
     start();
   </script>
 </body>

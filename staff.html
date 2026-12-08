@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=49">
+  <link rel="stylesheet" href="assets/style.css?v=53">
 </head>
 <body>
   <main>
@@ -19,12 +19,12 @@
     <p class="muted" style="margin-top:1.5rem"><em>Stay Hungry, Stay Pauper.</em></p>
   </main>
   <script type="module">
-    import { renderChrome, getJson, esc, showError, loadImages, slugify } from "./assets/app.js";
+    import { renderChrome, getJson, getContent, esc, showError, loadImages, slugify } from "./assets/app.js";
     renderChrome();
     const box = document.getElementById("staff");
     const initials = n => n.split(/\s+/).filter(w => /^[A-Z]/.test(w)).slice(0, 2).map(w => w[0]).join("");
     try {
-      const [staff, im] = await Promise.all([getJson("content/staff.json"), loadImages()]);
+      const [staff, im] = await Promise.all([getContent("staff"), loadImages()]);
       box.innerHTML = staff.map(p => `
         <article class="card person">
           ${(p.photo || im.player[slugify(p.name)]) ? `<img class="avatar" src="${esc(p.photo || im.player[slugify(p.name)])}" alt="">` : `<div class="avatar" aria-hidden="true">${p.name === "TBA" ? "?" : esc(initials(p.name))}</div>`}

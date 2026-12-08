@@ -7,7 +7,7 @@
   <title>Area negozi · Lega Pauper Roma</title>
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=49">
+  <link rel="stylesheet" href="assets/style.css?v=53">
 </head>
 <body>
   <main>
@@ -160,7 +160,7 @@
     }
 
     async function loadLists() {
-      [state.players, state.archetypes] = await Promise.all([api("players?select=id,name&order=name"), api("archetypes?select=id,name&order=name")]);
+      [state.players, state.archetypes] = await Promise.all([api("players?select=id,name&order=name"), api("archetypes?select=id,name,aliases&order=name")]);
       $("playerList").innerHTML = state.players.map(p => `<option value="${esc(p.name)}">`).join("");
       $("archList").innerHTML = state.archetypes.map(a => `<option value="${esc(a.name)}">`).join("");
     }
@@ -350,7 +350,7 @@
 
     $("resForm").onsubmit = async e => {
       e.preventDefault(); $("resErr").textContent = "";
-      const rounds = Number($("rounds").value), archByName = new Map(state.archetypes.map(a => [a.name.toLowerCase(), a.id]));
+      const rounds = Number($("rounds").value), archByName = new Map(state.archetypes.flatMap(a => [...(a.aliases ?? []), a.name].map(n => [n.toLowerCase(), a.id])));
       const rows = [], problems = [], seen = new Set();
       document.querySelectorAll(".resrow").forEach((row, i) => {
         const name = row.querySelector(".r-name").value.trim().replace(/\s+/g, " ");

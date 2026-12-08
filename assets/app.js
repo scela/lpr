@@ -9,26 +9,41 @@ const NAV = [
 ];
 
 // Account button (top right): your profile picture when signed in (cached, then refreshed).
+// The account icon opens "your" page: management panel (staff), store page (stores),
+// your stats (players); account.html (login/settings) otherwise. Cached in localStorage.
 function accountIcon(here) {
   const signedIn = !!localStorage.getItem("lpr-session");
-  const label = signedIn ? "Il mio account" : "Accedi";
+  const label = signedIn ? "Il mio profilo" : "Accedi";
   const pic = signedIn && localStorage.getItem("lpr-avatar");
-  return `<a class="acct${signedIn ? " on" : ""}" href="account.html" aria-label="${label}" title="${label}"${here === "account.html" ? ' aria-current="page"' : ""}>${
+  const home = (signedIn && localStorage.getItem("lpr-home")) || "account.html";
+  const mine = here === "account.html" || (signedIn && home === here + location.search);
+  return `<a class="acct${signedIn ? " on" : ""}" href="${esc(home)}" aria-label="${label}" title="${label}"${mine ? ' aria-current="page"' : ""}>${
     pic ? `<img src="${esc(pic)}" alt="" width="36" height="36" style="width:36px;height:36px;border-radius:50%;object-fit:cover">` : `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>`}</a>`;
 }
+// Works out (and caches) who the signed-in user is: avatar, home page, own player/store.
 export async function refreshAccountIcon() {
   const user = JSON.parse(localStorage.getItem("lpr-session") || "null")?.user;
-  if (!user) return;
+  if (!user) { localStorage.removeItem("lpr-home"); localStorage.removeItem("lpr-me"); return null; }
   try {
     const { api } = await import("./sb.js");
-    const [c] = await api(`player_claims?user_id=eq.${user.id}&status=eq.approved&select=players(avatar_url)`);
-    const url = c?.players?.avatar_url;
-    if ((url ?? null) === localStorage.getItem("lpr-avatar")) return;
+    const [[c], admin, stores] = await Promise.all([
+      api(`player_claims?user_id=eq.${user.id}&status=eq.approved&select=players(id,name,avatar_url,hidden)`),
+      api(`admins?user_id=eq.${user.id}&select=role`), api(`store_members?user_id=eq.${user.id}&select=store_id`)]);
+    const pl = c?.players;
+    const home = admin.length ? "admin.html" : stores.length ? `negozio.html?s=${encodeURIComponent(stores[0].store_id)}`
+      : pl && !pl.hidden ? `giocatore.html?p=${encodeURIComponent(slugify(pl.name))}` : "account.html";
+    const me = { player: pl ? { id: pl.id, slug: slugify(pl.name) } : null, stores: stores.map(x => x.store_id), role: admin[0]?.role ?? null };
+    localStorage.setItem("lpr-me", JSON.stringify(me));
+    const url = pl?.avatar_url ?? null;
+    const changed = url !== localStorage.getItem("lpr-avatar") || home !== localStorage.getItem("lpr-home");
     url ? localStorage.setItem("lpr-avatar", url) : localStorage.removeItem("lpr-avatar");
+    localStorage.setItem("lpr-home", home);
     const a = document.querySelector("header.site .acct");
-    if (a) a.outerHTML = accountIcon(location.pathname.split("/").pop());
-  } catch { /* keep the cached icon */ }
+    if (a && changed) a.outerHTML = accountIcon(location.pathname.split("/").pop());
+    return home;
+  } catch { return localStorage.getItem("lpr-home"); /* keep the cached icon */ }
 }
+export const whoAmI = () => JSON.parse(localStorage.getItem("lpr-me") || "null");
 
 export function renderChrome() {
   // Keep the active tab visible in the horizontally scrollable menu on phones.
@@ -84,10 +99,22 @@ export async function loadSeason() {
   const fromDb = async () => (await import("./season-db.js")).loadSeasonFromDb(id);
   const data = !wanted && current.source === "gestionale" ? await fromDb()
     : await getJson(`data/${encodeURIComponent(id)}/season.json`).catch(e => fromDb().catch(() => { throw e; }));
+  // Sheets seasons: invite quotas and Campione are edited by the staff on the site (seasons table),
+  // so recompute the invites with them; the file keeps the values of config/sources.json.
+  if (data.results && data.meta?.season?.name) try {
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js");
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/seasons?name=eq.${encodeURIComponent(data.meta.season.name)}&select=invites,final_on`, { headers: { apikey: SUPABASE_KEY } });
+    const inv = res.ok ? (await res.json())[0]?.invites : null;
+    if (inv?.stores && Object.keys(inv.stores).length) {
+      const { computeAll } = await import("./league.js");
+      const conf = { stores: inv.stores, viaggiatore: inv.viaggiatore ?? 0, campione: inv.campione ? slugify(inv.campione) : null };
+      data.invites = computeAll({ results: data.results, storeIds: data.stores.map(x => x.id), inviteConf: conf }).invites;
+    }
+  } catch { /* keep the invites in the file */ }
   data.storeName = Object.fromEntries(data.stores.map(s => [s.id, s.name]));
   data.playerName = Object.fromEntries(data.players.map(p => [p.id, p.name]));
   // Staff members get a mark next to their name (names from content/staff.json).
-  try { (await getJson("content/staff.json")).forEach(m => STAFF.set(slugify(m.name), m.role)); } catch { /* mark is optional */ }
+  try { (await getContent("staff")).forEach(m => STAFF.set(slugify(m.name), m.role)); } catch { /* mark is optional */ }
   return data;
 }
 
@@ -96,6 +123,21 @@ export const slugify = s => s.replace(/\s+/g, " ").trim().normalize("NFKD").repl
   .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 export const staffMark = (id, withRole = false) => !STAFF.has(id) ? ""
   : ` <span class="staff-tag" title="Staff LPR · ${esc(STAFF.get(id))}">STAFF${withRole ? ` · ${esc(STAFF.get(id))}` : ""}</span>`;
+
+// Editable content (staff list, Hall of Fame): the version saved from the site wins,
+// the JSON file in content/ is the starting point until someone saves.
+const contentCache = {};
+export function getContent(key) {
+  return contentCache[key] ??= (async () => {
+    try {
+      const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js");
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/site_content?key=eq.${key}&select=data`, { headers: { apikey: SUPABASE_KEY } });
+      const rows = res.ok ? await res.json() : [];
+      if (rows[0]?.data) return rows[0].data;
+    } catch { /* fall back to the file */ }
+    return getJson(`content/${key}.json`);
+  })();
+}
 
 export async function getJson(url) {
   const res = await fetch(url, { cache: "no-cache" });
@@ -226,4 +268,34 @@ function wolfFire(brand) {
   const img = brand?.querySelector("img"); if (!img) return;
   brand.addEventListener("mouseenter", () => brand.classList.add("roar"));
   brand.addEventListener("mouseleave", () => brand.classList.remove("roar"));
+}
+
+// "Your own page" bar (own player profile, own store, management panel): quick links + settings.
+export function ownBar(links) {
+  const bar = document.createElement("nav");
+  bar.className = "own-bar"; bar.setAttribute("aria-label", "Il tuo account");
+  bar.innerHTML = [...links, ["account.html", "Impostazioni", "gear"]].map(([href, label, icon]) =>
+    `<a href="${esc(href)}"${icon === "gear" ? ' class="own-gear"' : ""}>${icon === "gear" ? `<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>` : ""}${esc(label)}</a>`).join("");
+  return bar;
+}
+// On your own profile the picture is a button: tap it to change the photo.
+export function editableAvatar(el, playerId) {
+  el.classList.add("pic-edit"); el.title = "Cambia foto";
+  el.insertAdjacentHTML("beforeend", `<input type="file" accept="image/*" hidden><span class="pic-cam" aria-hidden="true">✎</span>`);
+  const input = el.querySelector("input");
+  el.onclick = e => { if (e.target !== input) input.click(); };
+  input.onchange = async () => {
+    const f = input.files[0]; if (!f) return;
+    el.classList.add("busy");
+    try {
+      const { uploadImage, rpc } = await import("./sb.js");
+      const url = await uploadImage(`players/${playerId}`, f);
+      await rpc("set_avatar", { p_kind: "players", p_id: playerId, p_url: url });
+      localStorage.setItem("lpr-avatar", url); location.reload();
+    } catch (err) { el.classList.remove("busy"); alertBox(err.message); }
+  };
+}
+function alertBox(text) {
+  const p = document.createElement("p"); p.className = "error"; p.textContent = text;
+  document.querySelector("main")?.prepend(p); setTimeout(() => p.remove(), 6000);
 }

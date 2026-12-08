@@ -7,7 +7,7 @@
   <title>Il mio account · Lega Pauper Roma</title>
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=49">
+  <link rel="stylesheet" href="assets/style.css?v=53">
 </head>
 <body>
   <main>
@@ -51,9 +51,17 @@
     </section>
 
     <section id="me" hidden>
-      <div class="controls"><span class="muted" id="who"></span><button id="logout" type="button">Esci</button></div>
+      <div class="card me-head">
+        <label class="me-pic" id="mePic" title="Cambia foto"><span id="mePicImg"></span><span class="me-cam" id="meCam" hidden aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="14" height="14"><path d="M9 4h6l1.5 2H20a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3.5z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12.5" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
+          <input type="file" id="photo" accept="image/*" hidden disabled></label>
+        <div class="me-id"><strong id="meName"></strong><span class="muted" id="who"></span><span id="meLinks"></span></div>
+      </div>
+      <p class="ok" id="photoMsg"></p>
       <div id="roles" class="btn-row" hidden></div>
       <div id="claimBox"></div>
+      <div id="settings"></div>
+      <button id="logout" type="button" class="logout">Esci</button>
     </section>
     <datalist id="playerList"></datalist>
   </main>
@@ -81,7 +89,11 @@
           if (!$("consent").checked) { $("authErr").textContent = "Per creare l'account devi avere almeno 14 anni e aver letto l'informativa."; return; }
           const r = await signUp(email, pw);
           if (r.needsConfirmation) { $("authOk").textContent = "Account creato! Controlla la tua email e clicca il link di conferma, poi accedi."; return; }
-        } else await signIn(email, pw);
+        } else {
+          await signIn(email, pw);
+          const home = await refreshAccountIcon();   // your page: stats, store page or management panel
+          if (home && home !== "account.html") { location.href = home; return; }
+        }
         show();
       } catch (err) { $("authErr").textContent = mode === "login" ? "Email o password non corretti (o email non ancora confermata)." : err.message; }
     };
@@ -136,6 +148,23 @@
       const user = currentUser();
       if (!user) { $("auth").hidden = false; $("me").hidden = true; return; }
       $("auth").hidden = true; $("me").hidden = false; $("who").textContent = user.email;
+      document.querySelector("h1").textContent = "Impostazioni";
+      $("meName").textContent = "Il tuo account"; $("meLinks").innerHTML = "";
+      $("mePicImg").innerHTML = `<span class="me-ini">${esc(user.email[0].toUpperCase())}</span>`;
+      $("photo").disabled = true; $("meCam").hidden = true; $("mePic").classList.remove("editable");
+      $("settings").innerHTML = `
+        <h2>Password</h2>
+        <details class="card"><summary>Cambia password</summary>
+          <form id="pwForm" class="form">
+            <label>Nuova password <input type="password" id="cp1" required minlength="8" autocomplete="new-password" placeholder="Almeno 8 caratteri"></label>
+            <label>Ripeti la password <input type="password" id="cp2" required minlength="8" autocomplete="new-password"></label>
+            <button class="primary" type="submit">Salva la password</button><p class="error" id="cpErr"></p><p class="ok" id="cpOk"></p>
+          </form></details>`;
+      $("pwForm").onsubmit = async e => {
+        e.preventDefault(); $("cpErr").textContent = ""; $("cpOk").textContent = "";
+        if ($("cp1").value !== $("cp2").value) { $("cpErr").textContent = "Le due password non coincidono."; return; }
+        try { await updatePassword($("cp1").value); e.target.reset(); $("cpOk").textContent = "Password aggiornata."; } catch (err) { $("cpErr").textContent = err.message; }
+      };
       const [[claim], admin, stores] = await Promise.all([
         api(`player_claims?user_id=eq.${user.id}&status=eq.approved&select=*,players(id,name,hidden,avatar_url)`),
         api(`admins?user_id=eq.${user.id}&select=role`), api(`store_members?user_id=eq.${user.id}&select=store_id`)]);
@@ -148,6 +177,7 @@
         roles.push(`<a class="btn-main" href="admin.html">Pannello di gestione${reqs.length ? ` · ${reqs.length} ${reqs.length === 1 ? "richiesta" : "richieste"}` : ""}</a>`);
       } else if (admin.length) roles.push(`<a class="btn-main" href="admin.html">Area staff</a>`);
       if (admin.length || stores.length) roles.push(`<a class="btn-alt" href="gestione.html">Area negozi</a>`);
+      if (stores.length === 1 && !admin.length) roles.push(`<a class="btn-alt" href="negozio.html?s=${encodeURIComponent(stores[0].store_id)}">Pagina del negozio</a>`);
       $("roles").innerHTML = roles.join(""); $("roles").hidden = !roles.length;
       $("roles").style.gridTemplateColumns = `repeat(${roles.length || 1}, 1fr)`; $("roles").style.marginBottom = "1rem";
       if (!claim) {
@@ -205,32 +235,36 @@
         return;
       }
       const p = claim.players;
-      $("claimBox").innerHTML = `
-        <div class="card hero"><div class="muted">Il tuo profilo</div>
-          <div class="title-row">${p.avatar_url ? `<img class="pic" src="${esc(p.avatar_url)}" alt="">` : ""}<div class="big">${esc(p.name)}</div></div>
-          <p><a href="giocatore.html?p=${encodeURIComponent(slug(p.name))}" style="color:var(--gold-light)">Vedi le tue statistiche →</a></p></div>
-        <h2>Foto profilo</h2>
-        <div class="card form">
-          <label class="upload">Scegli una foto (verrà ritagliata quadrata) <input type="file" id="photo" accept="image/*"></label>
-          ${p.avatar_url ? `<button type="button" id="noPhoto">Rimuovi la foto</button>` : ""}
-          <p class="ok" id="photoMsg"></p>
-        </div>
+      $("meName").textContent = p.name;
+      $("meLinks").innerHTML = `<a href="giocatore.html?p=${encodeURIComponent(slug(p.name))}">Le tue statistiche →</a>`;
+      // Photo: tap your picture to change it.
+      $("mePicImg").innerHTML = p.avatar_url ? `<img src="${esc(p.avatar_url)}" alt="">` : `<span class="me-ini">${esc(p.name.split(/\s+/).map(w => w[0]).slice(0, 2).join(""))}</span>`;
+      $("photo").disabled = false; $("meCam").hidden = false; $("mePic").classList.add("editable");
+      $("photo").onchange = async e => {
+        const f = e.target.files[0]; if (!f) return;
+        $("photoMsg").className = "ok"; $("photoMsg").textContent = "Caricamento della foto…";
+        try { const url = await uploadImage(`players/${p.id}`, f); await rpc("set_avatar", { p_kind: "players", p_id: p.id, p_url: url }); $("photoMsg").textContent = "Foto aggiornata."; show(); }
+        catch (err) { $("photoMsg").className = "error"; $("photoMsg").textContent = err.message; }
+      };
+      $("claimBox").innerHTML = "";
+      $("settings").innerHTML += `
         <h2>Privacy</h2>
         <div class="card form">
           <label class="consent"><span><input type="checkbox" id="hidden"${p.hidden ? " checked" : ""}>
             Nascondi il mio nome nelle pagine pubbliche (comparirò come "Giocatore anonimo").</span></label>
-          <p class="muted">I tuoi risultati restano validi per classifiche e inviti. La modifica appare sul sito entro un'ora.</p>
+          <p class="muted">I tuoi risultati restano validi per classifiche e inviti.</p>
           <p class="ok" id="privOk"></p>
         </div>
-        <p class="muted">Non sei tu? <button type="button" id="unlink">Scollega il mio account da questo nome</button></p>`;
-      $("photo").onchange = async e => {
-        const f = e.target.files[0]; if (!f) return;
-        $("photoMsg").className = "ok"; $("photoMsg").textContent = "Caricamento…";
-        try { const url = await uploadImage(`players/${p.id}`, f); await rpc("set_avatar", { p_kind: "players", p_id: p.id, p_url: url }); show(); }
-        catch (err) { $("photoMsg").className = "error"; $("photoMsg").textContent = err.message; }
-      };
+        <h2>Profilo</h2>
+        <div class="card set-list">
+          ${p.avatar_url ? `<button type="button" class="set-row" id="noPhoto">Rimuovi la foto profilo</button>` : ""}
+          <button type="button" class="set-row" id="unlink">Non sei ${esc(p.name)}? Scollega l'account da questo nome</button>
+        </div>`;
       if ($("noPhoto")) $("noPhoto").onclick = async () => { await rpc("set_avatar", { p_kind: "players", p_id: p.id, p_url: null }); show(); };
-      $("unlink").onclick = async () => { await api(`player_claims?user_id=eq.${user.id}`, { method: "DELETE" }); show(); };
+      $("unlink").onclick = async e => {
+        if (!e.target.dataset.sure) { e.target.dataset.sure = 1; e.target.textContent = "Sicuro? Tocca di nuovo per scollegare"; return; }
+        await api(`player_claims?user_id=eq.${user.id}`, { method: "DELETE" }); show();
+      };
       $("hidden").onchange = async e => {
         try { await rpc("set_my_privacy", { p_hidden: e.target.checked }); $("privOk").textContent = "Preferenza salvata."; }
         catch (err) { $("privOk").textContent = err.message; }

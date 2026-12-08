@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=49">
+  <link rel="stylesheet" href="assets/style.css?v=53">
 </head>
 <body>
   <main>
@@ -18,7 +18,7 @@
   <script type="module">
     import { mainColor, applyTheme } from "./assets/brand.js";
     import { podium, posLabel } from "./assets/rank.js";
-    import { renderChrome, loadSeason, getJson, todayIso, fmtDay, parseIso, esc, showError, staffMark, loadImages, av, loadPosts, postCard, sectionTabs, loadStoreInfo } from "./assets/app.js";
+    import { renderChrome, whoAmI, ownBar, loadSeason, getJson, todayIso, fmtDay, parseIso, esc, showError, staffMark, loadImages, av, loadPosts, postCard, sectionTabs, loadStoreInfo } from "./assets/app.js";
     renderChrome();
     const $ = id => document.getElementById(id);
     const DAYS = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
@@ -70,6 +70,9 @@
         $("listHead").hidden = true; $("hero").hidden = false; $("heroTitle").textContent = name;
         $("heroSub").textContent = [i.area, "Roma"].filter(Boolean).join(" · ");
         $("heroLinks").innerHTML = linksHtml(s);
+        const me = whoAmI();   // your own store (or staff): shortcuts to the management area
+        if (me && (me.stores.includes(s) || me.role) && !document.querySelector(".own-bar"))
+          $("hero").after(ownBar([[`gestione.html?s=${encodeURIComponent(s)}`, me.stores.includes(s) ? "Gestisci il negozio" : "Area negozi"]]));
         const next = nextOf(s);
         if (im.cover[s]) $("hero").style.setProperty("--cover", `url("${im.cover[s]}")`);
         $("logo").innerHTML = av("s", s, name, "xl");

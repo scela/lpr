@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=49">
+  <link rel="stylesheet" href="assets/style.css?v=53">
 </head>
 <body>
   <main>
@@ -20,10 +20,10 @@
     <div id="arenas"></div>
   </main>
   <script type="module">
-    import { renderChrome, getJson, esc, showError, av, slugify } from "./assets/app.js";
+    import { renderChrome, getJson, getContent, esc, showError, av, slugify } from "./assets/app.js";
     renderChrome();
     try {
-      const hof = await getJson("content/hall-of-fame.json");
+      const hof = await getContent("hall-of-fame");
       document.getElementById("champions").innerHTML = [...hof.champions].reverse()
         .map(([season, name], i) => `<li${i === 0 ? ' class="reigning"' : ""}><span class="muted">${i === 0 ? `<span class="podium-title">Campione in carica</span>` : ""}${esc(season)}</span><a class="who" href="giocatore.html?p=${encodeURIComponent(slugify(name))}">${av("p", slugify(name), name)}${esc(name)}</a></li>`).join("");
       const medal = (cls, n, label, [store, tappe, pres]) =>
