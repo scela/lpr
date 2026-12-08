@@ -7,11 +7,11 @@
   <title>Area negozi · Lega Pauper Roma</title>
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=53">
+  <link rel="stylesheet" href="assets/style.css?v=54">
 </head>
 <body>
   <main>
-    <div class="shop-head"><span id="shopLogo"></span><div><div class="shop-kicker">Area negozi</div><h1 id="shopName">Area negozi</h1></div></div>
+    <div class="shop-head"><span id="shopLogo"></span><div><a class="shop-kicker" id="shopPublic" href="negozio.html">Vedi la pagina pubblica →</a><h1 id="shopName">Area negozi</h1></div></div>
 
     <section id="login" hidden>
       <p class="muted">Accesso riservato ai negozi della lega e allo staff LPR. Si usa lo stesso account del profilo giocatore.</p>
@@ -27,13 +27,12 @@
       <div class="controls shop-controls">
         <select id="store" aria-label="Negozio"></select>
         <select id="season" aria-label="Stagione"></select>
-        <button id="logout" type="button" class="link-btn">Esci</button>
       </div>
       <div class="tabs" role="tablist">
         <button role="tab" data-tab="home" aria-selected="true">Panoramica</button>
         <button role="tab" data-tab="tappe" aria-selected="false">Tappe</button>
         <button role="tab" data-tab="posts" aria-selected="false">Avvisi</button>
-        <button role="tab" data-tab="prof" aria-selected="false">Il negozio</button>
+        <button role="tab" data-tab="prof" aria-selected="false">Logo e info</button>
       </div>
       <p class="ok" id="msg"></p>
 
@@ -74,6 +73,17 @@
       </div>
 
       <div id="tab-prof" hidden>
+        <div class="card form">
+          <h3>Logo e copertina</h3>
+          <p class="muted">Puoi cambiarli anche toccandoli direttamente sulla pagina del negozio.</p>
+          <h3>Logo</h3>
+          <div class="upload"><img id="logoImg" class="pic" alt="" hidden><input type="file" id="logoFile" accept="image/*"></div>
+          <p class="muted">Viene ritagliato quadrato e mostrato rotondo.</p>
+          <h3>Immagine di copertina</h3>
+          <img id="coverImg" class="cover" alt="" hidden><input type="file" id="coverFile" accept="image/*">
+          <p class="muted">Formato largo (3:1), per esempio una foto del negozio o dei tavoli da gioco.</p>
+          <div class="btn-row" style="grid-template-columns:1fr 1fr"><button type="button" id="logoDel">Rimuovi logo</button><button type="button" id="coverDel">Rimuovi copertina</button></div>
+        </div>
         <form id="infoForm" class="card form">
           <h3>Informazioni del negozio</h3>
           <p class="muted">Compaiono nella pagina del negozio e nel calendario.</p>
@@ -90,15 +100,6 @@
           <label>Sito web <input type="url" id="iWeb" placeholder="https://…"></label>
           <button class="primary" type="submit">Salva informazioni</button>
         </form>
-        <div class="card form">
-          <h3>Logo</h3>
-          <div class="upload"><img id="logoImg" class="pic" alt="" hidden><input type="file" id="logoFile" accept="image/*"></div>
-          <p class="muted">Viene ritagliato quadrato e mostrato rotondo.</p>
-          <h3>Immagine di copertina</h3>
-          <img id="coverImg" class="cover" alt="" hidden><input type="file" id="coverFile" accept="image/*">
-          <p class="muted">Formato largo (3:1), per esempio una foto del negozio o dei tavoli da gioco.</p>
-          <div class="btn-row" style="grid-template-columns:1fr 1fr"><button type="button" id="logoDel">Rimuovi logo</button><button type="button" id="coverDel">Rimuovi copertina</button></div>
-        </div>
       </div>
 
       <div id="tab-posts" hidden>
@@ -130,7 +131,6 @@
       try { await signIn($("email").value.trim(), $("password").value); start(); }
       catch (err) { $("loginErr").textContent = "Email o password non corretti."; }
     };
-    $("logout").onclick = () => { signOut(); location.reload(); };
 
     async function start() {
       const user = currentUser();
@@ -208,6 +208,7 @@
       await loadEvents();
       const st = state.stores.find(x => x.id === storeId());
       $("shopName").textContent = st?.name ?? "Area negozi";
+      $("shopPublic").href = `negozio.html?s=${encodeURIComponent(storeId())}`;
       $("shopLogo").innerHTML = av("s", storeId(), st?.name ?? "", "lg");
       // League staff (not owner) on a store that is not theirs: only tappe (dates and results).
       state.full = state.owner || state.mine.has(storeId());
@@ -249,11 +250,7 @@
         <h2>${state.full ? "La tua stagione" : "La stagione"}</h2>
         <div class="card"><p class="season-sum"><strong>${done.length} ${done.length === 1 ? "tappa giocata" : "tappe giocate"}</strong> su ${evs.length || "—"}
           · ${presenze} presenze${done.length ? ` · in media ${Math.round(presenze / done.length)} giocatori` : ""}</p>
-          <ol class="tappe">${evs.map(tile).join("")}</ol></div>
-        <h2>Scorciatoie</h2>
-        <div class="btn-row">${state.full ? `<button type="button" class="btn-alt" data-tab-go="posts">Pubblica un avviso</button>
-          <button type="button" class="btn-alt" data-tab-go="prof">Orari, indirizzo e logo</button>` : ""}
-          <a class="btn-alt" href="negozio.html?s=${encodeURIComponent(storeId())}">${state.full ? "La tua pagina" : "Pagina del negozio"}</a></div>`;
+          <ol class="tappe">${evs.map(tile).join("")}</ol></div>`;
     }
     const tile = e => {
       const d = new Date(e.played_on + "T12:00"), st = statusOf(e);

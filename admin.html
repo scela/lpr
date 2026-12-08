@@ -7,7 +7,7 @@
   <title>Gestione · Lega Pauper Roma</title>
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=53">
+  <link rel="stylesheet" href="assets/style.css?v=54">
 </head>
 <body>
   <main>
@@ -209,7 +209,7 @@
           </div>
           <h2>Da fare</h2>${[missTodo(), seasonTodo].join("") || good}
           <h2>Scorciatoie</h2>
-          <div class="btn-row"><a class="btn-alt" href="gestione.html">Tappe dei negozi</a><a class="btn-alt" href="classifiche.html">Classifiche</a><a class="btn-alt" href="metagame.html">Metagame</a></div>`;
+          <div class="btn-row two"><a class="btn-alt" href="classifiche.html">Classifiche</a><a class="btn-alt" href="metagame.html">Metagame</a></div>`;
         return;
       }
       const U = S.users ?? [];
@@ -233,8 +233,8 @@
         ].join("") || good}
         <h2>Scorciatoie</h2>
         <div class="btn-row">
-          <a class="btn-alt" href="gestione.html">Tappe dei negozi</a>
           <a class="btn-alt" href="classifiche.html">Classifiche</a>
+          <a class="btn-alt" href="metagame.html">Metagame</a>
           <a class="btn-alt" href="https://supabase.com/dashboard/project/znpdruvxaxnyrpuzrsvv" target="_blank" rel="noopener">Database</a>
         </div>`;
     }

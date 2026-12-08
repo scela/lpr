@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=53">
+  <link rel="stylesheet" href="assets/style.css?v=54">
 </head>
 <body>
   <main>
@@ -63,6 +63,29 @@
         }).join("");
       }
 
+      function editStoreImages(s) {
+        const upload = (w, h, save) => async f => {
+          const { uploadImage, rpc } = await import("./assets/sb.js");
+          const url = await uploadImage(`stores/${s}`, f, w, h);
+          await (save === "logo" ? rpc("set_avatar", { p_kind: "stores", p_id: s, p_url: url }) : rpc("set_store_cover", { p_store: s, p_url: url }));
+          location.reload();
+        };
+        const wire = (el, fn) => {
+          el.insertAdjacentHTML("beforeend", `<input type="file" accept="image/*" hidden>`);
+          const input = el.querySelector("input");
+          el.onclick = e => { if (e.target !== input) input.click(); };
+          input.onchange = async () => {
+            if (!input.files[0]) return; el.classList.add("busy");
+            try { await fn(input.files[0]); } catch (err) { el.classList.remove("busy"); showError($("out"), err); }
+          };
+        };
+        const logo = $("logo"); logo.classList.add("pic-edit"); logo.title = "Cambia logo";
+        logo.insertAdjacentHTML("beforeend", `<span class="pic-cam" aria-hidden="true">✎</span>`);
+        wire(logo, upload(400, 400, "logo"));
+        $("hero").insertAdjacentHTML("afterbegin", `<button type="button" class="cover-edit" id="coverEdit">✎ Cambia copertina</button>`);
+        wire($("coverEdit"), upload(1200, 400, "cover"));
+      }
+
       function detail(s) {
         const i = info[s] ?? {}, r = rankPos[s], name = i.name ?? d.storeName[s];
         document.title = `${name} · Lega Pauper Roma`;
@@ -76,6 +99,8 @@
         const next = nextOf(s);
         if (im.cover[s]) $("hero").style.setProperty("--cover", `url("${im.cover[s]}")`);
         $("logo").innerHTML = av("s", s, name, "xl");
+        // Your own store (or the site owner): tap the logo or the cover button to change them right here.
+        if (me && (me.stores.includes(s) || me.role === "owner")) editStoreImages(s);
         loadPosts(s).then(posts => {
           if (!posts.length || !$("posts")) return;
           $("posts").innerHTML = posts.map(p => postCard(p, d.storeName)).join(""); $("postsBox").hidden = false;

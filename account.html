@@ -7,7 +7,7 @@
   <title>Il mio account · Lega Pauper Roma</title>
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=53">
+  <link rel="stylesheet" href="assets/style.css?v=54">
 </head>
 <body>
   <main>
@@ -58,7 +58,6 @@
         <div class="me-id"><strong id="meName"></strong><span class="muted" id="who"></span><span id="meLinks"></span></div>
       </div>
       <p class="ok" id="photoMsg"></p>
-      <div id="roles" class="btn-row" hidden></div>
       <div id="claimBox"></div>
       <div id="settings"></div>
       <button id="logout" type="button" class="logout">Esci</button>
@@ -169,17 +168,15 @@
         api(`player_claims?user_id=eq.${user.id}&status=eq.approved&select=*,players(id,name,hidden,avatar_url)`),
         api(`admins?user_id=eq.${user.id}&select=role`), api(`store_members?user_id=eq.${user.id}&select=store_id`)]);
       refreshAccountIcon();
-      // Same account, extra areas: shown only when the account is enabled for them.
-      const roles = [];
-      if (admin[0]?.role === "owner") {
-        // The owner gets the management panel first, with what is waiting for them.
-        const reqs = await rpc("owner_list_requests", {}).catch(() => []);
-        roles.push(`<a class="btn-main" href="admin.html">Pannello di gestione${reqs.length ? ` · ${reqs.length} ${reqs.length === 1 ? "richiesta" : "richieste"}` : ""}</a>`);
-      } else if (admin.length) roles.push(`<a class="btn-main" href="admin.html">Area staff</a>`);
-      if (admin.length || stores.length) roles.push(`<a class="btn-alt" href="gestione.html">Area negozi</a>`);
-      if (stores.length === 1 && !admin.length) roles.push(`<a class="btn-alt" href="negozio.html?s=${encodeURIComponent(stores[0].store_id)}">Pagina del negozio</a>`);
-      $("roles").innerHTML = roles.join(""); $("roles").hidden = !roles.length;
-      $("roles").style.gridTemplateColumns = `repeat(${roles.length || 1}, 1fr)`; $("roles").style.marginBottom = "1rem";
+      // Your own area (panel, store, stats) is the icon top right: no extra buttons here.
+      if (!claim && stores.length === 1 && !admin.length) {
+        // Store account: the card shows the store, its logo is changed from the store area.
+        const [st] = await api(`stores?id=eq.${stores[0].store_id}&select=name,logo_url`).catch(() => []);
+        if (st) {
+          $("meName").textContent = st.name;
+          $("mePicImg").innerHTML = st.logo_url ? `<img src="${esc(st.logo_url)}" alt="">` : `<span class="me-ini">${esc(st.name.split(/\s+/).map(w => w[0]).slice(0, 2).join(""))}</span>`;
+        }
+      }
       if (!claim) {
         const req = await api(`access_requests?user_id=eq.${user.id}&select=*`).then(r => r[0]).catch(() => null);
         const storeList = await api("stores?select=id,name&order=name");

@@ -584,3 +584,8 @@ a.todo-btn { color: var(--on-red); text-decoration: none; position: relative; }
 @media (max-width: 520px) { .staff-ed .ed-row.c2 { grid-template-columns: 1fr; } }
 .ok:empty, p.error:empty { display: none; }
 .form > p.muted { margin: 0; }
+.cover-edit { position: absolute; top: .7rem; left: .7rem; z-index: 2; padding: .35rem .7rem; font-size: .8rem; border-radius: 999px;
+  border: 1px solid #ffffff66; background: #0000006b; color: #fff; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.cover-edit:hover { background: #000000a0; }
+.cover-edit.busy { opacity: .5; pointer-events: none; }
+a.shop-kicker { text-decoration: none; } a.shop-kicker:hover { color: var(--red); }

@@ -67,7 +67,7 @@ export function renderChrome() {
   const footer = document.createElement("footer");
   footer.className = "site";
   footer.innerHTML = `Lega Pauper Roma · progetto no-profit della community<br>
-    Contatti: <a href="mailto:legapauperroma@gmail.com">legapauperroma@gmail.com</a> · <a href="staff.html">Staff</a> · <a href="privacy.html">Privacy</a> · <a href="account.html">Il mio account</a> · <a href="gestione.html">Area negozi</a> · <a href="admin.html">Area staff</a><br>
+    Contatti: <a href="mailto:legapauperroma@gmail.com">legapauperroma@gmail.com</a> · <a href="staff.html">Staff</a> · <a href="privacy.html">Privacy</a> · <a href="account.html">Il mio account</a><br>
     Fan Content non ufficiale consentito dalla Fan Content Policy. Non approvato né sostenuto da Wizards. Parti del materiale utilizzato sono di proprietà di Wizards of the Coast. ©Wizards of the Coast LLC.`;
   document.body.append(footer);
 }
