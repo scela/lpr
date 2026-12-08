@@ -2,6 +2,16 @@
 // logo's flat burgundy, leaving the mouth, curling, breaking into smaller pieces and dissolving.
 const COLOR = "#740519";           // same flat colour as the logo
 const MOUTH = { x: 0.075, y: 0.275 }; // mouth position inside logo.png (fractions)
+// Head raised (rotated around the neck) so that the mouth slit becomes horizontal.
+const RAISE = 14;                                  // degrees
+const PIVOT = { x: 122 / 480, y: 130 / 480 };      // neck, in logo.png fractions
+const HEAD = "polygon(0% 10%, 27.5% 10%, 27.5% 18.3%, 25.8% 31.7%, 19.8% 31.7%, 0% 31.7%)";
+// The body without the head: keeps a strip of neck so no gap opens when the head turns.
+const BODY = "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 31.7%, 23.3% 31.7%, 23.3% 20%, 27.5% 19.2%, 27.5% 10%, 0% 10%)";
+const mouthUp = (() => {
+  const a = RAISE * Math.PI / 180, dx = MOUTH.x - PIVOT.x, dy = MOUTH.y - PIVOT.y;
+  return { x: PIVOT.x + dx * Math.cos(a) - dy * Math.sin(a), y: PIVOT.y + dx * Math.sin(a) + dy * Math.cos(a) };
+})();
 
 export function wolfFire(wrap) {
   const img = wrap.querySelector("img");
@@ -9,50 +19,57 @@ export function wolfFire(wrap) {
   cv.className = "wolf-fire"; cv.setAttribute("aria-hidden", "true");
   wrap.append(cv);
   const ctx = cv.getContext("2d");
-  const W = 340, H = 170;            // canvas size in CSS px; the mouth sits at its right-middle
+  const W = 360, H = 190, EXT = 28;  // canvas size in CSS px; the mouth sits EXT px from its right edge,
+                                     // so flames starting inside the mouth are never cut by the border
   const dpr = Math.min(2, devicePixelRatio || 1);
-  cv.width = W * dpr; cv.height = H * dpr; ctx.scale(dpr, dpr);
+  cv.width = W * dpr; cv.height = H * dpr; cv.style.width = `${W}px`; cv.style.height = `${H}px`; ctx.scale(dpr, dpr);
+  const parts = [];
+  let firing = false, raf = 0, last = 0;
+  const ox = W - EXT, oy = H / 2;
+  // Head layer: a copy of the logo clipped to the head, rotated around the neck.
+  const head = img.cloneNode(); head.alt = ""; head.className = "wolf-head"; head.setAttribute("aria-hidden", "true");
+  head.style.clipPath = HEAD; head.style.transformOrigin = `${PIVOT.x * 100}% ${PIVOT.y * 100}%`;
+  img.after(head);
+  let raised = false, lowerT = 0;
+  const raise = up => {
+    raised = up; clearTimeout(lowerT); place();
+    if (up) { img.style.clipPath = BODY; head.style.transform = `rotate(${RAISE}deg)`; }
+    else { head.style.transform = ""; lowerT = setTimeout(() => { if (!raised) img.style.clipPath = ""; }, 320); }
+  };
   const place = () => {
-    const w = img.clientWidth;
-    cv.style.left = `${w * MOUTH.x - W + 2}px`;
-    cv.style.top = `${img.clientHeight * MOUTH.y - H / 2}px`;
-    cv.style.transform = `scale(${w / 150})`; cv.style.transformOrigin = "right center";
+    const w = img.clientWidth, m = raised ? mouthUp : MOUTH;
+    cv.style.left = `${w * m.x - ox}px`;
+    cv.style.top = `${img.clientHeight * m.y - oy}px`;
+    cv.style.transform = `scale(${w / 150})`; cv.style.transformOrigin = `${ox}px ${oy}px`;
   };
   place(); addEventListener("resize", place);
 
-  const parts = [];
-  let firing = false, raf = 0, last = 0;
-  const ox = W - 2, oy = H / 2;
 
   const spawn = (x, y, vx, vy, size, gen) => parts.push({
     x, y, vx, vy, size, gen, age: 0,
-    life: (gen ? 0.35 : 0.6) + Math.random() * 0.35,
-    phase: Math.random() * 6.28, freq: 9 + Math.random() * 7,
-    side: Math.random() < 0.5 ? -1 : 1, split: false,
+    life: (gen ? 0.35 : 0.55) + Math.random() * 0.35,
+    phase: Math.random() * 6.28, freq: 10 + Math.random() * 8,
+    flip: Math.random() < 0.5 ? -1 : 1, split: false,
   });
 
-  // One flame: a round base and a flickering pointed tip that always licks upwards and
-  // trails behind the motion (like fire blown out of the mouth), with a smaller side tongue.
+  // One flame tongue, pointing where it travels: wide rounded base towards the mouth,
+  // a flickering main tip ahead and a second, shorter tip on one side (forked, not a leaf).
   function flame(p, k) {
     const t = p.phase + p.age * p.freq;
-    const R = p.size * 0.42 * k;
-    const L = p.size * (2.6 + 0.6 * Math.sin(t * 0.7)) * k;  // height, flickering
-    const sw = Math.sin(t) * R * 0.9;                         // tip sway
-    const ux = -p.vx * 0.35, uy = -p.vy * 0.35 - 140;        // up + backwards
+    const R = p.size * 0.5 * k;
+    const L = p.size * (2.4 + 0.5 * Math.sin(t * 0.8)) * k;
+    const a = Math.sin(t) * R * 0.6, b = Math.cos(t * 1.3) * R * 0.5;   // tips flicker
     ctx.save();
     ctx.translate(p.x, p.y);
-    ctx.rotate(Math.atan2(uy, ux) + Math.PI / 2);
-    const s = p.side;                                         // which side the small tongue is on
+    ctx.rotate(Math.atan2(p.vy, p.vx));
+    ctx.scale(1, p.flip);
     ctx.beginPath();
-    ctx.moveTo(-R * s, 0);
-    // side with the small tongue: up to a secondary tip, back in, then to the main tip
-    ctx.bezierCurveTo(-R * 1.15 * s, -L * 0.25, -R * 1.05 * s + sw * 0.3, -L * 0.42, -R * 0.95 * s + sw * 0.5, -L * 0.62);
-    ctx.bezierCurveTo(-R * 0.55 * s + sw * 0.4, -L * 0.48, -R * 0.25 * s + sw * 0.5, -L * 0.5, -R * 0.15 * s + sw * 0.7, -L * 0.6);
-    ctx.bezierCurveTo(-R * 0.1 * s + sw * 0.8, -L * 0.78, sw * 0.6 - R * 0.2 * s, -L * 0.9, sw, -L);
-    // other side: a smooth S back down to the base
-    ctx.bezierCurveTo(R * 0.35 * s + sw * 0.5, -L * 0.72, R * 1.2 * s + sw * 0.2, -L * 0.45, R * 1.0 * s, -L * 0.18);
-    ctx.lineTo(R * s, 0);
-    ctx.arc(0, 0, R, s > 0 ? 0 : Math.PI, s > 0 ? Math.PI : 0, s < 0);   // round base
+    ctx.moveTo(0, R);
+    ctx.bezierCurveTo(L * 0.4, R * 1.05, L * 0.72, R * 0.45 + a * 0.5, L, a);                 // to the main tip
+    ctx.bezierCurveTo(L * 0.8, -R * 0.05 + a * 0.4, L * 0.62, -R * 0.2, L * 0.52, -R * 0.3);    // back into the fork
+    ctx.bezierCurveTo(L * 0.6, -R * 0.6, L * 0.7, -R * 1.0 + b * 0.5, L * 0.74, -R * 1.25 + b); // second tip
+    ctx.bezierCurveTo(L * 0.5, -R * 1.15, L * 0.28, -R * 1.05, 0, -R);
+    ctx.arc(0, 0, R, -Math.PI / 2, Math.PI / 2, true);                                         // round base
     ctx.closePath();
     ctx.fill();
     ctx.restore();
@@ -60,10 +77,14 @@ export function wolfFire(wrap) {
 
   function frame(t) {
     const dt = Math.min(0.05, (t - (last || t)) / 1000); last = t;
-    if (firing) for (let i = 0; i < 2; i++) {
-      const a = Math.PI + (Math.random() - 0.62) * 0.55;  // leftwards, a little upwards
-      const sp = 150 + Math.random() * 120;
-      spawn(ox - Math.random() * 4, oy + (Math.random() - 0.5) * 5, Math.cos(a) * sp, Math.sin(a) * sp, 8 + Math.random() * 7, 0);
+    // A cone out of the mouth: leftwards, opening about +/-15 degrees.
+    if (firing) for (let i = 0, n = Math.max(1, Math.round(dt * 180)); i < n; i++) {
+      const ang = Math.PI + (Math.random() - 0.5) * 0.52;
+      const sp = 170 + Math.random() * 110;
+      // Born at random moments within this frame: after this frame's step each one has
+      // travelled only its own share, so the jet stays attached to the mouth even on slow frames.
+      const vx = Math.cos(ang) * sp, vy = Math.sin(ang) * sp, back = Math.random() * dt;
+      spawn(ox + 4 - vx * back, oy + (Math.random() - 0.5) * 3 - vy * back, vx, vy, 5 + Math.random() * 4, 0);
     }
     ctx.clearRect(0, 0, W, H);
     ctx.fillStyle = COLOR;
@@ -72,28 +93,30 @@ export function wolfFire(wrap) {
       p.age += dt;
       const f = p.age / p.life;
       if (f >= 1) { parts.splice(i, 1); continue; }
-      // Heat makes the pieces rise and slow down; they sway while they travel.
-      p.vx *= 1 - 1.6 * dt; p.vy = p.vy * (1 - 1.6 * dt) - 60 * dt;
-      p.x += p.vx * dt; p.y += p.vy * dt + Math.sin(p.phase + p.age * p.freq) * 18 * dt;
-      // Halfway, a big tongue breaks into two smaller curling pieces.
-      if (!p.gen && !p.split && f > 0.45) {
+      // They slow down and heat lifts them, so the far end of the cone curls upwards.
+      p.vx *= 1 - 1.5 * dt; p.vy = p.vy * (1 - 1.5 * dt) - 75 * dt;
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      // Late in life a tongue breaks into two smaller ones that drift apart.
+      if (!p.gen && !p.split && f > 0.55) {
         p.split = true;
-        for (const s of [-1, 1]) spawn(p.x, p.y, p.vx * 0.8 + s * 25, p.vy + s * 30 - 20, p.size * 0.55, 1);
+        for (const s of [-1, 1]) spawn(p.x, p.y, p.vx * 0.85, p.vy + s * 35 - 15, p.size * 0.6, 1);
       }
-      // Grow out of the mouth, then shrink and fade away (dissolve).
-      const k = f < 0.15 ? 0.4 + 4 * f : 1 - 0.75 * ((f - 0.15) / 0.85);
-      ctx.globalAlpha = f < 0.6 ? 1 : 1 - (f - 0.6) / 0.4;
+      // Small at the mouth, growing as they travel (the cone widens), then shrinking and fading.
+      const k = f < 0.6 ? 0.6 + 1.25 * f : 1.35 - 1.6 * (f - 0.6);
+      ctx.globalAlpha = f < 0.55 ? 1 : 1 - (f - 0.55) / 0.45;
       flame(p, k);
     }
     ctx.globalAlpha = 1;
     if (firing || parts.length) raf = requestAnimationFrame(frame);
     else { raf = 0; last = 0; }
   }
-  const start = () => { firing = true; if (!raf) raf = requestAnimationFrame(frame); };
-  const stop = () => { firing = false; };
+  // Raise the head first, then breathe fire; lower it when the fire stops.
+  let fireT = 0;
+  const start = () => { raise(true); clearTimeout(fireT); fireT = setTimeout(() => { firing = true; if (!raf) raf = requestAnimationFrame(frame); }, 160); };
+  const stop = () => { clearTimeout(fireT); firing = false; raise(false); };
   if (matchMedia("(hover: hover)").matches) {
-    img.addEventListener("mouseenter", start);
-    img.addEventListener("mouseleave", stop);
+    wrap.addEventListener("mouseenter", start);
+    wrap.addEventListener("mouseleave", stop);
   }
   // Touch screens: a tap breathes fire for a moment.
   wrap.addEventListener("click", () => { start(); setTimeout(stop, 1300); });

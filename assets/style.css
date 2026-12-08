@@ -144,7 +144,8 @@ input::placeholder, textarea::placeholder { color: color-mix(in srgb, var(--mute
 .home-logo { position: relative; display: block; width: 150px; margin: .4rem auto .8rem; }
 .home-logo > img:first-child { display: block; width: 100%; height: auto; }
 /* The wolf breathes fire: a canvas of flame tongues next to its mouth (assets/wolf-fire.js). */
-.wolf-fire { position: absolute; width: 340px; height: 170px; pointer-events: none; }
+.wolf-head { position: absolute; left: 0; top: 0; width: 100%; height: auto; pointer-events: none; transition: transform .28s cubic-bezier(.3,1.4,.5,1); }
+.wolf-fire { position: absolute; pointer-events: none; }
 /* Home: search centred under the logo */
 .home-search { justify-content: center; }
 .home-search input[type="search"] { max-width: 560px; }
