@@ -361,9 +361,12 @@ h1 .staff-tag { font-size: .3em; letter-spacing: .08em; white-space: nowrap; }
 
 /* Podium: first three of every ranking. Metals are mixed with the page palette (store themes too);
    the position is a Roman numeral inside a laurel wreath. */
-.p1 { --metal: color-mix(in srgb, #c9962e 75%, var(--gold)); }
-.p2 { --metal: color-mix(in srgb, #a3a7ae 80%, var(--green)); }
-.p3 { --metal: color-mix(in srgb, #b06a3b 75%, var(--red)); }
+/* All three come from the page's own gold, so they stay in one family:
+   gold = the accent itself, silver = gold drained towards the page's neutral line colour,
+   bronze = gold warmed with the main colour. */
+.p1 { --metal: color-mix(in srgb, var(--gold) 85%, #e0b04a); }
+.p2 { --metal: color-mix(in srgb, color-mix(in srgb, var(--gold) 25%, var(--line)) 75%, #9c9a96); }
+.p3 { --metal: color-mix(in srgb, var(--gold) 60%, var(--red)); }
 .p1, .p2, .p3 { --metal-ink: color-mix(in srgb, var(--metal) 55%, var(--text)); }
 .rank li.p1, .rank li.p2, .rank li.p3 { margin: .2rem -.65rem; padding: .7rem .65rem; border-bottom: 0; border-radius: var(--radius-sm);
   background: linear-gradient(100deg, color-mix(in srgb, var(--metal) 28%, var(--card)), color-mix(in srgb, var(--metal) 6%, var(--card)) 75%);
@@ -383,7 +386,7 @@ h1 .staff-tag { font-size: .3em; letter-spacing: .08em; white-space: nowrap; }
 .podium-title { display: inline-block; margin-left: .5rem; font-family: var(--serif); font-style: italic; font-weight: 500; font-size: .8rem;
   color: var(--metal-ink, var(--gold)); vertical-align: middle; }
 /* Hall of Fame: the reigning champion */
-#champions li.reigning { --metal: color-mix(in srgb, #c9962e 75%, var(--gold)); --metal-ink: color-mix(in srgb, var(--metal) 55%, var(--text));
+#champions li.reigning { --metal: color-mix(in srgb, var(--gold) 85%, #e0b04a); --metal-ink: color-mix(in srgb, var(--metal) 55%, var(--text));
   margin: 0 -.65rem .3rem; padding: .75rem .65rem; border: 0; border-radius: var(--radius-sm); align-items: center;
   background: linear-gradient(100deg, color-mix(in srgb, var(--metal) 28%, var(--card)), color-mix(in srgb, var(--metal) 6%, var(--card)) 75%);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--metal) 45%, transparent); }
