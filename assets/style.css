@@ -434,6 +434,7 @@ h1 .staff-tag { font-size: .3em; letter-spacing: .08em; white-space: nowrap; }
   text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, var(--red) 35%, transparent); cursor: pointer; }
 .link-btn:hover { color: var(--red-dark); text-decoration-color: currentColor; }
 .todo { display: grid; gap: .55rem; }
+.todo + .todo { margin-top: .55rem; }
 .todo-btn { display: flex; flex-direction: column; align-items: flex-start; gap: .2rem; width: 100%; text-align: left; cursor: pointer;
   padding: 1rem 3rem 1rem 1.1rem; position: relative; background: var(--red); color: var(--on-red); border: 0; border-radius: var(--radius);
   box-shadow: 0 6px 16px -8px rgb(var(--shade) / .55); transition: transform .15s, background .15s; }
@@ -491,3 +492,24 @@ h3.step .muted { font-weight: 400; }
 .choose-btn.on { border-color: var(--red); box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 14%, transparent); }
 details.card summary { cursor: pointer; font-weight: 600; color: var(--red); }
 details.card[open] summary { margin-bottom: .8rem; }
+/* owner panel (admin.html) */
+.kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+.kpi { display: flex; flex-direction: column; align-items: flex-start; gap: .1rem; padding: .85rem 1rem; text-align: left; cursor: pointer;
+  background: var(--card); border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); border-radius: var(--radius); }
+.kpi b { font-family: var(--serif); font-size: 1.9rem; font-weight: 600; line-height: 1.05; letter-spacing: -.02em; }
+.kpi span { font-size: .82rem; color: var(--muted); }
+.kpi:hover { border-color: var(--gold); }
+.kpi.hot { border-color: var(--red); box-shadow: inset 3px 0 0 var(--red); } .kpi.hot b { color: var(--red); }
+.btn-row.two { grid-template-columns: 1fr 1fr; }
+.users, .shops { list-style: none; padding: 0; overflow: hidden; }
+.users li, .shops li { padding: .75rem 1rem; border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
+.users li:last-child, .shops li:last-child { border-bottom: 0; }
+.users .muted { font-size: .82rem; margin-top: .2rem; }
+.u-acts { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .5rem; }
+.u-acts button { font-size: .8rem; padding: .3rem .6rem; }
+.shops li { display: flex; align-items: center; justify-content: space-between; gap: .8rem; }
+.sh-main { display: flex; flex-direction: column; text-decoration: none; color: var(--text); min-width: 0; }
+.sh-main .muted { font-size: .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sh-stat { font-size: .82rem; color: var(--muted); text-align: right; flex-shrink: 0; }
+.sh-stat .miss { color: var(--red); }
+#uFind { flex: 1; min-width: 12rem; }

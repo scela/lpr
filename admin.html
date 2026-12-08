@@ -4,17 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Area staff · Lega Pauper Roma</title>
+  <title>Gestione · Lega Pauper Roma</title>
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=47">
+  <link rel="stylesheet" href="assets/style.css?v=49">
 </head>
 <body>
   <main>
-    <h1>Area staff</h1>
+    <h1 id="title">Gestione</h1>
 
     <section id="login" hidden>
-      <p class="muted">Accesso riservato allo staff LPR. Usa lo stesso account (email e password) del tuo profilo giocatore.</p>
+      <p class="muted">Accesso riservato allo staff LPR. Usa lo stesso account del tuo profilo.</p>
       <form id="loginForm" class="card form">
         <label>Email <input type="email" id="email" required autocomplete="username"></label>
         <label>Password <input type="password" id="password" required autocomplete="current-password"></label>
@@ -24,42 +24,53 @@
     </section>
 
     <section id="app" hidden>
-      <div class="controls"><span class="muted" id="who"></span>
-        <a href="gestione.html">Area negozi →</a>
-        <button id="logout" type="button">Esci</button></div>
+      <div class="controls shop-controls"><span class="muted" id="who"></span>
+        <button id="logout" type="button" class="link-btn">Esci</button></div>
       <div class="card" id="staffNote" hidden>
-        <p style="margin-top:0"><strong>Accesso staff.</strong> Puoi correggere date e risultati delle tappe di tutti i negozi.</p>
+        <p style="margin-top:0"><strong>Accesso staff.</strong> Puoi correggere date e risultati delle tappe di tutti i negozi, e gli archetipi.</p>
         <a class="btn-alt" href="gestione.html">Vai alle tappe dei negozi →</a>
         <p class="muted">Account, collegamenti dei giocatori e dati dei negozi li gestisce solo il responsabile del sito.</p>
       </div>
-      <div id="ownerArea">
-      <div class="tabs" role="tablist">
-        <button role="tab" data-tab="claims" aria-selected="true">Giocatori collegati</button>
-        <button role="tab" data-tab="accounts" aria-selected="false">Account negozi e staff</button>
-      </div>
-      <p class="ok" id="msg"></p>
 
-      <div id="tab-claims">
-        <p class="muted">I giocatori collegano da soli il proprio account a un nome (a fiducia). Se qualcuno si è collegato al nome sbagliato o di un altro, premi Scollega.</p>
-        <div id="pending"></div>
-        <div id="approved"></div>
-      </div>
+      <div id="ownerArea" hidden>
+        <div class="tabs" role="tablist">
+          <button role="tab" data-tab="home" aria-selected="true">Panoramica</button>
+          <button role="tab" data-tab="req" aria-selected="false">Richieste</button>
+          <button role="tab" data-tab="users" aria-selected="false">Iscritti</button>
+          <button role="tab" data-tab="shops" aria-selected="false">Negozi</button>
+        </div>
+        <p class="ok" id="msg"></p>
 
-      <div id="tab-accounts" hidden>
-        <h2 style="margin-top:.5rem">Richieste di accesso</h2>
-        <div id="requests"><p class="muted">Caricamento…</p></div>
-        <h2>Collega a mano</h2>
-        <p class="muted">Di solito non serve: negozi e staff si registrano da <a href="account.html">Il mio account</a> e chiedono l'accesso, che trovi qui sopra. Se preferisci, inserisci tu la sua email.</p>
-        <form id="linkForm" class="card form">
-          <label>Email dell'account <input type="email" id="lEmail" required></label>
-          <label>Negozio <select id="lStore"><option value="">— nessuno —</option></select></label>
-          <label class="consent"><span><input type="checkbox" id="lAdmin"> Rendi membro dello staff (può correggere date e risultati delle tappe di tutti i negozi)</span></label>
-          <button class="primary" type="submit">Collega</button>
-          <p class="error" id="linkErr"></p>
-        </form>
-        <h2>Account collegati</h2>
-        <div id="accounts"></div>
-      </div>
+        <div id="tab-home"><p class="muted">Caricamento…</p></div>
+
+        <div id="tab-req" hidden>
+          <p class="muted">Negozi e staff si registrano dal sito e chiedono l'accesso: approvando, l'account entra subito nella sua area.</p>
+          <div id="requests"></div>
+        </div>
+
+        <div id="tab-users" hidden>
+          <div class="controls"><input type="search" id="uFind" placeholder="Cerca per email o nome…" aria-label="Cerca iscritti">
+            <select id="uFilter" aria-label="Filtro">
+              <option value="">Tutti</option><option value="player">Giocatori collegati</option><option value="nolink">Senza nome collegato</option>
+              <option value="store">Negozi</option><option value="staff">Staff</option><option value="unconfirmed">Email non confermata</option>
+            </select></div>
+          <p class="muted" id="uCount"></p>
+          <ol class="card users" id="users"></ol>
+          <details class="card" id="manual"><summary>Collega un account a mano</summary>
+            <form id="linkForm" class="form">
+              <label>Email dell'account <input type="email" id="lEmail" required></label>
+              <label>Negozio <select id="lStore"><option value="">— nessuno —</option></select></label>
+              <label class="consent"><span><input type="checkbox" id="lAdmin"> Rendi membro dello staff (corregge tappe e archetipi di tutti i negozi)</span></label>
+              <button class="primary" type="submit">Collega</button>
+              <p class="error" id="linkErr"></p>
+            </form>
+          </details>
+        </div>
+
+        <div id="tab-shops" hidden>
+          <p class="muted" id="shopSeason"></p>
+          <ol class="card shops" id="shops"></ol>
+        </div>
       </div>
     </section>
   </main>
@@ -68,20 +79,26 @@
     import { signIn, signOut, currentUser, api, rpc } from "./assets/sb.js";
     renderChrome();
     const $ = id => document.getElementById(id);
-    const stores = {};
+    const S = { stores: [], users: [], requests: [], events: [], season: null };
+    const today = new Date().toISOString().slice(0, 10);
     const say = (t, err = false) => { $("msg").textContent = t; $("msg").className = err ? "error" : "ok"; };
-    const when = d => new Date(d).toLocaleDateString("it-IT", { day: "numeric", month: "short" });
+    const when = d => d ? new Date(d).toLocaleDateString("it-IT", { day: "numeric", month: "short", year: "2-digit" }) : "mai";
+    const storeName = id => S.stores.find(s => s.id === id)?.name ?? id;
+    const TABS = ["home", "req", "users", "shops"];
+    const tab = name => document.querySelector(`[data-tab="${name}"]`).click();
 
     $("loginForm").onsubmit = async e => {
       e.preventDefault(); $("loginErr").textContent = "";
       try { await signIn($("email").value.trim(), $("password").value); start(); }
       catch { $("loginErr").textContent = "Email o password non corretti."; }
     };
-    $("logout").onclick = () => { signOut(); location.reload(); };
+    $("logout").onclick = () => { signOut(); location.href = "index.html"; };
     document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
       document.querySelectorAll("[data-tab]").forEach(x => x.setAttribute("aria-selected", x === b));
-      for (const t of ["claims", "accounts"]) $(`tab-${t}`).hidden = t !== b.dataset.tab;
+      for (const t of TABS) $(`tab-${t}`).hidden = t !== b.dataset.tab;
+      history.replaceState(null, "", `#${b.dataset.tab}`);
     });
+    document.addEventListener("click", e => { const g = e.target.closest("[data-goto]"); if (g) tab(g.dataset.goto); });
 
     async function start() {
       const user = currentUser();
@@ -89,79 +106,139 @@
       try {
         const admin = await api(`admins?user_id=eq.${user.id}&select=role`);
         if (!admin.length) { $("login").hidden = false; $("loginErr").textContent = "Questo account non fa parte dello staff LPR."; signOut(); return; }
-        $("login").hidden = true; $("app").hidden = false; $("who").textContent = user.email; me = user.email;
-        // Staff (not owner): they only correct tappe, from the store area.
-        if (admin[0].role !== "owner") { $("ownerArea").hidden = true; $("staffNote").hidden = false; return; }
-        const list = await api("stores?select=id,name&order=name");
-        list.forEach(s => stores[s.id] = s.name);
-        $("lStore").innerHTML += list.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join("");
-        await Promise.all([drawClaims(), drawAccounts(), drawRequests()]);
+        $("login").hidden = true; $("app").hidden = false; $("who").textContent = user.email;
+        if (admin[0].role !== "owner") { $("title").textContent = "Area staff"; $("staffNote").hidden = false; return; }
+        $("ownerArea").hidden = false;
+        await loadAll();
+        const want = location.hash.slice(1);
+        if (TABS.includes(want)) tab(want);
       } catch (err) { say(err.message, true); }
     }
 
-    async function drawClaims() {
-      const claims = await api("player_claims?select=*,players(name)&status=neq.rejected&order=created_at");
-      const pend = claims.filter(c => c.status === "pending"), ok = claims.filter(c => c.status === "approved");
-      $("pending").innerHTML = pend.length ? pend.map(c => `
-        <div class="card resrow-claim"><p><strong>${esc(c.players?.name ?? c.requested_name ?? "?")}</strong>${c.players ? "" : ` <span class="pill pending">nuovo giocatore</span>`} ← ${esc(c.email ?? "")} <span class="muted">(${when(c.created_at)})</span></p>
-          <div class="btn-row"><button class="primary" data-ok="${c.user_id}">Approva</button><button data-no="${c.user_id}">Rifiuta</button></div></div>`).join("")
-        : "";
-      $("approved").innerHTML = ok.length ? `<div class="card">${ok.map(c => `
-        <p>${esc(c.players?.name ?? "?")} ← ${esc(c.email ?? "")} <button data-del="${c.user_id}" type="button">Scollega</button></p>`).join("")}</div>`
-        : `<p class="muted">Nessun giocatore collegato.</p>`;
-      const decide = (uid, status) => api(`player_claims?user_id=eq.${uid}`, { method: "PATCH", body: { status, decided_at: new Date().toISOString() } });
-      document.querySelectorAll("[data-ok]").forEach(b => b.onclick = () => act(() => rpc("staff_approve_claim", { p_user: b.dataset.ok }), "Richiesta approvata."));
-      document.querySelectorAll("[data-no]").forEach(b => b.onclick = () => act(() => decide(b.dataset.no, "rejected"), "Richiesta rifiutata."));
-      document.querySelectorAll("[data-del]").forEach(b => b.onclick = () => act(() => api(`player_claims?user_id=eq.${b.dataset.del}`, { method: "DELETE" }), "Account scollegato."));
-    }
-    async function act(fn, okText) {
-      try { await fn(); say(okText); await drawClaims(); }
-      catch (err) { say(/one_approved/.test(err.message) ? "Questo nome è già collegato a un altro account." : err.message, true); }
+    async function loadAll() {
+      const [stores, seasons, users, requests] = await Promise.all([
+        api("stores?select=id,name,area,active&order=name"),
+        api("seasons?select=id,name,starts_on,ends_on&order=starts_on.desc"),
+        rpc("owner_list_users", {}).catch(() => null),
+        rpc("owner_list_requests", {}).catch(() => []),
+      ]);
+      S.stores = stores; S.users = users; S.requests = requests;
+      S.season = seasons.find(s => s.starts_on <= today && today <= s.ends_on) ?? seasons[0];
+      S.events = S.season ? await api(`events?season_id=eq.${S.season.id}&select=id,store_id,round,played_on,results(count)&order=played_on`) : [];
+      S.events.forEach(e => e.n = e.results?.[0]?.count ?? 0);
+      $("lStore").innerHTML = `<option value="">— nessuno —</option>` + stores.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join("");
+      drawHome(); drawRequests(); drawUsers(); drawShops();
+      document.querySelector('[data-tab="req"]').textContent = `Richieste${requests.length ? ` (${requests.length})` : ""}`;
     }
 
-    // Two taps to remove access: the first one asks "Sicuro?".
-    const confirmStep = b => { if (b.dataset.sure) return true; b.dataset.sure = 1; b.textContent = "Sicuro? Tocca di nuovo"; return false; };
-    let me = "";
-    async function drawRequests() {
-      const rows = await rpc("owner_list_requests", {}).catch(() => []);
-      document.querySelector('[data-tab="accounts"]').textContent = `Account negozi e staff${rows.length ? ` (${rows.length})` : ""}`;
-      $("requests").innerHTML = rows.length ? rows.map(r => `
+    // ---------- overview ----------
+    function drawHome() {
+      const U = S.users ?? [];
+      const week = new Date(Date.now() - 7 * 864e5).toISOString();
+      const missing = S.events.filter(e => e.played_on < today && !e.n);
+      const withAccount = new Set(U.flatMap(u => u.stores));
+      const noAccount = S.stores.filter(s => s.active && !withAccount.has(s.id));
+      const kpi = (n, label, go, hot) => `<button type="button" class="kpi${hot ? " hot" : ""}" data-goto="${go}"><b>${n}</b><span>${label}</span></button>`;
+      $("tab-home").innerHTML = `
+        ${S.users === null ? `<div class="card error">Manca una funzione nel database per vedere gli iscritti: incolla l'SQL che ti ho mandato in chat.</div>` : ""}
+        <div class="kpis">
+          ${kpi(S.requests.length, S.requests.length === 1 ? "richiesta in attesa" : "richieste in attesa", "req", S.requests.length)}
+          ${kpi(U.length, `iscritti${U.filter(u => u.created_at > week).length ? ` · +${U.filter(u => u.created_at > week).length} questa settimana` : ""}`, "users")}
+          ${kpi(U.filter(u => u.player_id).length, "giocatori collegati", "users")}
+          ${kpi(`${S.stores.filter(s => withAccount.has(s.id)).length}/${S.stores.filter(s => s.active).length}`, "negozi con account", "shops")}
+        </div>
+        <h2>Da fare</h2>
+        ${[
+          S.requests.length ? `<button class="todo-btn" data-goto="req"><b>${S.requests.length === 1 ? "1 richiesta di accesso" : `${S.requests.length} richieste di accesso`}</b><span>Approva o rifiuta negozi e staff</span></button>` : "",
+          missing.length ? `<button class="todo-btn" data-goto="shops"><b>${missing.length} ${missing.length === 1 ? "tappa senza risultati" : "tappe senza risultati"}</b><span>${esc([...new Set(missing.map(e => storeName(e.store_id)))].join(", "))}</span></button>` : "",
+          noAccount.length ? `<button class="todo-btn today" data-goto="shops"><b>${noAccount.length} ${noAccount.length === 1 ? "negozio senza account" : "negozi senza account"}</b><span>Non possono ancora inserire i risultati dal sito</span></button>` : "",
+        ].filter(Boolean).map(x => `<div class="todo">${x}</div>`).join("") || `<div class="card all-good"><b>Tutto in ordine.</b> <span class="muted">Nessuna richiesta e nessuna tappa in sospeso.</span></div>`}
+        <h2>Scorciatoie</h2>
+        <div class="btn-row">
+          <a class="btn-alt" href="gestione.html">Area negozi</a>
+          <a class="btn-alt" href="classifiche.html">Classifiche</a>
+          <a class="btn-alt" href="https://supabase.com/dashboard/project/znpdruvxaxnyrpuzrsvv" target="_blank" rel="noopener">Database</a>
+        </div>`;
+    }
+
+    // ---------- access requests ----------
+    function drawRequests() {
+      $("requests").innerHTML = S.requests.length ? S.requests.map(r => `
         <div class="card"><p style="margin-top:0"><strong>${esc(r.email)}</strong> chiede l'accesso come
           ${r.kind === "staff" ? "<strong>staff</strong>" : r.new_store_name
             ? `<strong>nuovo negozio</strong>: ${esc(r.new_store_name)}${r.new_store_area ? ` (${esc(r.new_store_area)})` : ""}. Approvando lo aggiungi alla lega.`
-            : `negozio <strong>${esc(stores[r.store_id] ?? r.store_id)}</strong>`}
-          <span class="muted">(${when(r.created_at)})</span></p>
-          <div class="btn-row" style="grid-template-columns:1fr 1fr"><button class="primary" data-yes="${r.user_id}">Approva</button><button data-nope="${r.user_id}">Rifiuta</button></div></div>`).join("")
-        : `<p class="muted">Nessuna richiesta in attesa.</p>`;
+            : `negozio <strong>${esc(storeName(r.store_id))}</strong>`}
+          <span class="muted">· ${when(r.created_at)}</span></p>
+          <div class="btn-row two"><button class="primary" data-yes="${r.user_id}">Approva</button><button data-nope="${r.user_id}">Rifiuta</button></div></div>`).join("")
+        : `<div class="card all-good"><b>Nessuna richiesta in attesa.</b></div>`;
       const decide = (uid, ok) => async () => {
-        try { await rpc("owner_decide_request", { p_user: uid, p_approve: ok }); say(ok ? "Accesso approvato." : "Richiesta rifiutata."); await Promise.all([drawRequests(), drawAccounts()]); }
+        try { await rpc("owner_decide_request", { p_user: uid, p_approve: ok }); say(ok ? "Accesso approvato." : "Richiesta rifiutata."); await loadAll(); }
         catch (err) { say(err.message, true); }
       };
-      if (rows.length && !drawRequests.opened) { drawRequests.opened = true; document.querySelector('[data-tab="accounts"]').click(); }
       document.querySelectorAll("[data-yes]").forEach(b => b.onclick = decide(b.dataset.yes, true));
       document.querySelectorAll("[data-nope]").forEach(b => b.onclick = decide(b.dataset.nope, false));
     }
-    async function drawAccounts() {
-      const rows = await rpc("staff_list_accounts", {});
-      $("accounts").innerHTML = rows.length ? `<div class="card">${rows.map(r => `
-        <p>${esc(r.email)} · ${r.store_id ? esc(stores[r.store_id] ?? r.store_id) : ""}${r.is_admin ? ` <span class="pill approved">staff</span>` : ""}
-          ${r.email === me ? `<span class="muted">(tu)</span>` : `<button type="button" data-unlink="${esc(r.email)}" data-store="${esc(r.store_id ?? "")}">${r.store_id ? "Scollega dal negozio" : "Togli dallo staff"}</button>`}</p>`).join("")}</div>`
-        : `<p class="muted">Nessun account collegato.</p>`;
+
+    // ---------- registered accounts ----------
+    const me = () => currentUser()?.email;
+    function drawUsers() {
+      if (!S.users) { $("users").innerHTML = `<li class="muted">Lista non disponibile: manca la funzione nel database.</li>`; return; }
+      const q = $("uFind").value.trim().toLowerCase(), f = $("uFilter").value;
+      const list = S.users.filter(u => (!q || u.email.toLowerCase().includes(q) || (u.player_name ?? "").toLowerCase().includes(q)) && (
+        !f || (f === "player" && u.player_id) || (f === "nolink" && !u.player_id) || (f === "store" && u.stores.length) ||
+        (f === "staff" && u.role) || (f === "unconfirmed" && !u.confirmed)));
+      $("uCount").textContent = `${list.length} ${list.length === 1 ? "account" : "account"}${q || f ? ` su ${S.users.length}` : ""}`;
+      $("users").innerHTML = list.map(u => {
+        const tags = [
+          u.role === "owner" ? `<span class="pill approved">responsabile</span>` : u.role ? `<span class="pill approved">staff</span>` : "",
+          ...u.stores.map(s => `<span class="pill">${esc(storeName(s))}</span>`),
+          u.confirmed ? "" : `<span class="pill pending">email non confermata</span>`,
+        ].join(" ");
+        const acts = u.email === me() ? [] : [
+          u.player_id ? `<button type="button" data-unclaim="${u.user_id}">Scollega il nome</button>` : "",
+          ...u.stores.map(s => `<button type="button" data-unlink="${esc(u.email)}" data-store="${esc(s)}">Togli da ${esc(storeName(s))}</button>`),
+          u.role === "staff" ? `<button type="button" data-unlink="${esc(u.email)}" data-store="">Togli dallo staff</button>` : "",
+        ].filter(Boolean);
+        return `<li><div class="u-main"><strong>${esc(u.email)}</strong> ${tags}
+            <div class="muted">${u.player_name ? `Gioca come <a href="giocatore.html?p=${encodeURIComponent(slug(u.player_name))}">${esc(u.player_name)}</a>` : "Nessun nome collegato"}
+              · iscritto ${when(u.created_at)} · ultimo accesso ${when(u.last_sign_in_at)}</div></div>
+          ${acts.length ? `<div class="u-acts">${acts.join("")}</div>` : ""}</li>`;
+      }).join("") || `<li class="muted">Nessun account trovato.</li>`;
+      // Two taps for anything that removes access: the first one asks "Sicuro?".
+      const sure = b => { if (b.dataset.sure) return true; b.dataset.sure = 1; b.textContent = "Sicuro? Tocca di nuovo"; return false; };
+      document.querySelectorAll("[data-unclaim]").forEach(b => b.onclick = async () => {
+        if (!sure(b)) return;
+        try { await api(`player_claims?user_id=eq.${b.dataset.unclaim}`, { method: "DELETE" }); say("Nome scollegato."); await loadAll(); } catch (err) { say(err.message, true); }
+      });
       document.querySelectorAll("[data-unlink]").forEach(b => b.onclick = async () => {
-        if (!confirmStep(b)) return;
-        try { await rpc("staff_unlink_account", { p_email: b.dataset.unlink, p_store: b.dataset.store || null }); say("Accesso tolto."); await drawAccounts(); }
-        catch (err) { say(err.message, true); }
+        if (!sure(b)) return;
+        try { await rpc("staff_unlink_account", { p_email: b.dataset.unlink, p_store: b.dataset.store || null }); say("Accesso tolto."); await loadAll(); } catch (err) { say(err.message, true); }
       });
     }
+    $("uFind").oninput = drawUsers; $("uFilter").onchange = drawUsers;
+    const slug = s => s.replace(/\s+/g, " ").trim().normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
     $("linkForm").onsubmit = async e => {
       e.preventDefault(); $("linkErr").textContent = "";
       const store = $("lStore").value, admin = $("lAdmin").checked;
       if (!store && !admin) { $("linkErr").textContent = "Scegli un negozio o spunta staff."; return; }
-      try {
-        await rpc("staff_link_account", { p_email: $("lEmail").value, p_store: store || null, p_make_admin: admin });
-        say("Account collegato."); e.target.reset(); await drawAccounts();
-      } catch (err) { $("linkErr").textContent = err.message; }
+      try { await rpc("staff_link_account", { p_email: $("lEmail").value, p_store: store || null, p_make_admin: admin }); say("Account collegato."); e.target.reset(); await loadAll(); }
+      catch (err) { $("linkErr").textContent = err.message; }
     };
+
+    // ---------- stores ----------
+    function drawShops() {
+      $("shopSeason").textContent = S.season ? `Tappe della stagione ${S.season.name}. Tocca un negozio per aprire la sua area.` : "";
+      $("shops").innerHTML = S.stores.map(s => {
+        const evs = S.events.filter(e => e.store_id === s.id);
+        const done = evs.filter(e => e.n).length, miss = evs.filter(e => e.played_on < today && !e.n).length;
+        const accounts = (S.users ?? []).filter(u => u.stores.includes(s.id)).map(u => u.email);
+        return `<li><a class="sh-main" href="gestione.html?s=${encodeURIComponent(s.id)}">
+            <strong>${esc(s.name)}</strong>${s.active ? "" : ` <span class="pill">non attivo</span>`}
+            <span class="muted">${accounts.length ? esc(accounts.join(", ")) : "nessun account"}</span></a>
+          <span class="sh-stat">${evs.length ? `${done}/${evs.length} tappe con risultati` : "nessuna data"}${miss ? ` · <b class="miss">${miss} da compilare</b>` : ""}</span></li>`;
+      }).join("");
+    }
     start();
   </script>
 </body>

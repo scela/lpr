@@ -7,7 +7,7 @@
   <title>Area negozi · Lega Pauper Roma</title>
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=47">
+  <link rel="stylesheet" href="assets/style.css?v=49">
 </head>
 <body>
   <main>
@@ -148,6 +148,8 @@
         if (!state.stores.length) { $("login").hidden = false; $("loginErr").textContent = "Questo account non è collegato a nessun negozio. Scrivi allo staff LPR."; signOut(); return; }
         state.seasons = seasons;
         $("store").innerHTML = state.stores.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join("");
+        const want = new URLSearchParams(location.search).get("s");   // opened from the owner panel
+        if (want && state.stores.some(x => x.id === want)) $("store").value = want;
         $("store").hidden = state.stores.length === 1 && !admin.length;
         // Default season: the one running today, else the next one, else the latest.
         const cur = seasons.find(s => s.starts_on <= today && today <= s.ends_on) ?? [...seasons].reverse().find(s => s.starts_on > today) ?? seasons[0];
