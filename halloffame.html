@@ -15,7 +15,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=95">
+  <link rel="stylesheet" href="assets/style.css?v=96">
 </head>
 <body>
   <main>
@@ -29,7 +29,7 @@
     <div id="arenas"></div>
   </main>
   <script type="module">
-    import { renderChrome, getJson, getContent, esc, showError, av, slugify } from "./assets/app.js?v=95";
+    import { renderChrome, getJson, getContent, esc, showError, av, slugify } from "./assets/app.js?v=96";
     renderChrome();
     try {
       const hof = await getContent("hall-of-fame");
@@ -46,16 +46,17 @@
       if (champs.length) {
         const [season, name] = champs[0], href = `giocatore.html?p=${encodeURIComponent(slugify(name))}`;
         $r.innerHTML = `<a class="crest" href="${href}" aria-label="${esc(name)}"><span class="crest-art"></span>${av("p", slugify(name), name, "champ")}</a>
-          <div class="ch-kicker">Campione in carica</div><a class="ch-name" href="${href}">${esc(name)}</a>${seasonTag(season)}`;
+          <div class="ch-text wait"><div class="ch-kicker">Campione in carica</div><a class="ch-name" href="${href}">${esc(name)}</a>${seasonTag(season)}</div>`;
         $r.hidden = false;
         // The crest is drawn inline and its animation restarts now: first the medallion alone, then wings and swords.
-        fetch("assets/img/champion-crest.svg?v=95").then(r => r.text()).then(svg => {
+        const showText = (delay = 0) => setTimeout(() => $r.querySelector(".ch-text").classList.remove("wait"), delay);
+        fetch("assets/img/champion-crest.svg?v=96").then(r => r.text()).then(svg => {
           const box = $r.querySelector(".crest-art"); box.innerHTML = svg;
           const el = box.querySelector("svg"); el.setAttribute("aria-hidden", "true");
           el.pauseAnimations(); el.setCurrentTime(0);   // held on the first frame (medallion alone)
-          if (matchMedia("(prefers-reduced-motion: reduce)").matches) { el.setCurrentTime(3); return; }
+          if (matchMedia("(prefers-reduced-motion: reduce)").matches) { el.setCurrentTime(3); showText(); return; }
           // Start only when the page has settled and the crest is really on screen, so the opening is seen.
-          const go = () => { el.setCurrentTime(0); el.unpauseAnimations(); };
+          const go = () => { el.setCurrentTime(0); el.unpauseAnimations(); showText(1500); };   // title, name and season after the wings
           const whenVisible = () => new Promise(res => {
             const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting) && !document.hidden) { io.disconnect(); res(); } }, { threshold: .6 });
             io.observe(box);
@@ -65,7 +66,7 @@
           Promise.all([settled, document.fonts?.ready]).then(whenVisible)
             .then(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))
             .then(() => setTimeout(go, 350));
-        }).catch(() => {});
+        }).catch(() => showText());
       }
       const medal = (cls, n, label, [store, tappe, pres]) =>
         `<div class="${cls}"><span class="wreath">${n}</span><b>${label}</b><a class="pod-name" href="negozio.html?s=${encodeURIComponent(slugify(store))}">${av("s", slugify(store), store)}${esc(store)}</a><div class="muted">${pres} presenze · ${tappe} tappe</div></div>`;

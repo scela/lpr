@@ -963,3 +963,9 @@ img.cover { display: block; width: 100%; max-width: 100%; height: auto; aspect-r
   animation: champ-shine 5.4s ease-in-out 2.45s infinite; }
 @keyframes champ-shine { 0% { transform: translateX(-120%); } 22%, 100% { transform: translateX(120%); } }
 @media (prefers-reduced-motion: reduce) { .crest .av.champ::after { animation: none; } }
+/* Champion title, name and season arrive after the crest has opened */
+.ch-text { display: flex; flex-direction: column; align-items: center; }
+.ch-text > * { transition: opacity .6s ease, transform .6s cubic-bezier(.2,.8,.3,1); }
+.ch-text > :nth-child(2) { transition-delay: .15s; } .ch-text > :nth-child(3) { transition-delay: .3s; }
+.ch-text.wait > * { opacity: 0; transform: translateY(10px); }
+@media (prefers-reduced-motion: reduce) { .ch-text > * { transition: none; } }
