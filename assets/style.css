@@ -395,3 +395,10 @@ h1 .staff-tag { font-size: .3em; letter-spacing: .08em; white-space: nowrap; }
 #champions li.reigning .who { font-family: var(--serif); font-size: 1.15rem; color: var(--metal-ink); }
 .rank li.p1 .pos, .rank li.p2 .pos, .rank li.p3 .pos, .wreath { width: 2.6rem; height: 2.6rem; }
 .p2 .roman, .wreath:is(.p2 *) { font-size: .82rem; } .p3 .roman, .wreath:is(.p3 *) { font-size: .72rem; letter-spacing: -.02em; }
+
+/* Easter egg: the wolf breathes fire (see wolfFire in app.js) */
+.flame { position: fixed; z-index: 1001; pointer-events: none; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; filter: blur(.7px);
+  box-shadow: 0 0 8px 2px rgb(255 150 40 / .5); }
+.brand:hover { color: var(--on-red); }
+.brand img { transition: transform .3s cubic-bezier(.3,1.5,.5,1); transform-origin: 50% 90%; }
+.brand.roar img { transform: scaleX(-1) rotate(-5deg) scale(1.08); }
