@@ -974,7 +974,7 @@ img.cover { display: block; width: 100%; max-width: 100%; height: auto; aspect-r
 .sheets-note { border-left: 3px solid var(--gold); display: grid; gap: .3rem; }
 /* Home countdown: days on the left, the reigning champion's laurel wreath in the middle, the champion on the right */
 .countdown:has(.cd-side) { display: flex; justify-content: center; text-align: center; padding: .9rem 1rem; }
-.countdown.with-champ { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1.1rem; }
+.countdown.with-champ { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 4.4rem; padding-block: 1.9rem; }
 .cd-side { display: flex; flex-direction: column; gap: .1rem; line-height: 1.25; min-width: 0; }
 .with-champ .cd-l { align-items: flex-end; text-align: right; }
 .with-champ .cd-r { align-items: flex-start; text-align: left; }
@@ -984,7 +984,12 @@ img.cover { display: block; width: 100%; max-width: 100%; height: auto; aspect-r
 .cd-champ { font-family: var(--serif); font-weight: 600; font-size: 1.45rem; line-height: 1.1; color: var(--red); text-decoration: none; }
 .cd-r em { font-family: var(--serif); font-size: .92rem; margin-top: .25rem; color: var(--text); }
 .cd-wreath { position: relative; display: block; width: 104px; aspect-ratio: 1; }
-.cd-wreath img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cd-wreath .cd-laurel { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* crossed LPR gladii behind the wreath: crossing point = middle of the blade image (462 of 823 px) */
+.cd-sword { position: absolute; width: 235%; height: auto; max-width: none; left: 50%; top: 50%; transform-origin: 63% 50%;
+  filter: drop-shadow(0 2px 3px rgb(var(--shade) / .3)); }
+.cd-sword.l { transform: translate(-63%, -50%) rotate(28deg); }
+.cd-sword.r { transform: translate(-63%, -50%) rotate(152deg); }
 .cd-wreath .av { position: absolute; left: 50%; top: 50%; width: 58%; height: 58%; margin: 0; transform: translate(-50%, -50%); font-size: 1rem; border: 2px solid var(--gold); }
 .cd-clock { display: flex; gap: .3rem; margin-bottom: .3rem; }
 .cd-clock span { display: flex; flex-direction: column; align-items: center; min-width: 2.6rem; padding: .3rem .25rem .2rem; border-radius: 6px;
@@ -992,12 +997,13 @@ img.cover { display: block; width: 100%; max-width: 100%; height: auto; aspect-r
 .cd-clock b { font-family: var(--serif); font-weight: 600; font-size: 1.55rem; line-height: 1; color: var(--red); font-variant-numeric: tabular-nums; }
 .cd-clock small { font-size: .58rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-top: .15rem; }
 @media (max-width: 520px) {
-  /* phone: clock on top, centred; wreath and champion side by side below */
-  .countdown.with-champ { grid-template-columns: auto auto; justify-content: center; gap: .7rem 1rem; padding: .9rem .8rem; }
-  .with-champ .cd-l { grid-column: 1 / -1; align-items: center; text-align: center; }
+  /* phone: one centred column: clock, wreath with the gladii, champion */
+  .countdown.with-champ { grid-template-columns: 1fr; justify-items: center; gap: 1.6rem; padding: 1rem .8rem 1.1rem; }
+  .with-champ .cd-l, .with-champ .cd-r { align-items: center; text-align: center; }
+  .with-champ .cd-r { margin-top: -.6rem; }
   .cd-clock span { min-width: 2.7rem; }
-  .cd-wreath { width: 88px; }
-  .cd-champ { font-size: 1.2rem; }
+  .cd-wreath { width: 92px; }
+  .cd-champ { font-size: 1.25rem; }
   .cd-side span { font-size: .76rem; }
   .cd-r em { font-size: .86rem; }
 }

@@ -16,7 +16,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=109">
+  <link rel="stylesheet" href="assets/style.css?v=113">
 </head>
 <body>
   <div id="splash" class="splash" hidden>
@@ -43,13 +43,13 @@
       <p><a href="classifiche.html">Classifica completa →</a></p></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, loadStoreInfo, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av, loadPosts, postCard, loadHistory, getContent, slugify } from "./assets/app.js?v=109";
-    import { rankList } from "./assets/rank.js?v=109";
+    import { renderChrome, loadSeason, loadStoreInfo, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av, loadPosts, postCard, loadHistory, getContent, slugify } from "./assets/app.js?v=113";
+    import { rankList } from "./assets/rank.js?v=113";
     // Entry screen: shown once per browser session.
     const splash = document.getElementById("splash");
     // The big wolf breathes fire on hover (on touch screens, on tap).
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
-      import("./assets/wolf-fire.js?v=109").then(m => ["wolf", "splashWolf"].forEach(id => m.wolfFire(document.getElementById(id))));
+      import("./assets/wolf-fire.js?v=113").then(m => ["wolf", "splashWolf"].forEach(id => m.wolfFire(document.getElementById(id))));
     if (!sessionStorage.getItem("lpr-entered")) { splash.hidden = false; document.body.classList.add("noscroll"); }
     document.getElementById("login").onclick = () => sessionStorage.setItem("lpr-entered", "1");
     document.getElementById("enter").onclick = e => {
@@ -110,7 +110,7 @@
           if (!name) return;
           const id = slugify(name), href = `giocatore.html?p=${encodeURIComponent(id)}`;
           cd.classList.add("with-champ");
-          cd.insertAdjacentHTML("beforeend", `<a class="cd-wreath" href="${href}" aria-label="${esc(name)}"><img src="assets/img/laurel-wreath.svg" alt="" width="200" height="200">${av("p", id, name)}</a>
+          cd.insertAdjacentHTML("beforeend", `<a class="cd-wreath" href="${href}" aria-label="${esc(name)}"><img class="cd-sword l" src="assets/img/gladius-long.png" alt=""><img class="cd-sword r" src="assets/img/gladius-long-r.png" alt=""><img class="cd-laurel" src="assets/img/laurel-wreath.svg" alt="" width="200" height="200">${av("p", id, name)}</a>
             <div class="cd-side cd-r"><a class="cd-champ" href="${href}">${esc(name)}</a><span>Campione in carica · ${esc(season)}</span><em>Chi gli toglierà il titolo?</em></div>`);
         }).catch(() => {});
       }
