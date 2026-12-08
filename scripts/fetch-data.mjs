@@ -5,6 +5,7 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { computeAll } from "../assets/league.js";
 import { buildArchive } from "./build-archive.mjs";
+import { buildStoreStats } from "./build-store-stats.mjs";
 
 const cfg = JSON.parse(await readFile("config/sources.json", "utf8"));
 const archAliases = JSON.parse(await readFile("config/archetype-aliases.json", "utf8"));
@@ -33,6 +34,7 @@ if (dbList) {
 if (cfg.season.source === "gestionale") {
   const { invites: _i, calendarStartYear: _c, ...season } = cfg.season;
   await writeFile("data/current.json", JSON.stringify({ season }));
+  await buildStoreStats();
   console.log(`Season ${season.id} is read live from the gestionale: nothing to import`);
   process.exit(0);
 }
@@ -177,5 +179,6 @@ await mkdir(`data/${season.id}`, { recursive: true });
 await writeFile(`data/${season.id}/season.json`, JSON.stringify(out));
 // Tells the site which season to show by default.
 await writeFile("data/current.json", JSON.stringify({ season }));
+await buildStoreStats();
 console.log(`OK ${results.length} results, ${players.size} players, ${events.length} events, ${warnings.length} warnings`);
 warnings.forEach(w => console.warn("WARN", w));

@@ -15,7 +15,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=80">
+  <link rel="stylesheet" href="assets/style.css?v=81">
 </head>
 <body>
   <main>
@@ -73,8 +73,8 @@
     <datalist id="playerList"></datalist>
   </main>
   <script type="module">
-    import { renderChrome, esc, refreshAccountIcon } from "./assets/app.js?v=80";
-    import { signIn, signUp, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, sessionFromLink, updatePassword, apiAll } from "./assets/sb.js?v=80";
+    import { renderChrome, esc, refreshAccountIcon } from "./assets/app.js?v=81";
+    import { signIn, signUp, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, sessionFromLink, updatePassword, apiAll } from "./assets/sb.js?v=81";
     renderChrome();
     const $ = id => document.getElementById(id);
     let mode = "login";
@@ -151,6 +151,7 @@
       };
     }
 
+    let STORES = [];
     async function show() {
       const user = currentUser();
       if (!user) { $("auth").hidden = false; $("me").hidden = true; return; }
@@ -187,7 +188,7 @@
       }
       const hasRole = admin.length || stores.length;
       const req = hasRole ? null : await api(`access_requests?user_id=eq.${user.id}&select=*`).then(r => r[0]).catch(() => null);
-      const storeList = await api("stores?select=id,name&order=name");
+      const storeList = STORES = await api("stores?select=id,name&order=name");
       const pending = () => {
         const what = req.kind === "store" ? `negozio <strong>${esc(req.new_store_name ? `${req.new_store_name} (nuovo)` : storeList.find(x => x.id === req.store_id)?.name ?? req.store_id)}</strong>` : "<strong>staff LPR</strong>";
         $("claimBox").innerHTML = `<div class="card"><p style="margin-top:0">Hai chiesto l'accesso come ${what}.</p>
@@ -214,47 +215,7 @@
             document.querySelectorAll("[data-kind]").forEach(x => x.classList.toggle("on", x === b));
             const k = b.dataset.kind;
             if (k === "player") { $("choiceBox").innerHTML = claimHtml(); bindClaim(); }
-            else {
-              $("choiceBox").innerHTML = `<form id="reqForm" class="card form">
-                ${k === "store" ? `<label>Quale negozio? <select id="reqStore" required><option value="">— scegli —</option>${storeList.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join("")}
-                  <option value="__new">Il mio negozio non è nell'elenco</option></select></label>
-                  <div id="newStore" hidden>
-                    <label>Nome del negozio <input id="nsName" maxlength="60" placeholder="Come compare all'ingresso"></label>
-                    <label>Zona di Roma <input id="nsArea" maxlength="40" placeholder="Es. Tuscolano, Ostia, Prati"></label>
-                  </div>` : ""}
-                <label><span>Giochi anche tu in lega? <span class="muted" style="font-weight:500">(facoltativo)</span></span>
-                  <input list="playerList" id="reqPlayer" autocomplete="off" placeholder="Il tuo nome in classifica"></label>
-                <p class="error" id="reqPlayerErr"></p>
-                <p class="muted">Per sicurezza l'accesso ${k === "store" ? "al negozio" : "da staff"} lo approva il responsabile del sito. Di solito entro un giorno.</p>
-                <button class="primary" type="submit">Chiedi l'accesso</button><p class="error" id="reqErr"></p></form>`;
-              apiAll("players?select=name&order=name").then(ps => { $("playerList").innerHTML = ps.map(p => `<option value="${esc(p.name)}">`).join(""); }).catch(() => {});
-              $("reqPlayer").oninput = () => { delete $("reqPlayer").dataset.isNew; };
-              if ($("reqStore")) $("reqStore").onchange = () => { const nw = $("reqStore").value === "__new"; $("newStore").hidden = !nw; $("nsName").required = nw; if (nw) $("nsName").focus(); };
-              $("reqForm").onsubmit = async e => {
-                e.preventDefault();
-                const nw = k === "store" && $("reqStore").value === "__new";
-                const body = { user_id: user.id, kind: k, store_id: k === "store" && !nw ? $("reqStore").value : null };
-                if (nw) {
-                  const name = $("nsName").value.trim();
-                  if (storeList.some(x => x.name.toLowerCase() === name.toLowerCase())) { $("reqErr").textContent = "Questo negozio è già nell'elenco: sceglilo da lì."; return; }
-                  Object.assign(body, { new_store_name: name, new_store_area: $("nsArea").value.trim() || null });
-                }
-                // Optional: link the player name in the same step (same rule as players: no approval needed).
-                const pn = $("reqPlayer").value.trim(); $("reqPlayerErr").textContent = "";
-                if (pn && !$("reqPlayer").dataset.ok) {
-                  try { await rpc("claim_player", { p_name: pn, p_new: $("reqPlayer").dataset.isNew === "1" }); $("reqPlayer").dataset.ok = "1"; }
-                  catch (err) {
-                    if (err.message !== "NOT_FOUND") { $("reqPlayerErr").textContent = err.message; return; }
-                    $("reqPlayerErr").innerHTML = `«${esc(pn)}» non è in classifica. Sceglilo dall'elenco, lascialo vuoto, oppure
-                      <button type="button" id="reqNew">sono un nuovo giocatore</button>`;
-                    $("reqNew").onclick = () => { $("reqPlayer").dataset.isNew = "1"; $("reqPlayerErr").textContent = "Va bene: premi di nuovo «Chiedi l'accesso»."; };
-                    return;
-                  }
-                }
-                try { await api("access_requests", { method: "POST", body }); show(); }
-                catch (err) { $("reqErr").textContent = err.message; }
-              };
-            }
+            else reqForm(k, $("choiceBox"), true);
           });
         }
         return;
@@ -272,6 +233,17 @@
         catch (err) { $("photoMsg").className = "error"; $("photoMsg").textContent = err.message; }
       };
       $("claimBox").innerHTML = ""; if (req) pending();
+      else if (!hasRole) {
+        // A player can still ask to become store manager or staff later.
+        $("claimBox").innerHTML = `<div class="card ask-role"><p><strong>Fai parte dello staff o gestisci un negozio?</strong></p>
+          <p class="muted">Chiedi l'accesso: lo approva il responsabile del sito.</p>
+          <div class="btn-row two"><button type="button" data-ask="staff">Chiedi accesso staff</button><button type="button" data-ask="store">Chiedi accesso negozio</button></div>
+          <div id="askBox"></div></div>`;
+        document.querySelectorAll("[data-ask]").forEach(b => b.onclick = () => {
+          document.querySelectorAll("[data-ask]").forEach(x => x.classList.toggle("on", x === b));
+          reqForm(b.dataset.ask, $("askBox"), false);
+        });
+      }
       $("settings").innerHTML += `
         <h2>Privacy</h2>
         <div class="card form">
@@ -293,6 +265,49 @@
       $("hidden").onchange = async e => {
         try { await rpc("set_my_privacy", { p_hidden: e.target.checked }); $("privOk").textContent = "Preferenza salvata."; }
         catch (err) { $("privOk").textContent = err.message; }
+      };
+    }
+    // Ask the owner for store or staff access (first access, or later from the settings).
+    function reqForm(k, box, withPlayer) {
+      const user = currentUser(), storeList = STORES;
+      box.innerHTML = `<form id="reqForm" class="card form">
+        ${k === "store" ? `<label>Quale negozio? <select id="reqStore" required><option value="">— scegli —</option>${storeList.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join("")}
+          <option value="__new">Il mio negozio non è nell'elenco</option></select></label>
+          <div id="newStore" hidden>
+            <label>Nome del negozio <input id="nsName" maxlength="60" placeholder="Come compare all'ingresso"></label>
+            <label>Zona di Roma <input id="nsArea" maxlength="40" placeholder="Es. Tuscolano, Ostia, Prati"></label>
+          </div>` : ""}
+        ${withPlayer ? `<label><span>Giochi anche tu in lega? <span class="muted" style="font-weight:500">(facoltativo)</span></span>
+          <input list="playerList" id="reqPlayer" autocomplete="off" placeholder="Il tuo nome in classifica"></label>
+        <p class="error" id="reqPlayerErr"></p>` : ""}
+        <p class="muted">Per sicurezza l'accesso ${k === "store" ? "al negozio" : "da staff"} lo approva il responsabile del sito. Di solito entro un giorno.</p>
+        <button class="primary" type="submit">Chiedi l'accesso</button><p class="error" id="reqErr"></p></form>`;
+      if (withPlayer) apiAll("players?select=name&order=name").then(ps => { $("playerList").innerHTML = ps.map(p => `<option value="${esc(p.name)}">`).join(""); }).catch(() => {});
+      if (withPlayer) $("reqPlayer").oninput = () => { delete $("reqPlayer").dataset.isNew; };
+      if ($("reqStore")) $("reqStore").onchange = () => { const nw = $("reqStore").value === "__new"; $("newStore").hidden = !nw; $("nsName").required = nw; if (nw) $("nsName").focus(); };
+      $("reqForm").onsubmit = async e => {
+        e.preventDefault();
+        const nw = k === "store" && $("reqStore").value === "__new";
+        const body = { user_id: user.id, kind: k, store_id: k === "store" && !nw ? $("reqStore").value : null };
+        if (nw) {
+          const name = $("nsName").value.trim();
+          if (storeList.some(x => x.name.toLowerCase() === name.toLowerCase())) { $("reqErr").textContent = "Questo negozio è già nell'elenco: sceglilo da lì."; return; }
+          Object.assign(body, { new_store_name: name, new_store_area: $("nsArea").value.trim() || null });
+        }
+        // Optional: link the player name in the same step (same rule as players: no approval needed).
+        const pn = withPlayer ? $("reqPlayer").value.trim() : "";
+        if (pn && !$("reqPlayer").dataset.ok) { $("reqPlayerErr").textContent = "";
+          try { await rpc("claim_player", { p_name: pn, p_new: $("reqPlayer").dataset.isNew === "1" }); $("reqPlayer").dataset.ok = "1"; }
+          catch (err) {
+            if (err.message !== "NOT_FOUND") { $("reqPlayerErr").textContent = err.message; return; }
+            $("reqPlayerErr").innerHTML = `«${esc(pn)}» non è in classifica. Sceglilo dall'elenco, lascialo vuoto, oppure
+              <button type="button" id="reqNew">sono un nuovo giocatore</button>`;
+            $("reqNew").onclick = () => { $("reqPlayer").dataset.isNew = "1"; $("reqPlayerErr").textContent = "Va bene: premi di nuovo «Chiedi l'accesso»."; };
+            return;
+          }
+        }
+        try { await api("access_requests", { method: "POST", body }); show(); }
+        catch (err) { $("reqErr").textContent = err.message; }
       };
     }
     // Same slug rule as scripts/fetch-data.mjs.
