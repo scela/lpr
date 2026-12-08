@@ -17,13 +17,13 @@
   </main>
   <script type="module">
     import { mainColor, applyTheme } from "./assets/brand.js";
-    import { renderChrome, loadSeason, getJson, todayIso, fmtDay, parseIso, esc, showError, staffMark, loadImages, av, loadPosts, postCard, sectionTabs } from "./assets/app.js";
+    import { renderChrome, loadSeason, getJson, todayIso, fmtDay, parseIso, esc, showError, staffMark, loadImages, av, loadPosts, postCard, sectionTabs, loadStoreInfo } from "./assets/app.js";
     renderChrome();
     const $ = id => document.getElementById(id);
     const DAYS = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
     const maps = a => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a)}`;
     try {
-      const [d, info, im] = await Promise.all([loadSeason(), getJson("content/stores.json"), loadImages()]);
+      const [d, info, im] = await Promise.all([loadSeason(), loadStoreInfo(), loadImages()]);
       const today = todayIso();
       const rankPos = Object.fromEntries((d.standings.storeRanking ?? []).map((r, i) => [r.store, { ...r, pos: i + 1 }]));
       const evs = s => d.events.filter(e => e.store === s).sort((a, b) => a.date.localeCompare(b.date));

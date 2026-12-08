@@ -194,3 +194,23 @@ export function postCard(p, storeName = {}) {
 export const sectionTabs = active => `<nav class="tabs section-tabs" aria-label="Tappe e negozi">
   <a href="calendario.html"${active === "cal" ? ' aria-current="page"' : ""}>Calendario</a>
   <a href="negozio.html"${active === "neg" ? ' aria-current="page"' : ""}>Negozi</a></nav>`;
+
+// Store details: what the store saved in the gestionale wins over content/stores.json.
+const WEEKDAYS = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
+export async function loadStoreInfo() {
+  const base = await getJson("content/stores.json").catch(() => ({}));
+  try {
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js");
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/stores?select=id,name,address,area,tappa_weekday,tappa_time,fee,links`, { headers: { apikey: SUPABASE_KEY } });
+    if (res.ok) for (const r of await res.json()) {
+      const live = { address: r.address, area: r.area, fee: r.fee,
+        day: r.tappa_weekday == null ? null : WEEKDAYS[r.tappa_weekday], time: r.tappa_time ? r.tappa_time.slice(0, 5) : null,
+        links: r.links && Object.keys(r.links).length ? r.links : null };
+      const cur = base[r.id] ?? { name: r.name };
+      for (const [k, v] of Object.entries(live)) if (v != null && v !== "") cur[k] = v;
+      if (r.address && r.address !== base[r.id]?.address) delete cur.verify;
+      base[r.id] = cur;
+    }
+  } catch { /* offline: static file only */ }
+  return base;
+}

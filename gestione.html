@@ -62,6 +62,22 @@
       </div>
 
       <div id="tab-prof" hidden>
+        <form id="infoForm" class="card form">
+          <h3>Informazioni del negozio</h3>
+          <p class="muted">Compaiono nella pagina del negozio e nel calendario.</p>
+          <div class="row2">
+            <label>Giorno delle tappe <select id="iDay"><option value="">—</option><option value="1">Lunedì</option><option value="2">Martedì</option>
+              <option value="3">Mercoledì</option><option value="4">Giovedì</option><option value="5">Venerdì</option><option value="6">Sabato</option><option value="0">Domenica</option></select></label>
+            <label>Orario di inizio <input type="time" id="iTime"></label>
+          </div>
+          <label>Costo d'iscrizione <input id="iFee" placeholder="es. 5,50 €" maxlength="20"></label>
+          <label>Indirizzo <input id="iAddr" placeholder="Via…, CAP Roma" maxlength="160"></label>
+          <label>Quartiere / zona <input id="iArea" placeholder="es. San Lorenzo" maxlength="40"></label>
+          <label>Pagina Facebook <input type="url" id="iFb" placeholder="https://facebook.com/…"></label>
+          <label>Instagram <input type="url" id="iIg" placeholder="https://instagram.com/…"></label>
+          <label>Sito web <input type="url" id="iWeb" placeholder="https://…"></label>
+          <button class="primary" type="submit">Salva informazioni</button>
+        </form>
         <div class="card form">
           <h3>Logo</h3>
           <div class="upload"><img id="logoImg" class="pic" alt="" hidden><input type="file" id="logoFile" accept="image/*"></div>
@@ -143,10 +159,21 @@
 
     // ---------- store profile (logo + cover) ----------
     async function drawProfile() {
-      const [st] = await api(`stores?id=eq.${storeId()}&select=logo_url,cover_url`);
+      const [st] = await api(`stores?id=eq.${storeId()}&select=logo_url,cover_url,tappa_weekday,tappa_time,fee,address,area,links`);
+      $("iDay").value = st?.tappa_weekday ?? ""; $("iTime").value = st?.tappa_time?.slice(0, 5) ?? ""; $("iFee").value = st?.fee ?? "";
+      $("iAddr").value = st?.address ?? ""; $("iArea").value = st?.area ?? "";
+      $("iFb").value = st?.links?.Facebook ?? ""; $("iIg").value = st?.links?.Instagram ?? ""; $("iWeb").value = st?.links?.Sito ?? "";
       $("logoImg").hidden = !st?.logo_url; if (st?.logo_url) $("logoImg").src = st.logo_url;
       $("coverImg").hidden = !st?.cover_url; if (st?.cover_url) $("coverImg").src = st.cover_url;
     }
+    $("infoForm").onsubmit = async e => {
+      e.preventDefault();
+      try {
+        await rpc("set_store_info", { p_store: storeId(), p_info: { weekday: $("iDay").value, time: $("iTime").value, fee: $("iFee").value,
+          address: $("iAddr").value, area: $("iArea").value, links: { Facebook: $("iFb").value.trim(), Instagram: $("iIg").value.trim(), Sito: $("iWeb").value.trim() } } });
+        say("Informazioni salvate."); await drawProfile();
+      } catch (err) { say(err.message, true); }
+    };
     const setLogo = url => rpc("set_avatar", { p_kind: "stores", p_id: storeId(), p_url: url });
     const setCover = url => rpc("set_store_cover", { p_store: storeId(), p_url: url });
     const pick = (input, w, h, save) => input.onchange = async () => {

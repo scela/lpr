@@ -22,13 +22,13 @@
     <div id="week"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, todayIso, addDays, parseIso, fmtDay, esc, storeLink, getJson, showError, sectionTabs } from "./assets/app.js";
+    import { renderChrome, loadSeason, todayIso, addDays, parseIso, fmtDay, esc, storeLink, getJson, showError, sectionTabs, loadStoreInfo } from "./assets/app.js";
     renderChrome();
     document.getElementById("secTabs").innerHTML = sectionTabs("cal");
     const $ = id => document.getElementById(id);
     const monday = iso => addDays(iso, -((parseIso(iso).getDay() + 6) % 7));
     try {
-      const [d, info] = await Promise.all([loadSeason(), getJson("content/stores.json").catch(() => ({}))]);
+      const [d, info] = await Promise.all([loadSeason(), loadStoreInfo().catch(() => ({}))]);
       const today = todayIso();
       let start = monday(today);
       function draw() {
