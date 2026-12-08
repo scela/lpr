@@ -7,11 +7,11 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=24">
+  <link rel="stylesheet" href="assets/style.css?v=25">
 </head>
 <body>
   <main>
-    <header id="hero" class="store-hero" hidden><div class="store-hero-in"><span id="logo"></span><h1 id="heroTitle"></h1></div></header>
+    <header id="hero" class="store-hero" hidden><div id="heroLinks" class="hero-links"></div><div class="store-hero-in"><span id="logo"></span><div><h1 id="heroTitle"></h1><div id="heroSub" class="hero-sub"></div></div></div></header>
     <div id="listHead"><h1 id="title">Tappe e negozi</h1><div id="secTabs"></div></div>
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
@@ -35,7 +35,19 @@
       };
       const when = s => [weekday(s), info[s]?.time].filter(Boolean).join(", ore ") || "giorno variabile, vedi calendario";
       const nextOf = s => evs(s).find(e => e.date >= today);
-      const linksHtml = s => Object.entries(info[s]?.links ?? {}).map(([k, u]) => `<a href="${esc(u)}" rel="noopener" target="_blank">${esc(k)}</a>`).join(" · ");
+      // Round icon buttons on the cover (Facebook, Instagram, website, map).
+      const ICON = {
+        Facebook: '<path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H8v4h2v6h4v-6h3l1-4h-4V8z"/>',
+        Instagram: '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6"/>',
+        Sito: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 2.5 14.4 0 17M12 3.5c-2.5 2.6-2.5 14.4 0 17"/>',
+        Mappa: '<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+      };
+      const iconBtn = (label, url) => `<a class="icon-btn" href="${esc(url)}" target="_blank" rel="noopener" aria-label="${esc(label)}" title="${esc(label)}">
+        <svg viewBox="0 0 24 24" aria-hidden="true">${ICON[label] ?? ICON.Sito}</svg></a>`;
+      const linksHtml = s => [...Object.entries(info[s]?.links ?? {}), ...(info[s]?.address ? [["Mappa", maps(info[s].address)]] : [])]
+        .map(([k, u]) => iconBtn(k, u)).join("");
+      const daysTo = iso => Math.round((parseIso(iso) - parseIso(today)) / 864e5);
+      const cap = t => t ? t[0].toUpperCase() + t.slice(1) : t;
 
       function list() {
         $("secTabs").innerHTML = sectionTabs("neg");
@@ -54,6 +66,9 @@
         document.title = `${name} · Lega Pauper Roma`;
         // Header: cover image (or store colour) with logo and name on top.
         $("listHead").hidden = true; $("hero").hidden = false; $("heroTitle").textContent = name;
+        $("heroSub").textContent = [i.area, "Roma"].filter(Boolean).join(" · ");
+        $("heroLinks").innerHTML = linksHtml(s);
+        const next = nextOf(s);
         if (im.cover[s]) $("hero").style.setProperty("--cover", `url("${im.cover[s]}")`);
         $("logo").innerHTML = av("s", s, name, "xl");
         loadPosts(s).then(posts => {
@@ -71,10 +86,17 @@
         const archName = Object.fromEntries(d.archetypes.map(a => [a.id, a.name]));
         const topArch = [...arch].sort((a, b) => b[1] - a[1]).slice(0, 5);
         $("out").innerHTML = `
-          <div class="card">
-            <div><strong>${esc(when(s))}</strong></div>
-            ${i.address ? `<div><a href="${maps(i.address)}" target="_blank" rel="noopener">📍 ${esc(i.address)}</a>${i.verify ? ` <span class="muted">(da verificare)</span>` : ""}</div>` : ""}
-            ${linksHtml(s) ? `<div style="margin-top:.3rem">${linksHtml(s)}</div>` : ""}
+          <div class="facts">
+            <div class="card fact"><div class="fact-k">Si gioca</div>
+              <div class="fact-v">${esc(cap(weekday(s)) ?? "Giorno variabile")}</div>
+              <div class="muted">${i.time ? `dalle ${esc(i.time)}` : "orario da confermare"}</div></div>
+            <div class="card fact"><div class="fact-k">Prossima tappa</div>
+              ${next ? `<div class="fact-v">${esc(parseIso(next.date).toLocaleDateString("it-IT", { day: "numeric", month: "short" }))}</div>
+              <div class="muted">Tappa ${next.round} · ${daysTo(next.date) === 0 ? "oggi" : daysTo(next.date) === 1 ? "domani" : `tra ${daysTo(next.date)} giorni`}</div>`
+              : `<div class="fact-v">—</div><div class="muted">stagione conclusa</div>`}</div>
+            ${i.address ? `<a class="card fact fact-link" href="${maps(i.address)}" target="_blank" rel="noopener"><div class="fact-k">Dove ↗</div>
+              <div class="fact-v">${esc(i.area ?? "Roma")}</div>
+              <div class="muted">${esc(i.address)}${i.verify ? " (da verificare)" : ""}</div></a>` : ""}
           </div>
           ${r ? `<div class="card hero"><div class="muted">Arene LPR · ${esc(d.meta.season.name)}</div>
             <div class="big">${r.pos}° posto</div>
