@@ -7,7 +7,7 @@
   <title>Gestione · Lega Pauper Roma</title>
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=68">
+  <link rel="stylesheet" href="assets/style.css?v=69">
 </head>
 <body>
   <main>
@@ -53,7 +53,7 @@
             <option value="store">Negozi</option><option value="staff">Staff</option><option value="unconfirmed">Email non confermata</option>
           </select></div>
         <p class="muted" id="uCount"></p>
-        <ol class="card users" id="users"></ol>
+        <datalist id="allPlayers"></datalist><ol class="card users" id="users"></ol>
         <details class="card" id="manual"><summary>Collega un account a mano</summary>
           <form id="linkForm" class="form">
             <label>Email dell'account <input type="email" id="lEmail" required></label>
@@ -125,8 +125,8 @@
     </section>
   </main>
   <script type="module">
-    import { renderChrome, esc, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=68";
-    import { signIn, signOut, currentUser, api, rpc } from "./assets/sb.js?v=68";
+    import { renderChrome, esc, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=69";
+    import { signIn, signOut, currentUser, api, rpc } from "./assets/sb.js?v=69";
     renderChrome();
     const $ = id => document.getElementById(id);
     const S = { role: null, stores: [], seasons: [], users: [], requests: [], events: [], season: null, players: null, archs: null };
@@ -300,16 +300,47 @@
           ...u.stores.map(s => `<span class="pill">${esc(storeName(s))}</span>`),
           u.confirmed ? "" : `<span class="pill pending">email non confermata</span>`,
         ].join(" ");
-        const acts = u.email === me() ? [] : [
+        const acts = [
+          `<button type="button" data-plink="${u.user_id}">${u.player_id ? "Cambia nome giocatore" : "Collega un giocatore"}</button>`,
+          ...(u.email === me() ? [] : [
           u.player_id ? `<button type="button" data-unclaim="${u.user_id}">Scollega il nome</button>` : "",
           ...u.stores.map(s => `<button type="button" data-unlink="${esc(u.email)}" data-store="${esc(s)}">Togli da ${esc(storeName(s))}</button>`),
           u.role === "staff" ? `<button type="button" data-unlink="${esc(u.email)}" data-store="">Togli dallo staff</button>` : "",
+          ]),
         ].filter(Boolean);
         return `<li><div class="u-main"><strong>${esc(u.email)}</strong> ${tags}
             <div class="muted">${u.player_name ? `Gioca come <a href="giocatore.html?p=${encodeURIComponent(slug(u.player_name))}">${esc(u.player_name)}</a>` : "Nessun nome collegato"}
               · iscritto ${when(u.created_at)} · ultimo accesso ${when(u.last_sign_in_at)}</div></div>
           ${acts.length ? `<div class="u-acts">${acts.join("")}</div>` : ""}</li>`;
       }).join("") || `<li class="muted">Nessun account trovato.</li>`;
+      // Owner: link a player name to an account (inline form under the row).
+      document.querySelectorAll("[data-plink]").forEach(b => b.onclick = async () => {
+        const li = b.closest("li"); const open = li.querySelector(".plink");
+        if (open) { open.remove(); return; }
+        const u = S.users.find(x => x.user_id === b.dataset.plink);
+        li.insertAdjacentHTML("beforeend", `<form class="plink form">
+            <label>Nome in classifica <input list="allPlayers" name="pn" required autocomplete="off" placeholder="Scrivi e scegli dall'elenco" value="${esc(u.player_name ?? "")}"></label>
+            <div class="btn-row two"><button class="primary" type="submit">Collega</button><button class="btn-alt" type="button" data-x>Annulla</button></div>
+            <p class="error"></p></form>`);
+        const f = li.querySelector(".plink"), err = f.querySelector(".error");
+        f.querySelector("[data-x]").onclick = () => f.remove();
+        f.pn.focus();
+        if (!$("allPlayers").options.length) all("players?select=name&order=name")
+          .then(ps => { $("allPlayers").innerHTML = ps.map(p => `<option value="${esc(p.name)}">`).join(""); }).catch(() => {});
+        const link = async isNew => {
+          err.textContent = "";
+          try {
+            await rpc("owner_link_player", { p_user: u.user_id, p_name: f.pn.value, p_new: isNew });
+            say(`${f.pn.value} collegato a ${u.email}.`); await loadAll();
+          } catch (e2) {
+            if (/NOT_FOUND/.test(e2.message)) {
+              err.innerHTML = `«${esc(f.pn.value)}» non è in elenco. <button type="button" class="btn-alt" data-new>Crea un nuovo giocatore con questo nome</button>`;
+              err.querySelector("[data-new]").onclick = () => link(true);
+            } else err.textContent = /owner_link_player/.test(e2.message) ? "Manca la funzione nel database." : e2.message;
+          }
+        };
+        f.onsubmit = e => { e.preventDefault(); link(false); };
+      });
       document.querySelectorAll("[data-unclaim]").forEach(b => b.onclick = async () => {
         if (!sure(b)) return;
         try { await api(`player_claims?user_id=eq.${b.dataset.unclaim}`, { method: "DELETE" }); say("Nome scollegato."); await loadAll(); } catch (err) { say(err.message, true); }
