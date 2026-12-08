@@ -19,7 +19,7 @@
     renderChrome();
     const $ = id => document.getElementById(id);
     // Your own profile: settings link, tap the picture to change it.
-    function mine(id) {
+    function markOwnProfile(id) {
       const me = whoAmI();
       if (me?.player?.slug !== id || $("ownBar")) return;
       const bar = ownBar(me.role ? [["admin.html", "Pannello di gestione"]] : []); bar.id = "ownBar";
@@ -49,14 +49,14 @@
           const n = hofName.get(id);
           document.title = `${n} · Lega Pauper Roma`;
           $("title").innerHTML = esc(n) + staffMark(id, true);
-          $("pic").innerHTML = av("p", id, n, "lg"); mine(id);
+          $("pic").innerHTML = av("p", id, n, "lg"); markOwnProfile(id);
           $("out").innerHTML = titleBox(id) + `<p class="muted">Nessuna tappa nella stagione ${esc(d.meta.season.name)}.</p>`;
           return;
         }
         if (!name) { $("pic").innerHTML = ""; $("title").textContent = "Giocatore non trovato"; $("out").innerHTML = `<p class="muted">Cerca il nome dalla <a href="index.html">pagina principale</a>.</p>`; return; }
         document.title = `${name} · Lega Pauper Roma`;
         $("title").innerHTML = esc(name) + staffMark(id, true);
-        $("pic").innerHTML = av("p", id, name, "lg"); mine(id);
+        $("pic").innerHTML = av("p", id, name, "lg"); markOwnProfile(id);
         const mine = d.results.filter(r => r.player === id);
         const vIdx = d.standings.viaggiatore.findIndex(r => r.player === id);
         const v = d.standings.viaggiatore[vIdx];
