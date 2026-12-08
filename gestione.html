@@ -15,11 +15,11 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=81">
+  <link rel="stylesheet" href="assets/style.css?v=82">
 </head>
 <body>
   <main>
-    <div class="shop-head"><span id="shopLogo"></span><div><a class="shop-kicker" id="shopPublic" href="negozio.html">Vedi la pagina pubblica →</a><h1 id="shopName">Area negozi</h1></div></div>
+    <div class="shop-head"><span id="shopLogo"></span><div><h1 id="shopName">Area negozi</h1></div></div>
 
     <section id="login" hidden>
       <p class="muted">Accesso riservato ai negozi della lega e allo staff LPR. Si usa lo stesso account del profilo giocatore.</p>
@@ -135,8 +135,8 @@
     </section>
   </main>
   <script type="module">
-    import { renderChrome, esc, av } from "./assets/app.js?v=81";
-    import { signIn, signOut, currentUser, api, rpc, uploadImage, apiAll } from "./assets/sb.js?v=81";
+    import { renderChrome, esc, av, ownBar, refreshAccountIcon } from "./assets/app.js?v=82";
+    import { signIn, signOut, currentUser, api, rpc, uploadImage, apiAll } from "./assets/sb.js?v=82";
     renderChrome();
     const $ = id => document.getElementById(id);
     const today = new Date().toISOString().slice(0, 10);
@@ -209,7 +209,7 @@
         say("Informazioni salvate."); await drawProfile();
       } catch (err) { say(err.message, true); }
     };
-    const setLogo = url => rpc("set_avatar", { p_kind: "stores", p_id: storeId(), p_url: url });
+    const setLogo = async url => { await rpc("set_avatar", { p_kind: "stores", p_id: storeId(), p_url: url }); refreshAccountIcon(); };
     const setCover = url => rpc("set_store_cover", { p_store: storeId(), p_url: url });
     const pick = (input, w, h, save) => input.onchange = async () => {
       const f = input.files[0]; if (!f) return;
@@ -228,7 +228,8 @@
       state.reports = (await rpc("list_reports", { p_status: "open" }).catch(() => [])).filter(r => r.store_id === storeId());
       const st = state.stores.find(x => x.id === storeId());
       $("shopName").textContent = st?.name ?? "Area negozi";
-      $("shopPublic").href = `negozio.html?s=${encodeURIComponent(storeId())}`;
+      document.querySelector(".own-bar")?.remove();
+      document.querySelector(".shop-head").after(ownBar([[`negozio.html?s=${encodeURIComponent(storeId())}`, "Vedi la pagina pubblica del negozio"]]));
       $("shopLogo").innerHTML = av("s", storeId(), st?.name ?? "", "lg");
       // League staff (not owner) on a store that is not theirs: only tappe (dates and results).
       state.full = state.owner || state.mine.has(storeId());
