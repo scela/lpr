@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=26">
+  <link rel="stylesheet" href="assets/style.css?v=27">
 </head>
 <body>
   <main>
@@ -99,18 +99,6 @@
               <div class="fact-v">${esc(i.area ?? "Roma")}</div>
               <div class="muted">${esc(i.address)}${i.verify ? " (da verificare)" : ""}</div></a>` : ""}
           </div>
-          ${r ? `<section class="arena card">
-            <div class="arena-medal${r.pos <= 3 ? ` m${r.pos}` : ""}"><span class="arena-pos">${r.pos}<sup>°</sup></span></div>
-            <div class="arena-body">
-              <div class="arena-k">Arene LPR · ${esc(d.meta.season.name)}</div>
-              <div class="arena-title">${r.pos <= 3 ? ["Arena d'Oro", "Arena d'Argento", "Arena di Bronzo"][r.pos - 1] : `${r.pos}° posto`} <span>su ${d.standings.storeRanking.length} negozi</span></div>
-              <dl class="arena-stats">
-                <div><dt>Presenze</dt><dd>${r.participations}</dd></div>
-                <div><dt>Tappe</dt><dd>${r.tappe}</dd></div>
-                <div><dt>Media</dt><dd>${r.average.toFixed(1).replace(".", ",")}</dd></div>
-                <div><dt>Giocatori</dt><dd>${r.distinctPlayers}</dd></div>
-              </dl>
-            </div></section>` : ""}
           <div id="postsBox" hidden><h2>Eventi e avvisi</h2><div id="posts"></div></div>
           <h2>Tappe</h2>
           <ol class="tappe">${evs(s).map(e => {
@@ -128,6 +116,13 @@
               ${invited.has(p.player) ? `<span class="sub"><span class="badge inv">INVITO</span></span>` : ""}</li>`).join("") || `<li class="empty">Ancora nessun risultato.</li>`}</ol>
             <p><a href="classifiche.html?tab=negozi&store=${s}">Classifica completa →</a>
             ${quota ? `<span class="muted"> · ${quota} ${quota === 1 ? "invito" : "inviti"} alla Finale</span>` : ""}</p></div>
+          ${r ? `<h2>Arene LPR</h2>
+          <section class="arena card">
+            <div class="arena-medal${r.pos <= 3 ? ` m${r.pos}` : ""}"><span class="arena-pos">${r.pos}<sup>°</sup></span></div>
+            <div class="arena-body">
+              <div class="arena-title">${r.pos <= 3 ? ["Arena d'Oro", "Arena d'Argento", "Arena di Bronzo"][r.pos - 1] + " · " : ""}${r.pos}° su ${d.standings.storeRanking.length} negozi <span>per presenze, ${esc(d.meta.season.name)}</span></div>
+              <div class="muted">${r.participations} presenze in ${r.tappe} ${r.tappe === 1 ? "tappa" : "tappe"} · in media ${Math.round(r.average)} giocatori a tappa · ${r.distinctPlayers} giocatori diversi</div>
+            </div></section>` : ""}
           ${topArch.length ? `<h2>Mazzi più giocati</h2><div class="card"><ol class="timeline">${topArch.map(([a, n]) =>
             `<li><span>${esc(archName[a] ?? a)}</span><span class="who">${Math.round(100 * n / res.length)}%</span></li>`).join("")}</ol>
             <p><a href="metagame.html?store=${s}">Metagame completo →</a></p></div>` : ""}
