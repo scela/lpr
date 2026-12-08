@@ -7,7 +7,7 @@
   <title>Il mio account · Lega Pauper Roma</title>
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=45">
+  <link rel="stylesheet" href="assets/style.css?v=46">
 </head>
 <body>
   <main>
@@ -22,7 +22,7 @@
         <label>Email <input type="email" id="email" required autocomplete="username"></label>
         <label>Password <input type="password" id="password" required minlength="8" autocomplete="current-password"></label>
         <label id="consentBox" hidden class="consent"><span><input type="checkbox" id="consent">
-          Ho letto l'<a href="privacy.html" target="_blank">informativa privacy</a> e acconsento al trattamento dei dati per gestire il mio account.</span></label>
+          Ho almeno 14 anni e ho letto l'<a href="privacy.html" target="_blank">informativa privacy</a>.</span></label>
         <button class="primary" type="submit" id="authBtn">Accedi</button>
         <p class="error" id="authErr"></p><p class="ok" id="authOk"></p>
       </form>
@@ -55,7 +55,7 @@
       const email = $("email").value.trim(), pw = $("password").value;
       try {
         if (mode === "signup") {
-          if (!$("consent").checked) { $("authErr").textContent = "Serve il consenso per creare l'account."; return; }
+          if (!$("consent").checked) { $("authErr").textContent = "Per creare l'account devi avere almeno 14 anni e aver letto l'informativa."; return; }
           const r = await signUp(email, pw);
           if (r.needsConfirmation) { $("authOk").textContent = "Account creato! Controlla la tua email e clicca il link di conferma, poi accedi."; return; }
         } else await signIn(email, pw);

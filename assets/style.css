@@ -479,3 +479,6 @@ h3.step .muted { font-weight: 400; }
 @media (max-width: 520px) { .shop-tappe li { grid-template-columns: 4.4rem 1fr auto; padding: .7rem .8rem; } }
 #home > :first-child { margin-top: .3rem; }
 #msg:empty { display: none; }
+.legal { max-width: 68ch; }
+.legal p { line-height: 1.6; }
+.legal h3 { font-size: 1.02rem; margin: 1.2rem 0 .3rem; }
