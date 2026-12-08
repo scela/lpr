@@ -7,7 +7,7 @@
   <title>Gestione · Lega Pauper Roma</title>
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=70">
+  <link rel="stylesheet" href="assets/style.css?v=71">
 </head>
 <body>
   <main>
@@ -125,8 +125,8 @@
     </section>
   </main>
   <script type="module">
-    import { renderChrome, esc, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=70";
-    import { signIn, signOut, currentUser, api, rpc } from "./assets/sb.js?v=70";
+    import { renderChrome, esc, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=71";
+    import { signIn, signOut, currentUser, api, rpc } from "./assets/sb.js?v=71";
     renderChrome();
     const $ = id => document.getElementById(id);
     const S = { role: null, stores: [], seasons: [], users: [], requests: [], events: [], season: null, players: null, archs: null };
@@ -296,7 +296,7 @@
       $("uCount").textContent = `${list.length} ${list.length === 1 ? "account" : "account"}${q || f ? ` su ${S.users.length}` : ""}`;
       $("users").innerHTML = list.map(u => {
         const tags = [
-          u.role === "owner" ? `<span class="pill approved">responsabile</span>` : u.role ? `<span class="pill approved">staff</span>` : "",
+          u.role === "owner" ? `<span class="pill approved">admin</span>` : u.role ? `<span class="pill approved">staff</span>` : "",
           ...u.stores.map(s => `<span class="pill">${esc(storeName(s))}</span>`),
           u.confirmed ? "" : `<span class="pill pending">email non confermata</span>`,
         ].join(" ");
