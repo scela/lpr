@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=73">
+  <link rel="stylesheet" href="assets/style.css?v=74">
 </head>
 <body>
   <main>
@@ -15,8 +15,8 @@
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, reportBlock, getContent, whoAmI, ownBar, editableAvatar, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av, getJson, slugify, loadHistory, loadSeasonList, zoomable } from "./assets/app.js?v=73";
-    import { record, bestTappa, NOT_A_DECK } from "./assets/league.js?v=73";
+    import { renderChrome, reportBlock, getContent, whoAmI, ownBar, editableAvatar, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av, getJson, slugify, loadHistory, loadSeasonList, zoomable } from "./assets/app.js?v=74";
+    import { record, bestTappa, NOT_A_DECK } from "./assets/league.js?v=74";
     renderChrome();
     const $ = id => document.getElementById(id);
     // Your own profile: settings link, tap the picture to change it.
@@ -83,8 +83,8 @@
               <div class="ct-best"><b>${best.pos}°</b><span>miglior Viaggiatore<br><em>${esc(best.name)}</em></span></div>
             </div>
             ${bestAll || fav ? `<div class="ct-facts">
-              ${bestAll ? `<div><span class="ct-k">Miglior risultato</span><span class="ct-v"><b class="rec">${rec(bestAll.best)}</b> ${esc(bestAll.best.store)}, tappa ${bestAll.best.round} · ${esc(bestAll.name)}${bestAll.best.won ? ` <span class="ct-won">vinta</span>` : ""}</span></div>` : ""}
-              ${fav ? `<div><span class="ct-k">Mazzo preferito</span><span class="ct-v"><b>${esc(fav[0])}</b> <span class="muted">giocato ${fav[1]} ${fav[1] === 1 ? "volta" : "volte"}</span></span></div>` : ""}
+              ${bestAll ? `<div><span class="ct-k">Miglior risultato</span><span class="ct-v"><b class="rec">${rec(bestAll.best)}</b>${bestAll.best.won ? `<span class="ct-won">tappa vinta</span>` : ""}<small>${esc(bestAll.best.store)}, tappa ${bestAll.best.round} · ${esc(bestAll.name)}</small></span></div>` : ""}
+              ${fav ? `<div><span class="ct-k">Mazzo preferito</span><span class="ct-v"><b>${esc(fav[0])}</b><small>giocato ${fav[1]} ${fav[1] === 1 ? "volta" : "volte"}</small></span></div>` : ""}
             </div>` : ""}
             <a class="ct-more" href="#stagioni">Tutte le stagioni ↓</a>
           </div>`;
@@ -108,7 +108,7 @@
               ${isChamp ? `<div class="ss-champ"><span class="wreath">I</span>Campione di Roma</div>` : ""}
               <div class="ss-pos"><b>${r.pos}°</b><span>nel Viaggiatore${r.of ? `<br>su ${r.of} giocatori` : ""}</span></div>
               ${top ? `<div class="ss-bar" title="Primo ${top}% della classifica"><i style="width:${Math.max(3, 100 - top + 1)}%"></i></div>` : ""}
-              ${r.best || topDeck(r.decks) ? `<div class="ss-more">${r.best ? `<span>Miglior tappa <b class="rec">${rec(r.best)}</b>${r.best.won ? ` <span class="ct-won">vinta</span>` : ""}</span>` : ""}${topDeck(r.decks) ? `<span>Mazzo <b>${esc(topDeck(r.decks)[0])}</b></span>` : ""}</div>` : ""}
+              ${r.best || topDeck(r.decks) ? `<div class="ss-more">${r.best ? `<div><span>Miglior tappa</span><span>${r.best.won ? `<span class="ct-won">vinta</span>` : ""}<b class="rec">${rec(r.best)}</b></span></div>` : ""}${topDeck(r.decks) ? `<div><span>Mazzo</span><b>${esc(topDeck(r.decks)[0])}</b></div>` : ""}</div>` : ""}
               <div class="ss-facts">
                 <span><b>${r.pts}</b> pt</span><span><b>${r.tappe}</b> ${r.tappe === 1 ? "tappa" : "tappe"}</span>
                 <span><b>${r.nStores}</b> ${r.nStores === 1 ? "negozio" : "negozi"}</span>${r.wins ? `<span class="ss-wins"><b>${r.wins}</b> ${r.wins === 1 ? "vittoria" : "vittorie"}</span>` : ""}

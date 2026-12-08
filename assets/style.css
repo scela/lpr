@@ -769,3 +769,14 @@ p { margin: .7rem 0; }
 .muted { line-height: 1.55; }
 .rank .sub { margin-top: .15rem; }
 .year-sep { margin-top: 1.6rem !important; margin-bottom: 1.1rem !important; }
+
+/* Career values: the main value on its own line, details on the next one */
+.ct-v { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .7rem; row-gap: .2rem; }
+.ct-v b { font-size: 1.02rem; }
+.ct-v small { flex-basis: 100%; font-size: .85rem; color: var(--muted); }
+.ct-won { font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--gold); }
+.ss-more { gap: .45rem; }
+.ss-more > div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.ss-more > div > span:last-child { display: inline-flex; align-items: baseline; gap: .55rem; }
+.ss-more b { text-align: right; }
+.ss-facts { gap: .35rem 1.4rem; }
