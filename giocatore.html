@@ -11,10 +11,7 @@
 </head>
 <body>
   <main>
-    <div class="title-row"><span id="pic"></span><h1 id="title">Cerca un giocatore</h1></div>
-    <div class="controls">
-      <input type="search" id="q" list="players" placeholder="Scrivi il tuo nome…" aria-label="Nome del giocatore" autocomplete="off">
-    </div>
+    <div class="title-row"><span id="pic"></span><h1 id="title"></h1></div>
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
@@ -33,9 +30,6 @@
       }
       const titleBox = id => titles.has(id) ? `<div class="card laurels"><span class="wreath">${titles.get(id).length > 1 ? `${titles.get(id).length}×` : "I"}</span>
         <div><strong>Campione Pauper di Roma</strong><div class="muted">${titles.get(id).map(esc).join(" · ")}</div></div></div>` : "";
-      const byName = new Map(d.players.map(p => [p.name.toLowerCase(), p.id]));
-      suggest($("q"), d.players.map(p => ({ name: p.name, href: `giocatore.html?p=${encodeURIComponent(p.id)}`, tag: staffMark(p.id), av: av("p", p.id, p.name), id: p.id })),
-        it => { history.replaceState(null, "", `?p=${it.id}`); show(it.id); });
       const archName = Object.fromEntries(d.archetypes.map(a => [a.id, a.name]));
       const eventDate = Object.fromEntries(d.events.map(e => [e.id, e.date]));
       const inv = d.invites ?? { stores: {}, viaggiatore: [] };
@@ -51,7 +45,7 @@
           $("out").innerHTML = titleBox(id) + `<p class="muted">Nessuna tappa nella stagione ${esc(d.meta.season.name)}.</p>`;
           return;
         }
-        if (!name) { $("pic").innerHTML = ""; $("title").textContent = "Cerca un giocatore"; $("out").innerHTML = `<p class="muted">Scrivi il nome come compare nelle classifiche.</p>`; return; }
+        if (!name) { $("pic").innerHTML = ""; $("title").textContent = "Giocatore non trovato"; $("out").innerHTML = `<p class="muted">Cerca il nome dalla <a href="index.html">pagina principale</a>.</p>`; return; }
         document.title = `${name} · Lega Pauper Roma`;
         $("title").innerHTML = esc(name) + staffMark(id, true);
         $("pic").innerHTML = av("p", id, name, "lg");
@@ -95,13 +89,7 @@
             </div>`).join("")}`;
       }
 
-      const go = () => {
-        const id = byName.get($("q").value.trim().toLowerCase());
-        if (id) { history.replaceState(null, "", `?p=${id}`); show(id); }
-      };
-      $("q").addEventListener("change", go);
       const start = new URLSearchParams(location.search).get("p");
-      if (start && d.playerName[start]) $("q").value = d.playerName[start];
       show(start);
     } catch (err) { showError($("out"), err); }
   </script>

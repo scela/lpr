@@ -19,7 +19,6 @@
     </div>
     <div class="controls">
       <select id="store" hidden aria-label="Negozio"></select>
-      <input type="search" id="q" placeholder="Cerca giocatore…" aria-label="Cerca giocatore">
     </div>
     <p class="muted" id="explain"></p>
     <div class="legend" id="legend"></div>
@@ -60,9 +59,8 @@
       function draw() {
         document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === tab));
         $("store").hidden = tab !== "negozi";
-        $("q").hidden = tab === "arene";
         if (tab === "arene") return drawArene();
-        const q = $("q").value.trim().toLowerCase();
+        const q = "";
         let rows, sub, cutAt;
         if (tab === "viaggiatore") {
           rows = d.standings.viaggiatore;
@@ -102,7 +100,6 @@
       }
       document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { tab = b.dataset.tab; draw(); });
       $("store").onchange = draw;
-      $("q").oninput = draw;
       draw();
     } catch (err) { showError($("list"), err); }
   </script>
