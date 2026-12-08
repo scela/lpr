@@ -972,3 +972,25 @@ img.cover { display: block; width: 100%; max-width: 100%; height: auto; aspect-r
 @media (prefers-reduced-motion: reduce) { .ch-text > * { transition: none; } }
 .pl-row { display: flex; gap: .7rem; align-items: center; }
 .sheets-note { border-left: 3px solid var(--gold); display: grid; gap: .3rem; }
+/* Home countdown: what is at stake at the Finale */
+.countdown:has(.cd-row) { display: block; }
+.cd-row { display: flex; align-items: center; gap: 1rem; }
+.cd-stake { margin-top: .85rem; padding-top: .8rem; border-top: 1px dashed color-mix(in srgb, var(--gold) 55%, transparent); }
+.cd-q { display: flex; gap: .9rem; align-items: center; }
+.cd-q p { margin: 0; font-family: var(--serif); font-size: 1.05rem; line-height: 1.35; }
+.crest.mini { width: 132px; flex-shrink: 0; margin: 9px 0 4px; }
+.crest.mini .crest-art svg { filter: drop-shadow(0 3px 5px rgb(var(--shade) / .3)); }
+.crest.mini .av.champ { font-size: .9rem; border-width: 1.5px; }
+@media (min-width: 700px) { .crest.mini { width: 170px; } .cd-q p { font-size: 1.2rem; } }
+.cd-q small { display: block; font-family: var(--sans); font-size: .78rem; color: var(--muted); margin-top: .15rem; }
+.cd-q a { color: var(--red); font-weight: 600; }
+.cd-prizes { list-style: none; padding: 0; margin: .7rem 0 .4rem; display: flex; flex-wrap: wrap; gap: .35rem; }
+.cd-prizes li { font-size: .76rem; padding: .22rem .6rem; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent); background: color-mix(in srgb, var(--gold) 9%, transparent); color: var(--ink, inherit); }
+.cd-rules { font-size: .8rem; color: var(--muted); }
+.countdown:has(.cd-stake:not([hidden])) .cd-gladius { display: none; }
+/* Reigning Campione di Roma: golden laurel mark next to the name */
+.champ-tag { display: inline-flex; align-items: center; gap: .25em; vertical-align: middle; margin-left: .4em; padding: .1em .5em .1em .35em; border-radius: 4px;
+  background: linear-gradient(180deg, #e9cf8c, #b8842e); color: #4a2a06; border: 1px solid #8a5f1c;
+  font-family: var(--sans); font-size: .6rem; font-weight: 800; letter-spacing: .1em; line-height: 1.4; box-shadow: inset 0 1px 0 #fff3cf; white-space: nowrap; }
+.champ-tag img { width: 1.25em; height: 1.25em; }
+h1 .champ-tag { font-size: .3em; }

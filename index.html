@@ -16,7 +16,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=101">
+  <link rel="stylesheet" href="assets/style.css?v=103">
 </head>
 <body>
   <div id="splash" class="splash" hidden>
@@ -43,13 +43,13 @@
       <p><a href="classifiche.html">Classifica completa →</a></p></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, loadStoreInfo, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av, loadPosts, postCard, loadHistory } from "./assets/app.js?v=101";
-    import { rankList } from "./assets/rank.js?v=101";
+    import { renderChrome, loadSeason, loadStoreInfo, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av, loadPosts, postCard, loadHistory, getContent, slugify } from "./assets/app.js?v=103";
+    import { rankList } from "./assets/rank.js?v=103";
     // Entry screen: shown once per browser session.
     const splash = document.getElementById("splash");
     // The big wolf breathes fire on hover (on touch screens, on tap).
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
-      import("./assets/wolf-fire.js?v=101").then(m => ["wolf", "splashWolf"].forEach(id => m.wolfFire(document.getElementById(id))));
+      import("./assets/wolf-fire.js?v=103").then(m => ["wolf", "splashWolf"].forEach(id => m.wolfFire(document.getElementById(id))));
     if (!sessionStorage.getItem("lpr-entered")) { splash.hidden = false; document.body.classList.add("noscroll"); }
     document.getElementById("login").onclick = () => sessionStorage.setItem("lpr-entered", "1");
     document.getElementById("enter").onclick = e => {
@@ -87,10 +87,30 @@
         cd.className = "card countdown";
         cd.title = `Ultime tappe entro il ${fmt(s.end)}`;
         cd.innerHTML = days >= 0
-          ? `<div class="cd-num">${days === 0 ? "Oggi" : days}${days > 0 ? `<small>${days === 1 ? "giorno" : "giorni"}</small>` : ""}</div>
-             <div class="cd-text"><strong>${days === 0 ? "Oggi la" : "alla"} Finale LPR</strong><span>${esc(fmt(s.final))} · ${esc(s.name)}</span></div>
-             <img class="cd-gladius" src="assets/img/gladius.png" alt="" width="708" height="110">`
+          ? `<div class="cd-row"><div class="cd-num">${days === 0 ? "Oggi" : days}${days > 0 ? `<small>${days === 1 ? "giorno" : "giorni"}</small>` : ""}</div>
+             <div class="cd-text"><strong>${days === 0 ? "Oggi la" : "alla"} Sfida dei Campioni</strong><span>Finale LPR · ${esc(fmt(s.final))} · ${esc(s.name)}</span></div>
+             <img class="cd-gladius" src="assets/img/gladius.png" alt="" width="708" height="110"></div>
+             <div class="cd-stake" hidden></div>`
           : `<div class="cd-text"><strong>Stagione ${esc(s.name)} conclusa</strong></div>`;
+        // What is at stake: the reigning champion (last Hall of Fame entry) and the prizes of the Finale (Regolamento).
+        if (days >= 0) getContent("hall-of-fame").then(hof => {
+          const [season, name] = hof.champions?.at(-1) ?? [];
+          if (!name) return;
+          const box = cd.querySelector(".cd-stake"), id = slugify(name);
+          const href = `giocatore.html?p=${encodeURIComponent(id)}`;
+          box.innerHTML = `<div class="cd-q"><a class="crest mini" href="${href}" aria-label="${esc(name)}"><span class="crest-art"></span>${av("p", id, name, "champ")}</a>
+              <p>Chi toglierà il titolo di Campione di Roma a <a href="${href}">${esc(name)}</a>?<small>Campione in carica · ${esc(season)}</small></p></div>
+            <ul class="cd-prizes"><li>Trofeo</li><li>Playmat esclusivo</li><li>Gift card LPR</li><li>Invito alla prossima Finale</li></ul>
+            <a class="cd-rules" href="regolamento.html">Come si arriva alla Finale</a>`;
+          // The champion crest, still (the animated one lives in the Hall of Fame): last frame, no shine or sparkles.
+          fetch("assets/img/champion-crest.svg?v=103").then(r => r.text()).then(svg => {
+            const art = box.querySelector(".crest-art"); art.innerHTML = svg;
+            const el = art.querySelector("svg"); el.setAttribute("aria-hidden", "true");
+            el.querySelectorAll('[begin*="shineGo"]').forEach(a => a.parentElement.remove());
+            el.pauseAnimations(); el.setCurrentTime(2.2);
+          }).catch(() => {});
+          box.hidden = false;
+        }).catch(() => {});
       }
       let list = d.events.filter(e => e.date >= today && e.date <= end);
       let note = "";
