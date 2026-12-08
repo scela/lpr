@@ -39,6 +39,8 @@ export function applyTheme({ h, s }) {
   const vars = {
     "--red": `hsl(${h} ${c}% 28%)`, "--red-dark": `hsl(${h} ${c}% 18%)`, "--gold-light": `hsl(${h} ${c}% 28%)`,
     "--gold": `hsl(${h} ${Math.round(c * 0.8)}% 38%)`,
+    // Third colour: a deep, muted green-blue opposite the store hue (verdigris on the default theme).
+    "--green": `hsl(${(h + 165) % 360} 32% 27%)`,
     "--bg": `hsl(${h} 26% 75%)`, "--card": `hsl(${h} 32% 88%)`, "--card-2": `hsl(${h} 26% 83%)`, "--line": `hsl(${h} 20% 64%)`,
   };
   for (const [k, v] of Object.entries(vars)) document.documentElement.style.setProperty(k, v);
