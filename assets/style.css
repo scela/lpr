@@ -984,8 +984,6 @@ img.cover { display: block; width: 100%; max-width: 100%; height: auto; aspect-r
 @media (min-width: 700px) { .crest.mini { width: 170px; } .cd-q p { font-size: 1.2rem; } }
 .cd-q small { display: block; font-family: var(--sans); font-size: .78rem; color: var(--muted); margin-top: .15rem; }
 .cd-q a { color: var(--red); font-weight: 600; }
-.cd-prizes { list-style: none; padding: 0; margin: .7rem 0 .4rem; display: flex; flex-wrap: wrap; gap: .35rem; }
-.cd-prizes li { font-size: .76rem; padding: .22rem .6rem; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent); background: color-mix(in srgb, var(--gold) 9%, transparent); color: var(--ink, inherit); }
 .cd-rules { font-size: .8rem; color: var(--muted); }
 .countdown:has(.cd-stake:not([hidden])) .cd-gladius { display: none; }
 /* Reigning Campione di Roma: golden laurel mark next to the name */
