@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=29">
+  <link rel="stylesheet" href="assets/style.css?v=30">
 </head>
 <body>
   <main>
@@ -22,7 +22,7 @@
     <div id="week"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, todayIso, addDays, parseIso, fmtDay, esc, storeLink, getJson, showError, sectionTabs, loadStoreInfo } from "./assets/app.js";
+    import { renderChrome, loadSeason, todayIso, addDays, parseIso, fmtDay, esc, storeLink, av, getJson, showError, sectionTabs, loadStoreInfo } from "./assets/app.js";
     renderChrome();
     document.getElementById("secTabs").innerHTML = sectionTabs("cal");
     const $ = id => document.getElementById(id);
@@ -39,10 +39,20 @@
         for (let i = 0; i < 7; i++) {
           const day = addDays(start, i);
           const evs = d.events.filter(e => e.date === day).sort((a, b) => d.storeName[a.store].localeCompare(d.storeName[b.store]));
-          html += `<section class="day${day === today ? " is-today" : ""}"><h3>${esc(fmtDay(day))}</h3>${
-            evs.length ? evs.map(e => `<div class="card"><strong>${storeLink(e.store, d.storeName[e.store])}</strong> · Tappa ${e.round}${info[e.store]?.time ? ` · ore ${info[e.store].time}` : ""}${info[e.store]?.fee ? ` · ${info[e.store].fee}` : ""}
-              ${info[e.store]?.address ? `<div class="muted">📍 <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(info[e.store].address)}" target="_blank" rel="noopener">${esc(info[e.store].address)}</a></div>` : ""}
-              ${e.players ? `<div class="muted">${e.players} giocatori</div>` : ""}</div>`).join("")
+          const pin = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>`;
+          const row = e => {
+            const i = info[e.store] ?? {};
+            const meta = [`Tappa ${e.round}`, i.area, i.fee].filter(Boolean).map(esc).join(" · ");
+            return `<li class="ev">
+              <span class="ev-time">${esc(i.time ?? "—")}</span>
+              <a class="ev-main" href="negozio.html?s=${encodeURIComponent(e.store)}">${av("s", e.store, d.storeName[e.store], "md")}
+                <span><span class="ev-name">${esc(d.storeName[e.store])}</span><span class="ev-meta">${meta}</span></span></a>
+              <span class="ev-played">${e.players ? `${e.players}<small>giocatori</small>` : ""}</span>
+              ${i.address ? `<a class="ev-map" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(i.address)}" target="_blank" rel="noopener" title="${esc(i.address)}" aria-label="Indicazioni per ${esc(d.storeName[e.store])}: ${esc(i.address)}">${pin}</a>` :`<span></span>`}
+            </li>`;
+          };
+          html += `<section class="day${day === today ? " is-today" : ""}${evs.length ? "" : " empty-day"}"><h3>${esc(fmtDay(day))}</h3>${
+            evs.length ? `<ol class="card evs">${evs.sort((a, b) => (info[a.store]?.time ?? "").localeCompare(info[b.store]?.time ?? "")).map(row).join("")}</ol>`
             : `<p class="muted">Nessuna tappa</p>`}</section>`;
         }
         $("week").innerHTML = html;

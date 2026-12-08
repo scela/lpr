@@ -335,3 +335,25 @@ h1 .staff-tag { font-size: .3em; letter-spacing: .08em; white-space: nowrap; }
 .tappa.todo .tappa-d b, .tappa.past .tappa-d b { color: color-mix(in srgb, var(--text) 55%, transparent); }
 @media (hover: hover) { .tappa.done:hover, .tappa.next:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgb(var(--shade) / .15); } }
 .tappa { padding: .55rem .6rem .5rem; }
+
+/* Calendar: one card per day, one clean row per tappa (time · store · played · map) */
+.evs { list-style: none; margin: 0; padding: .25rem 1rem; }
+.ev { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr) auto auto; align-items: center; gap: .8rem; padding: .7rem 0; }
+.ev + .ev { border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
+.ev-time { font-family: var(--serif); font-size: 1.15rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--red); }
+.ev-main { display: flex; align-items: center; gap: .7rem; min-width: 0; color: inherit; text-decoration: none; }
+.ev-main .av { width: 40px; height: 40px; }
+.ev-main > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.ev-name { font-weight: 700; font-size: 1rem; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color .2s; }
+.ev-main:hover .ev-name { color: var(--red); }
+.ev-meta { font-size: .8rem; color: var(--muted); }
+.ev-played { min-width: 3.2rem; display: flex; flex-direction: column; align-items: center; line-height: 1; font-family: var(--serif); font-weight: 600; font-size: 1.1rem; color: var(--green); }
+.ev-played small { font-family: var(--sans); font-size: .62rem; font-weight: 600; color: var(--muted); margin-top: .15rem; }
+.ev-map { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: var(--red);
+  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent); background: var(--field); transition: background .2s, color .2s, transform .1s; }
+.ev-map svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.ev-map:hover { background: var(--red); color: var(--on-red); border-color: var(--red); }
+.ev-map:active { transform: scale(.95); }
+.day.empty-day h3 { color: var(--muted); }
+.day.empty-day .muted { margin: 0 0 .2rem; font-size: .85rem; }
+@media (max-width: 420px) { .ev { grid-template-columns: 2.9rem minmax(0, 1fr) auto auto; gap: .55rem; } .ev-time { font-size: 1rem; } }
