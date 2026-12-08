@@ -956,3 +956,11 @@ img.cover { display: block; width: 100%; max-width: 100%; height: auto; aspect-r
 .mf-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .88rem; }
 .mf-list button { padding: .25rem .55rem; }
 .mf-add { display: inline-block; width: auto; }
+/* Reigning champion: medallion lands after the swords cross, then a light sweep in step with the crest's */
+.crest .av.champ { animation: champ-pop .55s cubic-bezier(.3,1.6,.5,1) .95s both; }
+.crest .av.champ::after { content: ""; position: absolute; inset: -10%; pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / .55) 50%, transparent 65%); transform: translateX(-120%);
+  animation: champ-shine 5.4s ease-in-out 1.75s infinite; }
+@keyframes champ-pop { from { transform: translate(-50%, -50%) scale(0); opacity: 0; } to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+@keyframes champ-shine { 0% { transform: translateX(-120%); } 22%, 100% { transform: translateX(120%); } }
+@media (prefers-reduced-motion: reduce) { .crest .av.champ, .crest .av.champ::after { animation: none; } }
