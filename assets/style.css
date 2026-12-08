@@ -667,3 +667,5 @@ a.person.linked:active { transform: translateY(1px); }
 .up-time { display: grid; justify-items: end; text-align: right; line-height: 1.05; }
 .up-time b { font-family: var(--serif); font-size: 1.45rem; font-weight: 600; color: var(--red); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
 .up-time small { font-size: .7rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+/* Safety: never hide the tabs unless the phone menu button is there. */
+@media (max-width: 699px) { .bar:not(:has(.burger)) nav.main { display: flex; } }

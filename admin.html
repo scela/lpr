@@ -7,7 +7,7 @@
   <title>Gestione · Lega Pauper Roma</title>
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=62">
+  <link rel="stylesheet" href="assets/style.css?v=63">
 </head>
 <body>
   <main>
@@ -103,8 +103,8 @@
     </section>
   </main>
   <script type="module">
-    import { renderChrome, esc, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js";
-    import { signIn, signOut, currentUser, api, rpc } from "./assets/sb.js";
+    import { renderChrome, esc, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=63";
+    import { signIn, signOut, currentUser, api, rpc } from "./assets/sb.js?v=63";
     renderChrome();
     const $ = id => document.getElementById(id);
     const S = { role: null, stores: [], seasons: [], users: [], requests: [], events: [], season: null, players: null, archs: null };
