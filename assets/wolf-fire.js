@@ -3,11 +3,10 @@
 const COLOR = "#740519";           // same flat colour as the logo
 const MOUTH = { x: 0.075, y: 0.275 }; // mouth position inside logo.png (fractions)
 // Head raised (rotated around the neck) so that the mouth slit becomes horizontal.
+// The logo is split in two clean layers by scripts/split-wolf.py: wolf-body.png keeps a
+// piece of neck under the head, so nothing opens up when wolf-head.png turns.
 const RAISE = 14;                                  // degrees
-const PIVOT = { x: 122 / 480, y: 130 / 480 };      // neck, in logo.png fractions
-const HEAD = "polygon(0% 10%, 27.5% 10%, 27.5% 18.3%, 25.8% 31.7%, 19.8% 31.7%, 0% 31.7%)";
-// The body without the head: keeps a strip of neck so no gap opens when the head turns.
-const BODY = "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 31.7%, 23.3% 31.7%, 23.3% 20%, 27.5% 19.2%, 27.5% 10%, 0% 10%)";
+const PIVOT = { x: 118 / 480, y: 95 / 480 };       // neck, in logo.png fractions
 const mouthUp = (() => {
   const a = RAISE * Math.PI / 180, dx = MOUTH.x - PIVOT.x, dy = MOUTH.y - PIVOT.y;
   return { x: PIVOT.x + dx * Math.cos(a) - dy * Math.sin(a), y: PIVOT.y + dx * Math.sin(a) + dy * Math.cos(a) };
@@ -26,16 +25,14 @@ export function wolfFire(wrap) {
   const parts = [];
   let firing = false, raf = 0, last = 0;
   const ox = W - EXT, oy = H / 2;
-  // Head layer: a copy of the logo clipped to the head, rotated around the neck.
-  const head = img.cloneNode(); head.alt = ""; head.className = "wolf-head"; head.setAttribute("aria-hidden", "true");
-  head.style.clipPath = HEAD; head.style.transformOrigin = `${PIVOT.x * 100}% ${PIVOT.y * 100}%`;
-  img.after(head);
-  let raised = false, lowerT = 0;
-  const raise = up => {
-    raised = up; clearTimeout(lowerT); place();
-    if (up) { img.style.clipPath = BODY; head.style.transform = `rotate(${RAISE}deg)`; }
-    else { head.style.transform = ""; lowerT = setTimeout(() => { if (!raised) img.style.clipPath = ""; }, 320); }
-  };
+  // Body + head layers exactly on top of the logo; at rest they rebuild it pixel for pixel.
+  const layer = (src, cls) => { const l = new Image(); l.src = src; l.alt = ""; l.className = cls; l.setAttribute("aria-hidden", "true"); img.after(l); return l; };
+  const head = layer("assets/img/wolf-head.png", "wolf-layer wolf-head");
+  layer("assets/img/wolf-body.png", "wolf-layer");
+  head.style.transformOrigin = `${PIVOT.x * 100}% ${PIVOT.y * 100}%`;
+  Promise.all([...wrap.querySelectorAll(".wolf-layer")].map(l => l.decode())).then(() => img.style.opacity = 0).catch(() => {});
+  let raised = false;
+  const raise = up => { raised = up; place(); head.style.transform = up ? `rotate(${RAISE}deg)` : ""; };
   const place = () => {
     const w = img.clientWidth, m = raised ? mouthUp : MOUTH;
     cv.style.left = `${w * m.x - ox}px`;
@@ -78,7 +75,7 @@ export function wolfFire(wrap) {
   function frame(t) {
     const dt = Math.min(0.05, (t - (last || t)) / 1000); last = t;
     // A cone out of the mouth: leftwards, opening about +/-15 degrees.
-    if (firing) for (let i = 0, n = Math.max(1, Math.round(dt * 180)); i < n; i++) {
+    if (firing) for (let i = 0, n = Math.max(1, Math.round(dt * 144)); i < n; i++) {
       const ang = Math.PI + (Math.random() - 0.5) * 0.52;
       const sp = 170 + Math.random() * 110;
       // Born at random moments within this frame: after this frame's step each one has
