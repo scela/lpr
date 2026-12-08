@@ -7,7 +7,7 @@
   <title>Il mio account · Lega Pauper Roma</title>
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=46">
+  <link rel="stylesheet" href="assets/style.css?v=47">
 </head>
 <body>
   <main>
@@ -26,9 +26,28 @@
           Ho almeno 14 anni e ho letto l'<a href="privacy.html" target="_blank">informativa privacy</a>.</span></label>
         <button class="primary" type="submit" id="authBtn">Accedi</button>
         <p class="error" id="authErr"></p><p class="ok" id="authOk"></p>
+        <button type="button" class="link-btn" id="forgot">Password dimenticata?</button>
+      </form>
+      <form id="forgotForm" class="card form" hidden>
+        <h3 style="margin-top:0">Reimposta la password</h3>
+        <label>La tua email <input type="email" id="fEmail" required autocomplete="username"></label>
+        <button class="primary" type="submit">Mandami il link</button>
+        <p class="muted">Ti arriva un'email con un link: aprilo da questo dispositivo e scegli la nuova password.</p>
+        <p class="error" id="fErr"></p><p class="ok" id="fOk"></p>
+        <button type="button" class="link-btn" id="fBack">← Torna all'accesso</button>
       </form>
       <p class="muted">Un solo account per tutto: giocatori, negozi e staff entrano da qui con la stessa email. Se il tuo account è abilitato per un negozio o per lo staff, dopo l'accesso trovi qui i pulsanti per le rispettive aree.</p>
       <p class="muted">Non serve un account per vedere classifiche e calendario.</p>
+    </section>
+
+    <section id="reset" hidden>
+      <form id="resetForm" class="card form">
+        <h3 style="margin-top:0">Scegli la nuova password</h3>
+        <label>Nuova password <input type="password" id="np1" required minlength="8" autocomplete="new-password" placeholder="Almeno 8 caratteri"></label>
+        <label>Ripeti la password <input type="password" id="np2" required minlength="8" autocomplete="new-password"></label>
+        <button class="primary" type="submit">Salva la password</button>
+        <p class="error" id="rErr"></p>
+      </form>
     </section>
 
     <section id="me" hidden>
@@ -40,7 +59,7 @@
   </main>
   <script type="module">
     import { renderChrome, esc, refreshAccountIcon } from "./assets/app.js";
-    import { signIn, signUp, signOut, currentUser, api, rpc, uploadImage } from "./assets/sb.js";
+    import { signIn, signUp, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, sessionFromLink, updatePassword } from "./assets/sb.js";
     renderChrome();
     const $ = id => document.getElementById(id);
     let mode = "login";
@@ -48,7 +67,7 @@
       mode = b.dataset.mode;
       document.querySelectorAll("[data-mode]").forEach(x => x.setAttribute("aria-selected", x === b));
       $("authBtn").textContent = mode === "login" ? "Accedi" : "Crea account";
-      $("consentBox").hidden = mode === "login";
+      $("consentBox").hidden = mode === "login"; $("forgot").hidden = mode !== "login";
       $("password2Box").hidden = mode === "login"; $("password2").required = mode === "signup";
       $("password").placeholder = mode === "signup" ? "Almeno 8 caratteri" : "";
       $("password").autocomplete = mode === "login" ? "current-password" : "new-password";
@@ -66,7 +85,52 @@
         show();
       } catch (err) { $("authErr").textContent = mode === "login" ? "Email o password non corretti (o email non ancora confermata)." : err.message; }
     };
+    // Forgotten password: email with a link, then a new password here.
+    $("forgot").onclick = () => { $("authForm").hidden = true; $("forgotForm").hidden = false; $("fEmail").value = $("email").value; $("fEmail").focus(); };
+    $("fBack").onclick = () => { $("forgotForm").hidden = true; $("authForm").hidden = false; };
+    $("forgotForm").onsubmit = async e => {
+      e.preventDefault(); $("fErr").textContent = ""; $("fOk").textContent = "";
+      try { await requestPasswordReset($("fEmail").value.trim()); $("fOk").textContent = "Fatto. Se l'email è registrata ti arriva il link entro qualche minuto (controlla anche lo spam)."; }
+      catch (err) { $("fErr").textContent = err.message; }
+    };
+    $("resetForm").onsubmit = async e => {
+      e.preventDefault(); $("rErr").textContent = "";
+      if ($("np1").value !== $("np2").value) { $("rErr").textContent = "Le due password non coincidono."; return; }
+      try { await updatePassword($("np1").value); $("reset").hidden = true; await show(); $("who").textContent += " · password aggiornata"; }
+      catch (err) { $("rErr").textContent = err.message; }
+    };
     $("logout").onclick = () => { signOut(); location.reload(); };
+
+    // Link the account to a name in the rankings (or create a new one).
+    const claimHtml = () => `
+      <form id="claimForm" class="card form">
+        <label>Chi sei in classifica? <input list="playerList" id="pname" required placeholder="Scrivi il tuo nome e sceglilo dall'elenco"></label>
+        <button class="primary" type="submit">Collega il mio account</button>
+        <p class="muted">Non hai ancora giocato una tappa? Scrivi nome e cognome come li dirai al negozio e premi
+          <button type="button" class="link-btn" id="newPlayer">Sono un nuovo giocatore</button>.</p>
+        <p class="error" id="claimErr"></p>
+      </form>`;
+    async function bindClaim() {
+      const players = await api("players?select=name&order=name");
+      $("playerList").innerHTML = players.map(p => `<option value="${esc(p.name)}">`).join("");
+      const link = async (name, isNew) => {
+        $("claimErr").textContent = "";
+        try { await rpc("claim_player", { p_name: name, p_new: isNew }); show(); }
+        catch (err) {
+          if (err.message !== "NOT_FOUND") { $("claimErr").textContent = err.message; return; }
+          // Not in the rankings yet: confirm it is a new player (avoids typos creating duplicates).
+          $("claimErr").innerHTML = `«${esc(name)}» non è ancora in classifica. Controlla di averlo scritto bene, poi:
+            <button type="button" id="newName">Sono un nuovo giocatore, usa questo nome</button>`;
+          $("newName").onclick = () => link(name, true);
+        }
+      };
+      $("claimForm").onsubmit = e => { e.preventDefault(); link($("pname").value, false); };
+      $("newPlayer").onclick = () => {
+        const name = $("pname").value.trim();
+        if (name.split(/\s+/).length < 2) { $("claimErr").textContent = "Scrivi prima nome e cognome nel campo qui sopra."; $("pname").focus(); return; }
+        link(name, true);
+      };
+    }
 
     async function show() {
       const user = currentUser();
@@ -83,25 +147,44 @@
       $("roles").innerHTML = roles.join(""); $("roles").hidden = !roles.length;
       $("roles").style.gridTemplateColumns = `repeat(${roles.length || 1}, 1fr)`; $("roles").style.marginBottom = "1rem";
       if (!claim) {
-        const players = await api("players?select=name&order=name");
-        $("playerList").innerHTML = players.map(p => `<option value="${esc(p.name)}">`).join("");
-        $("claimBox").innerHTML = `
-          <form id="claimForm" class="card form">
-            <label>Chi sei in classifica? <input list="playerList" id="pname" required placeholder="Scrivi il tuo nome e sceglilo dall'elenco"></label>
-            <p class="muted">Se non hai ancora giocato una tappa non sei nell'elenco: scrivi nome e cognome come li dirai al negozio.</p>
-            <button class="primary" type="submit">Collega il mio account</button><p class="error" id="claimErr"></p>
-          </form>`;
-        const link = async (name, isNew) => {
-          try { await rpc("claim_player", { p_name: name, p_new: isNew }); show(); }
-          catch (err) {
-            if (err.message !== "NOT_FOUND") { $("claimErr").textContent = err.message; return; }
-            // Not in the rankings yet: confirm it is a new player (avoids typos creating duplicates).
-            $("claimErr").innerHTML = `«${esc(name)}» non è ancora in classifica. Controlla di averlo scritto bene, poi:
-              <button type="button" id="newName">Sono un nuovo giocatore, usa questo nome</button>`;
-            $("newName").onclick = () => link(name, true);
-          }
-        };
-        $("claimForm").onsubmit = e => { e.preventDefault(); $("claimErr").textContent = ""; link($("pname").value, false); };
+        const req = await api(`access_requests?user_id=eq.${user.id}&select=*`).then(r => r[0]).catch(() => null);
+        const storeList = await api("stores?select=id,name&order=name");
+        const hasRole = admin.length || stores.length;
+        if (hasRole) {
+          // Store or staff account: linking a player name is optional.
+          $("claimBox").innerHTML = `<details class="card"><summary>Giochi anche tu in lega? Collega il tuo nome</summary>${claimHtml()}</details>`;
+          bindClaim();
+        } else if (req) {
+          const what = req.kind === "store" ? `negozio <strong>${esc(storeList.find(x => x.id === req.store_id)?.name ?? req.store_id)}</strong>` : "<strong>staff LPR</strong>";
+          $("claimBox").innerHTML = `<div class="card"><p style="margin-top:0">Hai chiesto l'accesso come ${what}.</p>
+            <p class="muted">La richiesta è in attesa: appena il responsabile del sito la approva, qui compare il pulsante per la tua area.</p>
+            <button type="button" id="cancelReq">Annulla la richiesta</button></div>`;
+          $("cancelReq").onclick = async () => { await api(`access_requests?user_id=eq.${user.id}`, { method: "DELETE" }); show(); };
+        } else {
+          // First access: who are you?
+          $("claimBox").innerHTML = `<h2>Come usi il sito?</h2>
+            <div class="choose">
+              <button type="button" class="choose-btn" data-kind="player"><b>Sono un giocatore</b><span>Collego il mio nome in classifica</span></button>
+              <button type="button" class="choose-btn" data-kind="store"><b>Gestisco un negozio</b><span>Inserisco tappe e risultati del mio negozio</span></button>
+              <button type="button" class="choose-btn" data-kind="staff"><b>Faccio parte dello staff</b><span>Correggo tappe e risultati della lega</span></button>
+            </div><div id="choiceBox"></div>`;
+          document.querySelectorAll("[data-kind]").forEach(b => b.onclick = () => {
+            document.querySelectorAll("[data-kind]").forEach(x => x.classList.toggle("on", x === b));
+            const k = b.dataset.kind;
+            if (k === "player") { $("choiceBox").innerHTML = claimHtml(); bindClaim(); }
+            else {
+              $("choiceBox").innerHTML = `<form id="reqForm" class="card form">
+                ${k === "store" ? `<label>Quale negozio? <select id="reqStore" required><option value="">— scegli —</option>${storeList.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select></label>` : ""}
+                <p class="muted">Per sicurezza l'accesso ${k === "store" ? "al negozio" : "da staff"} lo approva il responsabile del sito. Di solito entro un giorno.</p>
+                <button class="primary" type="submit">Chiedi l'accesso</button><p class="error" id="reqErr"></p></form>`;
+              $("reqForm").onsubmit = async e => {
+                e.preventDefault();
+                try { await api("access_requests", { method: "POST", body: { user_id: user.id, kind: k, store_id: k === "store" ? $("reqStore").value : null } }); show(); }
+                catch (err) { $("reqErr").textContent = err.message; }
+              };
+            }
+          });
+        }
         return;
       }
       const p = claim.players;
@@ -138,9 +221,15 @@
     }
     // Same slug rule as scripts/fetch-data.mjs.
     const slug = s => s.replace(/\s+/g, " ").trim().normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-    // Back from the confirmation email: Supabase appends #access_token=... (or #error=...).
-    if (location.hash.includes("access_token")) { history.replaceState(null, "", location.pathname); $("auth").hidden = false; $("authOk").textContent = "Email confermata! Ora accedi con email e password."; }
-    else if (location.hash.includes("error")) { history.replaceState(null, "", location.pathname); $("auth").hidden = false; $("authErr").textContent = "Link di conferma scaduto o non valido: registrati di nuovo."; }
+    // Back from an email link: Supabase appends #access_token=...&type=recovery|signup (or #error=...).
+    const hp = new URLSearchParams(location.hash.slice(1));
+    if (hp.get("type") === "recovery" && hp.get("access_token")) {
+      history.replaceState(null, "", location.pathname);
+      sessionFromLink(hp).then(() => { $("reset").hidden = false; $("np1").focus(); })
+        .catch(err => { $("auth").hidden = false; $("authErr").textContent = err.message + ": chiedi un nuovo link."; });
+    }
+    else if (location.hash.includes("access_token")) { history.replaceState(null, "", location.pathname); $("auth").hidden = false; $("authOk").textContent = "Email confermata! Ora accedi con email e password."; }
+    else if (location.hash.includes("error")) { history.replaceState(null, "", location.pathname); $("auth").hidden = false; $("authErr").textContent = "Link scaduto o non valido. Se stavi reimpostando la password, chiedi un nuovo link."; }
     else show();
   </script>
 </body>

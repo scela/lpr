@@ -89,3 +89,29 @@ export async function uploadImage(folder, file, width = 400, height = 400) {
   if (!res.ok) throw new Error((await res.json().catch(() => ({}))).message || "Caricamento non riuscito");
   return `${SUPABASE_URL}/storage/v1/object/public/avatars/${path}`;
 }
+
+// Password reset: Supabase emails a link back to this page with #access_token=...&type=recovery.
+export async function requestPasswordReset(email) {
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/recover?redirect_to=${encodeURIComponent(location.href.split("#")[0])}`, {
+    method: "POST", headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ email }),
+  });
+  if (!res.ok && res.status !== 429) throw new Error("Invio non riuscito, riprova tra poco");
+  if (res.status === 429) throw new Error("Troppe richieste: aspetta qualche minuto e riprova");
+}
+// Signs in with the tokens of the recovery link (so the new password can be saved).
+export async function sessionFromLink(params) {
+  const access_token = params.get("access_token");
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${access_token}` } });
+  if (!res.ok) throw new Error("Link scaduto o non valido");
+  const user = await res.json();
+  const expires_in = +params.get("expires_in") || 3600;
+  save({ access_token, refresh_token: params.get("refresh_token"), expires_in, expires_at: Date.now() / 1000 + expires_in, user });
+}
+export async function updatePassword(password) {
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+    method: "PUT", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${await token()}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ password }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(/different/i.test(data.msg || "") ? "Scegli una password diversa da quella vecchia" : (data.msg || "Salvataggio non riuscito"));
+}

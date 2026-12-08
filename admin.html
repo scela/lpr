@@ -7,7 +7,7 @@
   <title>Area staff · Lega Pauper Roma</title>
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=46">
+  <link rel="stylesheet" href="assets/style.css?v=47">
 </head>
 <body>
   <main>
@@ -46,7 +46,10 @@
       </div>
 
       <div id="tab-accounts" hidden>
-        <p class="muted">Il negozio (o il membro dello staff) deve prima registrarsi da <a href="account.html">Il mio account → Registrati</a>. Poi inserisci qui la sua email.</p>
+        <h2 style="margin-top:.5rem">Richieste di accesso</h2>
+        <div id="requests"><p class="muted">Caricamento…</p></div>
+        <h2>Collega a mano</h2>
+        <p class="muted">Di solito non serve: negozi e staff si registrano da <a href="account.html">Il mio account</a> e chiedono l'accesso, che trovi qui sopra. Se preferisci, inserisci tu la sua email.</p>
         <form id="linkForm" class="card form">
           <label>Email dell'account <input type="email" id="lEmail" required></label>
           <label>Negozio <select id="lStore"><option value="">— nessuno —</option></select></label>
@@ -92,7 +95,7 @@
         const list = await api("stores?select=id,name&order=name");
         list.forEach(s => stores[s.id] = s.name);
         $("lStore").innerHTML += list.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join("");
-        await Promise.all([drawClaims(), drawAccounts()]);
+        await Promise.all([drawClaims(), drawAccounts(), drawRequests()]);
       } catch (err) { say(err.message, true); }
     }
 
@@ -119,6 +122,23 @@
     // Two taps to remove access: the first one asks "Sicuro?".
     const confirmStep = b => { if (b.dataset.sure) return true; b.dataset.sure = 1; b.textContent = "Sicuro? Tocca di nuovo"; return false; };
     let me = "";
+    async function drawRequests() {
+      const rows = await rpc("owner_list_requests", {}).catch(() => []);
+      document.querySelector('[data-tab="accounts"]').textContent = `Account negozi e staff${rows.length ? ` (${rows.length})` : ""}`;
+      $("requests").innerHTML = rows.length ? rows.map(r => `
+        <div class="card"><p style="margin-top:0"><strong>${esc(r.email)}</strong> chiede l'accesso come
+          ${r.kind === "store" ? `negozio <strong>${esc(stores[r.store_id] ?? r.store_id)}</strong>` : "<strong>staff</strong>"}
+          <span class="muted">(${when(r.created_at)})</span></p>
+          <div class="btn-row" style="grid-template-columns:1fr 1fr"><button class="primary" data-yes="${r.user_id}">Approva</button><button data-nope="${r.user_id}">Rifiuta</button></div></div>`).join("")
+        : `<p class="muted">Nessuna richiesta in attesa.</p>`;
+      const decide = (uid, ok) => async () => {
+        try { await rpc("owner_decide_request", { p_user: uid, p_approve: ok }); say(ok ? "Accesso approvato." : "Richiesta rifiutata."); await Promise.all([drawRequests(), drawAccounts()]); }
+        catch (err) { say(err.message, true); }
+      };
+      if (rows.length && !drawRequests.opened) { drawRequests.opened = true; document.querySelector('[data-tab="accounts"]').click(); }
+      document.querySelectorAll("[data-yes]").forEach(b => b.onclick = decide(b.dataset.yes, true));
+      document.querySelectorAll("[data-nope]").forEach(b => b.onclick = decide(b.dataset.nope, false));
+    }
     async function drawAccounts() {
       const rows = await rpc("staff_list_accounts", {});
       $("accounts").innerHTML = rows.length ? `<div class="card">${rows.map(r => `
