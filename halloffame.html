@@ -15,7 +15,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=97">
+  <link rel="stylesheet" href="assets/style.css?v=98">
 </head>
 <body>
   <main>
@@ -29,7 +29,7 @@
     <div id="arenas"></div>
   </main>
   <script type="module">
-    import { renderChrome, getJson, getContent, esc, showError, av, slugify } from "./assets/app.js?v=97";
+    import { renderChrome, getJson, getContent, esc, showError, av, slugify } from "./assets/app.js?v=98";
     renderChrome();
     try {
       const hof = await getContent("hall-of-fame");
@@ -50,13 +50,13 @@
         $r.hidden = false;
         // The crest is drawn inline and its animation restarts now: first the medallion alone, then wings and swords.
         const showText = (delay = 0) => setTimeout(() => $r.querySelector(".ch-text").classList.remove("wait"), delay);
-        fetch("assets/img/champion-crest.svg?v=97").then(r => r.text()).then(svg => {
-          const box = $r.querySelector(".crest-art"); box.innerHTML = svg;
+        fetch("assets/img/champion-crest.svg?v=98").then(r => r.text()).then(svg => {
+          const box = $r.querySelector(".crest-art"); box.innerHTML = svg; box.classList.add("anim");   // no drop-shadow while animating: it made the opening stutter
           const el = box.querySelector("svg"); el.setAttribute("aria-hidden", "true");
           el.pauseAnimations(); el.setCurrentTime(0);   // held on the first frame (medallion alone)
-          if (matchMedia("(prefers-reduced-motion: reduce)").matches) { el.setCurrentTime(3); showText(); return; }
+          if (matchMedia("(prefers-reduced-motion: reduce)").matches) { el.setCurrentTime(3); box.classList.remove("anim"); showText(); return; }
           // Start only when the page has settled and the crest is really on screen, so the opening is seen.
-          const go = () => { el.setCurrentTime(0); el.unpauseAnimations(); showText(1000); };   // title, name and season after the wings
+          const go = () => { el.setCurrentTime(0); el.unpauseAnimations(); showText(1100); setTimeout(() => box.classList.remove("anim"), 2400); };   // title, name and season after the wings
           const whenVisible = () => new Promise(res => {
             const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting) && !document.hidden) { io.disconnect(); res(); } }, { threshold: .6 });
             io.observe(box);
