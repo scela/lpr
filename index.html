@@ -16,7 +16,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=89">
+  <link rel="stylesheet" href="assets/style.css?v=90">
 </head>
 <body>
   <div id="splash" class="splash" hidden>
@@ -43,13 +43,13 @@
       <p><a href="classifiche.html">Classifica completa →</a></p></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, loadStoreInfo, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av, loadPosts, postCard, loadHistory } from "./assets/app.js?v=89";
-    import { rankList } from "./assets/rank.js?v=89";
+    import { renderChrome, loadSeason, loadStoreInfo, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av, loadPosts, postCard, loadHistory } from "./assets/app.js?v=90";
+    import { rankList } from "./assets/rank.js?v=90";
     // Entry screen: shown once per browser session.
     const splash = document.getElementById("splash");
     // The big wolf breathes fire on hover (on touch screens, on tap).
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
-      import("./assets/wolf-fire.js?v=89").then(m => ["wolf", "splashWolf"].forEach(id => m.wolfFire(document.getElementById(id))));
+      import("./assets/wolf-fire.js?v=90").then(m => ["wolf", "splashWolf"].forEach(id => m.wolfFire(document.getElementById(id))));
     if (!sessionStorage.getItem("lpr-entered")) { splash.hidden = false; document.body.classList.add("noscroll"); }
     document.getElementById("login").onclick = () => sessionStorage.setItem("lpr-entered", "1");
     document.getElementById("enter").onclick = e => {
