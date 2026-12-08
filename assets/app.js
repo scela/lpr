@@ -51,10 +51,19 @@ export function renderChrome() {
   const here = location.pathname.split("/").pop() || "index.html";
   const header = document.createElement("header");
   header.className = "site";
-  header.innerHTML = `<div class="bar"><a class="brand" href="index.html" aria-label="Lega Pauper Roma, home"><img src="assets/img/mark-light.png" alt=""><span>LPR</span></a><nav class="main">${NAV.map(
-    ([href, label, also = []]) => `<a href="${href}"${href === here || also.includes(here) ? ' aria-current="page"' : ""}>${label}</a>`
-  ).join("")}</nav>${accountIcon(here)}</div>`;
+  const links = NAV.map(([href, label, also = []]) => `<a href="${href}"${href === here || also.includes(here) ? ' aria-current="page"' : ""}>${label}</a>`).join("");
+  // Phones: the tabs live in a drop-down menu opened by the button at the far left.
+  header.innerHTML = `<div class="bar"><button type="button" class="burger" aria-label="Menu" aria-expanded="false" aria-controls="mnav">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <a class="brand" href="index.html" aria-label="Lega Pauper Roma, home"><img src="assets/img/mark-light.png" alt=""><span>LPR</span></a>
+    <nav class="main">${links}</nav>${accountIcon(here)}</div>
+    <nav class="mnav" id="mnav" aria-label="Menu" hidden><a href="index.html"${here === "index.html" ? ' aria-current="page"' : ""}>Bacheca</a>${links}</nav>`;
   document.body.prepend(header);
+  const burger = header.querySelector(".burger"), mnav = header.querySelector(".mnav");
+  const menu = open => { mnav.hidden = !open; burger.setAttribute("aria-expanded", open); header.classList.toggle("menu-open", open); };
+  burger.onclick = e => { e.stopPropagation(); menu(mnav.hidden); };
+  document.addEventListener("click", e => { if (!mnav.hidden && !mnav.contains(e.target)) menu(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") menu(false); });
   // Light that follows the mouse on the hovered block (see .card::after in style.css).
   if (matchMedia("(hover: hover)").matches) document.addEventListener("pointermove", e => {
     const c = e.target.closest?.(".card"); if (!c) return;

@@ -8,7 +8,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=60">
+  <link rel="stylesheet" href="assets/style.css?v=62">
 </head>
 <body>
   <div id="splash" class="splash" hidden>
@@ -35,7 +35,7 @@
       <p><a href="classifiche.html">Classifica completa →</a></p></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av, loadPosts, postCard } from "./assets/app.js";
+    import { renderChrome, loadSeason, loadStoreInfo, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av, loadPosts, postCard } from "./assets/app.js";
     import { rankList } from "./assets/rank.js";
     // Entry screen: shown once per browser session.
     const splash = document.getElementById("splash");
@@ -52,7 +52,7 @@
     renderChrome();
     const box = document.getElementById("upcoming");
     try {
-      const d = await loadSeason();
+      const [d, info] = await Promise.all([loadSeason(), loadStoreInfo().catch(() => ({}))]);
       loadPosts().then(posts => {
         if (!posts.length) return;
         document.getElementById("posts").innerHTML = posts.slice(0, 6).map(p => postCard(p, d.storeName)).join("");
@@ -86,11 +86,21 @@
         list = d.events.filter(e => e.date >= today).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 5);
         note = `<p class="muted">Nessuna tappa nei prossimi 3 giorni. Le prossime in calendario:</p>`;
       }
-      list.sort((a, b) => a.date.localeCompare(b.date) || a.store.localeCompare(b.store));
-      box.innerHTML = note + (list.length ? list.map(e => `
-        <div class="card">${e.date === today ? '<span class="tag today">OGGI</span> ' : ""}
-          <strong>${storeLink(e.store, d.storeName[e.store])}</strong> · Tappa ${e.round}
-          <div class="muted">${esc(fmtDay(e.date))}</div></div>`).join("")
+      // Grouped by day; inside a day, by start time. Each row: logo, store, tappa, time on the right.
+      const timeOf = e => info[e.store]?.time ?? "";
+      list.sort((a, b) => a.date.localeCompare(b.date) || (timeOf(a) || "99").localeCompare(timeOf(b) || "99") || a.store.localeCompare(b.store));
+      const days = [...new Set(list.map(e => e.date))];
+      const cap = t => t[0].toUpperCase() + t.slice(1);
+      const dayLabel = iso => iso === today ? `<span class="tag today">Oggi</span> ${esc(cap(fmtDay(iso)))}`
+        : iso === addDays(today, 1) ? `<span class="tag soon">Domani</span> ${esc(cap(fmtDay(iso)))}` : esc(cap(fmtDay(iso)));
+      box.innerHTML = note + (list.length ? days.map(day => `
+        <div class="up-day"><h3 class="up-date">${dayLabel(day)}</h3>
+          <ol class="card up-list">${list.filter(e => e.date === day).map(e => {
+            const i = info[e.store] ?? {}, name = d.storeName[e.store];
+            return `<li><a href="negozio.html?s=${encodeURIComponent(e.store)}">${av("s", e.store, name, "md")}
+              <span class="up-main"><strong>${esc(name)}</strong><span class="muted">Tappa ${e.round}${i.area ? ` · ${esc(i.area)}` : ""}${i.fee ? ` · ${esc(i.fee)}` : ""}</span></span>
+              <span class="up-time">${i.time ? `<b>${esc(i.time)}</b><small>inizio</small>` : `<small>orario<br>da definire</small>`}</span></a></li>`;
+          }).join("")}</ol></div>`).join("")
         : `<p class="empty">Nessuna tappa in programma.</p>`);
       rankList(document.getElementById("top5"), d.standings.viaggiatore.slice(0, 5), d.playerName);
     } catch (err) { showError(box, err); }
