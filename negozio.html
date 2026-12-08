@@ -33,7 +33,8 @@
         const best = [...c].sort((a, b) => b[1] - a[1])[0];
         return best && best[1] > evs(s).length / 2 ? DAYS[best[0]] : null;
       };
-      const when = s => [weekday(s), info[s]?.time].filter(Boolean).join(", ore ") || "giorno variabile, vedi calendario";
+      const dayOf = s => info[s]?.day ?? weekday(s);
+      const when = s => [dayOf(s), info[s]?.time].filter(Boolean).join(", ore ") || "giorno variabile, vedi calendario";
       const nextOf = s => evs(s).find(e => e.date >= today);
       // Round icon buttons on the cover (Facebook, Instagram, website, map).
       const ICON = {
@@ -88,8 +89,8 @@
         $("out").innerHTML = `
           <div class="facts">
             <div class="card fact"><div class="fact-k">Si gioca</div>
-              <div class="fact-v">${esc(cap(weekday(s)) ?? "Giorno variabile")}</div>
-              <div class="muted">${i.time ? `dalle ${esc(i.time)}` : "orario da confermare"}</div></div>
+              <div class="fact-v">${esc(cap(dayOf(s)) ?? "Giorno variabile")}</div>
+              <div class="muted">${i.time ? `ore ${esc(i.time)}` : "orario da confermare"}${i.fee ? ` · iscrizione ${esc(i.fee)}` : ""}</div></div>
             <div class="card fact"><div class="fact-k">Prossima tappa</div>
               ${next ? `<div class="fact-v">${esc(parseIso(next.date).toLocaleDateString("it-IT", { day: "numeric", month: "short" }))}</div>
               <div class="muted">Tappa ${next.round} · ${daysTo(next.date) === 0 ? "oggi" : daysTo(next.date) === 1 ? "domani" : `tra ${daysTo(next.date)} giorni`}</div>`

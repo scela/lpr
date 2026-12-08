@@ -40,7 +40,7 @@
           const day = addDays(start, i);
           const evs = d.events.filter(e => e.date === day).sort((a, b) => d.storeName[a.store].localeCompare(d.storeName[b.store]));
           html += `<section class="day${day === today ? " is-today" : ""}"><h3>${esc(fmtDay(day))}</h3>${
-            evs.length ? evs.map(e => `<div class="card"><strong>${storeLink(e.store, d.storeName[e.store])}</strong> · Tappa ${e.round}${info[e.store]?.time ? ` · ore ${info[e.store].time}` : ""}
+            evs.length ? evs.map(e => `<div class="card"><strong>${storeLink(e.store, d.storeName[e.store])}</strong> · Tappa ${e.round}${info[e.store]?.time ? ` · ore ${info[e.store].time}` : ""}${info[e.store]?.fee ? ` · ${info[e.store].fee}` : ""}
               ${info[e.store]?.address ? `<div class="muted">📍 <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(info[e.store].address)}" target="_blank" rel="noopener">${esc(info[e.store].address)}</a></div>` : ""}
               ${e.players ? `<div class="muted">${e.players} giocatori</div>` : ""}</div>`).join("")
             : `<p class="muted">Nessuna tappa</p>`}</section>`;
