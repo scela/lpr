@@ -15,7 +15,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=100">
+  <link rel="stylesheet" href="assets/style.css?v=101">
 </head>
 <body>
   <main>
@@ -136,8 +136,8 @@
     </section>
   </main>
   <script type="module">
-    import { renderChrome, esc, mediaField, postCard, av, ownBar, refreshAccountIcon } from "./assets/app.js?v=100";
-    import { signIn, signOut, currentUser, api, rpc, uploadImage, apiAll } from "./assets/sb.js?v=100";
+    import { renderChrome, esc, mediaField, postCard, av, ownBar, refreshAccountIcon } from "./assets/app.js?v=101";
+    import { signIn, signOut, currentUser, api, rpc, uploadImage, apiAll } from "./assets/sb.js?v=101";
     renderChrome();
     const $ = id => document.getElementById(id);
     const today = new Date().toISOString().slice(0, 10);
@@ -243,7 +243,24 @@
     async function loadEvents() {
       state.events = await api(`events?store_id=eq.${storeId()}&season_id=eq.${seasonId()}&select=*,results(count)&order=round`);
       state.events.forEach(e => e.n = e.results?.[0]?.count ?? 0);
+      // A season still run on the Google Sheets (config source "sheets"): results arrive from the Sheets every hour,
+      // so the counts come from the published season file and the store is not asked to type them here too.
+      state.sheets = false;
+      try {
+        cfgSeason ??= (await fetch("config/sources.json?v=" + Math.floor(Date.now() / 36e5)).then(r => r.json())).season;
+        if (cfgSeason?.source === "sheets" && staticId(seasonId()) === cfgSeason.id) {
+          state.sheets = true;
+          const file = await fetch(`data/${cfgSeason.id}/season.json?v=` + Math.floor(Date.now() / 36e5)).then(r => r.json());
+          const sid = slugStore(storeId());
+          for (const e of state.events) {
+            const st = file.events.find(x => x.store === sid && x.round === e.round);
+            if (st) e.n = Math.max(e.n, st.players);
+          }
+        }
+      } catch { /* no config or file: behave as a gestionale season */ }
     }
+    let cfgSeason = null;
+    const slugStore = id => id;
     const dayLong = iso => new Date(iso + "T12:00").toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
     const dayShort = iso => new Date(iso + "T12:00").toLocaleDateString("it-IT", { day: "numeric", month: "short" });
     const daysTo = iso => Math.round((new Date(iso + "T12:00") - new Date(today + "T12:00")) / 864e5);
@@ -265,13 +282,15 @@
             <span>«${esc(r.message.length > 90 ? r.message.slice(0, 90) + "…" : r.message)}»${r.reporter_player ? ` · ${esc(r.reporter_player)}` : ""}</span></button>
             <button type="button" data-repdone="${r.id}">Risolta</button></div>`;
         }),
-        todayEv && !todayEv.n ? resBtn(todayEv, "today", `Oggi c'è la Tappa ${todayEv.round}`, "A fine serata inserisci qui la classifica") : "",
-        ...missing.map(e => resBtn(e, "", `Inserisci i risultati della Tappa ${e.round}`, `${esc(dayLong(e.played_on))} · mancano ancora`)),
+        state.sheets ? "" : todayEv && !todayEv.n ? resBtn(todayEv, "today", `Oggi c'è la Tappa ${todayEv.round}`, "A fine serata inserisci qui la classifica") : "",
+        ...(state.sheets ? [] : missing).map(e => resBtn(e, "", `Inserisci i risultati della Tappa ${e.round}`, `${esc(dayLong(e.played_on))} · mancano ancora`)),
         evs.length < 6 ? `<button class="todo-btn" data-go="dates"><b>${evs.length ? `Aggiungi le date mancanti (${evs.length} su 6-8)` : "Inserisci le date delle tappe"}</b><span>Servono per il calendario del sito: da 6 a 8 tappe a stagione</span></button>` : "",
       ].filter(Boolean);
       $("home").innerHTML = `
+        ${state.sheets ? `<div class="card sheets-note"><b>Per la ${esc(cfgSeason.name)} i risultati si inseriscono ancora nei Google Sheet, come sempre.</b>
+          <span class="muted">Il sito li legge da solo ogni ora: qui sotto vedi le tappe già arrivate. Dalla prossima stagione i risultati si inseriranno direttamente qui.</span></div>` : ""}
         ${actions.length ? `<h2>Da fare</h2><div class="todo">${actions.join("")}</div>`
-          : `<div class="card all-good"><b>Tutto in ordine.</b> <span class="muted">Le date ci sono e tutte le tappe giocate hanno i risultati.</span></div>`}
+          : state.sheets ? "" : `<div class="card all-good"><b>Tutto in ordine.</b> <span class="muted">Le date ci sono e tutte le tappe giocate hanno i risultati.</span></div>`}
         <h2>Prossima tappa</h2>
         ${next ? `<div class="card next-tappa" data-open="${next.id}" role="button" tabindex="0"><div class="nt-date"><b>${new Date(next.played_on + "T12:00").getDate()}</b>${esc(dayShort(next.played_on).replace(/^\d+\s*/, ""))}</div>
             <div><strong>Tappa ${next.round}</strong><div class="muted">${esc(dayLong(next.played_on))} · ${daysTo(next.played_on) === 1 ? "domani" : `tra ${daysTo(next.played_on)} giorni`}</div></div>
@@ -370,6 +389,7 @@
     function showList() { $("tappeView").hidden = false; $("resView").hidden = true; }
     function openResults(id, paste = false) {
       const ev = state.events.find(e => e.id === id); if (!ev) return;
+      if (state.sheets && !state.owner) return say(`Per la ${cfgSeason.name} i risultati si inseriscono nei Google Sheet: il sito li legge da solo ogni ora.`);
       tab("tappe");
       $("tappeView").hidden = true; $("resView").hidden = false;
       $("resTitle").textContent = `Tappa ${ev.round} · ${dayLong(ev.played_on)}`;

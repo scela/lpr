@@ -971,3 +971,4 @@ img.cover { display: block; width: 100%; max-width: 100%; height: auto; aspect-r
 .ch-text.wait > * { opacity: 0; transform: translateY(10px); }
 @media (prefers-reduced-motion: reduce) { .ch-text > * { transition: none; } }
 .pl-row { display: flex; gap: .7rem; align-items: center; }
+.sheets-note { border-left: 3px solid var(--gold); display: grid; gap: .3rem; }
