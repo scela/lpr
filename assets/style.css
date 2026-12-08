@@ -288,20 +288,29 @@ h1 .staff-tag { font-size: .3em; letter-spacing: .08em; white-space: nowrap; }
 .fact-link:hover .fact-k { color: var(--red); }
 @media (min-width: 700px) { .facts { grid-template-columns: 1fr 1fr 1.4fr; } .fact-link { grid-column: auto; } }
 
-/* Store page: Arene placement, a small medal and one line of numbers */
-.arena { display: grid; grid-template-columns: auto 1fr; gap: .8rem; align-items: center; padding: .7rem 1rem; }
+/* Store page: Arene numbers (useful to choose a store); the placement stays small */
+.arena { padding: .8rem 1.1rem 1rem; }
+.arena-head { display: flex; align-items: center; gap: .55rem; font-size: .82rem; color: var(--muted); margin-bottom: .7rem; }
+.arena-head b { color: var(--gold); letter-spacing: .03em; }
 .arena-medal { --m1: var(--gold); --m2: color-mix(in srgb, var(--gold) 45%, var(--card));
-  width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center;
+  flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
   background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--m2) 60%, #fff), var(--m2) 60%);
-  box-shadow: 0 0 0 2px var(--card), 0 0 0 3px var(--m1); }
+  box-shadow: 0 0 0 1.5px var(--card), 0 0 0 2.5px var(--m1); }
 .arena-medal.m1 { --m1: #b8862b; --m2: #e7c46a; }
 .arena-medal.m2 { --m1: #8d8f95; --m2: #d9dadf; }
 .arena-medal.m3 { --m1: #9a5b2e; --m2: #d39a6a; }
-.arena-pos { font-family: var(--serif); font-weight: 600; font-size: 1.15rem; line-height: 1; color: var(--text); }
-.arena-pos sup { font-size: .5em; vertical-align: .8em; }
-.arena-title { font-weight: 700; font-size: .95rem; }
-.arena-title span { font-weight: 500; color: var(--muted); font-size: .82rem; }
-.arena .muted { font-size: .85rem; }
+.arena-pos { font-family: var(--serif); font-weight: 600; font-size: .8rem; line-height: 1; color: var(--text); }
+.arena-pos sup { font-size: .55em; vertical-align: .7em; }
+.arena-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; }
+.arena-stats div { padding: 0 .9rem; border-left: 1px solid color-mix(in srgb, var(--line) 80%, transparent); }
+.arena-stats div:first-child { padding-left: 0; border-left: 0; }
+.arena-stats dt { font-size: .72rem; color: var(--muted); font-weight: 600; line-height: 1.2; }
+.arena-stats dd { margin: .15rem 0 0; font-family: var(--serif); font-size: 1.7rem; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.arena-stats dd small { font-family: var(--sans); font-size: .72rem; font-weight: 500; color: var(--muted); }
+@media (max-width: 560px) {
+  .arena-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: .8rem; }
+  .arena-stats div:nth-child(3) { padding-left: 0; border-left: 0; }
+}
 
 /* Store page: tappe as a grid of tiles (played / next / to come) */
 .tappe { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; }
