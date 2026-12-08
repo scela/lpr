@@ -78,6 +78,8 @@ export async function buildArchive({ hiddenNames = [], dbAliases = {}, log = con
   const pid = id => !hidden.has(id) ? id : (anon.get(id) ?? anon.set(id, `anonimo-a${anon.size + 1}`).get(id));
 
   const seasons = [...bySeason.values()].sort((a, b) => b.season.sort - a.season.sort);
+  // Tappe played in each store (store name -> times), for the favourite store on the player page.
+  const storeCount = (rows, storeName) => { const o = {}; for (const r of rows) { const k = storeName[r.store] ?? r.store; o[k] = (o[k] ?? 0) + 1; } return o; };
   const history = {}; // player id -> [[season index, tappe, points, viaggiatore position, tappe won, stores]]
   const names = {};
   const counts = []; // players in the Viaggiatore of each season
@@ -123,7 +125,7 @@ export async function buildArchive({ hiddenNames = [], dbAliases = {}, log = con
       const b = bestTappa(mine);
       const decks = deckStats(mine, archName);
       (history[p.id] ??= []).push([si, mine.length, pts, vp, mine.filter(r => r.rank === 1).length, nStores,
-        b ? [...record(b), storeName[b.store], b.round, b.rank === 1 ? 1 : 0] : null, decks]);
+        b ? [...record(b), storeName[b.store], b.round, b.rank === 1 ? 1 : 0] : null, decks, storeCount(mine, storeName)]);
     }
     log(`Archive ${season.name}: ${results.length} results, ${players.size} players, ${events.length} tappe`);
   }
