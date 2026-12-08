@@ -33,14 +33,14 @@ export async function mainColor(url) {
   return { h: Math.round(best.h / best.n), s: Math.min(0.85, best.s / best.n) };
 }
 
-// Recolours the page (header line, accents, highlight panels) with the store colour, dark theme.
+// Recolours the page (header, accents, highlight panels, background tint) with the store colour.
 export function applyTheme({ h, s }) {
-  const sp = Math.round(s * 100);
+  const sp = Math.round(s * 100), c = Math.min(sp, 75);
   const vars = {
-    "--red": `hsl(${h} ${Math.min(sp, 70)}% 42%)`, "--red-dark": `hsl(${h} ${Math.min(sp, 70)}% 18%)`,
-    "--gold": `hsl(${h} ${Math.round(sp * 0.75)}% 62%)`, "--gold-light": `hsl(${h} ${Math.round(sp * 0.7)}% 82%)`,
-    "--bg": `hsl(${h} 18% 8%)`, "--card": `hsl(${h} 16% 11%)`, "--card-2": `hsl(${h} 15% 14%)`, "--line": `hsl(${h} 14% 21%)`,
+    "--red": `hsl(${h} ${c}% 28%)`, "--red-dark": `hsl(${h} ${c}% 18%)`, "--gold-light": `hsl(${h} ${c}% 28%)`,
+    "--gold": `hsl(${h} ${Math.round(c * 0.8)}% 38%)`,
+    "--bg": `hsl(${h} 28% 82%)`, "--card": `hsl(${h} 35% 92%)`, "--card-2": `hsl(${h} 28% 87%)`, "--line": `hsl(${h} 22% 70%)`,
   };
   for (const [k, v] of Object.entries(vars)) document.documentElement.style.setProperty(k, v);
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", `hsl(${h} 18% 8%)`);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", `hsl(${h} ${c}% 28%)`);
 }
