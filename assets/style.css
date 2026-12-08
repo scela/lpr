@@ -143,14 +143,8 @@ input::placeholder, textarea::placeholder { color: color-mix(in srgb, var(--mute
 /* Home + highlight blocks: dark panel with a burgundy glow, not a flat colour slab */
 .home-logo { position: relative; display: block; width: 150px; margin: .4rem auto .8rem; }
 .home-logo > img:first-child { display: block; width: 100%; height: auto; }
-/* The wolf breathes a flat vector flame in the logo colour, straight out of its mouth. */
-.wolf-flame { position: absolute; width: 62px; right: calc(100% - 7.5% - 2px); top: calc(27.5% - 15.5px);
-  transform-origin: 100% 52%; transform: scaleX(0) scaleY(.4); opacity: 0; pointer-events: none;
-  transition: transform .22s cubic-bezier(.3,1.4,.5,1), opacity .12s; }
-@media (hover: hover) { .home-logo:hover .wolf-flame { opacity: 1; transform: none; animation: flicker .14s .22s infinite alternate ease-in-out; } }
-.home-logo.fire .wolf-flame { opacity: 1; transform: none; animation: flicker .14s .22s infinite alternate ease-in-out; }
-@keyframes flicker { from { transform: scale(1, 1) skewY(0deg); } to { transform: scale(1.06, .88) skewY(-3deg); } }
-@media (prefers-reduced-motion: reduce) { .home-logo .wolf-flame { animation: none !important; } }
+/* The wolf breathes fire: a canvas of flame tongues next to its mouth (assets/wolf-fire.js). */
+.wolf-fire { position: absolute; width: 340px; height: 170px; pointer-events: none; }
 /* Home: search centred under the logo */
 .home-search { justify-content: center; }
 .home-search input[type="search"] { max-width: 560px; }
