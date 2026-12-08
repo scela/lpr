@@ -32,7 +32,9 @@ export function wolfFire(wrap) {
   head.style.transformOrigin = `${PIVOT.x * 100}% ${PIVOT.y * 100}%`;
   Promise.all([...wrap.querySelectorAll(".wolf-layer")].map(l => l.decode())).then(() => img.style.opacity = 0).catch(() => {});
   let raised = false;
-  const raise = up => { raised = up; place(); head.style.transform = up ? `rotate(${RAISE}deg)` : ""; };
+  // Flames already in the air stay where they are: when the head goes down the canvas keeps its
+  // place until the last flame has faded, and only then moves back to the lowered mouth.
+  const raise = up => { raised = up; if (up || !parts.length) place(); head.style.transform = up ? `rotate(${RAISE}deg)` : ""; };
   const place = () => {
     const w = img.clientWidth, m = raised ? mouthUp : MOUTH;
     cv.style.left = `${w * m.x - ox}px`;
@@ -105,7 +107,7 @@ export function wolfFire(wrap) {
     }
     ctx.globalAlpha = 1;
     if (firing || parts.length) raf = requestAnimationFrame(frame);
-    else { raf = 0; last = 0; }
+    else { raf = 0; last = 0; if (!raised) place(); }
   }
   // Raise the head first, then breathe fire; lower it when the fire stops.
   let fireT = 0;
