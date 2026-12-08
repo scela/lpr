@@ -6,7 +6,7 @@
 // Run by scripts/fetch-data.mjs every hour so that hidden players and the name merges
 // made in the gestionale (players.aliases) also apply to the archive.
 import { readFile, writeFile, mkdir } from "node:fs/promises";
-import { computeAll, record, bestTappa, NOT_A_DECK } from "../assets/league.js";
+import { computeAll, record, bestTappa, deckStats } from "../assets/league.js";
 
 const clean = s => (s ?? "").replace(/\s+/g, " ").trim();
 const slug = s => clean(s).normalize("NFKD").replace(/[̀-ͯ]/g, "")
@@ -121,8 +121,7 @@ export async function buildArchive({ hiddenNames = [], dbAliases = {}, log = con
       const [vp, pts, nStores] = vPos.get(p.id) ?? [null, 0, 0];
       // Best tappa of the season (record W-L-D) and decks played (name -> times).
       const b = bestTappa(mine);
-      const decks = {};
-      for (const r of mine) if (r.archetype && !NOT_A_DECK.test(archName[r.archetype])) decks[archName[r.archetype]] = (decks[archName[r.archetype]] ?? 0) + 1;
+      const decks = deckStats(mine, archName);
       (history[p.id] ??= []).push([si, mine.length, pts, vp, mine.filter(r => r.rank === 1).length, nStores,
         b ? [...record(b), storeName[b.store], b.round, b.rank === 1 ? 1 : 0] : null, decks]);
     }

@@ -127,3 +127,14 @@ export const bestTappa = rows => rows.filter(r => r.swissRounds).sort((a, b) =>
 
 // Archetype labels that are not a deck ("Altro" = other): never a favourite deck.
 export const NOT_A_DECK = /^(altro|altri|other|unknown|sconosciuto|\?|-)$/i;
+// Decks of a player: { deckName: [times, swiss points, max swiss points, tappe won] }.
+export function deckStats(rows, archName) {
+  const out = {};
+  for (const r of rows) {
+    const n = r.archetype && archName[r.archetype];
+    if (!n || NOT_A_DECK.test(n)) continue;
+    const d = (out[n] ??= [0, 0, 0, 0]);
+    d[0]++; d[1] += r.swissPoints ?? 0; d[2] += 3 * (r.swissRounds ?? 0); d[3] += r.rank === 1 ? 1 : 0;
+  }
+  return out;
+}

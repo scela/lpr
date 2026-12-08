@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=75">
+  <link rel="stylesheet" href="assets/style.css?v=76">
 </head>
 <body>
   <main>
@@ -15,8 +15,8 @@
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, reportBlock, getContent, whoAmI, ownBar, editableAvatar, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av, getJson, slugify, loadHistory, loadSeasonList, zoomable } from "./assets/app.js?v=75";
-    import { record, bestTappa, NOT_A_DECK } from "./assets/league.js?v=75";
+    import { renderChrome, reportBlock, getContent, whoAmI, ownBar, editableAvatar, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av, getJson, slugify, loadHistory, loadSeasonList, zoomable } from "./assets/app.js?v=76";
+    import { record, bestTappa, deckStats } from "./assets/league.js?v=76";
     renderChrome();
     const $ = id => document.getElementById(id);
     // Your own profile: settings link, tap the picture to change it.
@@ -55,12 +55,40 @@
           rows.unshift({ id: d.meta.season.id, name: d.meta.season.name, of: d.standings.viaggiatore.length, tappe: now.length,
             pts: v.points, pos: vi + 1, wins: now.filter(r => r.rank === 1).length, nStores: v.storesVisited, live: true,
             best: (b => b && (([w, l, dr]) => ({ w, l, d: dr, store: d.storeName[b.store], round: b.round, won: b.rank === 1 }))(record(b)))(bestTappa(now)),
-            decks: now.reduce((o, r) => { const n = archName[r.archetype]; if (n && !NOT_A_DECK.test(n)) o[n] = (o[n] ?? 0) + 1; return o; }, {}) });
+            decks: deckStats(now, archName) });
         }
         return rows;
       }
       const rec = b => `${b.w}-${b.l}-${b.d}`;
-      const topDeck = decks => Object.entries(decks).sort((a, b) => b[1] - a[1])[0] ?? null;
+      // Most played deck: [name, times] (ties: better winrate).
+      const topDeck = decks => Object.entries(decks).sort((a, b) => b[1][0] - a[1][0] || b[1][1] / (b[1][2] || 1) - a[1][1] / (a[1][2] || 1))
+        .map(([k, v]) => [k, v[0]])[0] ?? null;
+      // All the decks of a career, with the seasons they were played in (rows are newest first).
+      function careerDecks(rows) {
+        const all = new Map();
+        for (const r of [...rows].reverse()) for (const [k, [n, sw, max, w]] of Object.entries(r.decks)) {
+          const d = all.get(k) ?? { name: k, n: 0, sw: 0, max: 0, w: 0, first: r.name, last: r.name };
+          d.n += n; d.sw += sw; d.max += max; d.w += w; d.last = r.name; all.set(k, d);
+        }
+        return [...all.values()].sort((a, b) => b.n - a.n || b.sw / (b.max || 1) - a.sw / (a.max || 1));
+      }
+      function decksBox(id) {
+        const rows = careerRows(id), list = careerDecks(rows);
+        if (!list.length) return "";
+        const total = rows.reduce((a, r) => a + r.tappe, 0), known = list.reduce((a, d) => a + d.n, 0), top = list[0].n;
+        const row = d => `<li>
+            <div class="dk-top"><b>${esc(d.name)}</b><span class="dk-n"><b>${d.n}</b> ${d.n === 1 ? "tappa" : "tappe"}</span></div>
+            <span class="dk-bar"><i style="width:${Math.max(4, (100 * d.n) / top).toFixed(1)}%"></i></span>
+            <div class="dk-sub"><span>Win rate <b>${d.max ? Math.round((100 * d.sw) / d.max) : 0}%</b></span>${d.w ? `<span class="dk-w"><b>${d.w}</b> ${d.w === 1 ? "tappa vinta" : "tappe vinte"}</span>` : ""}<span class="dk-when">${d.first === d.last ? esc(d.first) : `${esc(d.first)} → ${esc(d.last)}`}</span></div>
+          </li>`;
+        const shown = list.slice(0, 6), more = list.slice(6);
+        return `<h2>Mazzi giocati</h2>
+          <div class="card decks">
+            <p class="muted dk-intro">${list.length} ${list.length === 1 ? "mazzo diverso" : "mazzi diversi"} in ${known} tappe con il mazzo registrato${total > known ? ` (su ${total} giocate)` : ""}.</p>
+            <ol class="dk-list">${shown.map(row).join("")}</ol>
+            ${more.length ? `<details class="dk-more"><summary>Mostra gli altri ${more.length}</summary><ol class="dk-list">${more.map(row).join("")}</ol></details>` : ""}
+          </div>`;
+      }
       // Top of the profile: the numbers of the whole career.
       function careerSummary(id) {
         const rows = careerRows(id);
@@ -71,9 +99,7 @@
         const wins = sum("wins");
         // Best tappa ever: more wins, then fewer losses, then a tappa won, then the most recent.
         const bestAll = rows.filter(r => r.best).sort((a, b) => b.best.w - a.best.w || a.best.l - b.best.l || b.best.won - a.best.won)[0];
-        const allDecks = {};
-        rows.forEach(r => Object.entries(r.decks).forEach(([k, n]) => (allDecks[k] = (allDecks[k] ?? 0) + n)));
-        const fav = topDeck(allDecks);
+        const fav = (d0 => d0 && [d0.name, d0.n])(careerDecks(rows)[0]);
         return `<div class="card career-top">
             <div class="ct-head"><span class="ct-title">Carriera in LPR</span><span class="muted">dalla ${esc(first.name)}</span></div>
             <div class="ct-stats">
@@ -131,7 +157,7 @@
           document.title = `${n} · Lega Pauper Roma`;
           $("title").innerHTML = esc(n) + staffMark(id, true);
           $("pic").innerHTML = av("p", id, n, "lg"); zoomable($("pic"), n); markOwnProfile(id);
-          $("out").innerHTML = titleBox(id) + `<div class="card"><span class="muted">Nessuna tappa giocata nella stagione attuale, ${esc(d.meta.season.name)}.</span></div>` + careerSummary(id) + careerSeasons(id);
+          $("out").innerHTML = titleBox(id) + `<div class="card"><span class="muted">Nessuna tappa giocata nella stagione attuale, ${esc(d.meta.season.name)}.</span></div>` + careerSummary(id) + decksBox(id) + careerSeasons(id);
           return;
         }
         if (!name) { $("pic").innerHTML = ""; $("title").textContent = "Giocatore non trovato"; $("out").innerHTML = `<p class="muted">Cerca il nome dalla <a href="index.html">pagina principale</a>.</p>`; return; }
@@ -145,10 +171,6 @@
         const status = invStore ? `<span class="badge inv">INVITO ${esc(d.storeName[invStore])}</span>`
           : inv.viaggiatore.includes(id) ? `<span class="badge inv-v">INVITO VIAGGIATORE</span>`
           : id === inv.campione ? `<span class="badge inv">CAMPIONE DI ROMA</span>` : "";
-        // Most played archetypes (known ones only).
-        const decks = new Map();
-        mine.filter(r => r.archetype).forEach(r => decks.set(r.archetype, (decks.get(r.archetype) ?? 0) + 1));
-        const deckList = [...decks].sort((a, b) => b[1] - a[1]).map(([a, n]) => `${esc(archName[a] ?? a)} (${n})`).join(" · ");
         // One block per store, with the store ranking position.
         const stores = [...new Set(mine.map(r => r.store))]
           .map(s => {
@@ -164,7 +186,7 @@
             ${status ? `<div style="margin-top:.4rem">${status}</div>` : ""}
           </div>
           ${careerSummary(id)}
-          ${deckList ? `<h2>Mazzi giocati</h2><div class="card">${deckList}</div>` : ""}
+          ${decksBox(id)}
           <h2>Per negozio · ${esc(d.meta.season.name)}</h2>
           ${stores.map(({ s, pos, row, tappe }) => `
             <div class="card">

@@ -790,3 +790,21 @@ p { margin: .7rem 0; }
 .ss-more > div > span:last-child { display: inline-flex; align-items: baseline; gap: .55rem; }
 .ss-more b { text-align: right; }
 .ss-facts { gap: .35rem 1.4rem; }
+
+/* Decks of a player (career) */
+.decks .dk-intro { margin: 0 0 .6rem; }
+.dk-list { list-style: none; margin: 0; padding: 0; }
+.dk-list li { padding: .9rem 0; display: grid; gap: .45rem; }
+.dk-list li + li { border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
+.dk-top { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.dk-top > b { font-family: var(--serif); font-size: 1.08rem; font-weight: 600; }
+.dk-n { white-space: nowrap; color: var(--muted); font-size: .88rem; }
+.dk-n b { font-family: var(--serif); font-size: 1.15rem; color: var(--green); }
+.dk-bar { display: block; height: 5px; border-radius: 99px; background: color-mix(in srgb, var(--line) 45%, transparent); overflow: hidden; }
+.dk-bar i { display: block; height: 100%; border-radius: inherit; background: var(--green); }
+.dk-list li:first-child .dk-bar i { background: var(--gold); }
+.dk-sub { display: flex; flex-wrap: wrap; gap: .3rem 1.4rem; font-size: .84rem; color: var(--muted); }
+.dk-sub b { color: var(--text); }
+.dk-w b { color: var(--gold); }
+.dk-more summary { cursor: pointer; padding: .8rem 0 .1rem; font-weight: 600; color: var(--red); border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
+@media (max-width: 520px) { .dk-when { flex-basis: 100%; } }
