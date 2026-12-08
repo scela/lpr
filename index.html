@@ -16,7 +16,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=120">
+  <link rel="stylesheet" href="assets/style.css?v=121">
 </head>
 <body>
   <div id="splash" class="splash" hidden>
@@ -38,18 +38,15 @@
     <div id="postsBox" hidden><h2>Eventi e avvisi</h2><div id="posts"></div></div>
     <h2>Prossimi giorni</h2>
     <div id="upcoming"><p class="muted">Caricamento…</p></div>
-    <h2>Viaggiatore: top 5</h2>
-    <div class="card"><ol class="rank" id="top5"></ol>
-      <p><a href="classifiche.html">Classifica completa →</a></p></div>
+    <div id="qualBox" hidden></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, loadStoreInfo, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av, loadPosts, postCard, loadHistory, getContent, slugify } from "./assets/app.js?v=120";
-    import { rankList } from "./assets/rank.js?v=120";
+    import { renderChrome, loadSeason, loadStoreInfo, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av, loadPosts, postCard, loadHistory, getContent, slugify } from "./assets/app.js?v=121";
     // Entry screen: shown once per browser session.
     const splash = document.getElementById("splash");
     // The big wolf breathes fire on hover (on touch screens, on tap).
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
-      import("./assets/wolf-fire.js?v=120").then(m => ["wolf", "splashWolf"].forEach(id => m.wolfFire(document.getElementById(id))));
+      import("./assets/wolf-fire.js?v=121").then(m => ["wolf", "splashWolf"].forEach(id => m.wolfFire(document.getElementById(id))));
     if (!sessionStorage.getItem("lpr-entered")) { splash.hidden = false; document.body.classList.add("noscroll"); }
     document.getElementById("login").onclick = () => sessionStorage.setItem("lpr-entered", "1");
     document.getElementById("enter").onclick = e => {
@@ -136,7 +133,31 @@
               <span class="up-time">${i.time ? `<b>${esc(i.time)}</b><small>inizio</small>` : `<small>orario<br>da definire</small>`}</span></a></li>`;
           }).join("")}</ol></div>`).join("")
         : `<p class="empty">Nessuna tappa in programma.</p>`);
-      rankList(document.getElementById("top5"), d.standings.viaggiatore.slice(0, 5), d.playerName);
+      // Who would play the Finale if the season ended today: every invite, grouped by how it was earned.
+      const inv = d.invites, sea = d.meta.season;
+      if (inv && sea.final && today <= sea.final) {
+        const name = id => d.playerName[id] ?? id;
+        const chip = id => `<a class="q-pl" href="giocatore.html?p=${encodeURIComponent(id)}">${av("p", id, name(id))}<span>${esc(name(id))}</span></a>`;
+        const group = (head, sub, href, ids, cls = "") => `<div class="q-grp${cls}"><a class="q-head" href="${href}">${head}<span class="q-t"><strong>${sub[0]}</strong><small>${sub[1]}</small></span></a>
+          <div class="q-pls">${ids.map(chip).join("")}</div></div>`;
+        const storeGroups = Object.entries(inv.quota ?? {}).filter(([st]) => inv.stores[st]?.length)
+          .sort((a, b) => b[1] - a[1] || d.storeName[a[0]].localeCompare(d.storeName[b[0]]))
+          .map(([st, n]) => group(av("s", st, d.storeName[st], "md"), [esc(d.storeName[st]), `${n} ${n === 1 ? "posto" : "posti"} · classifica del negozio`],
+            `classifiche.html?tab=negozi&store=${encodeURIComponent(st)}`, inv.stores[st]));
+        const total = Object.values(inv.stores).flat().length + inv.viaggiatore.length + (inv.campione ? 1 : 0);
+        const ended = today > sea.end;
+        const qb = document.getElementById("qualBox");
+        qb.innerHTML = `<h2>${ended ? "Qualificati alla Finale" : "Se la stagione finisse oggi"}</h2>
+          <div class="card qual"><p class="q-lead">Questi ${total} giocatori ${ended ? "giocano" : "giocherebbero"} la <strong>Sfida dei Campioni</strong> del ${esc(parseIso(sea.final).toLocaleDateString("it-IT", { day: "numeric", month: "long" }))}.
+            ${ended ? "" : `Gli inviti cambiano dopo ogni tappa, fino al ${esc(parseIso(sea.end).toLocaleDateString("it-IT", { day: "numeric", month: "long" }))}.`}</p>
+            <div class="q-grid">
+              ${inv.campione ? group(`<span class="q-ico lau"></span>`, ["Campione di Roma", "invitato di diritto"], "halloffame.html", [inv.campione], " q-champ") : ""}
+              ${storeGroups.join("")}
+              ${inv.viaggiatore.length ? group(`<img class="q-ico" src="assets/img/gladius.png" alt="">`, ["Viaggiatore", `${inv.viaggiatore.length} posti · i migliori senza altri inviti`], "classifiche.html", inv.viaggiatore, " q-viagg") : ""}
+            </div>
+            <a class="btn-alt q-more" href="classifiche.html">Vedi tutte le classifiche</a></div>`;
+        qb.hidden = false;
+      }
     } catch (err) { showError(box, err); }
   </script>
 </body>
