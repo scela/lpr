@@ -8,7 +8,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=35">
+  <link rel="stylesheet" href="assets/style.css?v=36">
 </head>
 <body>
   <div id="splash" class="splash" hidden>
@@ -26,8 +26,8 @@
   </div>
   <main>
     <h1 class="visually-hidden">Lega Pauper Roma</h1>
-    <img class="home-logo" src="assets/img/logo.png" alt="Lega Pauper Roma" width="150" height="150">
-    <div class="controls">
+    <div class="home-logo" id="wolf"><img src="assets/img/logo.png" alt="Lega Pauper Roma" width="150" height="150"><img class="wolf-flame" src="assets/img/flame.svg" alt="" aria-hidden="true"></div>
+    <div class="controls home-search">
       <input type="search" id="find" list="findlist" placeholder="Cerca un giocatore o un negozio…" aria-label="Cerca un giocatore o un negozio" autocomplete="off">
     </div>
     <div class="card hero" id="countdown" hidden></div>
@@ -43,6 +43,9 @@
     import { rankList } from "./assets/rank.js";
     // Entry screen: shown once per browser session.
     const splash = document.getElementById("splash");
+    // The big wolf breathes fire on hover (CSS); on touch screens a tap does it for a moment.
+    const wolf = document.getElementById("wolf");
+    wolf.addEventListener("click", () => { wolf.classList.add("fire"); setTimeout(() => wolf.classList.remove("fire"), 1400); });
     if (!sessionStorage.getItem("lpr-entered")) { splash.hidden = false; document.body.classList.add("noscroll"); }
     document.getElementById("enter").onclick = e => {
       e.preventDefault(); sessionStorage.setItem("lpr-entered", "1");
@@ -73,11 +76,12 @@
         const days = Math.round((parseIso(s.final) - parseIso(today)) / 864e5);
         const fmt = iso => parseIso(iso).toLocaleDateString("it-IT", { day: "numeric", month: "long" });
         cd.hidden = false;
+        cd.className = "card countdown";
+        cd.title = `Ultime tappe entro il ${fmt(s.end)}`;
         cd.innerHTML = days >= 0
-          ? `<div class="muted">Stagione ${esc(s.name)}</div><div class="big">${days === 0 ? "Oggi" : `${days} giorni`}</div>
-             <div>${days === 0 ? "è il giorno" : "alla"} <strong>Finale LPR</strong>, la Sfida dei Campioni (${esc(fmt(s.final))})</div>
-             <div class="muted">Ultime tappe entro il ${esc(fmt(s.end))}</div>`
-          : `<div class="muted">Stagione ${esc(s.name)} conclusa</div>`;
+          ? `<div class="cd-num">${days === 0 ? "Oggi" : days}${days > 0 ? `<small>${days === 1 ? "giorno" : "giorni"}</small>` : ""}</div>
+             <div class="cd-text"><strong>${days === 0 ? "Oggi la" : "alla"} Finale LPR</strong><span>${esc(fmt(s.final))} · ${esc(s.name)}</span></div>`
+          : `<div class="cd-text"><strong>Stagione ${esc(s.name)} conclusa</strong></div>`;
       }
       let list = d.events.filter(e => e.date >= today && e.date <= end);
       let note = "";

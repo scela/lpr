@@ -141,7 +141,26 @@ input::placeholder, textarea::placeholder { color: color-mix(in srgb, var(--mute
   .podium .wreath { grid-row: span 3; } .podium b { margin: 0; } .podium .pod-name .av { display: inline-grid; margin: 0 .4rem 0 0; width: 26px; height: 26px; vertical-align: middle; } }
 
 /* Home + highlight blocks: dark panel with a burgundy glow, not a flat colour slab */
-.home-logo { display: block; width: 150px; height: auto; margin: .4rem auto .8rem; }
+.home-logo { position: relative; display: block; width: 150px; margin: .4rem auto .8rem; }
+.home-logo > img:first-child { display: block; width: 100%; height: auto; }
+/* The wolf breathes a flat vector flame in the logo colour, straight out of its mouth. */
+.wolf-flame { position: absolute; width: 62px; right: calc(100% - 7.5% - 2px); top: calc(27.5% - 15.5px);
+  transform-origin: 100% 52%; transform: scaleX(0) scaleY(.4); opacity: 0; pointer-events: none;
+  transition: transform .22s cubic-bezier(.3,1.4,.5,1), opacity .12s; }
+@media (hover: hover) { .home-logo:hover .wolf-flame { opacity: 1; transform: none; animation: flicker .14s .22s infinite alternate ease-in-out; } }
+.home-logo.fire .wolf-flame { opacity: 1; transform: none; animation: flicker .14s .22s infinite alternate ease-in-out; }
+@keyframes flicker { from { transform: scale(1, 1) skewY(0deg); } to { transform: scale(1.06, .88) skewY(-3deg); } }
+@media (prefers-reduced-motion: reduce) { .home-logo .wolf-flame { animation: none !important; } }
+/* Home: search centred under the logo */
+.home-search { justify-content: center; }
+.home-search input[type="search"] { max-width: 560px; }
+/* Home: countdown to the Finale, one quiet line */
+.countdown { display: flex; align-items: center; gap: 1rem; padding: .85rem 1.1rem; }
+.cd-num { font-family: var(--serif); font-weight: 600; font-size: 2.4rem; line-height: 1; color: var(--red); display: flex; align-items: baseline; gap: .3rem; }
+.cd-num small { font-family: var(--sans); font-size: .8rem; font-weight: 600; color: var(--muted); }
+.cd-text { display: flex; flex-direction: column; line-height: 1.3; padding-left: 1rem; border-left: 1px solid color-mix(in srgb, var(--line) 80%, transparent); }
+.cd-text strong { font-family: var(--serif); font-weight: 600; font-size: 1.05rem; }
+.cd-text span { font-size: .82rem; color: var(--muted); }
 .hero { position: relative; overflow: hidden; text-align: left; padding: 1.2rem 1.3rem; color: var(--text);
   background: radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--red) 16%, transparent), transparent 60%), var(--card);
   border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent); }
