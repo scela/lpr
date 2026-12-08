@@ -80,6 +80,7 @@ export async function buildArchive({ hiddenNames = [], dbAliases = {}, log = con
   const seasons = [...bySeason.values()].sort((a, b) => b.season.sort - a.season.sort);
   const history = {}; // player id -> [[season index, tappe, points, viaggiatore position, tappe won, stores]]
   const names = {};
+  const counts = []; // players in the Viaggiatore of each season
   for (const [si, { season, rows: sr }] of seasons.entries()) {
     const stores = new Map(), players = new Map(), archetypes = new Map(), results = [], warnings = [], pos = new Map();
     for (const r of sr) {
@@ -110,6 +111,7 @@ export async function buildArchive({ hiddenNames = [], dbAliases = {}, log = con
     await mkdir(`data/${season.id}`, { recursive: true });
     await writeFile(`data/${season.id}/season.json`, JSON.stringify(out));
 
+    counts[si] = computed.standings.viaggiatore.length;
     const vPos = new Map(computed.standings.viaggiatore.map((r, i) => [r.player, [i + 1, r.points, r.storesVisited]]));
     for (const p of players.values()) {
       names[p.id] = p.name;
@@ -125,7 +127,7 @@ export async function buildArchive({ hiddenNames = [], dbAliases = {}, log = con
     ...seasons.map(({ season }) => ({ id: season.id, name: season.name, archive: true }))];
   await writeFile("data/seasons.json", JSON.stringify(list));
   await writeFile("data/history.json", JSON.stringify({
-    seasons: seasons.map(({ season }) => season.id), names, players: history }));
+    seasons: seasons.map(({ season }) => season.id), counts, names, players: history }));
 }
 
 // Standalone: node scripts/build-archive.mjs (no privacy list: for local tests only).

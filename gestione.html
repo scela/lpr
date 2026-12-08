@@ -7,7 +7,7 @@
   <title>Area negozi · Lega Pauper Roma</title>
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=67">
+  <link rel="stylesheet" href="assets/style.css?v=68">
 </head>
 <body>
   <main>
@@ -117,8 +117,8 @@
     </section>
   </main>
   <script type="module">
-    import { renderChrome, esc, av } from "./assets/app.js?v=67";
-    import { signIn, signOut, currentUser, api, rpc, uploadImage } from "./assets/sb.js?v=67";
+    import { renderChrome, esc, av } from "./assets/app.js?v=68";
+    import { signIn, signOut, currentUser, api, rpc, uploadImage, apiAll } from "./assets/sb.js?v=68";
     renderChrome();
     const $ = id => document.getElementById(id);
     const today = new Date().toISOString().slice(0, 10);
@@ -160,7 +160,7 @@
     }
 
     async function loadLists() {
-      [state.players, state.archetypes] = await Promise.all([api("players?select=id,name&order=name"), api("archetypes?select=id,name,aliases&order=name")]);
+      [state.players, state.archetypes] = await Promise.all([apiAll("players?select=id,name&order=name"), api("archetypes?select=id,name,aliases&order=name")]);
       $("playerList").innerHTML = state.players.map(p => `<option value="${esc(p.name)}">`).join("");
       $("archList").innerHTML = state.archetypes.map(a => `<option value="${esc(a.name)}">`).join("");
     }

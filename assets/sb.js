@@ -1,5 +1,5 @@
 // Minimal Supabase client (Auth + REST) on plain fetch: no external library.
-import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js?v=67";
+import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js?v=68";
 
 const KEY = "lpr-session";
 let session = JSON.parse(localStorage.getItem(KEY) || "null");
@@ -56,6 +56,14 @@ export async function api(path, { method = "GET", body, prefer } = {}) {
   const data = text ? JSON.parse(text) : null;
   if (!res.ok) throw new Error(data?.message || `Errore ${res.status}`);
   return data;
+}
+// All rows of a list: the server returns at most 1000 rows per request.
+export async function apiAll(path) {
+  const out = [];
+  for (let off = 0; ; off += 1000) {
+    const page = await api(`${path}${path.includes("?") ? "&" : "?"}limit=1000&offset=${off}`);
+    out.push(...page); if (page.length < 1000) return out;
+  }
 }
 export const rpc = (fn, args) => api(`rpc/${fn}`, { method: "POST", body: args });
 

@@ -7,7 +7,7 @@
   <title>Il mio account · Lega Pauper Roma</title>
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=67">
+  <link rel="stylesheet" href="assets/style.css?v=68">
 </head>
 <body>
   <main>
@@ -65,8 +65,8 @@
     <datalist id="playerList"></datalist>
   </main>
   <script type="module">
-    import { renderChrome, esc, refreshAccountIcon } from "./assets/app.js?v=67";
-    import { signIn, signUp, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, sessionFromLink, updatePassword } from "./assets/sb.js?v=67";
+    import { renderChrome, esc, refreshAccountIcon } from "./assets/app.js?v=68";
+    import { signIn, signUp, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, sessionFromLink, updatePassword, apiAll } from "./assets/sb.js?v=68";
     renderChrome();
     const $ = id => document.getElementById(id);
     let mode = "login";
@@ -122,7 +122,7 @@
         <p class="error" id="claimErr"></p>
       </form>`;
     async function bindClaim() {
-      const players = await api("players?select=name&order=name");
+      const players = await apiAll("players?select=name&order=name");
       $("playerList").innerHTML = players.map(p => `<option value="${esc(p.name)}">`).join("");
       const link = async (name, isNew) => {
         $("claimErr").textContent = "";
@@ -219,7 +219,7 @@
                 <p class="error" id="reqPlayerErr"></p>
                 <p class="muted">Per sicurezza l'accesso ${k === "store" ? "al negozio" : "da staff"} lo approva il responsabile del sito. Di solito entro un giorno.</p>
                 <button class="primary" type="submit">Chiedi l'accesso</button><p class="error" id="reqErr"></p></form>`;
-              api("players?select=name&order=name").then(ps => { $("playerList").innerHTML = ps.map(p => `<option value="${esc(p.name)}">`).join(""); }).catch(() => {});
+              apiAll("players?select=name&order=name").then(ps => { $("playerList").innerHTML = ps.map(p => `<option value="${esc(p.name)}">`).join(""); }).catch(() => {});
               $("reqPlayer").oninput = () => { delete $("reqPlayer").dataset.isNew; };
               if ($("reqStore")) $("reqStore").onchange = () => { const nw = $("reqStore").value === "__new"; $("newStore").hidden = !nw; $("nsName").required = nw; if (nw) $("nsName").focus(); };
               $("reqForm").onsubmit = async e => {

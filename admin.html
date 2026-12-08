@@ -7,7 +7,7 @@
   <title>Gestione · Lega Pauper Roma</title>
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=67">
+  <link rel="stylesheet" href="assets/style.css?v=68">
 </head>
 <body>
   <main>
@@ -125,8 +125,8 @@
     </section>
   </main>
   <script type="module">
-    import { renderChrome, esc, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=67";
-    import { signIn, signOut, currentUser, api, rpc } from "./assets/sb.js?v=67";
+    import { renderChrome, esc, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=68";
+    import { signIn, signOut, currentUser, api, rpc } from "./assets/sb.js?v=68";
     renderChrome();
     const $ = id => document.getElementById(id);
     const S = { role: null, stores: [], seasons: [], users: [], requests: [], events: [], season: null, players: null, archs: null };
@@ -240,9 +240,7 @@
             ${kpi(`${played}/${S.events.length}`, "tappe con risultati", "gestione.html")}
             ${kpi(missing.length, missing.length === 1 ? "tappa da compilare" : "tappe da compilare", "gestione.html", missing.length)}
           </div>
-          <h2>Da fare</h2>${[repTodo, missTodo(), seasonTodo, nameTodo].join("") || good}
-          <h2>Scorciatoie</h2>
-          <div class="btn-row two"><a class="btn-alt" href="classifiche.html">Classifiche</a><a class="btn-alt" href="metagame.html">Metagame</a></div>`;
+          <h2>Da fare</h2>${[repTodo, missTodo(), seasonTodo, nameTodo].join("") || good}`;
         return;
       }
       const U = S.users ?? [];
@@ -265,12 +263,7 @@
           noAccount.length ? todo("shops", `${noAccount.length} ${noAccount.length === 1 ? "negozio senza account" : "negozi senza account"}`, "Non possono ancora inserire i risultati dal sito", "today") : "",
           nameTodo,
         ].join("") || good}
-        <h2>Scorciatoie</h2>
-        <div class="btn-row">
-          <a class="btn-alt" href="classifiche.html">Classifiche</a>
-          <a class="btn-alt" href="metagame.html">Metagame</a>
-          <a class="btn-alt" href="https://supabase.com/dashboard/project/znpdruvxaxnyrpuzrsvv" target="_blank" rel="noopener">Database</a>
-        </div>`;
+        <p class="muted db-link"><a href="https://supabase.com/dashboard/project/znpdruvxaxnyrpuzrsvv" target="_blank" rel="noopener">Apri il database (Supabase) →</a></p>`;
     }
 
     // ---------- access requests ----------
