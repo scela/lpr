@@ -138,11 +138,12 @@
       try {
         const [members, admin, stores, seasons] = await Promise.all([
           api(`store_members?user_id=eq.${user.id}&select=store_id`),
-          api(`admins?user_id=eq.${user.id}&select=user_id`),
+          api(`admins?user_id=eq.${user.id}&select=role`),
           api("stores?select=id,name&order=name"),
           api("seasons?select=*&order=starts_on.desc"),
         ]);
         const mine = new Set(members.map(m => m.store_id));
+        state.mine = mine; state.owner = admin[0]?.role === "owner";
         state.stores = admin.length ? stores : stores.filter(s => mine.has(s.id));
         if (!state.stores.length) { $("login").hidden = false; $("loginErr").textContent = "Questo account non è collegato a nessun negozio. Scrivi allo staff LPR."; signOut(); return; }
         state.seasons = seasons;
@@ -206,7 +207,12 @@
       const st = state.stores.find(x => x.id === storeId());
       $("shopName").textContent = st?.name ?? "Area negozi";
       $("shopLogo").innerHTML = av("s", storeId(), st?.name ?? "", "lg");
-      drawCalendar(); drawEventSelect(); drawHome(); drawTappe(); await drawPosts(); await drawProfile();
+      // League staff (not owner) on a store that is not theirs: only tappe (dates and results).
+      state.full = state.owner || state.mine.has(storeId());
+      for (const t of ["posts", "prof"]) document.querySelector(`[data-tab="${t}"]`).hidden = !state.full;
+      if (!state.full && ["posts", "prof"].some(t => !$(`tab-${t}`).hidden)) tab("home");
+      drawCalendar(); drawEventSelect(); drawHome(); drawTappe();
+      if (state.full) { await drawPosts(); await drawProfile(); }
     }
     // Events of this store and season, with how many results each one already has.
     async function loadEvents() {
@@ -238,14 +244,14 @@
             <div><strong>Tappa ${next.round}</strong><div class="muted">${esc(dayLong(next.played_on))} · ${daysTo(next.played_on) === 1 ? "domani" : `tra ${daysTo(next.played_on)} giorni`}</div></div>
             <button type="button" class="link-btn" data-go="dates">Cambia data</button></div>`
           : `<div class="card"><span class="muted">Nessuna tappa in programma.</span> <button type="button" class="link-btn" data-go="dates">Aggiungi date</button></div>`}
-        <h2>La tua stagione</h2>
+        <h2>${state.full ? "La tua stagione" : "La stagione"}</h2>
         <div class="card"><p class="season-sum"><strong>${done.length} ${done.length === 1 ? "tappa giocata" : "tappe giocate"}</strong> su ${evs.length || "—"}
           · ${presenze} presenze${done.length ? ` · in media ${Math.round(presenze / done.length)} giocatori` : ""}</p>
           <ol class="tappe">${evs.map(tile).join("")}</ol></div>
         <h2>Scorciatoie</h2>
-        <div class="btn-row"><button type="button" class="btn-alt" data-tab-go="posts">Pubblica un avviso</button>
-          <button type="button" class="btn-alt" data-tab-go="prof">Orari, indirizzo e logo</button>
-          <a class="btn-alt" href="negozio.html?s=${encodeURIComponent(storeId())}">La tua pagina</a></div>`;
+        <div class="btn-row">${state.full ? `<button type="button" class="btn-alt" data-tab-go="posts">Pubblica un avviso</button>
+          <button type="button" class="btn-alt" data-tab-go="prof">Orari, indirizzo e logo</button>` : ""}
+          <a class="btn-alt" href="negozio.html?s=${encodeURIComponent(storeId())}">${state.full ? "La tua pagina" : "Pagina del negozio"}</a></div>`;
     }
     const tile = e => {
       const d = new Date(e.played_on + "T12:00"), st = statusOf(e);

@@ -27,6 +27,12 @@
       <div class="controls"><span class="muted" id="who"></span>
         <a href="gestione.html">Area negozi →</a>
         <button id="logout" type="button">Esci</button></div>
+      <div class="card" id="staffNote" hidden>
+        <p style="margin-top:0"><strong>Accesso staff.</strong> Puoi correggere date e risultati delle tappe di tutti i negozi.</p>
+        <a class="btn-alt" href="gestione.html">Vai alle tappe dei negozi →</a>
+        <p class="muted">Account, collegamenti dei giocatori e dati dei negozi li gestisce solo il responsabile del sito.</p>
+      </div>
+      <div id="ownerArea">
       <div class="tabs" role="tablist">
         <button role="tab" data-tab="claims" aria-selected="true">Giocatori collegati</button>
         <button role="tab" data-tab="accounts" aria-selected="false">Account negozi e staff</button>
@@ -44,12 +50,13 @@
         <form id="linkForm" class="card form">
           <label>Email dell'account <input type="email" id="lEmail" required></label>
           <label>Negozio <select id="lStore"><option value="">— nessuno —</option></select></label>
-          <label class="consent"><span><input type="checkbox" id="lAdmin"> Rendi membro dello staff (accesso completo)</span></label>
+          <label class="consent"><span><input type="checkbox" id="lAdmin"> Rendi membro dello staff (può correggere date e risultati delle tappe di tutti i negozi)</span></label>
           <button class="primary" type="submit">Collega</button>
           <p class="error" id="linkErr"></p>
         </form>
         <h2>Account collegati</h2>
         <div id="accounts"></div>
+      </div>
       </div>
     </section>
   </main>
@@ -77,9 +84,11 @@
       const user = currentUser();
       if (!user) { $("login").hidden = false; $("app").hidden = true; return; }
       try {
-        const admin = await api(`admins?user_id=eq.${user.id}&select=user_id`);
+        const admin = await api(`admins?user_id=eq.${user.id}&select=role`);
         if (!admin.length) { $("login").hidden = false; $("loginErr").textContent = "Questo account non fa parte dello staff LPR."; signOut(); return; }
-        $("login").hidden = true; $("app").hidden = false; $("who").textContent = user.email;
+        $("login").hidden = true; $("app").hidden = false; $("who").textContent = user.email; me = user.email;
+        // Staff (not owner): they only correct tappe, from the store area.
+        if (admin[0].role !== "owner") { $("ownerArea").hidden = true; $("staffNote").hidden = false; return; }
         const list = await api("stores?select=id,name&order=name");
         list.forEach(s => stores[s.id] = s.name);
         $("lStore").innerHTML += list.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join("");
@@ -107,11 +116,20 @@
       catch (err) { say(/one_approved/.test(err.message) ? "Questo nome è già collegato a un altro account." : err.message, true); }
     }
 
+    // Two taps to remove access: the first one asks "Sicuro?".
+    const confirmStep = b => { if (b.dataset.sure) return true; b.dataset.sure = 1; b.textContent = "Sicuro? Tocca di nuovo"; return false; };
+    let me = "";
     async function drawAccounts() {
       const rows = await rpc("staff_list_accounts", {});
       $("accounts").innerHTML = rows.length ? `<div class="card">${rows.map(r => `
-        <p>${esc(r.email)} · ${r.store_id ? esc(stores[r.store_id] ?? r.store_id) : ""}${r.is_admin ? ` <span class="pill approved">staff</span>` : ""}</p>`).join("")}</div>`
+        <p>${esc(r.email)} · ${r.store_id ? esc(stores[r.store_id] ?? r.store_id) : ""}${r.is_admin ? ` <span class="pill approved">staff</span>` : ""}
+          ${r.email === me ? `<span class="muted">(tu)</span>` : `<button type="button" data-unlink="${esc(r.email)}" data-store="${esc(r.store_id ?? "")}">${r.store_id ? "Scollega dal negozio" : "Togli dallo staff"}</button>`}</p>`).join("")}</div>`
         : `<p class="muted">Nessun account collegato.</p>`;
+      document.querySelectorAll("[data-unlink]").forEach(b => b.onclick = async () => {
+        if (!confirmStep(b)) return;
+        try { await rpc("staff_unlink_account", { p_email: b.dataset.unlink, p_store: b.dataset.store || null }); say("Accesso tolto."); await drawAccounts(); }
+        catch (err) { say(err.message, true); }
+      });
     }
     $("linkForm").onsubmit = async e => {
       e.preventDefault(); $("linkErr").textContent = "";
