@@ -39,7 +39,7 @@ export function applyTheme({ h, s }) {
   const vars = {
     "--red": `hsl(${h} ${c}% 28%)`, "--red-dark": `hsl(${h} ${c}% 18%)`, "--gold-light": `hsl(${h} ${c}% 28%)`,
     "--gold": `hsl(${h} ${Math.round(c * 0.8)}% 38%)`,
-    "--bg": `hsl(${h} 28% 82%)`, "--card": `hsl(${h} 35% 92%)`, "--card-2": `hsl(${h} 28% 87%)`, "--line": `hsl(${h} 22% 70%)`,
+    "--bg": `hsl(${h} 26% 75%)`, "--card": `hsl(${h} 32% 88%)`, "--card-2": `hsl(${h} 26% 83%)`, "--line": `hsl(${h} 20% 64%)`,
   };
   for (const [k, v] of Object.entries(vars)) document.documentElement.style.setProperty(k, v);
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", `hsl(${h} ${c}% 28%)`);

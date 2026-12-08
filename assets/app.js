@@ -41,6 +41,12 @@ export function renderChrome() {
     ([href, label]) => `<a href="${href}"${href === here ? ' aria-current="page"' : ""}>${label}</a>`
   ).join("")}</nav>${accountIcon(here)}</div>`;
   document.body.prepend(header);
+  // Light that follows the mouse on the hovered block (see .card::after in style.css).
+  if (matchMedia("(hover: hover)").matches) document.addEventListener("pointermove", e => {
+    const c = e.target.closest?.(".card"); if (!c) return;
+    const r = c.getBoundingClientRect();
+    c.style.setProperty("--mx", `${e.clientX - r.left}px`); c.style.setProperty("--my", `${e.clientY - r.top}px`);
+  }, { passive: true });
   new MutationObserver(queueAvatars).observe(document.body, { childList: true, subtree: true });
   refreshAccountIcon();
   const footer = document.createElement("footer");
