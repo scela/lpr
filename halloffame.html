@@ -49,7 +49,7 @@
           <div class="ch-kicker">Campione in carica</div><a class="ch-name" href="${href}">${esc(name)}</a>${seasonTag(season)}`;
         $r.hidden = false;
         // The crest is drawn inline and its animation restarts now: first the medallion alone, then wings and swords.
-        fetch("assets/img/champion-crest.svg?v=91").then(r => r.text()).then(svg => {
+        fetch("assets/img/champion-crest.svg?v=92").then(r => r.text()).then(svg => {
           const box = $r.querySelector(".crest-art"); box.innerHTML = svg;
           const el = box.querySelector("svg"); el.setAttribute("aria-hidden", "true");
           if (matchMedia("(prefers-reduced-motion: reduce)").matches) { el.pauseAnimations(); el.setCurrentTime(2.3); } else el.setCurrentTime(0);
