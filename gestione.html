@@ -7,11 +7,11 @@
   <title>Area negozi · Lega Pauper Roma</title>
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=39">
+  <link rel="stylesheet" href="assets/style.css?v=41">
 </head>
 <body>
   <main>
-    <h1>Area negozi</h1>
+    <div class="shop-head"><span id="shopLogo"></span><div><div class="shop-kicker">Area negozi</div><h1 id="shopName">Area negozi</h1></div></div>
 
     <section id="login" hidden>
       <p class="muted">Accesso riservato ai negozi della lega e allo staff LPR. Si usa lo stesso account del profilo giocatore.</p>
@@ -24,39 +24,51 @@
     </section>
 
     <section id="app" hidden>
-      <div class="controls">
+      <div class="controls shop-controls">
         <select id="store" aria-label="Negozio"></select>
         <select id="season" aria-label="Stagione"></select>
-        <button id="logout" type="button">Esci</button>
+        <button id="logout" type="button" class="link-btn">Esci</button>
       </div>
       <div class="tabs" role="tablist">
-        <button role="tab" data-tab="cal" aria-selected="true">Calendario</button>
-        <button role="tab" data-tab="res" aria-selected="false">Risultati</button>
+        <button role="tab" data-tab="home" aria-selected="true">Panoramica</button>
+        <button role="tab" data-tab="tappe" aria-selected="false">Tappe</button>
         <button role="tab" data-tab="posts" aria-selected="false">Avvisi</button>
-        <button role="tab" data-tab="prof" aria-selected="false">Profilo</button>
+        <button role="tab" data-tab="prof" aria-selected="false">Il negozio</button>
       </div>
       <p class="ok" id="msg"></p>
 
-      <div id="tab-cal">
-        <p class="muted">Inserisci le date delle tappe della stagione (da 6 a 8).</p>
-        <form id="calForm" class="card form"></form>
-      </div>
+      <div id="tab-home"><div id="home"><p class="muted">Caricamento…</p></div></div>
 
-      <div id="tab-res" hidden>
-        <div class="controls"><select id="event" aria-label="Tappa"></select></div>
+      <div id="tab-tappe" hidden>
+        <div id="tappeView">
+          <p class="muted">Tocca una tappa per inserire o correggere i risultati.</p>
+          <ol class="card shop-tappe" id="tappeList"></ol>
+          <details class="card dates" id="dates"><summary>Date delle tappe</summary>
+            <p class="muted">Da 6 a 8 tappe nella stagione. Le date compaiono subito nel calendario del sito.</p>
+            <form id="calForm" class="form"></form>
+          </details>
+        </div>
+        <div id="resView" hidden>
+          <button type="button" class="link-btn" id="back">← Tutte le tappe</button>
+          <h2 id="resTitle"></h2>
+        <select id="event" aria-label="Tappa" hidden></select>
         <form id="resForm" class="card form" hidden>
+          <h3 class="step"><span>1</span> Com'è andata la tappa</h3>
           <div class="row2">
             <label>Turni di svizzera <input type="number" id="rounds" min="1" max="10" required></label>
             <label>Top <select id="top"><option value="0">Nessuna</option><option value="2">Top 2</option><option value="4">Top 4</option><option value="8">Top 8</option></select></label>
           </div>
-          <p class="muted">Un giocatore per riga, in ordine di classifica finale. I punti di lega li calcola il sito:
-            2 di partecipazione + punti di svizzera + 1 se in Top.</p>
+          <h3 class="step"><span>2</span> I giocatori, dal primo all'ultimo</h3>
+          <p class="muted">Per ognuno: nome, punti di svizzera, se è entrato in Top e il mazzo che ha giocato.
+            I punti di lega li calcola il sito (2 di partecipazione + svizzera + 1 se in Top).</p>
           <div id="rows"></div>
           <button type="button" id="addRow">+ Aggiungi giocatore</button>
-          <label>Lista del vincitore (facoltativa) <textarea id="decklist" rows="6" placeholder="4 Lightning Bolt&#10;…"></textarea></label>
+          <h3 class="step"><span>3</span> La lista del vincitore <span class="muted">(facoltativa)</span></h3>
+          <textarea id="decklist" rows="6" placeholder="4 Lightning Bolt&#10;…" aria-label="Lista del vincitore"></textarea>
           <button class="primary" type="submit">Salva risultati</button>
           <p class="error" id="resErr"></p>
         </form>
+        </div>
         <datalist id="playerList"></datalist>
         <datalist id="archList"></datalist>
       </div>
@@ -104,7 +116,7 @@
     </section>
   </main>
   <script type="module">
-    import { renderChrome, esc } from "./assets/app.js";
+    import { renderChrome, esc, av } from "./assets/app.js";
     import { signIn, signOut, currentUser, api, rpc, uploadImage } from "./assets/sb.js";
     renderChrome();
     const $ = id => document.getElementById(id);
@@ -154,8 +166,10 @@
     $("store").onchange = reload; $("season").onchange = reload;
     document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
       document.querySelectorAll("[data-tab]").forEach(x => x.setAttribute("aria-selected", x === b));
-      for (const t of ["cal", "res", "posts", "prof"]) $(`tab-${t}`).hidden = t !== b.dataset.tab;
+      for (const t of ["home", "tappe", "posts", "prof"]) $(`tab-${t}`).hidden = t !== b.dataset.tab;
+      if (b.dataset.tab === "tappe") showList();
     });
+    const tab = name => document.querySelector(`[data-tab="${name}"]`).click();
 
     // ---------- store profile (logo + cover) ----------
     async function drawProfile() {
@@ -188,9 +202,87 @@
     $("coverDel").onclick = async () => { await setCover(null); drawProfile(); };
 
     async function reload() {
-      state.events = await api(`events?store_id=eq.${storeId()}&season_id=eq.${seasonId()}&select=*&order=round`);
-      drawCalendar(); drawEventSelect(); await drawPosts(); await drawProfile();
+      await loadEvents();
+      const st = state.stores.find(x => x.id === storeId());
+      $("shopName").textContent = st?.name ?? "Area negozi";
+      $("shopLogo").innerHTML = av("s", storeId(), st?.name ?? "", "lg");
+      drawCalendar(); drawEventSelect(); drawHome(); drawTappe(); await drawPosts(); await drawProfile();
     }
+    // Events of this store and season, with how many results each one already has.
+    async function loadEvents() {
+      state.events = await api(`events?store_id=eq.${storeId()}&season_id=eq.${seasonId()}&select=*,results(count)&order=round`);
+      state.events.forEach(e => e.n = e.results?.[0]?.count ?? 0);
+    }
+    const dayLong = iso => new Date(iso + "T12:00").toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
+    const dayShort = iso => new Date(iso + "T12:00").toLocaleDateString("it-IT", { day: "numeric", month: "short" });
+    const daysTo = iso => Math.round((new Date(iso + "T12:00") - new Date(today + "T12:00")) / 864e5);
+    const statusOf = e => e.n ? "done" : e.played_on < today ? "todo" : e.played_on === today ? "today" : "future";
+
+    // ---------- overview: what to do now ----------
+    function drawHome() {
+      const evs = state.events.filter(e => e.played_on).sort((a, b) => a.played_on.localeCompare(b.played_on));
+      const missing = evs.filter(e => statusOf(e) === "todo");
+      const todayEv = evs.find(e => e.played_on === today);
+      const next = evs.find(e => e.played_on > today);
+      const done = evs.filter(e => e.n), presenze = done.reduce((a, e) => a + e.n, 0);
+      const actions = [
+        ...missing.map(e => `<button class="todo-btn" data-open="${e.id}"><b>Inserisci i risultati della Tappa ${e.round}</b><span>${esc(dayLong(e.played_on))} · mancano ancora</span></button>`),
+        todayEv && !todayEv.n ? `<button class="todo-btn today" data-open="${todayEv.id}"><b>Oggi c'è la Tappa ${todayEv.round}</b><span>A fine serata inserisci qui la classifica</span></button>` : "",
+        !evs.length ? `<button class="todo-btn" data-go="dates"><b>Inserisci le date delle tappe</b><span>Servono per il calendario del sito</span></button>` : "",
+      ].filter(Boolean);
+      $("home").innerHTML = `
+        ${actions.length ? `<h2>Da fare</h2><div class="todo">${actions.join("")}</div>`
+          : `<div class="card all-good"><b>Tutto in ordine.</b> <span class="muted">Tutte le tappe giocate hanno i risultati.</span></div>`}
+        <h2>Prossima tappa</h2>
+        ${next ? `<div class="card next-tappa" data-open="${next.id}" role="button" tabindex="0"><div class="nt-date"><b>${new Date(next.played_on + "T12:00").getDate()}</b>${esc(dayShort(next.played_on).replace(/^\d+\s*/, ""))}</div>
+            <div><strong>Tappa ${next.round}</strong><div class="muted">${esc(dayLong(next.played_on))} · ${daysTo(next.played_on) === 1 ? "domani" : `tra ${daysTo(next.played_on)} giorni`}</div></div>
+            <button type="button" class="link-btn" data-go="dates">Cambia data</button></div>`
+          : `<div class="card"><span class="muted">Nessuna tappa in programma.</span> <button type="button" class="link-btn" data-go="dates">Aggiungi date</button></div>`}
+        <h2>La tua stagione</h2>
+        <div class="card"><p class="season-sum"><strong>${done.length} ${done.length === 1 ? "tappa giocata" : "tappe giocate"}</strong> su ${evs.length || "—"}
+          · ${presenze} presenze${done.length ? ` · in media ${Math.round(presenze / done.length)} giocatori` : ""}</p>
+          <ol class="tappe">${evs.map(tile).join("")}</ol></div>
+        <h2>Scorciatoie</h2>
+        <div class="btn-row"><button type="button" class="btn-alt" data-tab-go="posts">Pubblica un avviso</button>
+          <button type="button" class="btn-alt" data-tab-go="prof">Orari, indirizzo e logo</button>
+          <a class="btn-alt" href="negozio.html?s=${encodeURIComponent(storeId())}">La tua pagina</a></div>`;
+    }
+    const tile = e => {
+      const d = new Date(e.played_on + "T12:00"), st = statusOf(e);
+      const cls = { done: "done", todo: "next", today: "next", future: "todo" }[st];
+      return `<li class="tappa ${cls}" data-open="${e.id}" role="button" tabindex="0"><span class="tappa-n">${e.round}</span>
+        <span class="tappa-d"><b>${d.getDate()}</b>${esc(d.toLocaleDateString("it-IT", { month: "short" }).replace(".", ""))}</span>
+        <span class="tappa-s">${e.n ? `<b>${e.n}</b> giocatori` : st === "todo" ? "da compilare" : st === "today" ? "oggi" : ""}</span></li>`;
+    };
+
+    // ---------- tappe: list, dates, results editor ----------
+    function drawTappe() {
+      const evs = state.events.filter(e => e.played_on).sort((a, b) => a.round - b.round);
+      $("tappeList").innerHTML = evs.map(e => {
+        const st = statusOf(e);
+        return `<li data-open="${e.id}" class="st-${st}" role="button" tabindex="0">
+          <span class="tl-n">Tappa ${e.round}</span><span class="tl-d">${esc(dayLong(e.played_on))}</span>
+          <span class="tl-s">${e.n ? `✓ ${e.n} giocatori` : st === "todo" ? "Da compilare" : st === "today" ? "Oggi" : "In programma"}</span>
+          <span class="tl-go">${e.n ? "Modifica" : st === "future" ? "" : "Inserisci →"}</span></li>`;
+      }).join("") || `<li class="muted">Nessuna data: aggiungile qui sotto.</li>`;
+      $("dates").open = !evs.length;
+    }
+    function showList() { $("tappeView").hidden = false; $("resView").hidden = true; }
+    function openResults(id) {
+      const ev = state.events.find(e => e.id === id); if (!ev) return;
+      tab("tappe");
+      $("tappeView").hidden = true; $("resView").hidden = false;
+      $("resTitle").textContent = `Tappa ${ev.round} · ${dayLong(ev.played_on)}`;
+      $("event").value = id; $("event").onchange();
+      scrollTo({ top: 0, behavior: "smooth" });
+    }
+    $("back").onclick = showList;
+    document.addEventListener("click", e => {
+      const g = e.target.closest("[data-go]"); if (g) { tab("tappe"); showList(); $("dates").open = true; $("dates").scrollIntoView({ behavior: "smooth" }); return; }
+      const o = e.target.closest("[data-open]"); if (o) return openResults(o.dataset.open);
+      const t = e.target.closest("[data-tab-go]"); if (t) tab(t.dataset.tabGo);
+    });
+    document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches?.("[data-open]")) openResults(e.target.dataset.open); });
 
     // ---------- calendar ----------
     function drawCalendar() {
@@ -270,7 +362,7 @@
       try {
         const n = await rpc("save_tappa", { p_event: $("event").value, p_rounds: rounds, p_top_size: Number($("top").value), p_rows: rows });
         say(`Salvati ${n} risultati.`); await loadLists();
-        state.events = await api(`events?store_id=eq.${storeId()}&season_id=eq.${seasonId()}&select=*&order=round`);
+        await loadEvents(); drawHome(); drawTappe();
         const keep = $("event").value; drawEventSelect(); $("event").value = keep; $("event").onchange();
       } catch (err) { $("resErr").textContent = err.message; }
     };
