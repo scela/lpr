@@ -15,7 +15,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=82">
+  <link rel="stylesheet" href="assets/style.css?v=83">
 </head>
 <body>
   <main>
@@ -133,8 +133,8 @@
     </section>
   </main>
   <script type="module">
-    import { renderChrome, esc, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=82";
-    import { signIn, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset } from "./assets/sb.js?v=82";
+    import { renderChrome, esc, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=83";
+    import { signIn, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset } from "./assets/sb.js?v=83";
     renderChrome();
     const $ = id => document.getElementById(id);
     const S = { role: null, stores: [], seasons: [], users: [], requests: [], events: [], season: null, players: null, archs: null };
@@ -827,7 +827,7 @@
           body: $("pBody").value.trim() || null, url: $("pUrl").value.trim() || null,
           starts_at: $("pStart").value ? new Date($("pStart").value).toISOString() : null } });
         e.target.reset(); say("Avviso pubblicato: è già in Bacheca."); await drawPosts();
-      } catch (err) { fail(/row-level security/i.test(err.message) ? new Error("does not exist") : err); }
+      } catch (err) { fail(err); }
       finally { btn.disabled = false; }
     };
 

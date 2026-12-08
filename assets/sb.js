@@ -1,5 +1,5 @@
 // Minimal Supabase client (Auth + REST) on plain fetch: no external library.
-import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js?v=82";
+import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js?v=83";
 
 const KEY = "lpr-session";
 let session = JSON.parse(localStorage.getItem(KEY) || "null");
@@ -54,9 +54,14 @@ export async function api(path, { method = "GET", body, prefer } = {}) {
   const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined });
   const text = await res.text();
   const data = text ? JSON.parse(text) : null;
-  if (!res.ok) throw new Error(data?.message || `Errore ${res.status}`);
+  if (!res.ok) {
+    if (res.status === 401 && (!t || /jwt|row-level/i.test(data?.message ?? ""))) throw new Error(SIGNED_OUT);
+    if (/row-level security/i.test(data?.message ?? "")) throw new Error("Questo account non ha il permesso di farlo.");
+    throw new Error(data?.message || `Errore ${res.status}`);
+  }
   return data;
 }
+export const SIGNED_OUT = "Non risulti più collegato (forse sei uscito o hai cambiato account in un'altra scheda). Ricarica la pagina e rientra.";
 // All rows of a list: the server returns at most 1000 rows per request.
 export async function apiAll(path) {
   const out = [];

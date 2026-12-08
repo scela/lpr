@@ -889,3 +889,7 @@ p { margin: .7rem 0; }
 .ask-role p { margin: 0 0 .4rem; }
 .ask-role .btn-row button.on { border-color: var(--red); color: var(--red); }
 @media (min-width: 700px) { .numbers .nstats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* Store settings: cover preview never wider than its card */
+img.cover { display: block; width: 100%; max-width: 100%; height: auto; aspect-ratio: 3 / 1; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--line); margin-bottom: .6rem; }
+#tab-prof input[type=file] { max-width: 100%; }
+#tab-prof .card { overflow: hidden; }
