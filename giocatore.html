@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=65">
+  <link rel="stylesheet" href="assets/style.css?v=66">
 </head>
 <body>
   <main>
@@ -15,7 +15,7 @@
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, getContent, whoAmI, ownBar, editableAvatar, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av, getJson, slugify } from "./assets/app.js?v=65";
+    import { renderChrome, reportBlock, getContent, whoAmI, ownBar, editableAvatar, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av, getJson, slugify } from "./assets/app.js?v=66";
     renderChrome();
     const $ = id => document.getElementById(id);
     // Your own profile: settings link, tap the picture to change it.
@@ -96,7 +96,10 @@
                 <li><span><strong>Tappa ${r.round}</strong> <span class="muted">${eventDate[r.event] ? esc(fmtDay(eventDate[r.event])) : ""}</span><br>
                   <span class="muted">${r.archetype ? esc(archName[r.archetype]) : "archetipo non registrato"} · svizzera ${r.swissPoints}/${3 * r.swissRounds}</span></span>
                   <span class="who">${r.leaguePoints} pt</span></li>`).join("")}</ol>
-            </div>`).join("")}`;
+            </div>`).join("")}
+          <div id="repBox"></div>`;
+        reportBlock($("repBox"), d.meta.season.name, [...mine].sort((a, b) => (eventDate[a.event] ?? "").localeCompare(eventDate[b.event] ?? ""))
+          .map(r => ({ store: r.store, storeName: d.storeName[r.store], round: r.round, date: eventDate[r.event] })));
       }
 
       const start = new URLSearchParams(location.search).get("p");

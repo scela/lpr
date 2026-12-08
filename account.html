@@ -7,7 +7,7 @@
   <title>Il mio account · Lega Pauper Roma</title>
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=65">
+  <link rel="stylesheet" href="assets/style.css?v=66">
 </head>
 <body>
   <main>
@@ -65,8 +65,8 @@
     <datalist id="playerList"></datalist>
   </main>
   <script type="module">
-    import { renderChrome, esc, refreshAccountIcon } from "./assets/app.js?v=65";
-    import { signIn, signUp, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, sessionFromLink, updatePassword } from "./assets/sb.js?v=65";
+    import { renderChrome, esc, refreshAccountIcon } from "./assets/app.js?v=66";
+    import { signIn, signUp, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, sessionFromLink, updatePassword } from "./assets/sb.js?v=66";
     renderChrome();
     const $ = id => document.getElementById(id);
     let mode = "login";
@@ -177,21 +177,24 @@
           $("mePicImg").innerHTML = st.logo_url ? `<img src="${esc(st.logo_url)}" alt="">` : `<span class="me-ini">${esc(st.name.split(/\s+/).map(w => w[0]).slice(0, 2).join(""))}</span>`;
         }
       }
+      const hasRole = admin.length || stores.length;
+      const req = hasRole ? null : await api(`access_requests?user_id=eq.${user.id}&select=*`).then(r => r[0]).catch(() => null);
+      const storeList = await api("stores?select=id,name&order=name");
+      const pending = () => {
+        const what = req.kind === "store" ? `negozio <strong>${esc(req.new_store_name ? `${req.new_store_name} (nuovo)` : storeList.find(x => x.id === req.store_id)?.name ?? req.store_id)}</strong>` : "<strong>staff LPR</strong>";
+        $("claimBox").innerHTML = `<div class="card"><p style="margin-top:0">Hai chiesto l'accesso come ${what}.</p>
+          <p class="muted">La richiesta è in attesa. Appena il responsabile del sito la approva, l'icona in alto a destra ti porta nella tua area.</p>
+          <button type="button" id="cancelReq">Annulla la richiesta</button></div>`;
+        $("cancelReq").onclick = async () => { await api(`access_requests?user_id=eq.${user.id}`, { method: "DELETE" }); show(); };
+      };
       if (!claim) {
-        const req = await api(`access_requests?user_id=eq.${user.id}&select=*`).then(r => r[0]).catch(() => null);
-        const storeList = await api("stores?select=id,name&order=name");
-        const hasRole = admin.length || stores.length;
         if (hasRole) {
           // Store or staff account: linking a player name is optional.
-          $("claimBox").innerHTML = `<details class="card"><summary>Giochi anche tu in lega? Collega il tuo nome</summary>${claimHtml()}</details>`;
+          $("claimBox").innerHTML = `<details class="card" id="gioco"${location.hash === "#gioco" ? " open" : ""}><summary>Giochi anche tu in lega? Collega il tuo nome</summary>${claimHtml()}</details>`;
           bindClaim();
-        } else if (req) {
-          const what = req.kind === "store" ? `negozio <strong>${esc(req.new_store_name ? `${req.new_store_name} (nuovo)` : storeList.find(x => x.id === req.store_id)?.name ?? req.store_id)}</strong>` : "<strong>staff LPR</strong>";
-          $("claimBox").innerHTML = `<div class="card"><p style="margin-top:0">Hai chiesto l'accesso come ${what}.</p>
-            <p class="muted">La richiesta è in attesa: appena il responsabile del sito la approva, qui compare il pulsante per la tua area.</p>
-            <button type="button" id="cancelReq">Annulla la richiesta</button></div>`;
-          $("cancelReq").onclick = async () => { await api(`access_requests?user_id=eq.${user.id}`, { method: "DELETE" }); show(); };
-        } else {
+          if (location.hash === "#gioco") $("gioco").scrollIntoView({ block: "center" });
+        } else if (req) pending();
+        else {
           // First access: who are you?
           $("claimBox").innerHTML = `<h2>Come usi il sito?</h2>
             <div class="choose">
@@ -211,8 +214,13 @@
                     <label>Nome del negozio <input id="nsName" maxlength="60" placeholder="Come compare all'ingresso"></label>
                     <label>Zona di Roma <input id="nsArea" maxlength="40" placeholder="Es. Tuscolano, Ostia, Prati"></label>
                   </div>` : ""}
+                <label><span>Giochi anche tu in lega? <span class="muted" style="font-weight:500">(facoltativo)</span></span>
+                  <input list="playerList" id="reqPlayer" autocomplete="off" placeholder="Il tuo nome in classifica"></label>
+                <p class="error" id="reqPlayerErr"></p>
                 <p class="muted">Per sicurezza l'accesso ${k === "store" ? "al negozio" : "da staff"} lo approva il responsabile del sito. Di solito entro un giorno.</p>
                 <button class="primary" type="submit">Chiedi l'accesso</button><p class="error" id="reqErr"></p></form>`;
+              api("players?select=name&order=name").then(ps => { $("playerList").innerHTML = ps.map(p => `<option value="${esc(p.name)}">`).join(""); }).catch(() => {});
+              $("reqPlayer").oninput = () => { delete $("reqPlayer").dataset.isNew; };
               if ($("reqStore")) $("reqStore").onchange = () => { const nw = $("reqStore").value === "__new"; $("newStore").hidden = !nw; $("nsName").required = nw; if (nw) $("nsName").focus(); };
               $("reqForm").onsubmit = async e => {
                 e.preventDefault();
@@ -222,6 +230,18 @@
                   const name = $("nsName").value.trim();
                   if (storeList.some(x => x.name.toLowerCase() === name.toLowerCase())) { $("reqErr").textContent = "Questo negozio è già nell'elenco: sceglilo da lì."; return; }
                   Object.assign(body, { new_store_name: name, new_store_area: $("nsArea").value.trim() || null });
+                }
+                // Optional: link the player name in the same step (same rule as players: no approval needed).
+                const pn = $("reqPlayer").value.trim(); $("reqPlayerErr").textContent = "";
+                if (pn && !$("reqPlayer").dataset.ok) {
+                  try { await rpc("claim_player", { p_name: pn, p_new: $("reqPlayer").dataset.isNew === "1" }); $("reqPlayer").dataset.ok = "1"; }
+                  catch (err) {
+                    if (err.message !== "NOT_FOUND") { $("reqPlayerErr").textContent = err.message; return; }
+                    $("reqPlayerErr").innerHTML = `«${esc(pn)}» non è in classifica. Sceglilo dall'elenco, lascialo vuoto, oppure
+                      <button type="button" id="reqNew">sono un nuovo giocatore</button>`;
+                    $("reqNew").onclick = () => { $("reqPlayer").dataset.isNew = "1"; $("reqPlayerErr").textContent = "Va bene: premi di nuovo «Chiedi l'accesso»."; };
+                    return;
+                  }
                 }
                 try { await api("access_requests", { method: "POST", body }); show(); }
                 catch (err) { $("reqErr").textContent = err.message; }
@@ -243,7 +263,7 @@
         try { const url = await uploadImage(`players/${p.id}`, f); await rpc("set_avatar", { p_kind: "players", p_id: p.id, p_url: url }); $("photoMsg").textContent = "Foto aggiornata."; show(); }
         catch (err) { $("photoMsg").className = "error"; $("photoMsg").textContent = err.message; }
       };
-      $("claimBox").innerHTML = "";
+      $("claimBox").innerHTML = ""; if (req) pending();
       $("settings").innerHTML += `
         <h2>Privacy</h2>
         <div class="card form">

@@ -7,7 +7,7 @@
   <title>Area negozi · Lega Pauper Roma</title>
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=65">
+  <link rel="stylesheet" href="assets/style.css?v=66">
 </head>
 <body>
   <main>
@@ -117,8 +117,8 @@
     </section>
   </main>
   <script type="module">
-    import { renderChrome, esc, av } from "./assets/app.js?v=65";
-    import { signIn, signOut, currentUser, api, rpc, uploadImage } from "./assets/sb.js?v=65";
+    import { renderChrome, esc, av } from "./assets/app.js?v=66";
+    import { signIn, signOut, currentUser, api, rpc, uploadImage } from "./assets/sb.js?v=66";
     renderChrome();
     const $ = id => document.getElementById(id);
     const today = new Date().toISOString().slice(0, 10);
@@ -206,6 +206,8 @@
 
     async function reload() {
       await loadEvents();
+      // Error reports from players about this store's tappe (empty until the database update is in).
+      state.reports = (await rpc("list_reports", { p_status: "open" }).catch(() => [])).filter(r => r.store_id === storeId());
       const st = state.stores.find(x => x.id === storeId());
       $("shopName").textContent = st?.name ?? "Area negozi";
       $("shopPublic").href = `negozio.html?s=${encodeURIComponent(storeId())}`;
@@ -235,6 +237,12 @@
       const next = evs.find(e => e.played_on > today);
       const done = evs.filter(e => e.n), presenze = done.reduce((a, e) => a + e.n, 0);
       const actions = [
+        ...(state.reports ?? []).map(r => {
+          const ev = state.events.find(e => e.round === r.round);
+          return `<div class="todo-btn todo-split"><button type="button" class="todo-main"${ev ? ` data-open="${ev.id}"` : ""}><b>Segnalazione sulla Tappa ${r.round}</b>
+            <span>«${esc(r.message.length > 90 ? r.message.slice(0, 90) + "…" : r.message)}»${r.reporter_player ? ` · ${esc(r.reporter_player)}` : ""}</span></button>
+            <button type="button" data-repdone="${r.id}">Risolta</button></div>`;
+        }),
         ...missing.map(e => `<button class="todo-btn" data-open="${e.id}"><b>Inserisci i risultati della Tappa ${e.round}</b><span>${esc(dayLong(e.played_on))} · mancano ancora</span></button>`),
         todayEv && !todayEv.n ? `<button class="todo-btn today" data-open="${todayEv.id}"><b>Oggi c'è la Tappa ${todayEv.round}</b><span>A fine serata inserisci qui la classifica</span></button>` : "",
         !evs.length ? `<button class="todo-btn" data-go="dates"><b>Inserisci le date delle tappe</b><span>Servono per il calendario del sito</span></button>` : "",
@@ -371,6 +379,14 @@
         const keep = $("event").value; drawEventSelect(); $("event").value = keep; $("event").onchange();
       } catch (err) { $("resErr").textContent = err.message; }
     };
+
+    document.addEventListener("click", async e => {
+      const b = e.target.closest("[data-repdone]"); if (!b) return;
+      try {
+        await api(`reports?id=eq.${b.dataset.repdone}`, { method: "PATCH", body: { status: "done", handled_by: currentUser().id, handled_at: new Date().toISOString() } });
+        state.reports = state.reports.filter(r => r.id !== b.dataset.repdone); drawHome(); say("Segnalazione segnata come risolta.");
+      } catch (err) { say(err.message, true); }
+    });
 
     // ---------- posts ----------
     async function drawPosts() {

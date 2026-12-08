@@ -669,3 +669,15 @@ a.person.linked:active { transform: translateY(1px); }
 .up-time small { font-size: .7rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
 /* Safety: never hide the tabs unless the phone menu button is there. */
 @media (max-width: 699px) { .bar:not(:has(.burger)) nav.main { display: flex; } }
+details.report { margin-top: 1.6rem; }
+details.report summary { color: var(--muted); font-weight: 600; }
+details.report[open] summary { margin-bottom: .7rem; color: var(--text); }
+.rep-msg { margin: .35rem 0; padding: .5rem .7rem; border-left: 3px solid var(--gold); background: color-mix(in srgb, var(--gold) 7%, transparent); white-space: pre-line; }
+.u-acts .btn-alt { font-size: .8rem; padding: .3rem .6rem; }
+.todo-split { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .6rem; cursor: default; }
+.todo-split::after { content: none; }
+.todo-split a { display: flex; flex-direction: column; gap: .2rem; color: inherit; text-decoration: none; }
+.todo-split button { background: transparent; color: var(--on-red); border: 1px solid color-mix(in srgb, var(--on-red) 50%, transparent); font-size: .8rem; padding: .35rem .6rem; }
+.todo-split .todo-main { display: flex; flex-direction: column; align-items: flex-start; gap: .2rem; text-align: left; background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; }
+.todo-split .todo-main b { font-family: var(--serif); font-size: 1.15rem; font-weight: 600; }
+.todo-split .todo-main span { font-size: .88rem; opacity: .85; }

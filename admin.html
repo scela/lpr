@@ -7,7 +7,7 @@
   <title>Gestione · Lega Pauper Roma</title>
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=65">
+  <link rel="stylesheet" href="assets/style.css?v=66">
 </head>
 <body>
   <main>
@@ -30,6 +30,8 @@
         <button role="tab" data-tab="req" data-owner aria-selected="false">Richieste</button>
         <button role="tab" data-tab="users" data-owner aria-selected="false">Iscritti</button>
         <button role="tab" data-tab="shops" data-owner aria-selected="false">Negozi</button>
+        <button role="tab" data-tab="reports" aria-selected="false">Segnalazioni</button>
+        <button role="tab" data-tab="posts" aria-selected="false">Avvisi</button>
         <button role="tab" data-tab="seasons" aria-selected="false">Stagioni</button>
         <button role="tab" data-tab="arch" aria-selected="false">Archetipi</button>
         <button role="tab" data-tab="players" data-owner aria-selected="false">Giocatori</button>
@@ -68,6 +70,26 @@
         <ol class="card shops" id="shops"></ol>
       </div>
 
+      <div id="tab-reports" hidden>
+        <p class="muted">Errori nelle tappe segnalati dai giocatori. Li vede anche il negozio interessato: chi corregge per primo segna la segnalazione come risolta.</p>
+        <div class="controls"><select id="rStatus" aria-label="Quali segnalazioni"><option value="open">Da controllare</option><option value="">Tutte</option></select></div>
+        <div id="reportList"><p class="muted">Caricamento…</p></div>
+      </div>
+
+      <div id="tab-posts" hidden>
+        <p class="muted">Avvisi della lega, firmati "Staff LPR": compaiono subito in Bacheca. Gli eventi con data restano visibili fino a qualche ora dopo l'inizio, gli avvisi senza data per 30 giorni.</p>
+        <form id="postForm" class="card form">
+          <label>Tipo <select id="pKind"><option value="avviso">Avviso</option><option value="evento">Evento</option><option value="live">Live streaming</option><option value="articolo">Articolo</option></select></label>
+          <label>Titolo <input id="pTitle" required maxlength="120"></label>
+          <label>Testo <textarea id="pBody" rows="4" maxlength="1000"></textarea></label>
+          <label>Link (facoltativo) <input id="pUrl" type="url" placeholder="https://…"></label>
+          <label>Data e ora (per gli eventi) <input id="pStart" type="datetime-local"></label>
+          <button class="primary" type="submit">Pubblica</button>
+        </form>
+        <h2>Pubblicati</h2>
+        <div id="postList"><p class="muted">Caricamento…</p></div>
+      </div>
+
       <div id="tab-seasons" hidden>
         <p class="muted">Date, quote di inviti per negozio, inviti Viaggiatore e Campione di Roma. Le classifiche usano subito questi numeri.</p>
         <div class="controls"><select id="seaPick" aria-label="Stagione"></select><button type="button" id="seaNew">+ Nuova stagione</button></div>
@@ -103,8 +125,8 @@
     </section>
   </main>
   <script type="module">
-    import { renderChrome, esc, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=65";
-    import { signIn, signOut, currentUser, api, rpc } from "./assets/sb.js?v=65";
+    import { renderChrome, esc, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=66";
+    import { signIn, signOut, currentUser, api, rpc } from "./assets/sb.js?v=66";
     renderChrome();
     const $ = id => document.getElementById(id);
     const S = { role: null, stores: [], seasons: [], users: [], requests: [], events: [], season: null, players: null, archs: null };
@@ -135,10 +157,10 @@
       try { await signIn($("email").value.trim(), $("password").value); start(); }
       catch { $("loginErr").textContent = "Email o password non corretti."; }
     };
-    const loaders = { players: () => loadPlayers(), arch: () => loadArchs(), content: () => loadContent() };
+    const loaders = { players: () => loadPlayers(), arch: () => loadArchs(), content: () => loadContent(), reports: () => loadReports(), posts: () => drawPosts() };
     document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
       document.querySelectorAll("[data-tab]").forEach(x => x.setAttribute("aria-selected", x === b));
-      for (const t of ["home", "req", "users", "shops", "seasons", "arch", "players", "content"]) $(`tab-${t}`).hidden = t !== b.dataset.tab;
+      for (const t of ["home", "req", "users", "shops", "reports", "posts", "seasons", "arch", "players", "content"]) $(`tab-${t}`).hidden = t !== b.dataset.tab;
       history.replaceState(null, "", `#${b.dataset.tab}`); say("");
       loaders[b.dataset.tab]?.();
     });
@@ -166,13 +188,15 @@
     }
 
     async function loadAll() {
-      const [stores, seasons, users, requests] = await Promise.all([
+      const [stores, seasons, users, requests, reports] = await Promise.all([
         api("stores?select=id,name,area,active&order=name"),
         api("seasons?select=id,name,starts_on,ends_on,final_on,invites&order=starts_on.desc"),
         owner() ? rpc("owner_list_users", {}).catch(() => null) : [],
         owner() ? rpc("owner_list_requests", {}).catch(() => []) : [],
+        rpc("list_reports", { p_status: "open" }).catch(() => null),
       ]);
-      S.stores = stores; S.seasons = seasons; S.users = users; S.requests = requests;
+      S.stores = stores; S.seasons = seasons; S.users = users; S.requests = requests; S.reports = reports;
+      document.querySelector('[data-tab="reports"]').textContent = `Segnalazioni${reports?.length ? ` (${reports.length})` : ""}`;
       S.season = seasons.find(s => s.starts_on <= today && today <= s.ends_on) ?? seasons.find(s => s.starts_on > today) ?? seasons[0];
       S.events = S.season ? await api(`events?season_id=eq.${S.season.id}&select=id,store_id,round,played_on,results(count)&order=played_on`) : [];
       S.events.forEach(e => e.n = e.results?.[0]?.count ?? 0);
@@ -188,6 +212,7 @@
     const kpi = (n, label, go, hot) => go.includes(".") ? `<a class="kpi${hot ? " hot" : ""}" href="${go}"><b>${n}</b><span>${label}</span></a>`
       : `<button type="button" class="kpi${hot ? " hot" : ""}" data-goto="${go}"><b>${n}</b><span>${label}</span></button>`;
     const todo = (go, title, sub, cls = "") => `<div class="todo"><${go.includes(".") ? `a href="${go}"` : `button type="button" data-goto="${go}"`} class="todo-btn ${cls}"><b>${title}</b><span>${sub}</span></${go.includes(".") ? "a" : "button"}></div>`;
+    document.addEventListener("click", e => { if (e.target.id === "noPlay") { localStorage.setItem("lpr-noplay", "1"); drawHome(); } });
     function drawHome() {
       const missing = S.events.filter(e => e.played_on < today && !e.n);
       const played = S.events.filter(e => e.n).length;
@@ -199,6 +224,14 @@
       const invitesSet = S.season?.invites?.stores && Object.keys(S.season.invites.stores).length;
       const seasonTodo = S.season && (!invitesSet || !S.season.final_on)
         ? todo("seasons", `Completa la stagione ${esc(S.season.name)}`, !invitesSet ? "Mancano le quote di inviti per negozio" : "Manca la data della finale", "today") : "";
+      const R = S.reports ?? [];
+      const repTodo = R.length ? todo("reports", R.length === 1 ? "1 segnalazione da controllare" : `${R.length} segnalazioni da controllare`,
+        esc([...new Set(R.map(r => storeName(r.store_id)))].join(", "))) : "";
+      // Staff who also play: remind them to link their name (dismissable).
+      const me = whoAmI();
+      const nameTodo = !me?.player && !localStorage.getItem("lpr-noplay") ? `<div class="todo"><div class="todo-btn today todo-split">
+          <a href="account.html#gioco"><b>Collega il tuo nome da giocatore</b><span>Se giochi anche tu in lega, i tuoi risultati finiscono nel tuo profilo</span></a>
+          <button type="button" id="noPlay">Non gioco</button></div></div>` : "";
       const good = `<div class="card all-good"><b>Tutto in ordine.</b> <span class="muted">Niente in sospeso.</span></div>`;
       if (!owner()) {
         $("tab-home").innerHTML = `
@@ -207,7 +240,7 @@
             ${kpi(`${played}/${S.events.length}`, "tappe con risultati", "gestione.html")}
             ${kpi(missing.length, missing.length === 1 ? "tappa da compilare" : "tappe da compilare", "gestione.html", missing.length)}
           </div>
-          <h2>Da fare</h2>${[missTodo(), seasonTodo].join("") || good}
+          <h2>Da fare</h2>${[repTodo, missTodo(), seasonTodo, nameTodo].join("") || good}
           <h2>Scorciatoie</h2>
           <div class="btn-row two"><a class="btn-alt" href="classifiche.html">Classifiche</a><a class="btn-alt" href="metagame.html">Metagame</a></div>`;
         return;
@@ -228,8 +261,9 @@
         <h2>Da fare</h2>
         ${[
           S.requests.length ? todo("req", S.requests.length === 1 ? "1 richiesta di accesso" : `${S.requests.length} richieste di accesso`, "Approva o rifiuta negozi e staff") : "",
-          missTodo(), seasonTodo,
+          repTodo, missTodo(), seasonTodo,
           noAccount.length ? todo("shops", `${noAccount.length} ${noAccount.length === 1 ? "negozio senza account" : "negozi senza account"}`, "Non possono ancora inserire i risultati dal sito", "today") : "",
+          nameTodo,
         ].join("") || good}
         <h2>Scorciatoie</h2>
         <div class="btn-row">
@@ -247,6 +281,7 @@
             ? `<strong>nuovo negozio</strong>: ${esc(r.new_store_name)}${r.new_store_area ? ` (${esc(r.new_store_area)})` : ""}. Approvando lo aggiungi alla lega.`
             : `negozio <strong>${esc(storeName(r.store_id))}</strong>`}
           <span class="muted">· ${when(r.created_at)}</span></p>
+          ${(() => { const u = (S.users ?? []).find(x => x.user_id === r.user_id); return u?.player_name ? `<p class="muted">Gioca in lega come <a href="giocatore.html?p=${encodeURIComponent(slug(u.player_name))}">${esc(u.player_name)}</a></p>` : ""; })()}
           <div class="btn-row two"><button class="primary" data-yes="${r.user_id}">Approva</button><button data-nope="${r.user_id}">Rifiuta</button></div></div>`).join("")
         : `<div class="card all-good"><b>Nessuna richiesta in attesa.</b></div>`;
       const decide = (uid, ok) => async () => {
@@ -624,6 +659,61 @@
       try { await saveContent(isHof ? "hall-of-fame" : "staff", data); say(isHof ? "Hall of Fame salvata: è già online." : "Pagina Staff salvata: è già online."); }
       catch (err) { fail(err); } finally { btn.disabled = false; }
     });
+
+
+    // ---------- error reports from players ----------
+    async function loadReports() {
+      try {
+        const list = await rpc("list_reports", { p_status: $("rStatus").value || null });
+        const seasonName = id => S.seasons.find(x => x.id === id || x.name === id)?.name ?? id ?? "";
+        $("reportList").innerHTML = list.length ? `<ol class="card users">${list.map(r => `<li data-r="${r.id}">
+            <div class="u-main"><strong>${esc(storeName(r.store_id))} · Tappa ${r.round ?? "?"}</strong>
+              <span class="muted">· ${esc(seasonName(r.season_id))}</span>
+              ${r.status !== "open" ? `<span class="pill">${r.status === "done" ? "risolta" : "non era un errore"}</span>` : ""}
+              <p class="rep-msg">${esc(r.message)}</p>
+              <div class="muted">Da ${r.reporter_player ? `<a href="giocatore.html?p=${encodeURIComponent(slug(r.reporter_player))}">${esc(r.reporter_player)}</a> · ` : ""}${esc(r.reporter_email ?? "account eliminato")} · ${when(r.created_at)}</div></div>
+            <div class="u-acts"><a class="btn-alt" href="gestione.html?s=${encodeURIComponent(r.store_id)}">Apri le tappe del negozio</a>
+              ${r.status === "open" ? `<button type="button" data-done="done">Risolta</button><button type="button" data-done="rejected">Non è un errore</button>` : `<button type="button" data-done="open">Riapri</button>`}</div></li>`).join("")}</ol>`
+          : `<div class="card all-good"><b>Nessuna segnalazione${$("rStatus").value ? " da controllare" : ""}.</b></div>`;
+      } catch (err) { $("reportList").innerHTML = ""; fail(err); }
+    }
+    $("rStatus").onchange = loadReports;
+    $("reportList").onclick = async e => {
+      const b = e.target.closest("[data-done]"); if (!b) return;
+      const id = b.closest("[data-r]").dataset.r, open = b.dataset.done === "open";
+      try {
+        await api(`reports?id=eq.${id}`, { method: "PATCH", body: { status: b.dataset.done, handled_by: open ? null : currentUser().id, handled_at: open ? null : new Date().toISOString() } });
+        say(open ? "Segnalazione riaperta." : "Segnalazione chiusa."); await loadReports();
+        S.reports = await rpc("list_reports", { p_status: "open" }).catch(() => S.reports);
+        document.querySelector('[data-tab="reports"]').textContent = `Segnalazioni${S.reports?.length ? ` (${S.reports.length})` : ""}`; drawHome();
+      } catch (err) { fail(err); }
+    };
+
+    // ---------- league announcements (all staff) ----------
+    async function drawPosts() {
+      try {
+        const posts = await api("posts?store_id=is.null&select=*&order=created_at.desc&limit=50");
+        $("postList").innerHTML = posts.map(p => `
+          <div class="card"><strong>${esc(p.title)}</strong> <span class="muted">· ${esc(p.kind)}${p.starts_at ? ` · ${new Date(p.starts_at).toLocaleString("it-IT", { dateStyle: "medium", timeStyle: "short" })}` : ` · ${when(p.created_at)}`}</span>
+            ${p.body ? `<p>${esc(p.body).replace(/\n/g, "<br>")}</p>` : ""}<button type="button" data-delpost="${p.id}">Elimina</button></div>`).join("")
+          || `<p class="muted">Nessun avviso della lega pubblicato.</p>`;
+      } catch (err) { fail(err); }
+    }
+    $("postList").onclick = async e => {
+      const b = e.target.closest("[data-delpost]"); if (!b || !sure(b)) return;
+      try { await api(`posts?id=eq.${b.dataset.delpost}`, { method: "DELETE" }); say("Avviso eliminato."); await drawPosts(); } catch (err) { fail(err); }
+    };
+    $("postForm").onsubmit = async e => {
+      e.preventDefault();
+      const btn = e.target.querySelector(".primary"); btn.disabled = true;
+      try {
+        await api("posts", { method: "POST", prefer: "return=minimal", body: { store_id: null, kind: $("pKind").value, title: $("pTitle").value.trim(),
+          body: $("pBody").value.trim() || null, url: $("pUrl").value.trim() || null,
+          starts_at: $("pStart").value ? new Date($("pStart").value).toISOString() : null } });
+        e.target.reset(); say("Avviso pubblicato: è già in Bacheca."); await drawPosts();
+      } catch (err) { fail(/row-level security/i.test(err.message) ? new Error("does not exist") : err); }
+      finally { btn.disabled = false; }
+    };
 
     start();
   </script>
