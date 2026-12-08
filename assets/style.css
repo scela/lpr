@@ -415,3 +415,11 @@ h1 .staff-tag { font-size: .3em; letter-spacing: .08em; white-space: nowrap; }
 .brand:hover { color: var(--on-red); }
 .brand img { transition: transform .3s cubic-bezier(.3,1.5,.5,1); transform-origin: 50% 90%; }
 .brand.roar img { transform: scaleX(-1) rotate(-5deg) scale(1.08); }
+
+/* Player page: Campione di Roma titles */
+.laurels { --metal: color-mix(in srgb, #c9962e 65%, var(--gold)); --metal-ink: color-mix(in srgb, var(--metal) 55%, var(--text));
+  display: flex; align-items: center; gap: .8rem; background: linear-gradient(100deg, color-mix(in srgb, var(--metal) 26%, var(--card)), var(--card) 80%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--metal) 50%, transparent); }
+.laurels strong { font-family: var(--serif); font-weight: 600; color: var(--metal-ink); }
+#champions a.who, .podium a.pod-name { color: inherit; text-decoration: none; transition: color .2s; }
+#champions a.who:hover, .podium a.pod-name:hover { color: var(--red); }

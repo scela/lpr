@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=37">
+  <link rel="stylesheet" href="assets/style.css?v=38">
 </head>
 <body>
   <main>
@@ -18,13 +18,21 @@
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av } from "./assets/app.js";
+    import { renderChrome, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av, getJson, slugify } from "./assets/app.js";
     renderChrome();
     const $ = id => document.getElementById(id);
     const pct = x => `${Math.round(x * 100)}%`;
     const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
     try {
-      const d = await loadSeason();
+      const [d, hof] = await Promise.all([loadSeason(), getJson("content/hall-of-fame.json").catch(() => ({ champions: [] }))]);
+      // Hall of Fame: titles of Campione di Roma, by player id.
+      const titles = new Map(), hofName = new Map();
+      for (const [season, name] of hof.champions) {
+        const pid = slugify(name);
+        titles.set(pid, [...(titles.get(pid) ?? []), season]); hofName.set(pid, name);
+      }
+      const titleBox = id => titles.has(id) ? `<div class="card laurels"><span class="wreath">${titles.get(id).length > 1 ? `${titles.get(id).length}×` : "I"}</span>
+        <div><strong>Campione Pauper di Roma</strong><div class="muted">${titles.get(id).map(esc).join(" · ")}</div></div></div>` : "";
       const byName = new Map(d.players.map(p => [p.name.toLowerCase(), p.id]));
       suggest($("q"), d.players.map(p => ({ name: p.name, href: `giocatore.html?p=${encodeURIComponent(p.id)}`, tag: staffMark(p.id), av: av("p", p.id, p.name), id: p.id })),
         it => { history.replaceState(null, "", `?p=${it.id}`); show(it.id); });
@@ -34,6 +42,15 @@
 
       function show(id) {
         const name = d.playerName[id];
+        // Champions of past seasons who have not played this season yet.
+        if (!name && titles.has(id)) {
+          const n = hofName.get(id);
+          document.title = `${n} · Lega Pauper Roma`;
+          $("title").innerHTML = esc(n) + staffMark(id, true);
+          $("pic").innerHTML = av("p", id, n, "lg");
+          $("out").innerHTML = titleBox(id) + `<p class="muted">Nessuna tappa nella stagione ${esc(d.meta.season.name)}.</p>`;
+          return;
+        }
         if (!name) { $("pic").innerHTML = ""; $("title").textContent = "Cerca un giocatore"; $("out").innerHTML = `<p class="muted">Scrivi il nome come compare nelle classifiche.</p>`; return; }
         document.title = `${name} · Lega Pauper Roma`;
         $("title").innerHTML = esc(name) + staffMark(id, true);
@@ -56,7 +73,7 @@
             const pos = table.findIndex(r => r.player === id);
             return { s, pos, row: table[pos], tappe: mine.filter(r => r.store === s).sort((a, b) => a.round - b.round) };
           }).sort((a, b) => b.row.points - a.row.points);
-        $("out").innerHTML = `
+        $("out").innerHTML = titleBox(id) + `
           <div class="card hero">
             <div class="muted">Viaggiatore ${esc(d.meta.season.name)}</div>
             <div class="big">${vIdx + 1}° · ${v.points} pt</div>

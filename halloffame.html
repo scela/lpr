@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=37">
+  <link rel="stylesheet" href="assets/style.css?v=38">
 </head>
 <body>
   <main>
@@ -25,9 +25,9 @@
     try {
       const hof = await getJson("content/hall-of-fame.json");
       document.getElementById("champions").innerHTML = [...hof.champions].reverse()
-        .map(([season, name], i) => `<li${i === 0 ? ' class="reigning"' : ""}><span class="muted">${i === 0 ? `<span class="podium-title">Campione in carica</span>` : ""}${esc(season)}</span><span class="who">${av("p", slugify(name), name)}${esc(name)}</span></li>`).join("");
+        .map(([season, name], i) => `<li${i === 0 ? ' class="reigning"' : ""}><span class="muted">${i === 0 ? `<span class="podium-title">Campione in carica</span>` : ""}${esc(season)}</span><a class="who" href="giocatore.html?p=${encodeURIComponent(slugify(name))}">${av("p", slugify(name), name)}${esc(name)}</a></li>`).join("");
       const medal = (cls, n, label, [store, tappe, pres]) =>
-        `<div class="${cls}"><span class="wreath">${n}</span><b>${label}</b><span class="pod-name">${av("s", slugify(store), store)}${esc(store)}</span><div class="muted">${pres} presenze · ${tappe} tappe</div></div>`;
+        `<div class="${cls}"><span class="wreath">${n}</span><b>${label}</b><a class="pod-name" href="negozio.html?s=${encodeURIComponent(slugify(store))}">${av("s", slugify(store), store)}${esc(store)}</a><div class="muted">${pres} presenze · ${tappe} tappe</div></div>`;
       document.getElementById("arenas").innerHTML = [...hof.arenas].reverse().map(([season, g, s, b]) => `
         <div class="card"><strong>${esc(season)}</strong>
           <div class="podium" style="margin-top:.5rem">${medal("gold p1", "I", "Arena d'Oro", g)}${medal("silver p2", "II", "Arena d'Argento", s)}${medal("bronze p3", "III", "Arena di Bronzo", b)}</div></div>`).join("");
