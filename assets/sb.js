@@ -1,5 +1,5 @@
 // Minimal Supabase client (Auth + REST) on plain fetch: no external library.
-import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js?v=84";
+import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js?v=85";
 
 const KEY = "lpr-session";
 let session = JSON.parse(localStorage.getItem(KEY) || "null");
@@ -103,6 +103,24 @@ export async function uploadImage(folder, file, width = 400, height = 400) {
   return `${SUPABASE_URL}/storage/v1/object/public/avatars/${path}`;
 }
 
+// Photo or PDF for a post (bucket "posts"). Photos are shrunk to at most 1600 px and saved as webp.
+export async function uploadPostFile(folder, file) {
+  let blob = file, ext = "pdf", type = "pdf", ct = "application/pdf";
+  if (file.type.startsWith("image/")) {
+    const img = await createImageBitmap(file);
+    const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(img.width * k); canvas.height = Math.round(img.height * k);
+    canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+    blob = await new Promise(r => canvas.toBlob(r, "image/webp", 0.85)); ext = "webp"; type = "image"; ct = "image/webp";
+  } else if (file.type !== "application/pdf") throw new Error("Solo foto o PDF");
+  const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  const res = await fetch(`${SUPABASE_URL}/storage/v1/object/posts/${path}`, {
+    method: "POST", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${await token()}`, "Content-Type": ct }, body: blob,
+  });
+  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).message || `Caricamento di ${file.name} non riuscito`);
+  return { url: `${SUPABASE_URL}/storage/v1/object/public/posts/${path}`, type, name: file.name };
+}
 // Password reset: Supabase emails a link back to this page with #access_token=...&type=recovery.
 export async function requestPasswordReset(email, back = location.href.split("#")[0]) {
   const res = await fetch(`${SUPABASE_URL}/auth/v1/recover?redirect_to=${encodeURIComponent(back)}`, {

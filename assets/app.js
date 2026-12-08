@@ -25,7 +25,7 @@ export async function refreshAccountIcon() {
   const user = JSON.parse(localStorage.getItem("lpr-session") || "null")?.user;
   if (!user) { localStorage.removeItem("lpr-home"); localStorage.removeItem("lpr-me"); return null; }
   try {
-    const { api } = await import("./sb.js?v=84");
+    const { api } = await import("./sb.js?v=85");
     const [[c], admin, stores] = await Promise.all([
       api(`player_claims?user_id=eq.${user.id}&status=eq.approved&select=players(id,name,avatar_url,hidden)`),
       api(`admins?user_id=eq.${user.id}&select=role`), api(`store_members?user_id=eq.${user.id}&select=store_id,stores(logo_url)`)]);
@@ -91,7 +91,7 @@ export function renderChrome() {
 let imagesPromise;
 export function loadImages() {
   imagesPromise ??= (async () => {
-    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=84");
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=85");
     const get = async q => (await fetch(`${SUPABASE_URL}/rest/v1/${q}`, { headers: { apikey: SUPABASE_KEY } })).json();
     const [players, stores] = await Promise.all([
       get("players?avatar_url=not.is.null&hidden=eq.false&select=name,avatar_url"), get("stores?select=id,logo_url,cover_url")]);
@@ -111,17 +111,17 @@ export async function loadSeason() {
   const id = wanted || current.id;
   // Seasons run in the gestionale are computed live; Sheets seasons are static files.
   // A season with no static file (e.g. ?season=2027-spring) is looked up in the gestionale too.
-  const fromDb = async () => (await import("./season-db.js?v=84")).loadSeasonFromDb(id);
+  const fromDb = async () => (await import("./season-db.js?v=85")).loadSeasonFromDb(id);
   const data = !wanted && current.source === "gestionale" ? await fromDb()
     : await getJson(`data/${encodeURIComponent(id)}/season.json`).catch(e => fromDb().catch(() => { throw e; }));
   // Sheets seasons: invite quotas and Campione are edited by the staff on the site (seasons table),
   // so recompute the invites with them; the file keeps the values of config/sources.json.
   if (data.results && data.meta?.season?.name && data.meta.season.source !== "archive") try {
-    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=84");
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=85");
     const res = await fetch(`${SUPABASE_URL}/rest/v1/seasons?name=eq.${encodeURIComponent(data.meta.season.name)}&select=invites,final_on`, { headers: { apikey: SUPABASE_KEY } });
     const inv = res.ok ? (await res.json())[0]?.invites : null;
     if (inv?.stores && Object.keys(inv.stores).length) {
-      const { computeAll } = await import("./league.js?v=84");
+      const { computeAll } = await import("./league.js?v=85");
       const conf = { stores: inv.stores, viaggiatore: inv.viaggiatore ?? 0, campione: inv.campione ? slugify(inv.campione) : null };
       data.invites = computeAll({ results: data.results, storeIds: data.stores.map(x => x.id), inviteConf: conf }).invites;
     }
@@ -167,7 +167,7 @@ const contentCache = {};
 export function getContent(key) {
   return contentCache[key] ??= (async () => {
     try {
-      const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=84");
+      const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=85");
       const res = await fetch(`${SUPABASE_URL}/rest/v1/site_content?key=eq.${key}&select=data`, { headers: { apikey: SUPABASE_KEY } });
       const rows = res.ok ? await res.json() : [];
       if (rows[0]?.data) return rows[0].data;
@@ -250,7 +250,7 @@ const queueAvatars = () => { if (!avQueued) { avQueued = true; requestAnimationF
 // then announcements from the last 30 days. store: optional store id filter.
 export async function loadPosts(store) {
   try {
-    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=84");
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=85");
     const since = new Date(Date.now() - 30 * 864e5).toISOString(), now = new Date(Date.now() - 6 * 36e5).toISOString();
     const q = `posts?published=eq.true${store ? `&store_id=eq.${encodeURIComponent(store)}` : ""}`
       + `&or=(starts_at.gte."${now}",and(starts_at.is.null,created_at.gte."${since}"))&select=*&order=created_at.desc&limit=30`;
@@ -262,17 +262,74 @@ export async function loadPosts(store) {
   } catch { return []; }
 }
 const KIND = { evento: "Evento", avviso: "Avviso", live: "Live", articolo: "Articolo" };
+const ago = iso => {
+  const d = Math.floor((Date.now() - new Date(iso)) / 864e5);
+  return d <= 0 ? "oggi" : d === 1 ? "ieri" : d < 7 ? `${d} giorni fa` : new Date(iso).toLocaleDateString("it-IT", { day: "numeric", month: "long" });
+};
+// A post as on a social feed: author, title, event date, text (folded when long), photos, attachments, link.
 export function postCard(p, storeName = {}) {
-  const when = p.starts_at ? new Date(p.starts_at).toLocaleString("it-IT", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "";
-  const who = p.store_id ? storeLink(p.store_id, storeName[p.store_id] ?? p.store_id) : "<strong>Staff LPR</strong>";
+  const who = p.store_id ? storeName[p.store_id] ?? p.store_id : "Staff LPR";
+  const pic = p.store_id ? av("s", p.store_id, who, "md") : `<span class="av md post-lpr"><img src="assets/img/favicon.png" alt=""></span>`;
   const url = /^https?:\/\//.test(p.url ?? "") ? p.url : "";
+  const media = Array.isArray(p.media) ? p.media.filter(m => /^https:\/\//.test(m?.url ?? "")) : [];
+  const imgs = media.filter(m => m.type === "image"), files = media.filter(m => m.type !== "image");
+  const d = p.starts_at ? new Date(p.starts_at) : null;
+  const long = (p.body ?? "").length > 320 || (p.body ?? "").split("\n").length > 6;
   return `<article class="card post">
-    <div class="post-head"><span class="badge ${p.kind === "evento" ? "inv" : p.kind === "live" ? "inv-v" : "out"}">${KIND[p.kind] ?? esc(p.kind)}</span> ${who}</div>
+    <header class="post-head">${p.store_id ? `<a href="negozio.html?s=${encodeURIComponent(p.store_id)}">${pic}</a>` : pic}
+      <div><b>${p.store_id ? `<a href="negozio.html?s=${encodeURIComponent(p.store_id)}">${esc(who)}</a>` : esc(who)}</b>
+        <span>${KIND[p.kind] ?? esc(p.kind)} · ${ago(p.created_at)}</span></div></header>
     <h3>${esc(p.title)}</h3>
-    ${when ? `<div class="post-when">📅 ${esc(when)}</div>` : ""}
-    ${p.body ? `<p>${esc(p.body).replace(/\n/g, "<br>")}</p>` : ""}
-    ${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">Apri il link →</a>` : ""}
+    ${d ? `<div class="post-event"><span class="pe-date"><b>${d.getDate()}</b>${esc(d.toLocaleDateString("it-IT", { month: "short" }).replace(".", ""))}</span>
+      <span><strong>${esc(d.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" }))}</strong>
+      <span class="muted">ore ${esc(d.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }))}</span></span></div>` : ""}
+    ${p.body ? `<div class="post-body${long ? " folded" : ""}"><p>${esc(p.body).replace(/\n/g, "<br>")}</p></div>
+      ${long ? `<button type="button" class="link-btn post-more">Mostra tutto</button>` : ""}` : ""}
+    ${imgs.length ? `<div class="post-gallery n${Math.min(imgs.length, 4)}">${imgs.slice(0, 4).map((m, i) =>
+      `<button type="button" class="post-img" data-full="${esc(m.url)}"><img src="${esc(m.url)}" alt="" loading="lazy">${i === 3 && imgs.length > 4 ? `<span class="more">+${imgs.length - 4}</span>` : ""}</button>`).join("")}</div>` : ""}
+    ${files.length ? `<ul class="post-files">${files.map(m => `<li><a href="${esc(m.url)}" target="_blank" rel="noopener">
+      <span class="pf-ico">PDF</span><span class="pf-name">${esc(m.name || "Documento")}</span><span class="pf-go">Apri</span></a></li>`).join("")}</ul>` : ""}
+    ${url ? `<a class="post-link" href="${esc(url)}" target="_blank" rel="noopener"><span>${esc(new URL(url).hostname.replace(/^www\./, ""))}</span>Apri il link →</a>` : ""}
   </article>`;
+}
+// Post interactions (any page): unfold long text, open photos big.
+document.addEventListener("click", e => {
+  const more = e.target.closest(".post-more");
+  if (more) { const b = more.previousElementSibling; const open = b.classList.toggle("folded"); more.textContent = open ? "Mostra tutto" : "Mostra meno"; return; }
+  const im = e.target.closest(".post-img");
+  if (im) { const tmp = document.createElement("span"); tmp.innerHTML = `<img src="${esc(im.dataset.full)}" alt="">`; zoomable(tmp, im.closest(".post")?.querySelector("h3")?.textContent ?? ""); tmp.onclick({ target: tmp }); }
+});
+
+// Editor field for photos and PDF attached to a post. folder(): where to upload ("league" or a store id).
+export function mediaField(el, folder) {
+  let items = [];   // { url?, type, name, file? }
+  el.innerHTML = `<div class="mf-head"><span>Foto e allegati <span class="muted">(facoltativi: foto, PDF fino a 10 MB)</span></span>
+      <label class="btn-alt mf-add">+ Aggiungi<input type="file" accept="image/*,application/pdf" multiple hidden></label></div>
+    <ul class="mf-list"></ul>`;
+  const list = el.querySelector(".mf-list");
+  const draw = () => {
+    list.innerHTML = items.map((m, i) => `<li>${m.type === "image" ? `<img src="${esc(m.url ?? m.preview)}" alt="">` : `<span class="pf-ico">PDF</span>`}
+      <span class="mf-name">${esc(m.name)}</span><button type="button" data-rm="${i}" aria-label="Togli">✕</button></li>`).join("");
+  };
+  el.querySelector("input").onchange = e => {
+    for (const f of e.target.files) {
+      const type = f.type.startsWith("image/") ? "image" : f.type === "application/pdf" ? "pdf" : null;
+      if (!type || f.size > 10 * 1048576) { alert(`${f.name}: solo foto o PDF fino a 10 MB.`); continue; }
+      items.push({ type, name: f.name, file: f, preview: type === "image" ? URL.createObjectURL(f) : null });
+    }
+    e.target.value = ""; draw();
+  };
+  list.onclick = e => { const b = e.target.closest("[data-rm]"); if (b) { items.splice(+b.dataset.rm, 1); draw(); } };
+  return {
+    set(media) { items = (media ?? []).map(m => ({ ...m })); draw(); },
+    clear() { items = []; draw(); },
+    async collect() {
+      const { uploadPostFile } = await import("./sb.js?v=85");
+      const out = [];
+      for (const m of items) out.push(m.file ? await uploadPostFile(folder(), m.file) : { url: m.url, type: m.type, name: m.name });
+      return out;
+    },
+  };
 }
 
 // Shared tabs for the "Tappe e negozi" section (calendario.html + negozio.html).
@@ -285,7 +342,7 @@ const WEEKDAYS = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "
 export async function loadStoreInfo() {
   const base = await getJson("content/stores.json").catch(() => ({}));
   try {
-    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=84");
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=85");
     const res = await fetch(`${SUPABASE_URL}/rest/v1/stores?select=id,name,address,area,tappa_weekday,tappa_time,fee,links`, { headers: { apikey: SUPABASE_KEY } });
     if (res.ok) for (const r of await res.json()) {
       const live = { address: r.address, area: r.area, fee: r.fee,
@@ -349,7 +406,7 @@ export function editableAvatar(el, playerId) {
     const f = input.files[0]; if (!f) return;
     el.classList.add("busy");
     try {
-      const { uploadImage, rpc } = await import("./sb.js?v=84");
+      const { uploadImage, rpc } = await import("./sb.js?v=85");
       const url = await uploadImage(`players/${playerId}`, f);
       await rpc("set_avatar", { p_kind: "players", p_id: playerId, p_url: url });
       localStorage.setItem("lpr-avatar", url); location.reload();
@@ -378,7 +435,7 @@ export function reportBlock(el, season, tappe) {
     e.preventDefault();
     const t = tappe[form.querySelector("#repT").value], btn = form.querySelector(".primary"); btn.disabled = true;
     try {
-      const { api } = await import("./sb.js?v=84");
+      const { api } = await import("./sb.js?v=85");
       await api("reports", { method: "POST", prefer: "return=minimal", body: { season_id: season, store_id: t.store, round: t.round,
         message: form.querySelector("#repMsg").value.trim(), page: location.pathname.split("/").pop() + location.search } });
       form.outerHTML = `<p class="ok">Grazie, segnalazione inviata. La vedono lo staff e il negozio, che correggeranno la tappa se serve.</p>`;
