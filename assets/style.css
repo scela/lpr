@@ -893,3 +893,6 @@ p { margin: .7rem 0; }
 img.cover { display: block; width: 100%; max-width: 100%; height: auto; aspect-ratio: 3 / 1; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--line); margin-bottom: .6rem; }
 #tab-prof input[type=file] { max-width: 100%; }
 #tab-prof .card { overflow: hidden; }
+/* Post form while editing a published post */
+#postForm.editing { border-color: var(--gold); box-shadow: inset 3px 0 0 var(--gold); }
+#postForm #postCancel { margin-top: .5rem; }

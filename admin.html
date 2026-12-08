@@ -15,7 +15,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=83">
+  <link rel="stylesheet" href="assets/style.css?v=84">
 </head>
 <body>
   <main>
@@ -133,8 +133,8 @@
     </section>
   </main>
   <script type="module">
-    import { renderChrome, esc, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=83";
-    import { signIn, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset } from "./assets/sb.js?v=83";
+    import { renderChrome, esc, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=84";
+    import { signIn, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset } from "./assets/sb.js?v=84";
     renderChrome();
     const $ = id => document.getElementById(id);
     const S = { role: null, stores: [], seasons: [], users: [], requests: [], events: [], season: null, players: null, archs: null };
@@ -806,27 +806,54 @@
     };
 
     // ---------- league announcements (all staff) ----------
+    // Edit a published post: load it into the form above, save with PATCH.
+    let editing = null, postsById = {};
+    const localDT = iso => { const d = new Date(iso); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
+    function editPost(p) {
+      editing = p.id;
+      $("pKind").value = p.kind; $("pTitle").value = p.title; $("pBody").value = p.body ?? ""; $("pUrl").value = p.url ?? "";
+      $("pStart").value = p.starts_at ? localDT(p.starts_at) : "";
+      $("postForm").querySelector(".primary").textContent = "Salva modifiche";
+      if (!$("postCancel")) $("postForm").querySelector(".primary").insertAdjacentHTML("afterend", `<button type="button" id="postCancel" class="btn-alt">Annulla modifica</button>`);
+      $("postCancel").onclick = stopEdit;
+      $("postForm").classList.add("editing");
+      $("postForm").scrollIntoView({ behavior: "smooth", block: "start" }); $("pTitle").focus({ preventScroll: true });
+    }
+    function stopEdit() {
+      editing = null; $("postForm").reset(); $("postForm").classList.remove("editing");
+      $("postForm").querySelector(".primary").textContent = "Pubblica"; $("postCancel")?.remove();
+    }
+    const postBody = () => ({ kind: $("pKind").value, title: $("pTitle").value.trim(), body: $("pBody").value.trim() || null,
+      url: $("pUrl").value.trim() || null, starts_at: $("pStart").value ? new Date($("pStart").value).toISOString() : null });
+
     async function drawPosts() {
       try {
         const posts = await api("posts?store_id=is.null&select=*&order=created_at.desc&limit=50");
+        postsById = Object.fromEntries(posts.map(p => [p.id, p])); if (editing && !postsById[editing]) stopEdit();
         $("postList").innerHTML = posts.map(p => `
           <div class="card"><strong>${esc(p.title)}</strong> <span class="muted">· ${esc(p.kind)}${p.starts_at ? ` · ${new Date(p.starts_at).toLocaleString("it-IT", { dateStyle: "medium", timeStyle: "short" })}` : ` · ${when(p.created_at)}`}</span>
-            ${p.body ? `<p>${esc(p.body).replace(/\n/g, "<br>")}</p>` : ""}<button type="button" data-delpost="${p.id}">Elimina</button></div>`).join("")
+            ${p.body ? `<p>${esc(p.body).replace(/\n/g, "<br>")}</p>` : ""}<div class="u-acts"><button type="button" data-editpost="${p.id}">Modifica</button><button type="button" data-delpost="${p.id}">Elimina</button></div></div>`).join("")
           || `<p class="muted">Nessun avviso della lega pubblicato.</p>`;
       } catch (err) { fail(err); }
     }
     $("postList").onclick = async e => {
+      const ed = e.target.closest("[data-editpost]"); if (ed) return editPost(postsById[ed.dataset.editpost]);
       const b = e.target.closest("[data-delpost]"); if (!b || !sure(b)) return;
+      if (editing === b.dataset.delpost) stopEdit();
       try { await api(`posts?id=eq.${b.dataset.delpost}`, { method: "DELETE" }); say("Avviso eliminato."); await drawPosts(); } catch (err) { fail(err); }
     };
     $("postForm").onsubmit = async e => {
       e.preventDefault();
       const btn = e.target.querySelector(".primary"); btn.disabled = true;
       try {
-        await api("posts", { method: "POST", prefer: "return=minimal", body: { store_id: null, kind: $("pKind").value, title: $("pTitle").value.trim(),
-          body: $("pBody").value.trim() || null, url: $("pUrl").value.trim() || null,
-          starts_at: $("pStart").value ? new Date($("pStart").value).toISOString() : null } });
-        e.target.reset(); say("Avviso pubblicato: è già in Bacheca."); await drawPosts();
+        if (editing) {
+          await api(`posts?id=eq.${editing}`, { method: "PATCH", prefer: "return=minimal", body: postBody() });
+          stopEdit(); say("Avviso modificato: la Bacheca è già aggiornata.");
+        } else {
+          await api("posts", { method: "POST", prefer: "return=minimal", body: { store_id: null, ...postBody() } });
+          e.target.reset(); say("Avviso pubblicato: è già in Bacheca.");
+        }
+        await drawPosts();
       } catch (err) { fail(err); }
       finally { btn.disabled = false; }
     };
