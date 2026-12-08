@@ -15,7 +15,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=91">
+  <link rel="stylesheet" href="assets/style.css?v=95">
 </head>
 <body>
   <main>
@@ -29,7 +29,7 @@
     <div id="arenas"></div>
   </main>
   <script type="module">
-    import { renderChrome, getJson, getContent, esc, showError, av, slugify } from "./assets/app.js?v=91";
+    import { renderChrome, getJson, getContent, esc, showError, av, slugify } from "./assets/app.js?v=95";
     renderChrome();
     try {
       const hof = await getContent("hall-of-fame");
@@ -49,10 +49,22 @@
           <div class="ch-kicker">Campione in carica</div><a class="ch-name" href="${href}">${esc(name)}</a>${seasonTag(season)}`;
         $r.hidden = false;
         // The crest is drawn inline and its animation restarts now: first the medallion alone, then wings and swords.
-        fetch("assets/img/champion-crest.svg?v=94").then(r => r.text()).then(svg => {
+        fetch("assets/img/champion-crest.svg?v=95").then(r => r.text()).then(svg => {
           const box = $r.querySelector(".crest-art"); box.innerHTML = svg;
           const el = box.querySelector("svg"); el.setAttribute("aria-hidden", "true");
-          if (matchMedia("(prefers-reduced-motion: reduce)").matches) { el.pauseAnimations(); el.setCurrentTime(2.3); } else el.setCurrentTime(0);
+          el.pauseAnimations(); el.setCurrentTime(0);   // held on the first frame (medallion alone)
+          if (matchMedia("(prefers-reduced-motion: reduce)").matches) { el.setCurrentTime(3); return; }
+          // Start only when the page has settled and the crest is really on screen, so the opening is seen.
+          const go = () => { el.setCurrentTime(0); el.unpauseAnimations(); };
+          const whenVisible = () => new Promise(res => {
+            const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting) && !document.hidden) { io.disconnect(); res(); } }, { threshold: .6 });
+            io.observe(box);
+            document.addEventListener("visibilitychange", () => { if (!document.hidden) { io.unobserve(box); io.observe(box); } });
+          });
+          const settled = new Promise(res => document.readyState === "complete" ? res() : addEventListener("load", res, { once: true }));
+          Promise.all([settled, document.fonts?.ready]).then(whenVisible)
+            .then(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))
+            .then(() => setTimeout(go, 350));
         }).catch(() => {});
       }
       const medal = (cls, n, label, [store, tappe, pres]) =>
