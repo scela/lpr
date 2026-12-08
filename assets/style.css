@@ -616,3 +616,14 @@ a.person.linked:active { transform: translateY(1px); }
   border-radius: 3px; font-family: var(--serif); font-weight: 700; font-size: .9rem; letter-spacing: .12em; color: var(--red); }
 #arenas .year-sep span { background: var(--bg); }
 .timeline li:has(+ .year-sep) { border-bottom: 0; }
+/* Hall of Fame: reigning champion hero */
+.champion-hero { display: flex; flex-direction: column; align-items: center; text-align: center; margin: .2rem 0 1.6rem; }
+.crest { position: relative; display: block; width: min(400px, 100%); aspect-ratio: 388 / 315; }
+.crest img { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 6px 10px rgb(var(--shade) / .35)); }
+.crest .av.champ { position: absolute; left: 50%; top: 55.6%; width: 32%; height: auto; aspect-ratio: 1; transform: translate(-50%, -50%);
+  font-family: var(--serif); font-size: clamp(1.8rem, 9vw, 2.8rem); font-weight: 700; color: var(--on-red); background: var(--red);
+  border: 4px solid #d9b46a; box-shadow: 0 0 0 2px #7a5418, 0 10px 26px -6px rgb(var(--shade) / .7); }
+.ch-kicker { margin-top: .2rem; font-family: var(--serif); font-style: italic; color: var(--gold); font-size: 1rem; }
+.ch-name { font-family: var(--serif); font-weight: 700; font-size: clamp(2rem, 9vw, 2.8rem); line-height: 1.05; letter-spacing: -.02em;
+  color: var(--red); text-decoration: none; margin: .1rem 0 .55rem; text-wrap: balance; }
+.ch-name:hover { color: var(--red-dark); }
