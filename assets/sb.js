@@ -74,7 +74,7 @@ export const rpc = (fn, args) => api(`rpc/${fn}`, { method: "POST", body: args }
 
 // Player self-registration. Supabase may require email confirmation first.
 export async function signUp(email, password) {
-  const res = await fetch(`${SUPABASE_URL}/auth/v1/signup?redirect_to=${encodeURIComponent(back)}`, {
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/signup?redirect_to=${encodeURIComponent(location.href.split("#")[0])}`, {
     method: "POST", headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
     body: JSON.stringify({ email, password }),
   });
