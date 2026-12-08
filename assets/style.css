@@ -618,7 +618,7 @@ a.person.linked:active { transform: translateY(1px); }
 .timeline li:has(+ .year-sep) { border-bottom: 0; }
 /* Hall of Fame: reigning champion hero */
 .champion-hero { display: flex; flex-direction: column; align-items: center; text-align: center; margin: .2rem 0 1.6rem; }
-.crest { position: relative; display: block; width: min(400px, 100%); aspect-ratio: 388 / 315; }
+.crest { position: relative; display: block; width: min(400px, 100%); aspect-ratio: 388 / 315; margin-bottom: 22px; }
 .crest img, .crest .crest-art, .crest .crest-art svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .crest .crest-art svg { filter: drop-shadow(0 6px 10px rgb(var(--shade) / .35)); overflow: visible; }
 .crest .av.champ { position: absolute; left: 50%; top: 55.6%; width: 32%; height: auto; aspect-ratio: 1; transform: translate(-50%, -50%);
@@ -960,7 +960,7 @@ img.cover { display: block; width: 100%; max-width: 100%; height: auto; aspect-r
 /* Reigning champion: medallion lands after the swords cross, then a light sweep in step with the crest's */
 .crest .av.champ::after { content: ""; position: absolute; inset: -10%; pointer-events: none;
   background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / .55) 50%, transparent 65%); transform: translateX(-120%);
-  animation: champ-shine 5.4s ease-in-out 2.45s infinite; }
+  animation: champ-shine 5.4s ease-in-out 1.85s infinite; }
 @keyframes champ-shine { 0% { transform: translateX(-120%); } 22%, 100% { transform: translateX(120%); } }
 @media (prefers-reduced-motion: reduce) { .crest .av.champ::after { animation: none; } }
 /* Champion title, name and season arrive after the crest has opened */
@@ -969,3 +969,4 @@ img.cover { display: block; width: 100%; max-width: 100%; height: auto; aspect-r
 .ch-text > :nth-child(2) { transition-delay: .15s; } .ch-text > :nth-child(3) { transition-delay: .3s; }
 .ch-text.wait > * { opacity: 0; transform: translateY(10px); }
 @media (prefers-reduced-motion: reduce) { .ch-text > * { transition: none; } }
+.pl-row { display: flex; gap: .7rem; align-items: center; }

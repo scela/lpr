@@ -15,7 +15,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=96">
+  <link rel="stylesheet" href="assets/style.css?v=97">
 </head>
 <body>
   <main>
@@ -134,8 +134,8 @@
     </section>
   </main>
   <script type="module">
-    import { renderChrome, esc, mediaField, postCard, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=96";
-    import { signIn, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset } from "./assets/sb.js?v=96";
+    import { renderChrome, esc, mediaField, postCard, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=97";
+    import { signIn, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset } from "./assets/sb.js?v=97";
     renderChrome();
     const $ = id => document.getElementById(id);
     const S = { role: null, stores: [], seasons: [], users: [], requests: [], events: [], season: null, players: null, archs: null };
@@ -581,8 +581,8 @@
         } catch (err) { fail(err); btn.disabled = false; }
       });
     }
-    const editRow = (it, main) => `<li data-id="${esc(it.id)}"><div class="u-main">${main}</div>
-      <div class="u-acts"><button type="button" data-act="ren">Rinomina</button><button type="button" data-act="merge">Unisci a…</button></div>
+    const editRow = (it, main, extra = "") => `<li data-id="${esc(it.id)}"><div class="u-main">${main}</div>
+      <div class="u-acts">${extra}<button type="button" data-act="ren">Rinomina</button><button type="button" data-act="merge">Unisci a…</button></div>
       <div class="inline-ed" hidden></div></li>`;
     const alsoKnown = it => it.aliases?.length ? `<div class="muted">Anche: ${esc(it.aliases.join(", "))}</div>` : "";
     const nRes = n => `<span class="muted">· ${n} ${n === 1 ? "risultato" : "risultati"}</span>`;
@@ -622,7 +622,7 @@
     async function loadPlayers(force) {
       if (S.players && !force) return drawPlayers();
       try {
-        S.players = await all("players?select=id,name,aliases,hidden,results(count)&order=name");
+        S.players = await all("players?select=id,name,aliases,hidden,avatar_url,results(count)&order=name");
         S.players.forEach(p => p.n = p.results?.[0]?.count ?? 0);
         $("playerNames").innerHTML = S.players.map(p => `<option value="${esc(p.name)}">`).join("");
         if (owner()) { drawDups(); drawPlayers(); }
@@ -633,11 +633,36 @@
       const q = norm($("pFind").value.trim());
       if (q.length < 2) { $("plist").innerHTML = `<li class="muted">Scrivi almeno 2 lettere. ${S.players.length} giocatori in archivio.</li>`; return; }
       const list = S.players.filter(p => norm(p.name).includes(q) || (p.aliases ?? []).some(x => norm(x).includes(q)));
-      $("plist").innerHTML = list.slice(0, 40).map(p => editRow(p, `<a href="giocatore.html?p=${encodeURIComponent(slug(p.name))}"><strong>${esc(p.name)}</strong></a>
-          ${p.hidden ? `<span class="pill">anonimo</span>` : ""} ${nRes(p.n)}${alsoKnown(p)}`)).join("")
+      $("plist").innerHTML = list.slice(0, 40).map(p => editRow(p, `<span class="pl-row">${pAv(p)}<span><a href="giocatore.html?p=${encodeURIComponent(slug(p.name))}"><strong>${esc(p.name)}</strong></a>
+          ${p.hidden ? `<span class="pill">anonimo</span>` : ""} ${nRes(p.n)}${alsoKnown(p)}</span></span>`,
+          `<button type="button" data-photo>${p.avatar_url ? "Cambia foto" : "Metti foto"}</button>${p.avatar_url ? `<button type="button" data-nophoto>Togli foto</button>` : ""}`)).join("")
         + (list.length > 40 ? `<li class="muted">Altri ${list.length - 40}: scrivi qualche lettera in più.</li>` : "") || `<li class="muted">Nessun giocatore trovato.</li>`;
     }
     $("pFind").oninput = drawPlayers;
+    // Owner can set the picture of any player, registered or not (DB: private.can_upload_avatar allows the owner).
+    const pAv = p => `<span class="av md">${p.avatar_url ? `<img src="${esc(p.avatar_url)}" alt="">` : esc(p.name.split(/\s+/).slice(0, 2).map(w => w[0]?.toUpperCase() ?? "").join(""))}</span>`;
+    const pFile = Object.assign(document.createElement("input"), { type: "file", accept: "image/*", hidden: true });
+    document.body.append(pFile);
+    let pTarget = null;
+    $("plist").addEventListener("click", async e => {
+      const li = e.target.closest("li[data-id]"); if (!li) return;
+      const p = S.players.find(x => x.id === li.dataset.id); if (!p) return;
+      if (e.target.closest("[data-photo]")) { pTarget = p; pFile.value = ""; pFile.click(); }
+      const b = e.target.closest("[data-nophoto]");
+      if (b && sure(b)) {
+        try { await rpc("set_avatar", { p_kind: "players", p_id: p.id, p_url: null }); p.avatar_url = null; drawPlayers(); say(`Foto di ${p.name} tolta.`); }
+        catch (err) { fail(err); }
+      }
+    });
+    pFile.onchange = async () => {
+      const f = pFile.files[0], p = pTarget; if (!f || !p) return;
+      try {
+        say(`Carico la foto di ${p.name}…`);
+        const url = await uploadImage(`players/${p.id}`, f);
+        await rpc("set_avatar", { p_kind: "players", p_id: p.id, p_url: url });
+        p.avatar_url = url; drawPlayers(); say(`Foto di ${p.name} aggiornata.`);
+      } catch (err) { fail(err); }
+    };
     bindEdits($("plist"), "player");
 
     // Likely duplicates: same letters ignoring spaces/accents, swapped name and surname, or one typo.
