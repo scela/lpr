@@ -838,3 +838,5 @@ p { margin: .7rem 0; }
 .cd-gladius { margin-left: auto; height: 30px; width: auto; filter: saturate(.75) drop-shadow(0 2px 3px rgb(var(--shade) / .25)); flex-shrink: 0; }
 @media (max-width: 420px) { .cd-gladius { display: none; } }
 .title-gladius { display: block; height: 34px; width: auto; margin: -.6rem 0 1.4rem; filter: saturate(.75) drop-shadow(0 2px 3px rgb(var(--shade) / .25)); }
+/* Official wordmark under the wolf (replaces the old "Lega Pauper Roma" lettering of the logo) */
+.home-wordmark { position: absolute; left: 50%; top: 72.5%; width: 80%; height: auto; transform: translateX(-50%); pointer-events: none; z-index: 2; }
