@@ -16,7 +16,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=106">
+  <link rel="stylesheet" href="assets/style.css?v=109">
 </head>
 <body>
   <div id="splash" class="splash" hidden>
@@ -43,13 +43,13 @@
       <p><a href="classifiche.html">Classifica completa →</a></p></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, loadStoreInfo, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av, loadPosts, postCard, loadHistory, getContent, slugify } from "./assets/app.js?v=106";
-    import { rankList } from "./assets/rank.js?v=106";
+    import { renderChrome, loadSeason, loadStoreInfo, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av, loadPosts, postCard, loadHistory, getContent, slugify } from "./assets/app.js?v=109";
+    import { rankList } from "./assets/rank.js?v=109";
     // Entry screen: shown once per browser session.
     const splash = document.getElementById("splash");
     // The big wolf breathes fire on hover (on touch screens, on tap).
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
-      import("./assets/wolf-fire.js?v=106").then(m => ["wolf", "splashWolf"].forEach(id => m.wolfFire(document.getElementById(id))));
+      import("./assets/wolf-fire.js?v=109").then(m => ["wolf", "splashWolf"].forEach(id => m.wolfFire(document.getElementById(id))));
     if (!sessionStorage.getItem("lpr-entered")) { splash.hidden = false; document.body.classList.add("noscroll"); }
     document.getElementById("login").onclick = () => sessionStorage.setItem("lpr-entered", "1");
     document.getElementById("enter").onclick = e => {
@@ -86,20 +86,32 @@
         cd.hidden = false;
         cd.className = "card countdown";
         cd.title = `Ultime tappe entro il ${fmt(s.end)}`;
+        // Live countdown to the start of the Finale (Rome time; season.finalTime in config, 10:00 if missing).
+        const romeOffset = iso => (new Intl.DateTimeFormat("en", { timeZone: "Europe/Rome", timeZoneName: "shortOffset" })
+          .formatToParts(new Date(iso + "T12:00Z")).find(p => p.type === "timeZoneName")?.value.match(/[+-]\d+/)?.[0] ?? "+1");
+        const off = romeOffset(s.final), target = new Date(`${s.final}T${s.finalTime || "10:00"}:00${off.startsWith("-") ? "-" : "+"}${String(Math.abs(off)).padStart(2, "0")}:00`);
         cd.innerHTML = days >= 0
-          ? `<div class="cd-head"><div class="cd-num">${days === 0 ? "Oggi" : days}${days > 0 ? `<small>${days === 1 ? "giorno" : "giorni"}</small>` : ""}</div>
-             <strong>${days === 0 ? "Oggi la" : "alla"} Sfida dei Campioni</strong><span>Finale LPR · ${esc(fmt(s.final))} · ${esc(s.name)}</span></div>
-             <div class="cd-stake" hidden></div>`
+          ? `<div class="cd-side cd-l"><div class="cd-clock" aria-live="off">${["giorni", "ore", "min", "sec"].map(u => `<span><b>--</b><small>${u}</small></span>`).join("")}</div>
+               <strong>alla Finale</strong><span>Sfida dei Campioni · ${esc(fmt(s.final))}</span></div>`
           : `<div class="cd-text"><strong>Stagione ${esc(s.name)} conclusa</strong></div>`;
-        // What is at stake: the reigning champion (last Hall of Fame entry), in a laurel wreath.
+        if (days >= 0) {
+          const cells = cd.querySelectorAll(".cd-clock b");
+          const tick = () => {
+            const left = Math.max(0, Math.floor((target - Date.now()) / 1000));
+            [Math.floor(left / 86400), Math.floor(left / 3600) % 24, Math.floor(left / 60) % 60, left % 60]
+              .forEach((v, i) => { const t = i ? String(v).padStart(2, "0") : String(v); if (cells[i].textContent !== t) cells[i].textContent = t; });
+            if (left > 0) setTimeout(tick, 1000 - (Date.now() % 1000));
+          };
+          tick();
+        }
+        // What is at stake: the reigning champion (last Hall of Fame entry) in a laurel wreath, mirrored around it.
         if (days >= 0) getContent("hall-of-fame").then(hof => {
           const [season, name] = hof.champions?.at(-1) ?? [];
           if (!name) return;
-          const box = cd.querySelector(".cd-stake"), id = slugify(name), href = `giocatore.html?p=${encodeURIComponent(id)}`;
-          box.innerHTML = `<a class="cd-wreath" href="${href}" aria-label="${esc(name)}"><img src="assets/img/laurel-wreath.svg" alt="" width="200" height="200">${av("p", id, name)}</a>
-            <p class="cd-q">Chi toglierà il titolo di Campione di Roma a <a href="${href}">${esc(name)}</a>?</p>
-            <small class="cd-since">Campione in carica · ${esc(season)}</small>`;
-          box.hidden = false;
+          const id = slugify(name), href = `giocatore.html?p=${encodeURIComponent(id)}`;
+          cd.classList.add("with-champ");
+          cd.insertAdjacentHTML("beforeend", `<a class="cd-wreath" href="${href}" aria-label="${esc(name)}"><img src="assets/img/laurel-wreath.svg" alt="" width="200" height="200">${av("p", id, name)}</a>
+            <div class="cd-side cd-r"><a class="cd-champ" href="${href}">${esc(name)}</a><span>Campione in carica · ${esc(season)}</span><em>Chi gli toglierà il titolo?</em></div>`);
         }).catch(() => {});
       }
       let list = d.events.filter(e => e.date >= today && e.date <= end);
