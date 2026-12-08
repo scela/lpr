@@ -414,8 +414,8 @@ h1 .staff-tag { font-size: .3em; letter-spacing: .08em; white-space: nowrap; }
 
 /* Header wolf turns towards the menu on hover (see wolfFire in app.js) */
 .brand:hover { color: var(--on-red); }
-.brand img { transition: transform .3s cubic-bezier(.3,1.5,.5,1); transform-origin: 50% 90%; }
-.brand.roar img { transform: scaleX(-1) rotate(-5deg) scale(1.08); }
+.brand img:first-child { transition: transform .35s cubic-bezier(.3,1.4,.5,1); transform-origin: 50% 50%; }
+.brand.roar img:first-child { transform: scaleX(-1); }  /* only the wolf turns, around a vertical axis */
 
 /* Player page: Campione di Roma titles */
 .laurels { --metal: color-mix(in srgb, #c9962e 65%, var(--gold)); --metal-ink: color-mix(in srgb, var(--metal) 55%, var(--text));
