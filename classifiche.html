@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=66">
+  <link rel="stylesheet" href="assets/style.css?v=67">
 </head>
 <body>
   <main>
@@ -25,13 +25,15 @@
     <div class="card"><ol class="rank" id="list"><li class="muted">Caricamento…</li></ol></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, esc, showError, av } from "./assets/app.js?v=66";
-    import { rankList, podium, posLabel } from "./assets/rank.js?v=66";
+    import { renderChrome, loadSeason, esc, showError, av, seasonPicker, seasonQs } from "./assets/app.js?v=67";
+    import { rankList, podium, posLabel } from "./assets/rank.js?v=67";
     renderChrome();
     const $ = id => document.getElementById(id);
     const pct = x => `${Math.round(x * 100)}%`;
     try {
       const d = await loadSeason();
+      const past = d.meta.season.source === "archive", qs = seasonQs(d);
+      await seasonPicker(document.querySelector(".controls"), d);
       const stores = [...d.stores].sort((a, b) => a.name.localeCompare(b.name));
       $("store").innerHTML = stores.map(s => `<option value="${s.id}">${s.name}</option>`).join("");
       const params = new URLSearchParams(location.search);
@@ -50,7 +52,7 @@
         const rows = d.standings.storeRanking ?? [];
         const top = rows[0]?.participations || 1, medals = ["Oro", "Argento", "Bronzo"];
         $("list").innerHTML = rows.map((r, i) => `
-          <li${podium(i)}><span class="pos">${posLabel(i)}</span><a class="name" href="negozio.html?s=${r.store}">${av("s", r.store, d.storeName[r.store])}${esc(d.storeName[r.store])}${medals[i] ? `<span class="podium-title">Arena ${medals[i] === "Oro" ? "d'Oro" : medals[i] === "Argento" ? "d'Argento" : "di Bronzo"}</span>` : ""}</a>
+          <li${podium(i)}><span class="pos">${posLabel(i)}</span><a class="name" href="${past ? `classifiche.html?${qs}&tab=negozi&store=${r.store}` : `negozio.html?s=${r.store}`}">${av("s", r.store, d.storeName[r.store])}${esc(d.storeName[r.store])}${medals[i] ? `<span class="podium-title">Arena ${medals[i] === "Oro" ? "d'Oro" : medals[i] === "Argento" ? "d'Argento" : "di Bronzo"}</span>` : ""}</a>
             <span class="pts">${r.participations}</span>
             <span class="track"><span class="fill" style="width:${Math.max(2, (100 * r.participations) / top).toFixed(1)}%"></span></span>
             <span class="sub muted">${r.tappe} ${r.tappe === 1 ? "tappa" : "tappe"} · media ${r.average.toFixed(1)} · ${r.distinctPlayers} giocatori diversi</span></li>`).join("");
@@ -81,8 +83,8 @@
             (mine.has(r.player) ? badge("inv", "INVITO")
               : storeOf[r.player] ? badge("out", `invito ${esc(d.storeName[storeOf[r.player]])}`) : "");
           $("explain").textContent = "Somma delle 6 migliori tappe del giocatore in questo negozio.";
-          $("legend").innerHTML = n
-            ? `${badge("inv", "INVITO")} ${n} ${n === 1 ? "invito" : "inviti"} alla Finale LPR per questo negozio (provvisorio)`
+          $("legend").innerHTML = past ? ""
+            : n ? `${badge("inv", "INVITO")} ${n} ${n === 1 ? "invito" : "inviti"} alla Finale LPR per questo negozio (provvisorio)`
             : "Nessun invito previsto per questo negozio in questa stagione.";
           cutAt = rows.findIndex(r => r.player === [...mine].at(-1));
         }

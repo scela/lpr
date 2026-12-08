@@ -4,10 +4,29 @@
 //         FIXTURES=./fixtures node scripts/fetch-data.mjs   (offline test)
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { computeAll } from "../assets/league.js";
+import { buildArchive } from "./build-archive.mjs";
 
 const cfg = JSON.parse(await readFile("config/sources.json", "utf8"));
 const archAliases = JSON.parse(await readFile("config/archetype-aliases.json", "utf8"));
 const playerAliases = JSON.parse(await readFile("config/player-aliases.json", "utf8"));
+
+// Players from the gestionale: hidden ones (privacy) and merged names (aliases).
+async function dbPlayers() {
+  const sbConf = await readFile("assets/supabase-config.js", "utf8");
+  const sbUrl = /SUPABASE_URL = "([^"]+)"/.exec(sbConf)[1], sbKey = /SUPABASE_KEY = "([^"]+)"/.exec(sbConf)[1];
+  const res = await fetch(`${sbUrl}/rest/v1/players?select=name,aliases,hidden&limit=10000`, { headers: { apikey: sbKey } });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+const dbList = await dbPlayers().catch(e => { console.warn("WARN gestionale players not loaded:", e.message); return null; });
+// Past seasons: rebuilt every run so privacy and merges apply to the archive too.
+// Without the privacy list the archive files are left as they are.
+if (dbList) {
+  const hiddenNames = dbList.filter(p => p.hidden).flatMap(p => [p.name, ...(p.aliases ?? [])]);
+  const dbAliases = {};
+  for (const p of dbList) for (const a of p.aliases ?? []) dbAliases[a.replace(/\s+/g, " ").trim().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")] = p.name;
+  await buildArchive({ hiddenNames, dbAliases });
+}
 
 // Seasons run in the gestionale are computed live by the site (assets/season-db.js):
 // here we only tell the site which season is current.
@@ -124,16 +143,11 @@ for (const r of calRows.slice(1)) {
 // Privacy: players who asked to be hidden (flag "hidden" in the gestionale) get an
 // anonymous id and name everywhere in the public data. Their results still count.
 const anonOf = new Map(); // real slug -> anonymous id
-try {
-  const sbConf = await readFile("assets/supabase-config.js", "utf8");
-  const sbUrl = /SUPABASE_URL = "([^"]+)"/.exec(sbConf)[1], sbKey = /SUPABASE_KEY = "([^"]+)"/.exec(sbConf)[1];
-  const res = await fetch(`${sbUrl}/rest/v1/players?hidden=eq.true&select=name,aliases`, { headers: { apikey: sbKey } });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  for (const p of await res.json()) for (const n of [p.name, ...(p.aliases ?? [])]) {
-    const id = slug(n);
-    if (players.has(id) && !anonOf.has(id)) anonOf.set(id, `anonimo-${anonOf.size + 1}`);
-  }
-} catch (e) { warnings.push(`Privacy list not loaded (${e.message}): hidden players are shown`); }
+if (!dbList) warnings.push("Privacy list not loaded: hidden players are shown");
+for (const p of (dbList ?? []).filter(p => p.hidden)) for (const n of [p.name, ...(p.aliases ?? [])]) {
+  const id = slug(n);
+  if (players.has(id) && !anonOf.has(id)) anonOf.set(id, `anonimo-${anonOf.size + 1}`);
+}
 for (const [real, anon] of anonOf) {
   players.delete(real); players.set(anon, { id: anon, name: "Giocatore anonimo" });
   for (const r of results) if (r.player === real) r.player = anon;

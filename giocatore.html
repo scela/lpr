@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=66">
+  <link rel="stylesheet" href="assets/style.css?v=67">
 </head>
 <body>
   <main>
@@ -15,7 +15,7 @@
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, reportBlock, getContent, whoAmI, ownBar, editableAvatar, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av, getJson, slugify } from "./assets/app.js?v=66";
+    import { renderChrome, reportBlock, getContent, whoAmI, ownBar, editableAvatar, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av, getJson, slugify, loadHistory, loadSeasonList } from "./assets/app.js?v=67";
     renderChrome();
     const $ = id => document.getElementById(id);
     // Your own profile: settings link, tap the picture to change it.
@@ -29,7 +29,7 @@
     const pct = x => `${Math.round(x * 100)}%`;
     const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
     try {
-      const [d, hof, staff] = await Promise.all([loadSeason(), getContent("hall-of-fame").catch(() => ({ champions: [] })), getContent("staff").catch(() => [])]);
+      const [d, hof, staff, hist, seasonList] = await Promise.all([loadSeason(), getContent("hall-of-fame").catch(() => ({ champions: [] })), getContent("staff").catch(() => []), loadHistory(), loadSeasonList()]);
       // Staff members have a profile even before their first tappa.
       const staffName = new Map(staff.filter(m => m.name && m.name !== "TBA").map(m => [slugify(m.name), m.name]));
       // Hall of Fame: titles of Campione di Roma, by player id.
@@ -40,19 +40,52 @@
       }
       const titleBox = id => titles.has(id) ? `<div class="card laurels"><span class="wreath">${titles.get(id).length > 1 ? `${titles.get(id).length}×` : "I"}</span>
         <div><strong>Campione Pauper di Roma</strong><div class="muted">${titles.get(id).map(esc).join(" · ")}</div></div></div>` : "";
+      // Career: one row per season played, newest first (current season from the live data).
+      const seasonTag = name => `<span class="season-tag s-${/winter/i.test(name) ? "winter" : /spring/i.test(name) ? "spring" : /autumn/i.test(name) ? "autumn" : "other"}">${esc(name)}</span>`;
+      const sName = Object.fromEntries(seasonList.map(x => [x.id, x.name]));
+      function career(id) {
+        const rows = (hist.players[id] ?? []).map(([si, tappe, pts, pos, wins, nStores]) =>
+          ({ id: hist.seasons[si], name: sName[hist.seasons[si]] ?? hist.seasons[si], tappe, pts, pos, wins, nStores, past: true }));
+        const now = d.results.filter(r => r.player === id);
+        if (now.length && d.meta.season.source !== "archive") {
+          const vi = d.standings.viaggiatore.findIndex(r => r.player === id), v = d.standings.viaggiatore[vi];
+          rows.unshift({ id: d.meta.season.id, name: d.meta.season.name, tappe: now.length, pts: v.points, pos: vi + 1,
+            wins: now.filter(r => r.rank === 1).length, nStores: v.storesVisited });
+        }
+        if (!rows.length) return "";
+        const sum = k => rows.reduce((a, r) => a + r[k], 0);
+        const best = Math.min(...rows.map(r => r.pos ?? Infinity));
+        const champ = new Set(titles.get(id) ?? []);
+        return `<h2>Carriera in LPR</h2>
+          <div class="card career">
+            <div class="career-sum">
+              <div><b>${rows.length}</b><span>${rows.length === 1 ? "stagione" : "stagioni"}</span></div>
+              <div><b>${sum("tappe")}</b><span>tappe</span></div>
+              <div><b>${sum("wins")}</b><span>${sum("wins") === 1 ? "tappa vinta" : "tappe vinte"}</span></div>
+              <div><b>${best}°</b><span>miglior Viaggiatore</span></div>
+            </div>
+            <ol class="career-list">${rows.map(r => `
+              <li><a href="classifiche.html${r.past ? `?season=${encodeURIComponent(r.id)}` : ""}">
+                ${seasonTag(r.name)}
+                <span class="career-mid">${plural(r.tappe, "tappa", "tappe")} · ${plural(r.nStores, "negozio", "negozi")}${r.wins ? ` · <b>${plural(r.wins, "vittoria", "vittorie")}</b>` : ""}${champ.has(r.name) ? ` · <b class="champ-mark">Campione di Roma</b>` : ""}</span>
+                <span class="career-pos"><b>${r.pos}°</b> <span class="muted">${r.pts} pt</span></span></a></li>`).join("")}</ol>
+            <p class="muted career-foot">Posizione e punti nella classifica Viaggiatore di ogni stagione.${rows.some(r => r.past) ? " Stagioni passate dall'archivio della lega (dalla Winter 2023)." : ""}</p>
+          </div>`;
+      }
+
       const archName = Object.fromEntries(d.archetypes.map(a => [a.id, a.name]));
       const eventDate = Object.fromEntries(d.events.map(e => [e.id, e.date]));
       const inv = d.invites ?? { stores: {}, viaggiatore: [] };
 
       function show(id) {
         const name = d.playerName[id];
-        // Champions of past seasons and staff members who have not played this season yet.
-        if (!name && (titles.has(id) || staffName.has(id))) {
-          const n = hofName.get(id) ?? staffName.get(id);
+        // Not in this season: past players (archive), champions and staff members.
+        if (!name && (titles.has(id) || staffName.has(id) || hist.names[id])) {
+          const n = hist.names[id] ?? hofName.get(id) ?? staffName.get(id);
           document.title = `${n} · Lega Pauper Roma`;
           $("title").innerHTML = esc(n) + staffMark(id, true);
           $("pic").innerHTML = av("p", id, n, "lg"); markOwnProfile(id);
-          $("out").innerHTML = titleBox(id) + `<div class="card"><span class="muted">Nessuna tappa giocata nella stagione attuale, ${esc(d.meta.season.name)}.</span></div>`;
+          $("out").innerHTML = titleBox(id) + `<div class="card"><span class="muted">Nessuna tappa giocata nella stagione attuale, ${esc(d.meta.season.name)}.</span></div>` + career(id);
           return;
         }
         if (!name) { $("pic").innerHTML = ""; $("title").textContent = "Giocatore non trovato"; $("out").innerHTML = `<p class="muted">Cerca il nome dalla <a href="index.html">pagina principale</a>.</p>`; return; }
@@ -85,7 +118,8 @@
             ${status ? `<div style="margin-top:.4rem">${status}</div>` : ""}
           </div>
           ${deckList ? `<h2>Mazzi giocati</h2><div class="card">${deckList}</div>` : ""}
-          <h2>Per negozio</h2>
+          ${career(id)}
+          <h2>Per negozio · ${esc(d.meta.season.name)}</h2>
           ${stores.map(({ s, pos, row, tappe }) => `
             <div class="card">
               <div style="display:flex;justify-content:space-between;gap:.5rem;align-items:baseline">

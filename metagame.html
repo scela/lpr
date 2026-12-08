@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=66">
+  <link rel="stylesheet" href="assets/style.css?v=67">
 </head>
 <body>
   <main>
@@ -23,12 +23,13 @@
     <div class="card"><ol class="rank" id="list"><li class="muted">Caricamento…</li></ol></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, esc, showError } from "./assets/app.js?v=66";
-    import { podium, posLabel } from "./assets/rank.js?v=66";
+    import { renderChrome, loadSeason, esc, showError, seasonPicker } from "./assets/app.js?v=67";
+    import { podium, posLabel } from "./assets/rank.js?v=67";
     renderChrome();
     const $ = id => document.getElementById(id);
     try {
       const d = await loadSeason();
+      await seasonPicker(document.querySelector(".controls"), d);
       const archName = Object.fromEntries(d.archetypes.map(a => [a.id, a.name]));
       [...d.stores].sort((a, b) => a.name.localeCompare(b.name))
         .forEach(s => $("store").insertAdjacentHTML("beforeend", `<option value="${s.id}">${esc(s.name)}</option>`));

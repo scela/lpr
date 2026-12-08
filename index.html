@@ -8,7 +8,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=66">
+  <link rel="stylesheet" href="assets/style.css?v=67">
 </head>
 <body>
   <div id="splash" class="splash" hidden>
@@ -35,13 +35,13 @@
       <p><a href="classifiche.html">Classifica completa →</a></p></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, loadStoreInfo, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av, loadPosts, postCard } from "./assets/app.js?v=66";
-    import { rankList } from "./assets/rank.js?v=66";
+    import { renderChrome, loadSeason, loadStoreInfo, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av, loadPosts, postCard, loadHistory } from "./assets/app.js?v=67";
+    import { rankList } from "./assets/rank.js?v=67";
     // Entry screen: shown once per browser session.
     const splash = document.getElementById("splash");
     // The big wolf breathes fire on hover (on touch screens, on tap).
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
-      import("./assets/wolf-fire.js?v=66").then(m => ["wolf", "splashWolf"].forEach(id => m.wolfFire(document.getElementById(id))));
+      import("./assets/wolf-fire.js?v=67").then(m => ["wolf", "splashWolf"].forEach(id => m.wolfFire(document.getElementById(id))));
     if (!sessionStorage.getItem("lpr-entered")) { splash.hidden = false; document.body.classList.add("noscroll"); }
     document.getElementById("login").onclick = () => sessionStorage.setItem("lpr-entered", "1");
     document.getElementById("enter").onclick = e => {
@@ -58,15 +58,18 @@
         document.getElementById("posts").innerHTML = posts.slice(0, 6).map(p => postCard(p, d.storeName)).join("");
         document.getElementById("postsBox").hidden = false;
       });
-      // Global search: players and stores, jumps to their page on exact match.
-      const targets = new Map([
-        ...d.players.map(p => [p.name.toLowerCase(), `giocatore.html?p=${encodeURIComponent(p.id)}`]),
-        ...d.stores.map(s => [s.name.toLowerCase(), `negozio.html?s=${encodeURIComponent(s.id)}`]),
-      ]);
-      suggest(document.getElementById("find"), [
+      // Global search: players and stores. Players of past seasons (archive) are added
+      // when their list arrives, without delaying the page.
+      const items = [
         ...d.stores.map(x => ({ name: x.name, href: `negozio.html?s=${encodeURIComponent(x.id)}`, tag: ` <span class="muted">· negozio</span>`, av: av("s", x.id, x.name) })),
         ...d.players.map(x => ({ name: x.name, href: `giocatore.html?p=${encodeURIComponent(x.id)}`, tag: staffMark(x.id), av: av("p", x.id, x.name) })),
-      ]);
+      ];
+      suggest(document.getElementById("find"), items);
+      loadHistory().then(hist => {
+        const inSeason = new Set(d.players.map(p => p.id));
+        for (const [id, name] of Object.entries(hist.names)) if (!inSeason.has(id) && !id.startsWith("anonimo"))
+          items.push({ name, href: `giocatore.html?p=${encodeURIComponent(id)}`, tag: ` <span class="muted">· stagioni passate</span>`, av: av("p", id, name) });
+      });
       const today = todayIso(), end = addDays(today, 2);
       const s = d.meta.season, cd = document.getElementById("countdown");
       if (s.final) {
