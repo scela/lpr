@@ -15,7 +15,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=88">
+  <link rel="stylesheet" href="assets/style.css?v=89">
 </head>
 <body>
   <main>
@@ -29,7 +29,7 @@
     <div id="arenas"></div>
   </main>
   <script type="module">
-    import { renderChrome, getJson, getContent, esc, showError, av, slugify } from "./assets/app.js?v=88";
+    import { renderChrome, getJson, getContent, esc, showError, av, slugify } from "./assets/app.js?v=89";
     renderChrome();
     try {
       const hof = await getContent("hall-of-fame");
@@ -45,9 +45,15 @@
       // The reigning champion, big at the top: winged crest with crossed swords behind the profile picture.
       if (champs.length) {
         const [season, name] = champs[0], href = `giocatore.html?p=${encodeURIComponent(slugify(name))}`;
-        $r.innerHTML = `<a class="crest" href="${href}" aria-label="${esc(name)}"><img src="assets/img/champion-crest.svg" alt="">${av("p", slugify(name), name, "champ")}</a>
+        $r.innerHTML = `<a class="crest" href="${href}" aria-label="${esc(name)}"><span class="crest-art"></span>${av("p", slugify(name), name, "champ")}</a>
           <div class="ch-kicker">Campione in carica</div><a class="ch-name" href="${href}">${esc(name)}</a>${seasonTag(season)}`;
         $r.hidden = false;
+        // The crest is drawn inline and its animation restarts now: first the medallion alone, then wings and swords.
+        fetch("assets/img/champion-crest.svg?v=89").then(r => r.text()).then(svg => {
+          const box = $r.querySelector(".crest-art"); box.innerHTML = svg;
+          const el = box.querySelector("svg"); el.setAttribute("aria-hidden", "true");
+          if (matchMedia("(prefers-reduced-motion: reduce)").matches) { el.pauseAnimations(); el.setCurrentTime(2.3); } else el.setCurrentTime(0);
+        }).catch(() => {});
       }
       const medal = (cls, n, label, [store, tappe, pres]) =>
         `<div class="${cls}"><span class="wreath">${n}</span><b>${label}</b><a class="pod-name" href="negozio.html?s=${encodeURIComponent(slugify(store))}">${av("s", slugify(store), store)}${esc(store)}</a><div class="muted">${pres} presenze · ${tappe} tappe</div></div>`;
