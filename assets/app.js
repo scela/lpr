@@ -25,7 +25,7 @@ export async function refreshAccountIcon() {
   const user = JSON.parse(localStorage.getItem("lpr-session") || "null")?.user;
   if (!user) { localStorage.removeItem("lpr-home"); localStorage.removeItem("lpr-me"); return null; }
   try {
-    const { api } = await import("./sb.js?v=77");
+    const { api } = await import("./sb.js?v=78");
     const [[c], admin, stores] = await Promise.all([
       api(`player_claims?user_id=eq.${user.id}&status=eq.approved&select=players(id,name,avatar_url,hidden)`),
       api(`admins?user_id=eq.${user.id}&select=role`), api(`store_members?user_id=eq.${user.id}&select=store_id`)]);
@@ -59,7 +59,7 @@ export function renderChrome() {
   // Phones: the tabs live in a drop-down menu opened by the button at the far left.
   header.innerHTML = `<div class="bar"><button type="button" class="burger" aria-label="Menu" aria-expanded="false" aria-controls="mnav">
       <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <a class="brand" href="index.html" aria-label="Lega Pauper Roma, home"><img src="assets/img/mark-light.png" alt=""><span>LPR</span></a>
+    <a class="brand" href="index.html" aria-label="Lega Pauper Roma, home"><img src="assets/img/mark-light.png" alt=""><span>LPR</span><img class="wordmark" src="assets/img/wordmark-light.png" alt="" width="339" height="88"></a>
     <nav class="main">${links}</nav>${accountIcon(here)}</div>
     <nav class="mnav" id="mnav" aria-label="Menu" hidden>${links}</nav>`;
   document.body.prepend(header);
@@ -79,7 +79,8 @@ export function renderChrome() {
   refreshAccountIcon();
   const footer = document.createElement("footer");
   footer.className = "site";
-  footer.innerHTML = `Lega Pauper Roma · progetto no-profit della community<br>
+  footer.innerHTML = `<img class="foot-mark" src="assets/img/wordmark-dark.png" alt="Lega Pauper Roma" width="369" height="96">
+    Progetto no-profit della community<br>
     Contatti: <a href="mailto:legapauperroma@gmail.com">legapauperroma@gmail.com</a> · <a href="staff.html">Staff</a> · <a href="privacy.html">Privacy</a> · <a href="account.html">Il mio account</a><br>
     Fan Content non ufficiale consentito dalla Fan Content Policy. Non approvato né sostenuto da Wizards. Parti del materiale utilizzato sono di proprietà di Wizards of the Coast. ©Wizards of the Coast LLC.`;
   document.body.append(footer);
@@ -89,7 +90,7 @@ export function renderChrome() {
 let imagesPromise;
 export function loadImages() {
   imagesPromise ??= (async () => {
-    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=77");
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=78");
     const get = async q => (await fetch(`${SUPABASE_URL}/rest/v1/${q}`, { headers: { apikey: SUPABASE_KEY } })).json();
     const [players, stores] = await Promise.all([
       get("players?avatar_url=not.is.null&hidden=eq.false&select=name,avatar_url"), get("stores?select=id,logo_url,cover_url")]);
@@ -109,17 +110,17 @@ export async function loadSeason() {
   const id = wanted || current.id;
   // Seasons run in the gestionale are computed live; Sheets seasons are static files.
   // A season with no static file (e.g. ?season=2027-spring) is looked up in the gestionale too.
-  const fromDb = async () => (await import("./season-db.js?v=77")).loadSeasonFromDb(id);
+  const fromDb = async () => (await import("./season-db.js?v=78")).loadSeasonFromDb(id);
   const data = !wanted && current.source === "gestionale" ? await fromDb()
     : await getJson(`data/${encodeURIComponent(id)}/season.json`).catch(e => fromDb().catch(() => { throw e; }));
   // Sheets seasons: invite quotas and Campione are edited by the staff on the site (seasons table),
   // so recompute the invites with them; the file keeps the values of config/sources.json.
   if (data.results && data.meta?.season?.name && data.meta.season.source !== "archive") try {
-    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=77");
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=78");
     const res = await fetch(`${SUPABASE_URL}/rest/v1/seasons?name=eq.${encodeURIComponent(data.meta.season.name)}&select=invites,final_on`, { headers: { apikey: SUPABASE_KEY } });
     const inv = res.ok ? (await res.json())[0]?.invites : null;
     if (inv?.stores && Object.keys(inv.stores).length) {
-      const { computeAll } = await import("./league.js?v=77");
+      const { computeAll } = await import("./league.js?v=78");
       const conf = { stores: inv.stores, viaggiatore: inv.viaggiatore ?? 0, campione: inv.campione ? slugify(inv.campione) : null };
       data.invites = computeAll({ results: data.results, storeIds: data.stores.map(x => x.id), inviteConf: conf }).invites;
     }
@@ -165,7 +166,7 @@ const contentCache = {};
 export function getContent(key) {
   return contentCache[key] ??= (async () => {
     try {
-      const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=77");
+      const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=78");
       const res = await fetch(`${SUPABASE_URL}/rest/v1/site_content?key=eq.${key}&select=data`, { headers: { apikey: SUPABASE_KEY } });
       const rows = res.ok ? await res.json() : [];
       if (rows[0]?.data) return rows[0].data;
@@ -248,7 +249,7 @@ const queueAvatars = () => { if (!avQueued) { avQueued = true; requestAnimationF
 // then announcements from the last 30 days. store: optional store id filter.
 export async function loadPosts(store) {
   try {
-    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=77");
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=78");
     const since = new Date(Date.now() - 30 * 864e5).toISOString(), now = new Date(Date.now() - 6 * 36e5).toISOString();
     const q = `posts?published=eq.true${store ? `&store_id=eq.${encodeURIComponent(store)}` : ""}`
       + `&or=(starts_at.gte."${now}",and(starts_at.is.null,created_at.gte."${since}"))&select=*&order=created_at.desc&limit=30`;
@@ -283,7 +284,7 @@ const WEEKDAYS = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "
 export async function loadStoreInfo() {
   const base = await getJson("content/stores.json").catch(() => ({}));
   try {
-    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=77");
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=78");
     const res = await fetch(`${SUPABASE_URL}/rest/v1/stores?select=id,name,address,area,tappa_weekday,tappa_time,fee,links`, { headers: { apikey: SUPABASE_KEY } });
     if (res.ok) for (const r of await res.json()) {
       const live = { address: r.address, area: r.area, fee: r.fee,
@@ -347,7 +348,7 @@ export function editableAvatar(el, playerId) {
     const f = input.files[0]; if (!f) return;
     el.classList.add("busy");
     try {
-      const { uploadImage, rpc } = await import("./sb.js?v=77");
+      const { uploadImage, rpc } = await import("./sb.js?v=78");
       const url = await uploadImage(`players/${playerId}`, f);
       await rpc("set_avatar", { p_kind: "players", p_id: playerId, p_url: url });
       localStorage.setItem("lpr-avatar", url); location.reload();
@@ -376,7 +377,7 @@ export function reportBlock(el, season, tappe) {
     e.preventDefault();
     const t = tappe[form.querySelector("#repT").value], btn = form.querySelector(".primary"); btn.disabled = true;
     try {
-      const { api } = await import("./sb.js?v=77");
+      const { api } = await import("./sb.js?v=78");
       await api("reports", { method: "POST", prefer: "return=minimal", body: { season_id: season, store_id: t.store, round: t.round,
         message: form.querySelector("#repMsg").value.trim(), page: location.pathname.split("/").pop() + location.search } });
       form.outerHTML = `<p class="ok">Grazie, segnalazione inviata. La vedono lo staff e il negozio, che correggeranno la tappa se serve.</p>`;

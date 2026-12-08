@@ -5,9 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Il mio account · Lega Pauper Roma</title>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Lega Pauper Roma">
+  <meta property="og:title" content="Il mio account · Lega Pauper Roma">
+  <meta property="og:description" content="Classifiche, calendario e tappe della Lega Pauper Roma, il circuito di Magic Pauper a Roma.">
+  <meta property="og:image" content="https://legapauperroma.it/assets/img/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=77">
+  <link rel="stylesheet" href="assets/style.css?v=78">
 </head>
 <body>
   <main>
@@ -65,8 +73,8 @@
     <datalist id="playerList"></datalist>
   </main>
   <script type="module">
-    import { renderChrome, esc, refreshAccountIcon } from "./assets/app.js?v=77";
-    import { signIn, signUp, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, sessionFromLink, updatePassword, apiAll } from "./assets/sb.js?v=77";
+    import { renderChrome, esc, refreshAccountIcon } from "./assets/app.js?v=78";
+    import { signIn, signUp, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, sessionFromLink, updatePassword, apiAll } from "./assets/sb.js?v=78";
     renderChrome();
     const $ = id => document.getElementById(id);
     let mode = "login";
