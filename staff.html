@@ -19,15 +19,14 @@
     <p class="muted" style="margin-top:1.5rem"><em>Stay Hungry, Stay Pauper.</em></p>
   </main>
   <script type="module">
-    import { renderChrome, getJson, getContent, esc, showError, loadImages, slugify, loadSeason } from "./assets/app.js";
+    import { renderChrome, getJson, getContent, esc, showError, loadImages, slugify } from "./assets/app.js";
     renderChrome();
     const box = document.getElementById("staff");
     const initials = n => n.split(/\s+/).filter(w => /^[A-Z]/.test(w)).slice(0, 2).map(w => w[0]).join("");
     try {
-      const [staff, im, d, hof] = await Promise.all([getContent("staff"), loadImages(), loadSeason().catch(() => null), getContent("hall-of-fame").catch(() => null)]);
-      // A staff member who plays in the league opens their player profile.
-      const champs = new Set((hof?.champions ?? []).map(c => slugify(c[1])));
-      const hasProfile = n => n !== "TBA" && (d?.playerName?.[slugify(n)] || champs.has(slugify(n)));
+      const [staff, im] = await Promise.all([getContent("staff"), loadImages()]);
+      // Each staff member opens their player profile.
+      const hasProfile = n => n !== "TBA";   // every member has a profile page, even without tappe
       box.innerHTML = staff.map(p => `
         <${hasProfile(p.name) ? `a class="card person linked" href="giocatore.html?p=${encodeURIComponent(slugify(p.name))}"` : `article class="card person"`}>
           ${(p.photo || im.player[slugify(p.name)]) ? `<img class="avatar" src="${esc(p.photo || im.player[slugify(p.name)])}" alt="">` : `<div class="avatar" aria-hidden="true">${p.name === "TBA" ? "?" : esc(initials(p.name))}</div>`}

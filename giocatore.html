@@ -29,7 +29,9 @@
     const pct = x => `${Math.round(x * 100)}%`;
     const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
     try {
-      const [d, hof] = await Promise.all([loadSeason(), getContent("hall-of-fame").catch(() => ({ champions: [] }))]);
+      const [d, hof, staff] = await Promise.all([loadSeason(), getContent("hall-of-fame").catch(() => ({ champions: [] })), getContent("staff").catch(() => [])]);
+      // Staff members have a profile even before their first tappa.
+      const staffName = new Map(staff.filter(m => m.name && m.name !== "TBA").map(m => [slugify(m.name), m.name]));
       // Hall of Fame: titles of Campione di Roma, by player id.
       const titles = new Map(), hofName = new Map();
       for (const [season, name] of hof.champions) {
@@ -44,13 +46,13 @@
 
       function show(id) {
         const name = d.playerName[id];
-        // Champions of past seasons who have not played this season yet.
-        if (!name && titles.has(id)) {
-          const n = hofName.get(id);
+        // Champions of past seasons and staff members who have not played this season yet.
+        if (!name && (titles.has(id) || staffName.has(id))) {
+          const n = hofName.get(id) ?? staffName.get(id);
           document.title = `${n} · Lega Pauper Roma`;
           $("title").innerHTML = esc(n) + staffMark(id, true);
           $("pic").innerHTML = av("p", id, n, "lg"); markOwnProfile(id);
-          $("out").innerHTML = titleBox(id) + `<p class="muted">Nessuna tappa nella stagione ${esc(d.meta.season.name)}.</p>`;
+          $("out").innerHTML = titleBox(id) + `<div class="card"><span class="muted">Nessuna tappa giocata nella stagione attuale, ${esc(d.meta.season.name)}.</span></div>`;
           return;
         }
         if (!name) { $("pic").innerHTML = ""; $("title").textContent = "Giocatore non trovato"; $("out").innerHTML = `<p class="muted">Cerca il nome dalla <a href="index.html">pagina principale</a>.</p>`; return; }
