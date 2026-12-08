@@ -8,20 +8,16 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=41">
+  <link rel="stylesheet" href="assets/style.css?v=42">
 </head>
 <body>
   <div id="splash" class="splash" hidden>
     <div class="splash-in">
-      <img src="assets/img/logo.png" alt="Lega Pauper Roma" width="220" height="220">
+      <div class="home-logo splash-wolf" id="splashWolf"><img src="assets/img/logo.png" alt="Lega Pauper Roma" width="220" height="220"></div>
       <p>Il circuito Pauper dei negozi di Roma</p>
-      <a class="btn-main" href="#" id="enter">Entra</a>
-      <p class="muted" style="margin-top:.4rem">Oppure accedi come</p>
-      <div class="btn-row">
-        <a class="btn-alt" href="account.html">Giocatore</a>
-        <a class="btn-alt" href="gestione.html">Negozio</a>
-        <a class="btn-alt" href="admin.html">Staff</a>
-      </div>
+      <a class="btn-main" href="#" id="enter">Entra come visitatore</a>
+      <a class="btn-alt" href="account.html" id="login">Accedi</a>
+      <p class="muted splash-note">Un solo accesso per giocatori, negozi e staff</p>
     </div>
   </div>
   <main>
@@ -45,8 +41,9 @@
     const splash = document.getElementById("splash");
     // The big wolf breathes fire on hover (on touch screens, on tap).
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
-      import("./assets/wolf-fire.js").then(m => m.wolfFire(document.getElementById("wolf")));
+      import("./assets/wolf-fire.js").then(m => ["wolf", "splashWolf"].forEach(id => m.wolfFire(document.getElementById(id))));
     if (!sessionStorage.getItem("lpr-entered")) { splash.hidden = false; document.body.classList.add("noscroll"); }
+    document.getElementById("login").onclick = () => sessionStorage.setItem("lpr-entered", "1");
     document.getElementById("enter").onclick = e => {
       e.preventDefault(); sessionStorage.setItem("lpr-entered", "1");
       splash.classList.add("out"); document.body.classList.remove("noscroll");

@@ -206,7 +206,8 @@ button.primary:hover { background: var(--red-dark); }
   background: radial-gradient(700px 500px at 50% 30%, color-mix(in srgb, var(--red) 14%, transparent), transparent 70%), var(--bg); }
 .splash.out { opacity: 0; pointer-events: none; }
 .splash-in { text-align: center; display: grid; gap: 1rem; justify-items: center; max-width: 340px; width: 100%; }
-.splash-in img { width: 230px; height: auto; }
+.splash-wolf { width: 230px; margin: 0 auto; }
+.splash-note { font-family: var(--sans, inherit) !important; font-size: .85rem !important; margin-top: -.3rem !important; }
 .splash-in p { margin: 0; color: var(--muted); font-family: var(--serif); font-size: 1.05rem; }
 .btn-main, .btn-alt { display: block; width: 100%; padding: .9rem 1rem; border-radius: var(--radius-sm); text-decoration: none; font-weight: 700;
   font-size: 1rem; text-align: center; transition: background .2s, border-color .2s, transform .1s; }
