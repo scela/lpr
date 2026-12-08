@@ -21,6 +21,7 @@
       <form id="authForm" class="card form">
         <label>Email <input type="email" id="email" required autocomplete="username"></label>
         <label>Password <input type="password" id="password" required minlength="8" autocomplete="current-password"></label>
+        <label id="password2Box" hidden>Ripeti la password <input type="password" id="password2" minlength="8" autocomplete="new-password"></label>
         <label id="consentBox" hidden class="consent"><span><input type="checkbox" id="consent">
           Ho almeno 14 anni e ho letto l'<a href="privacy.html" target="_blank">informativa privacy</a>.</span></label>
         <button class="primary" type="submit" id="authBtn">Accedi</button>
@@ -48,6 +49,8 @@
       document.querySelectorAll("[data-mode]").forEach(x => x.setAttribute("aria-selected", x === b));
       $("authBtn").textContent = mode === "login" ? "Accedi" : "Crea account";
       $("consentBox").hidden = mode === "login";
+      $("password2Box").hidden = mode === "login"; $("password2").required = mode === "signup";
+      $("password").placeholder = mode === "signup" ? "Almeno 8 caratteri" : "";
       $("password").autocomplete = mode === "login" ? "current-password" : "new-password";
     });
     $("authForm").onsubmit = async e => {
@@ -55,6 +58,7 @@
       const email = $("email").value.trim(), pw = $("password").value;
       try {
         if (mode === "signup") {
+          if (pw !== $("password2").value) { $("authErr").textContent = "Le due password non coincidono."; $("password2").focus(); return; }
           if (!$("consent").checked) { $("authErr").textContent = "Per creare l'account devi avere almeno 14 anni e aver letto l'informativa."; return; }
           const r = await signUp(email, pw);
           if (r.needsConfirmation) { $("authOk").textContent = "Account creato! Controlla la tua email e clicca il link di conferma, poi accedi."; return; }
