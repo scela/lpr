@@ -2,7 +2,7 @@ import sys, math
 from PIL import Image, ImageDraw
 import numpy as np
 from scipy import ndimage
-WU = [(241,230,200),(93,127,163),(43,35,32),(200,116,63),(95,125,78)]  # muted W U B R G
+WU = [(201,152,62)]*5  # all gold
 def process(src, dst, dots=True, opaque_bg=None):
     img = Image.open(src).convert('RGBA'); a = np.array(img).astype(int)
     H, W = a.shape[:2]
@@ -44,7 +44,7 @@ def process(src, dst, dots=True, opaque_bg=None):
         for k in range(5):
             ang = -math.pi/2 + k*2*math.pi/5
             px, py = cx + R*math.cos(ang), cy + R*math.sin(ang)
-            d.ellipse([(px-r-ring)*S, (py-r-ring)*S, (px+r+ring)*S, (py+r+ring)*S], fill=(184,132,46,255))
+            d.ellipse([(px-r-ring)*S, (py-r-ring)*S, (px+r+ring)*S, (py+r+ring)*S], fill=(150,104,30,255))
             d.ellipse([(px-r)*S, (py-r)*S, (px+r)*S, (py+r)*S], fill=WU[k]+(255,))
         out.alpha_composite(big.resize((W, H), Image.LANCZOS))
     out.save(dst)
