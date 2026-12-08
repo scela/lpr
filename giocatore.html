@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=69">
+  <link rel="stylesheet" href="assets/style.css?v=70">
 </head>
 <body>
   <main>
@@ -15,7 +15,8 @@
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, reportBlock, getContent, whoAmI, ownBar, editableAvatar, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av, getJson, slugify, loadHistory, loadSeasonList } from "./assets/app.js?v=69";
+    import { renderChrome, reportBlock, getContent, whoAmI, ownBar, editableAvatar, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av, getJson, slugify, loadHistory, loadSeasonList } from "./assets/app.js?v=70";
+    import { record, bestTappa, NOT_A_DECK } from "./assets/league.js?v=70";
     renderChrome();
     const $ = id => document.getElementById(id);
     // Your own profile: settings link, tap the picture to change it.
@@ -45,16 +46,21 @@
       const sName = Object.fromEntries(seasonList.map(x => [x.id, x.name]));
       const yearOf = name => name.match(/\d{4}/)?.[0] ?? "";
       function careerRows(id) {
-        const rows = (hist.players[id] ?? []).map(([si, tappe, pts, pos, wins, nStores]) =>
-          ({ id: hist.seasons[si], name: sName[hist.seasons[si]] ?? hist.seasons[si], of: hist.counts?.[si], tappe, pts, pos, wins, nStores, past: true }));
+        const rows = (hist.players[id] ?? []).map(([si, tappe, pts, pos, wins, nStores, best, decks]) =>
+          ({ id: hist.seasons[si], name: sName[hist.seasons[si]] ?? hist.seasons[si], of: hist.counts?.[si], tappe, pts, pos, wins, nStores, past: true,
+             best: best && { w: best[0], l: best[1], d: best[2], store: best[3], round: best[4], won: !!best[5] }, decks: decks ?? {} }));
         const now = d.results.filter(r => r.player === id);
         if (now.length && d.meta.season.source !== "archive") {
           const vi = d.standings.viaggiatore.findIndex(r => r.player === id), v = d.standings.viaggiatore[vi];
           rows.unshift({ id: d.meta.season.id, name: d.meta.season.name, of: d.standings.viaggiatore.length, tappe: now.length,
-            pts: v.points, pos: vi + 1, wins: now.filter(r => r.rank === 1).length, nStores: v.storesVisited, live: true });
+            pts: v.points, pos: vi + 1, wins: now.filter(r => r.rank === 1).length, nStores: v.storesVisited, live: true,
+            best: (b => b && (([w, l, dr]) => ({ w, l, d: dr, store: d.storeName[b.store], round: b.round, won: b.rank === 1 }))(record(b)))(bestTappa(now)),
+            decks: now.reduce((o, r) => { const n = archName[r.archetype]; if (n && !NOT_A_DECK.test(n)) o[n] = (o[n] ?? 0) + 1; return o; }, {}) });
         }
         return rows;
       }
+      const rec = b => `${b.w}-${b.l}-${b.d}`;
+      const topDeck = decks => Object.entries(decks).sort((a, b) => b[1] - a[1])[0] ?? null;
       // Top of the profile: the numbers of the whole career.
       function careerSummary(id) {
         const rows = careerRows(id);
@@ -63,6 +69,11 @@
         const best = rows.reduce((a, r) => (r.pos < a.pos || (r.pos === a.pos && r.pts > a.pts) ? r : a));
         const first = rows.at(-1);
         const wins = sum("wins");
+        // Best tappa ever: more wins, then fewer losses, then a tappa won, then the most recent.
+        const bestAll = rows.filter(r => r.best).sort((a, b) => b.best.w - a.best.w || a.best.l - b.best.l || b.best.won - a.best.won)[0];
+        const allDecks = {};
+        rows.forEach(r => Object.entries(r.decks).forEach(([k, n]) => (allDecks[k] = (allDecks[k] ?? 0) + n)));
+        const fav = topDeck(allDecks);
         return `<div class="card career-top">
             <div class="ct-head"><span class="ct-title">Carriera in LPR</span><span class="muted">dalla ${esc(first.name)}</span></div>
             <div class="ct-stats">
@@ -71,6 +82,10 @@
               <div><b>${wins}</b><span>${wins === 1 ? "tappa vinta" : "tappe vinte"}</span></div>
               <div class="ct-best"><b>${best.pos}°</b><span>miglior Viaggiatore<br><em>${esc(best.name)}</em></span></div>
             </div>
+            ${bestAll || fav ? `<div class="ct-facts">
+              ${bestAll ? `<div><span class="ct-k">Miglior risultato</span><span class="ct-v"><b class="rec">${rec(bestAll.best)}</b> ${esc(bestAll.best.store)}, tappa ${bestAll.best.round} · ${esc(bestAll.name)}${bestAll.best.won ? ` <span class="ct-won">vinta</span>` : ""}</span></div>` : ""}
+              ${fav ? `<div><span class="ct-k">Mazzo preferito</span><span class="ct-v"><b>${esc(fav[0])}</b> <span class="muted">giocato ${fav[1]} ${fav[1] === 1 ? "volta" : "volte"}</span></span></div>` : ""}
+            </div>` : ""}
             <a class="ct-more" href="#stagioni">Tutte le stagioni ↓</a>
           </div>`;
       }
@@ -93,6 +108,7 @@
               ${isChamp ? `<div class="ss-champ"><span class="wreath">I</span>Campione di Roma</div>` : ""}
               <div class="ss-pos"><b>${r.pos}°</b><span>nel Viaggiatore${r.of ? `<br>su ${r.of} giocatori` : ""}</span></div>
               ${top ? `<div class="ss-bar" title="Primo ${top}% della classifica"><i style="width:${Math.max(3, 100 - top + 1)}%"></i></div>` : ""}
+              ${r.best || topDeck(r.decks) ? `<div class="ss-more">${r.best ? `<span>Miglior tappa <b class="rec">${rec(r.best)}</b>${r.best.won ? ` <span class="ct-won">vinta</span>` : ""}</span>` : ""}${topDeck(r.decks) ? `<span>Mazzo <b>${esc(topDeck(r.decks)[0])}</b></span>` : ""}</div>` : ""}
               <div class="ss-facts">
                 <span><b>${r.pts}</b> pt</span><span><b>${r.tappe}</b> ${r.tappe === 1 ? "tappa" : "tappe"}</span>
                 <span><b>${r.nStores}</b> ${r.nStores === 1 ? "negozio" : "negozi"}</span>${r.wins ? `<span class="ss-wins"><b>${r.wins}</b> ${r.wins === 1 ? "vittoria" : "vittorie"}</span>` : ""}
@@ -100,7 +116,7 @@
             </a>`;
         }
         return `<h2 id="stagioni">Stagione per stagione</h2><div class="career-seasons">${html}</div></div>
-          <p class="muted career-foot">Posizione e punti nella classifica Viaggiatore di ogni stagione. Le stagioni passate vengono dall'archivio della lega (dalla Winter 2023): tocca una stagione per vederne la classifica.</p>`;
+          <p class="muted career-foot">Posizione e punti nella classifica Viaggiatore di ogni stagione. Le stagioni passate vengono dall'archivio della lega (dalla Winter 2023): tocca una stagione per vederne la classifica. Il record è vinte-perse-pareggiate, ricavato dai punti di svizzera.</p>`;
       }
 
       const archName = Object.fromEntries(d.archetypes.map(a => [a.id, a.name]));

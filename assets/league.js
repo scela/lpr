@@ -114,3 +114,16 @@ export function computeAll({ results, storeIds, inviteConf, warnings = [] }) {
     metagame: metagame(results),
   };
 }
+
+// Record of a tappa from its swiss points: draws are rare, so wins = points / 3 and the
+// remainder are draws (a 10 in 4 rounds is 3-0-1). The spreadsheet does not store the record.
+export const record = r => {
+  const w = Math.floor(r.swissPoints / 3), d = r.swissPoints - 3 * w;
+  return [w, Math.max(0, (r.swissRounds ?? w + d) - w - d), d];
+};
+// Best tappa: highest share of swiss points, then more rounds, then a tappa won.
+export const bestTappa = rows => rows.filter(r => r.swissRounds).sort((a, b) =>
+  b.swissPoints / b.swissRounds - a.swissPoints / a.swissRounds || b.swissRounds - a.swissRounds || a.rank - b.rank)[0] ?? null;
+
+// Archetype labels that are not a deck ("Altro" = other): never a favourite deck.
+export const NOT_A_DECK = /^(altro|altri|other|unknown|sconosciuto|\?|-)$/i;

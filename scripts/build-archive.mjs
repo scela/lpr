@@ -6,7 +6,7 @@
 // Run by scripts/fetch-data.mjs every hour so that hidden players and the name merges
 // made in the gestionale (players.aliases) also apply to the archive.
 import { readFile, writeFile, mkdir } from "node:fs/promises";
-import { computeAll } from "../assets/league.js";
+import { computeAll, record, bestTappa, NOT_A_DECK } from "../assets/league.js";
 
 const clean = s => (s ?? "").replace(/\s+/g, " ").trim();
 const slug = s => clean(s).normalize("NFKD").replace(/[̀-ͯ]/g, "")
@@ -113,11 +113,18 @@ export async function buildArchive({ hiddenNames = [], dbAliases = {}, log = con
 
     counts[si] = computed.standings.viaggiatore.length;
     const vPos = new Map(computed.standings.viaggiatore.map((r, i) => [r.player, [i + 1, r.points, r.storesVisited]]));
+    const archName = Object.fromEntries([...archetypes.values()].map(a => [a.id, a.name]));
+    const storeName = Object.fromEntries([...stores.values()].map(x => [x.id, x.name]));
     for (const p of players.values()) {
       names[p.id] = p.name;
       const mine = results.filter(r => r.player === p.id);
       const [vp, pts, nStores] = vPos.get(p.id) ?? [null, 0, 0];
-      (history[p.id] ??= []).push([si, mine.length, pts, vp, mine.filter(r => r.rank === 1).length, nStores]);
+      // Best tappa of the season (record W-L-D) and decks played (name -> times).
+      const b = bestTappa(mine);
+      const decks = {};
+      for (const r of mine) if (r.archetype && !NOT_A_DECK.test(archName[r.archetype])) decks[archName[r.archetype]] = (decks[archName[r.archetype]] ?? 0) + 1;
+      (history[p.id] ??= []).push([si, mine.length, pts, vp, mine.filter(r => r.rank === 1).length, nStores,
+        b ? [...record(b), storeName[b.store], b.round, b.rank === 1 ? 1 : 0] : null, decks]);
     }
     log(`Archive ${season.name}: ${results.length} results, ${players.size} players, ${events.length} tappe`);
   }
