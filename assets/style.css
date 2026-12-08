@@ -593,3 +593,13 @@ a.person.linked { color: var(--text); text-decoration: none; transition: border-
 a.person.linked:hover { border-color: var(--gold); }
 a.person.linked:active { transform: translateY(1px); }
 .person .go { display: block; margin-top: .5rem; font-family: var(--sans); font-size: .78rem; font-weight: 600; color: var(--gold-light); }
+/* Hall of Fame: name on the left, season on the right, coloured by season type */
+.timeline li { align-items: center; }
+.timeline .who { text-align: left; white-space: normal; display: flex; align-items: center; gap: .55rem; }
+.season-tag { flex-shrink: 0; display: inline-block; padding: .18rem .6rem; border-radius: 999px; font-size: .8rem; font-weight: 700;
+  letter-spacing: .02em; white-space: nowrap; border: 1px solid; font-variant-numeric: tabular-nums; }
+.season-tag.s-winter { color: #2f4f6e; background: #dfe7ec; border-color: #9fb3c4; }
+.season-tag.s-spring { color: #3c5a2a; background: #e3ead2; border-color: #a9bd8c; }
+.season-tag.s-autumn { color: #8a3f16; background: #f1dcc4; border-color: #d4a072; }
+.season-tag.s-other { color: var(--muted); background: var(--card-2); border-color: var(--line); }
+#champions li.reigning .podium-title { margin: 0 0 .05rem; }
