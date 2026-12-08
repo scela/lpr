@@ -155,7 +155,7 @@
           $("claimBox").innerHTML = `<details class="card"><summary>Giochi anche tu in lega? Collega il tuo nome</summary>${claimHtml()}</details>`;
           bindClaim();
         } else if (req) {
-          const what = req.kind === "store" ? `negozio <strong>${esc(storeList.find(x => x.id === req.store_id)?.name ?? req.store_id)}</strong>` : "<strong>staff LPR</strong>";
+          const what = req.kind === "store" ? `negozio <strong>${esc(req.new_store_name ? `${req.new_store_name} (nuovo)` : storeList.find(x => x.id === req.store_id)?.name ?? req.store_id)}</strong>` : "<strong>staff LPR</strong>";
           $("claimBox").innerHTML = `<div class="card"><p style="margin-top:0">Hai chiesto l'accesso come ${what}.</p>
             <p class="muted">La richiesta è in attesa: appena il responsabile del sito la approva, qui compare il pulsante per la tua area.</p>
             <button type="button" id="cancelReq">Annulla la richiesta</button></div>`;
@@ -174,12 +174,25 @@
             if (k === "player") { $("choiceBox").innerHTML = claimHtml(); bindClaim(); }
             else {
               $("choiceBox").innerHTML = `<form id="reqForm" class="card form">
-                ${k === "store" ? `<label>Quale negozio? <select id="reqStore" required><option value="">— scegli —</option>${storeList.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select></label>` : ""}
+                ${k === "store" ? `<label>Quale negozio? <select id="reqStore" required><option value="">— scegli —</option>${storeList.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join("")}
+                  <option value="__new">Il mio negozio non è nell'elenco</option></select></label>
+                  <div id="newStore" hidden>
+                    <label>Nome del negozio <input id="nsName" maxlength="60" placeholder="Come compare all'ingresso"></label>
+                    <label>Zona di Roma <input id="nsArea" maxlength="40" placeholder="Es. Tuscolano, Ostia, Prati"></label>
+                  </div>` : ""}
                 <p class="muted">Per sicurezza l'accesso ${k === "store" ? "al negozio" : "da staff"} lo approva il responsabile del sito. Di solito entro un giorno.</p>
                 <button class="primary" type="submit">Chiedi l'accesso</button><p class="error" id="reqErr"></p></form>`;
+              if ($("reqStore")) $("reqStore").onchange = () => { const nw = $("reqStore").value === "__new"; $("newStore").hidden = !nw; $("nsName").required = nw; if (nw) $("nsName").focus(); };
               $("reqForm").onsubmit = async e => {
                 e.preventDefault();
-                try { await api("access_requests", { method: "POST", body: { user_id: user.id, kind: k, store_id: k === "store" ? $("reqStore").value : null } }); show(); }
+                const nw = k === "store" && $("reqStore").value === "__new";
+                const body = { user_id: user.id, kind: k, store_id: k === "store" && !nw ? $("reqStore").value : null };
+                if (nw) {
+                  const name = $("nsName").value.trim();
+                  if (storeList.some(x => x.name.toLowerCase() === name.toLowerCase())) { $("reqErr").textContent = "Questo negozio è già nell'elenco: sceglilo da lì."; return; }
+                  Object.assign(body, { new_store_name: name, new_store_area: $("nsArea").value.trim() || null });
+                }
+                try { await api("access_requests", { method: "POST", body }); show(); }
                 catch (err) { $("reqErr").textContent = err.message; }
               };
             }

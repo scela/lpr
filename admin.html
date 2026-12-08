@@ -127,7 +127,9 @@
       document.querySelector('[data-tab="accounts"]').textContent = `Account negozi e staff${rows.length ? ` (${rows.length})` : ""}`;
       $("requests").innerHTML = rows.length ? rows.map(r => `
         <div class="card"><p style="margin-top:0"><strong>${esc(r.email)}</strong> chiede l'accesso come
-          ${r.kind === "store" ? `negozio <strong>${esc(stores[r.store_id] ?? r.store_id)}</strong>` : "<strong>staff</strong>"}
+          ${r.kind === "staff" ? "<strong>staff</strong>" : r.new_store_name
+            ? `<strong>nuovo negozio</strong>: ${esc(r.new_store_name)}${r.new_store_area ? ` (${esc(r.new_store_area)})` : ""}. Approvando lo aggiungi alla lega.`
+            : `negozio <strong>${esc(stores[r.store_id] ?? r.store_id)}</strong>`}
           <span class="muted">(${when(r.created_at)})</span></p>
           <div class="btn-row" style="grid-template-columns:1fr 1fr"><button class="primary" data-yes="${r.user_id}">Approva</button><button data-nope="${r.user_id}">Rifiuta</button></div></div>`).join("")
         : `<p class="muted">Nessuna richiesta in attesa.</p>`;
