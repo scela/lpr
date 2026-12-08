@@ -76,8 +76,13 @@ export function loadImages() {
 // Loads the current season (or ?season=<id>) and adds lookup maps.
 export async function loadSeason() {
   const wanted = new URLSearchParams(location.search).get("season");
-  const id = wanted || (await getJson("data/current.json")).season.id;
-  const data = await getJson(`data/${encodeURIComponent(id)}/season.json`);
+  const current = (await getJson("data/current.json")).season;
+  const id = wanted || current.id;
+  // Seasons run in the gestionale are computed live; Sheets seasons are static files.
+  // A season with no static file (e.g. ?season=2027-spring) is looked up in the gestionale too.
+  const fromDb = async () => (await import("./season-db.js")).loadSeasonFromDb(id);
+  const data = !wanted && current.source === "gestionale" ? await fromDb()
+    : await getJson(`data/${encodeURIComponent(id)}/season.json`).catch(e => fromDb().catch(() => { throw e; }));
   data.storeName = Object.fromEntries(data.stores.map(s => [s.id, s.name]));
   data.playerName = Object.fromEntries(data.players.map(p => [p.id, p.name]));
   // Staff members get a mark next to their name (names from content/staff.json).

@@ -1,12 +1,22 @@
 // Fetches LPR data from the public master Google Sheet, normalizes it,
-// computes standings (store + Viaggiatore) and writes static JSON to /data.
+// computes standings (assets/league.js) and writes static JSON to /data.
 // Usage:  node scripts/fetch-data.mjs            (live, from Google Sheets)
 //         FIXTURES=./fixtures node scripts/fetch-data.mjs   (offline test)
 import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { computeAll } from "../assets/league.js";
 
 const cfg = JSON.parse(await readFile("config/sources.json", "utf8"));
 const archAliases = JSON.parse(await readFile("config/archetype-aliases.json", "utf8"));
 const playerAliases = JSON.parse(await readFile("config/player-aliases.json", "utf8"));
+
+// Seasons run in the gestionale are computed live by the site (assets/season-db.js):
+// here we only tell the site which season is current.
+if (cfg.season.source === "gestionale") {
+  const { invites: _i, calendarStartYear: _c, ...season } = cfg.season;
+  await writeFile("data/current.json", JSON.stringify({ season }));
+  console.log(`Season ${season.id} is read live from the gestionale: nothing to import`);
+  process.exit(0);
+}
 
 // ---------- IO ----------
 async function getCsv(tab, fixtureName) {
@@ -133,125 +143,21 @@ const pid = name => { const id = slug(name); return anonOf.get(id) ?? id; };
 // Diagnostic: if no date was recognized, record the first rows so the format can be fixed.
 if (!events.length) warnings.push(`Calendar: no dates parsed. First rows: ${JSON.stringify(calRows.slice(0, 4))}`);
 
-// ---------- standings ----------
-const BEST_N_STORE = 6; // store ranking: best 6 tappe
-function storeStandings(storeId) {
-  const byPlayer = new Map();
-  for (const r of results.filter(x => x.store === storeId)) {
-    const p = byPlayer.get(r.player) ?? { player: r.player, scores: [], swiss: 0, maxSwiss: 0 };
-    p.scores.push(r.leaguePoints); p.swiss += r.swissPoints; p.maxSwiss += 3 * r.swissRounds;
-    byPlayer.set(r.player, p);
-  }
-  return [...byPlayer.values()].map(p => ({
-    player: p.player,
-    points: [...p.scores].sort((a, b) => b - a).slice(0, BEST_N_STORE).reduce((a, b) => a + b, 0),
-    winrate: p.maxSwiss ? p.swiss / p.maxSwiss : 0,
-    events: p.scores.length,
-    best: Math.max(...p.scores),
-  })) // Tiebreaks (Regolamento): store winrate, then best tappa; name only for a stable order.
-    .sort((a, b) => b.points - a.points || b.winrate - a.winrate || b.best - a.best || a.player.localeCompare(b.player));
-}
-
-// Viaggiatore: best league score per store, summed. Unvisited store = 0.
-function viaggiatore() {
-  const best = new Map(); // player -> Map(store -> best)
-  const swiss = new Map();
-  for (const r of results) {
-    const m = best.get(r.player) ?? new Map();
-    m.set(r.store, Math.max(m.get(r.store) ?? 0, r.leaguePoints)); best.set(r.player, m);
-    const s = swiss.get(r.player) ?? [0, 0]; s[0] += r.swissPoints; s[1] += 3 * r.swissRounds; swiss.set(r.player, s);
-  }
-  return [...best].map(([player, m]) => ({
-    player,
-    points: [...m.values()].reduce((a, b) => a + b, 0),
-    storesVisited: m.size,
-    byStore: Object.fromEntries(m),
-    winrate: swiss.get(player)[1] ? swiss.get(player)[0] / swiss.get(player)[1] : 0,
-  })) // Tiebreaks (Regolamento): overall winrate, then stores visited; name only for a stable order.
-    .sort((a, b) => b.points - a.points || b.winrate - a.winrate || b.storesVisited - a.storesVisited || a.player.localeCompare(b.player));
-}
-
-// ---------- metagame (tolerates missing archetypes) ----------
-function metagame() {
-  const known = results.filter(r => r.archetype);
-  const counts = new Map();
-  for (const r of known) counts.set(r.archetype, (counts.get(r.archetype) ?? 0) + 1);
-  return {
-    totalEntries: results.length, withArchetype: known.length,
-    archetypes: [...counts].map(([id, n]) => ({ id, count: n, share: n / known.length }))
-      .sort((a, b) => b.count - a.count),
-  };
-}
-
-// ---------- invites to the Finale LPR (provisional, Regolamento rules) ----------
-// Store invites: top N of each store ranking. A player who qualifies in several
-// stores keeps the invite where his store winrate is highest (tie: more points)
-// and frees the others, which slide down to the next player. Then the reigning
-// Campione di Roma, then Viaggiatore invites to the best players without one.
-function invites(storeTables, viaggTable) {
-  const conf = cfg.season.invites ?? { stores: {}, viaggiatore: 0 };
-  const quota = Object.fromEntries(Object.entries(conf.stores).map(([name, n]) => [slug(name), n]));
-  for (const id of Object.keys(quota)) if (!storeTables[id]) warnings.push(`Invites: unknown store "${id}"`);
-  const excluded = new Map(); // store -> Set(players removed from that store's invites)
-  let holders;
-  for (let guard = 0; guard < 100; guard++) {
-    holders = new Map(); // player -> [{store, row}]
-    for (const [store, n] of Object.entries(quota)) {
-      const ex = excluded.get(store) ?? new Set();
-      (storeTables[store] ?? []).filter(r => !ex.has(r.player)).slice(0, n)
-        .forEach(row => holders.set(row.player, [...(holders.get(row.player) ?? []), { store, row }]));
-    }
-    const dup = [...holders].filter(([, list]) => list.length > 1);
-    if (!dup.length) break;
-    for (const [player, list] of dup) {
-      list.sort((a, b) => b.row.winrate - a.row.winrate || b.row.points - a.row.points);
-      for (const { store } of list.slice(1)) {
-        if (!excluded.has(store)) excluded.set(store, new Set());
-        excluded.get(store).add(player);
-      }
-    }
-  }
-  const out = { stores: {}, campione: null, viaggiatore: [] };
-  for (const [player, [{ store }]] of holders) (out.stores[store] ??= []).push(player);
-  const invited = new Set(holders.keys());
-  if (conf.campione) { out.campione = pid(conf.campione); invited.add(out.campione); }
-  out.viaggiatore = viaggTable.filter(r => !invited.has(r.player)).slice(0, conf.viaggiatore).map(r => r.player);
-  out.quota = quota;
-  return out;
-}
-
-// ---------- store ranking (Arene LPR): total participations ----------
-function storeRanking() {
-  return [...stores.keys()].map(id => {
-    const rs = results.filter(r => r.store === id);
-    const perEvent = new Map();
-    rs.forEach(r => perEvent.set(r.event, (perEvent.get(r.event) ?? 0) + 1));
-    const tappe = perEvent.size;
-    return { store: id, participations: rs.length, tappe, average: tappe ? rs.length / tappe : 0,
-      biggest: Math.max(0, ...perEvent.values()), distinctPlayers: new Set(rs.map(r => r.player)).size };
-  }) // Tiebreaks (Regolamento): average, biggest tappa, distinct players.
-    .sort((a, b) => b.participations - a.participations || b.average - a.average || b.biggest - a.biggest || b.distinctPlayers - a.distinctPlayers);
-}
-
 // ---------- write ----------
-// Only public, non-personal settings go out; the champion is published as a player id.
 const { invites: _inv, ...season } = cfg.season;
+// Invite quotas are configured by store name; the champion is published as a player id.
+const inv = cfg.season.invites ?? { stores: {}, viaggiatore: 0 };
+const inviteConf = { stores: Object.fromEntries(Object.entries(inv.stores).map(([name, n]) => [slug(name), n])),
+  viaggiatore: inv.viaggiatore, campione: inv.campione ? pid(inv.campione) : null };
+const computed = computeAll({ results, storeIds: [...stores.keys()], inviteConf, warnings });
 // Warnings mention player names: drop those of hidden players.
 const hiddenNames = [...anonOf.keys()];
 const safeWarnings = warnings.filter(w => !hiddenNames.some(id => slug(w).includes(id)));
-const viaggTable = viaggiatore();
-const storeTables = Object.fromEntries([...stores.keys()].map(s => [s, storeStandings(s)]));
 const out = {
   meta: { season, warnings: safeWarnings }, // no timestamp: keeps the git diff empty when nothing changed
   stores: [...stores.values()], players: [...players.values()], archetypes: [...archetypes.values()],
   events, results,
-  standings: {
-    viaggiatore: viaggTable,
-    stores: storeTables,
-    storeRanking: storeRanking(),
-  },
-  invites: invites(storeTables, viaggTable),
-  metagame: metagame(),
+  ...computed,
 };
 await mkdir(`data/${season.id}`, { recursive: true });
 await writeFile(`data/${season.id}/season.json`, JSON.stringify(out));

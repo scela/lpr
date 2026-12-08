@@ -71,7 +71,7 @@
               : storeOf[r.player] ? badge("out", `invito ${esc(d.storeName[storeOf[r.player]])}`)
               : r.player === inv.campione ? badge("out", "Campione di Roma") : "");
           $("explain").textContent = "Somma del miglior risultato di ogni giocatore in ciascun negozio della lega.";
-          $("legend").innerHTML = `${badge("inv-v", "INVITO VIAGGIATORE")} i ${inv.viaggiatore.length} migliori senza altri inviti (provvisorio)`;
+          $("legend").innerHTML = inv.viaggiatore.length ? `${badge("inv-v", "INVITO VIAGGIATORE")} i ${inv.viaggiatore.length} migliori senza altri inviti (provvisorio)` : "";
           const last = rows.findIndex(r => r.player === inv.viaggiatore.at(-1));
           cutAt = last;
         } else {

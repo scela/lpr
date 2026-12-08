@@ -2,6 +2,7 @@
   "season": {
     "id": "2027-inverno",
     "name": "Winter 2027",
+    "source": "sheets",
     "calendarStartYear": 2026,
     "start": "2026-11-23",
     "end": "2027-02-14",
