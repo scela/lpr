@@ -15,7 +15,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=117">
+  <link rel="stylesheet" href="assets/style.css?v=118">
 </head>
 <body>
   <main>
@@ -33,8 +33,8 @@
     <div class="card"><ol class="rank" id="list"><li class="muted">Caricamento…</li></ol></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, esc, showError, av, seasonPicker, seasonQs } from "./assets/app.js?v=117";
-    import { rankList, podium, posLabel } from "./assets/rank.js?v=117";
+    import { renderChrome, loadSeason, esc, showError, av, seasonPicker, seasonQs } from "./assets/app.js?v=118";
+    import { rankList, podium, posLabel } from "./assets/rank.js?v=118";
     renderChrome();
     const $ = id => document.getElementById(id);
     const pct = x => `${Math.round(x * 100)}%`;
@@ -75,11 +75,10 @@
         if (tab === "viaggiatore") {
           rows = d.standings.viaggiatore;
           sub = r => `${r.storesVisited} ${r.storesVisited === 1 ? "negozio" : "negozi"} · winrate ${pct(r.winrate)}` +
-            (viagg.has(r.player) ? badge("inv-v", "INVITO VIAGGIATORE")
-              : storeOf[r.player] ? badge("out", `invito ${esc(d.storeName[storeOf[r.player]])}`)
-              : r.player === inv.campione ? badge("out", "Campione di Roma") : "");
+            (viagg.has(r.player) ? badge("inv-v", "Invito Viaggiatore")
+              : storeOf[r.player] ? badge("out", `invito ${esc(d.storeName[storeOf[r.player]])}`) : "");
           $("explain").textContent = "Somma del miglior risultato di ogni giocatore in ciascun negozio della lega.";
-          $("legend").innerHTML = inv.viaggiatore.length ? `${badge("inv-v", "INVITO VIAGGIATORE")} i ${inv.viaggiatore.length} migliori senza altri inviti (provvisorio)` : "";
+          $("legend").innerHTML = inv.viaggiatore.length ? `${badge("inv-v", "Invito Viaggiatore")} i ${inv.viaggiatore.length} migliori senza altri inviti (provvisorio)` : "";
           const last = rows.findIndex(r => r.player === inv.viaggiatore.at(-1));
           cutAt = last;
         } else {
@@ -88,11 +87,11 @@
           const n = inv.quota?.[store] ?? 0;
           const mine = new Set(inv.stores[store] ?? []);
           sub = r => `${r.events} ${r.events === 1 ? "tappa" : "tappe"} · winrate ${pct(r.winrate)} · migliore ${r.best}` +
-            (mine.has(r.player) ? badge("inv", "INVITO")
+            (mine.has(r.player) ? badge("inv", "Invito")
               : storeOf[r.player] ? badge("out", `invito ${esc(d.storeName[storeOf[r.player]])}`) : "");
           $("explain").textContent = "Somma delle 6 migliori tappe del giocatore in questo negozio.";
           $("legend").innerHTML = past ? ""
-            : n ? `${badge("inv", "INVITO")} ${n} ${n === 1 ? "invito" : "inviti"} alla Finale LPR per questo negozio (provvisorio)`
+            : n ? `${badge("inv", "Invito")} ${n} ${n === 1 ? "invito" : "inviti"} alla Finale LPR per questo negozio (provvisorio)`
             : "Nessun invito previsto per questo negozio in questa stagione.";
           cutAt = rows.findIndex(r => r.player === [...mine].at(-1));
         }
