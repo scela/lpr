@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=30">
+  <link rel="stylesheet" href="assets/style.css?v=31">
 </head>
 <body>
   <main>
@@ -24,6 +24,7 @@
   </main>
   <script type="module">
     import { renderChrome, loadSeason, esc, showError } from "./assets/app.js";
+    import { podium, posLabel } from "./assets/rank.js";
     renderChrome();
     const $ = id => document.getElementById(id);
     try {
@@ -43,7 +44,7 @@
         $("explain").textContent = `${known.length} mazzi con archetipo noto su ${rows.length} registrati` +
           (rows.length > known.length ? ` (${rows.length - known.length} senza archetipo, esclusi dal conteggio).` : ".");
         $("list").innerHTML = list.length ? list.map(([id, n], i) => `
-          <li><span class="pos">${i + 1}</span><span class="name">${esc(archName[id] ?? id)}</span>
+          <li${podium(i)}><span class="pos">${posLabel(i)}</span><span class="name">${esc(archName[id] ?? id)}</span>
             <span class="pts">${Math.round((100 * n) / known.length)}%</span>
             <span class="track"><span class="fill" style="width:${Math.max(2, (100 * n) / top).toFixed(1)}%"></span></span>
             <span class="sub muted">${n} ${n === 1 ? "mazzo" : "mazzi"}</span></li>`).join("")

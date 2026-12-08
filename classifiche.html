@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=30">
+  <link rel="stylesheet" href="assets/style.css?v=31">
 </head>
 <body>
   <main>
@@ -27,7 +27,7 @@
   </main>
   <script type="module">
     import { renderChrome, loadSeason, esc, showError, av } from "./assets/app.js";
-    import { rankList } from "./assets/rank.js";
+    import { rankList, podium, posLabel } from "./assets/rank.js";
     renderChrome();
     const $ = id => document.getElementById(id);
     const pct = x => `${Math.round(x * 100)}%`;
@@ -51,7 +51,7 @@
         const rows = d.standings.storeRanking ?? [];
         const top = rows[0]?.participations || 1, medals = ["Oro", "Argento", "Bronzo"];
         $("list").innerHTML = rows.map((r, i) => `
-          <li><span class="pos">${i + 1}</span><a class="name" href="negozio.html?s=${r.store}">${av("s", r.store, d.storeName[r.store])}${esc(d.storeName[r.store])}${medals[i] ? badge("inv", medals[i]) : ""}</a>
+          <li${podium(i)}><span class="pos">${posLabel(i)}</span><a class="name" href="negozio.html?s=${r.store}">${av("s", r.store, d.storeName[r.store])}${esc(d.storeName[r.store])}${medals[i] ? `<span class="podium-title">Arena ${medals[i] === "Oro" ? "d'Oro" : medals[i] === "Argento" ? "d'Argento" : "di Bronzo"}</span>` : ""}</a>
             <span class="pts">${r.participations}</span>
             <span class="track"><span class="fill" style="width:${Math.max(2, (100 * r.participations) / top).toFixed(1)}%"></span></span>
             <span class="sub muted">${r.tappe} ${r.tappe === 1 ? "tappa" : "tappe"} · media ${r.average.toFixed(1)} · ${r.distinctPlayers} giocatori diversi</span></li>`).join("");
@@ -95,7 +95,6 @@
         const lis = $("list").querySelectorAll("li");
         shown.forEach((r, i) => {
           if (!lis[i]) return;
-          lis[i].querySelector(".pos").textContent = r._pos + 1;
           if (!q && r._pos === cutAt) lis[i].classList.add("cut"); // dashed line under the last invite
           // Bars are always scaled on the real leader, not on the filtered one.
           if (rows[0]) lis[i].querySelector(".fill").style.width = `${Math.max(2, (100 * r.points) / rows[0].points)}%`;

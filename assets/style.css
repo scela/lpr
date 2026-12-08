@@ -89,7 +89,7 @@ input::placeholder, textarea::placeholder { color: color-mix(in srgb, var(--mute
 
 /* Rankings: thin bars, leader = 100% */
 .rank { list-style: none; padding: 0; margin: 0; }
-.rank li { display: grid; grid-template-columns: 2rem 1fr auto; gap: .2rem .6rem; align-items: center; padding: .65rem 0;
+.rank li { display: grid; grid-template-columns: 2.5rem 1fr auto; gap: .2rem .6rem; align-items: center; padding: .65rem 0;
   border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
 .rank li:last-child { border-bottom: 0; }
 .rank .pos { color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; font-family: var(--serif); }
@@ -98,8 +98,6 @@ input::placeholder, textarea::placeholder { color: color-mix(in srgb, var(--mute
 .rank .pts { font-family: var(--serif); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--green); font-size: 1.15rem; }
 .rank .track { display: block; grid-column: 2 / 4; height: 4px; background: rgb(var(--shade) / .1); border-radius: 2px; overflow: hidden; }
 .rank .fill { display: block; height: 100%; background: color-mix(in srgb, var(--green) 80%, var(--card)); border-radius: 2px; }
-.rank li:nth-child(1) .fill { background: linear-gradient(90deg, var(--green), var(--gold)); }
-.rank li:nth-child(-n+3) .pos { color: var(--gold); font-size: 1.15rem; }
 .rank .sub { grid-column: 2 / 4; }
 .rank li.cut { border-bottom: 1px dashed var(--gold); }
 
@@ -130,15 +128,17 @@ input::placeholder, textarea::placeholder { color: color-mix(in srgb, var(--mute
 .timeline { list-style: none; margin: 0; padding: 0; }
 .timeline li { display: flex; justify-content: space-between; gap: 1rem; padding: .6rem 0; border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
 .timeline li:last-child { border-bottom: 0; }
-#champions li:first-child .who { color: var(--gold-light); }
-#champions li:first-child .who::before { content: "👑 "; }
 .timeline .who { font-weight: 700; text-align: right; white-space: nowrap; }
-.podium { display: grid; grid-template-columns: repeat(3, 1fr); gap: .45rem; font-size: .85rem; }
-.podium div { background: rgb(var(--shade) / .05); border-radius: var(--radius-sm); padding: .5rem .6rem; border-top: 2px solid; }
-.podium b { display: block; font-size: .7rem; letter-spacing: .05em; font-family: var(--serif); font-weight: 600; }
-.gold { border-color: #c9962e; } .gold b { color: #8f6514; }
-.silver { border-color: #9aa0a8; } .silver b { color: #5d636b; }
-.bronze { border-color: #b77345; } .bronze b { color: #87471d; }
+.podium { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; font-size: .85rem; }
+.podium > div { position: relative; padding: .7rem .7rem .6rem; border-radius: var(--radius-sm); text-align: center;
+  background: linear-gradient(170deg, color-mix(in srgb, var(--metal) 30%, var(--card)), color-mix(in srgb, var(--metal) 8%, var(--card)));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--metal) 50%, transparent); }
+.podium b { display: block; font-family: var(--serif); font-size: .72rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--metal-ink); margin: .2rem 0 .35rem; }
+.podium .pod-name { display: block; font-weight: 700; }
+.podium .pod-name .av { display: block; margin: 0 auto .3rem; width: 34px; height: 34px; }
+.podium .wreath { margin: 0 auto; }
+@media (max-width: 480px) { .podium { grid-template-columns: 1fr; } .podium > div { display: grid; grid-template-columns: auto 1fr; text-align: left; column-gap: .7rem; align-items: center; }
+  .podium .wreath { grid-row: span 3; } .podium b { margin: 0; } .podium .pod-name .av { display: inline-grid; margin: 0 .4rem 0 0; width: 26px; height: 26px; vertical-align: middle; } }
 
 /* Home + highlight blocks: dark panel with a burgundy glow, not a flat colour slab */
 .home-logo { display: block; width: 150px; height: auto; margin: .4rem auto .8rem; }
@@ -357,3 +357,37 @@ h1 .staff-tag { font-size: .3em; letter-spacing: .08em; white-space: nowrap; }
 .day.empty-day h3 { color: var(--muted); }
 .day.empty-day .muted { margin: 0 0 .2rem; font-size: .85rem; }
 @media (max-width: 420px) { .ev { grid-template-columns: 2.9rem minmax(0, 1fr) auto auto; gap: .55rem; } .ev-time { font-size: 1rem; } }
+
+
+/* Podium: first three of every ranking. Metals are mixed with the page palette (store themes too);
+   the position is a Roman numeral inside a laurel wreath. */
+.p1 { --metal: color-mix(in srgb, #c9962e 75%, var(--gold)); }
+.p2 { --metal: color-mix(in srgb, #a3a7ae 80%, var(--green)); }
+.p3 { --metal: color-mix(in srgb, #b06a3b 75%, var(--red)); }
+.p1, .p2, .p3 { --metal-ink: color-mix(in srgb, var(--metal) 55%, var(--text)); }
+.rank li.p1, .rank li.p2, .rank li.p3 { margin: .2rem -.65rem; padding: .7rem .65rem; border-bottom: 0; border-radius: var(--radius-sm);
+  background: linear-gradient(100deg, color-mix(in srgb, var(--metal) 28%, var(--card)), color-mix(in srgb, var(--metal) 6%, var(--card)) 75%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--metal) 45%, transparent), 0 2px 10px rgb(var(--shade) / .1); }
+.rank li.p1 + li:not(.p2), .rank li.p3 + li { border-top: 0; }
+.rank li.p3 { margin-bottom: .45rem; }
+.rank li.p1 .name, .rank li.p2 .name, .rank li.p3 .name { font-family: var(--serif); font-weight: 600; font-size: 1.05rem; }
+.rank li.p1 .name { font-size: 1.15rem; }
+.rank li.p1 .pts { font-size: 1.4rem; }
+.rank li.p1 .fill, .rank li.p2 .fill, .rank li.p3 .fill { background: linear-gradient(90deg, var(--metal-ink), var(--metal)); }
+.rank li.p1 .pos, .rank li.p2 .pos, .rank li.p3 .pos, .wreath { position: relative; display: grid; place-items: center; justify-self: center;
+  width: 2.4rem; height: 2.4rem; color: var(--metal-ink); }
+.rank .pos::before, .wreath::before { content: none; }
+.rank li.p1 .pos::before, .rank li.p2 .pos::before, .rank li.p3 .pos::before, .wreath::before { content: ""; position: absolute; inset: 0;
+  background: var(--metal-ink); -webkit-mask: url("img/laurel.svg") center / contain no-repeat; mask: url("img/laurel.svg") center / contain no-repeat; opacity: .9; }
+.roman, .wreath { font-family: var(--serif); font-weight: 700; font-size: .9rem; letter-spacing: .02em; line-height: 1; position: relative; top: -.05rem; }
+.podium-title { display: inline-block; margin-left: .5rem; font-family: var(--serif); font-style: italic; font-weight: 500; font-size: .8rem;
+  color: var(--metal-ink, var(--gold)); vertical-align: middle; }
+/* Hall of Fame: the reigning champion */
+#champions li.reigning { --metal: color-mix(in srgb, #c9962e 75%, var(--gold)); --metal-ink: color-mix(in srgb, var(--metal) 55%, var(--text));
+  margin: 0 -.65rem .3rem; padding: .75rem .65rem; border: 0; border-radius: var(--radius-sm); align-items: center;
+  background: linear-gradient(100deg, color-mix(in srgb, var(--metal) 28%, var(--card)), color-mix(in srgb, var(--metal) 6%, var(--card)) 75%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--metal) 45%, transparent); }
+#champions li.reigning .podium-title { display: block; margin: 0 0 .1rem; }
+#champions li.reigning .who { font-family: var(--serif); font-size: 1.15rem; color: var(--metal-ink); }
+.rank li.p1 .pos, .rank li.p2 .pos, .rank li.p3 .pos, .wreath { width: 2.6rem; height: 2.6rem; }
+.p2 .roman, .wreath:is(.p2 *) { font-size: .82rem; } .p3 .roman, .wreath:is(.p3 *) { font-size: .72rem; letter-spacing: -.02em; }

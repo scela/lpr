@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=30">
+  <link rel="stylesheet" href="assets/style.css?v=31">
 </head>
 <body>
   <main>
@@ -17,6 +17,7 @@
   </main>
   <script type="module">
     import { mainColor, applyTheme } from "./assets/brand.js";
+    import { podium, posLabel } from "./assets/rank.js";
     import { renderChrome, loadSeason, getJson, todayIso, fmtDay, parseIso, esc, showError, staffMark, loadImages, av, loadPosts, postCard, sectionTabs, loadStoreInfo } from "./assets/app.js";
     renderChrome();
     const $ = id => document.getElementById(id);
@@ -119,7 +120,7 @@
           }).join("")}</ol>
           <h2>Classifica</h2>
           <div class="card"><ol class="rank">${table.slice(0, 10).map((p, k) => `
-            <li><span class="pos">${k + 1}</span><a class="name" href="giocatore.html?p=${p.player}">${av("p", p.player, d.playerName[p.player])}${esc(d.playerName[p.player])}${staffMark(p.player)}</a>
+            <li${podium(k)}><span class="pos">${posLabel(k)}</span><a class="name" href="giocatore.html?p=${p.player}">${av("p", p.player, d.playerName[p.player])}${esc(d.playerName[p.player])}${staffMark(p.player)}</a>
               <span class="pts">${p.points}</span>
               <span class="track"><span class="fill" style="width:${Math.max(2, 100 * p.points / table[0].points).toFixed(1)}%"></span></span>
               ${invited.has(p.player) ? `<span class="sub"><span class="badge inv">INVITO</span></span>` : ""}</li>`).join("") || `<li class="empty">Ancora nessun risultato.</li>`}</ol>
