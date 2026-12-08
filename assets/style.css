@@ -1026,3 +1026,6 @@ img.cover { display: block; width: 100%; max-width: 100%; height: auto; aspect-r
 .champ-tag.shine::after { animation: metal-sweep 1.2s cubic-bezier(.35,.1,.35,1) forwards; }
 @media (prefers-reduced-motion: reduce) { .champ-tag.shine::after { animation-duration: .01s; } .champ-tag:hover::before { transform: none; } }
 h1 .champ-tag { font-size: .3em; }
+/* past titles: same family, gold plate with burgundy letters */
+.champ-tag.past { background: linear-gradient(180deg, #ecd391, #b8842e); color: #5e0a16; border-color: #8a5f1c; text-shadow: 0 1px 0 rgb(255 245 215 / .6); }
+.champ-tag.past::before { background: linear-gradient(180deg, #8b1424, #5e0a16); }

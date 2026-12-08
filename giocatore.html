@@ -15,7 +15,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=116">
+  <link rel="stylesheet" href="assets/style.css?v=117">
 </head>
 <body>
   <main>
@@ -23,8 +23,8 @@
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, reportBlock, getContent, whoAmI, ownBar, editableAvatar, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av, getJson, slugify, loadHistory, loadSeasonList, zoomable } from "./assets/app.js?v=116";
-    import { record, bestTappa, deckStats } from "./assets/league.js?v=116";
+    import { renderChrome, reportBlock, getContent, whoAmI, ownBar, editableAvatar, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av, getJson, slugify, loadHistory, loadSeasonList, zoomable } from "./assets/app.js?v=117";
+    import { record, bestTappa, deckStats } from "./assets/league.js?v=117";
     renderChrome();
     const $ = id => document.getElementById(id);
     // Your own profile: settings link, tap the picture to change it.
@@ -170,7 +170,7 @@
           document.title = `${n} · Lega Pauper Roma`;
           $("title").innerHTML = esc(n) + staffMark(id, true);
           $("pic").innerHTML = av("p", id, n, "lg"); zoomable($("pic"), n); markOwnProfile(id);
-          $("out").innerHTML = titleBox(id) + `<div class="card"><span class="muted">Nessuna tappa giocata nella stagione attuale, ${esc(d.meta.season.name)}.</span></div>` + careerSummary(id) + decksBox(id) + careerSeasons(id);
+          $("out").innerHTML = `<div class="card"><span class="muted">Nessuna tappa giocata nella stagione attuale, ${esc(d.meta.season.name)}.</span></div>` + careerSummary(id) + decksBox(id) + careerSeasons(id);
           return;
         }
         if (!name) { $("pic").innerHTML = ""; $("title").textContent = "Giocatore non trovato"; $("out").innerHTML = `<p class="muted">Cerca il nome dalla <a href="index.html">pagina principale</a>.</p>`; return; }
@@ -191,7 +191,7 @@
             const pos = table.findIndex(r => r.player === id);
             return { s, pos, row: table[pos], tappe: mine.filter(r => r.store === s).sort((a, b) => a.round - b.round) };
           }).sort((a, b) => b.row.points - a.row.points);
-        $("out").innerHTML = titleBox(id) + `
+        $("out").innerHTML = `
           <div class="card hero">
             <div class="muted">Viaggiatore ${esc(d.meta.season.name)}</div>
             <div class="big">${vIdx + 1}° · ${v.points} pt</div>
