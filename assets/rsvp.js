@@ -2,7 +2,7 @@
 // +1/+2 for friends who have no account (often people who never played), the list of who comes,
 // "add to calendar", and a reminder on the home page. Not binding: a first idea for the store.
 // DB: table rsvps + rpc rsvp_set / rsvp_cancel / rsvp_list (supabase/migrations/017_rsvps.sql).
-import { esc, av, slugify, whoAmI, parseIso } from "./app.js?v=143";
+import { esc, av, slugify, whoAmI, parseIso } from "./app.js?v=144";
 
 export const MAX_GUESTS = 5;
 const key = (store, round) => `${store}-${round}`;
@@ -13,7 +13,7 @@ const signedIn = () => !!localStorage.getItem("lpr-session");
 export async function loadRsvps(season, store = null) {
   const map = new Map();
   try {
-    const { rpc } = await import("./sb.js?v=143");
+    const { rpc } = await import("./sb.js?v=144");
     const rows = await rpc("rsvp_list", { p_season: season, p_store: store });
     for (const r of rows) {
       const k = key(r.store_id, r.round), s = map.get(k) ?? { people: [], guests: 0, total: 0, mine: null };
@@ -74,6 +74,7 @@ export function rsvpCard(s, ctx) {
          <button type="button" class="link-btn rsvp-cancel" data-cancel>Annulla la prenotazione</button></div>`
     : !signedIn() ? `<a class="btn-main rsvp-go" href="account.html?back=${back}">Accedi per prenotarti</a>
         <p class="muted rsvp-how">Serve un account da giocatore (gratis, un minuto). Gli amici senza account li aggiungi tu con +1, +2…</p>`
+    : !me?.player && me?.stores?.length ? `<p class="muted rsvp-how">Gli account negozio non si prenotano: qui vedi chi ha detto che viene.</p>`
     : !me?.player ? `<a class="btn-main rsvp-go" href="account.html">Collega il tuo nome per prenotarti</a>
         <p class="muted rsvp-how">Nelle Impostazioni scegli il tuo nome in classifica, poi torna qui.</p>`
     : `<button type="button" class="btn-main rsvp-go" data-join>Ci sarò</button>
@@ -97,7 +98,7 @@ export function bindRsvpCard(root, ctx, s, redraw) {
   const say = msg => { card.querySelector(".rsvp-err")?.remove(); card.querySelector(".rsvp-act").insertAdjacentHTML("beforeend", `<p class="rsvp-err" role="alert">${esc(msg)}</p>`); };
   const call = async (fn, args) => {
     card.querySelectorAll("button").forEach(b => (b.disabled = true));
-    try { const { rpc } = await import("./sb.js?v=143"); await rpc(fn, { p_season: ctx.season, p_store: ctx.store, p_round: ctx.round, ...args }); await redraw(); }
+    try { const { rpc } = await import("./sb.js?v=144"); await rpc(fn, { p_season: ctx.season, p_store: ctx.store, p_round: ctx.round, ...args }); await redraw(); }
     catch (e) { card.querySelectorAll("button").forEach(b => (b.disabled = false)); say(e.message); }
   };
   card.querySelector("[data-join]")?.addEventListener("click", () => call("rsvp_set", { p_guests: 0 }));
