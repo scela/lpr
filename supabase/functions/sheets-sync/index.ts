@@ -161,7 +161,7 @@ Deno.serve(async (req: Request) => {
       if (replacing) await db(`results?event_id=eq.${ev.id}`, { method: "DELETE" });
       await db("results", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates" }, body: JSON.stringify(out) });
       await db(`events?id=eq.${ev.id}`, { method: "PATCH", body: JSON.stringify({
-        sheets_hash: hash, rounds: Math.max(...rows.map(r => r.rounds ?? 0)) || null, top_size: out.filter(x => x.made_top).length || null }) });
+        sheets_hash: hash, rounds: Math.max(...rows.map(r => r.rounds ?? 0)) || null, top_size: out.length <= 8 ? 2 : out.length <= 16 ? 4 : 8 }) });   // Regolamento bands (DB allows 2/4/8)
       if (replacing) done.updated++; else done.tappe++;
       done.results += out.length;
     }
