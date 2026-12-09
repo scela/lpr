@@ -1250,3 +1250,16 @@ a.rsvp-pill:hover > span:last-child { text-decoration: underline; }
 #nextRsvp .rsvp-pill { display: flex; }
 .next-book { white-space: nowrap; }
 #nextRsvp .rsvp-pill > span:last-child { white-space: normal; }
+/* account: who are you? existing player or new one */
+.claim-q { margin: 0 0 .6rem; }
+.claim-pick { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-bottom: 1rem; }
+.claim .claim-pick button { display: flex; position: relative; width: auto; margin: 0; box-shadow: none; flex-direction: column; gap: .15rem; text-align: left; padding: .8rem .9rem; border-radius: var(--radius-sm); cursor: pointer;
+  font: inherit; color: var(--text); background: var(--field); border: 1.5px solid var(--line); transition: border-color .2s, background .2s; }
+.claim-pick button b { font-size: 1rem; }
+.claim-pick button small { color: var(--muted); font-size: .8rem; line-height: 1.3; }
+.claim .claim-pick button[aria-pressed="false"] { background: var(--field); border-color: var(--line); opacity: .75; }
+.claim .claim-pick button[aria-pressed="true"] { background: color-mix(in srgb, var(--green) 16%, var(--field)); border: 2px solid var(--green); opacity: 1; }
+.claim .claim-pick button[aria-pressed="true"] b { color: var(--green); }
+.claim .claim-pick button[aria-pressed="true"]::after { content: "✓"; position: absolute; top: .5rem; right: .6rem; width: 1.4rem; height: 1.4rem; display: grid; place-items: center;
+  border-radius: 50%; background: var(--green); color: var(--on-red); font-size: .8rem; font-weight: 800; }
+@media (max-width: 420px) { .claim-pick { grid-template-columns: 1fr; } }

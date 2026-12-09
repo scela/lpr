@@ -15,7 +15,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=138">
+  <link rel="stylesheet" href="assets/style.css?v=139">
 </head>
 <body>
   <main>
@@ -73,8 +73,8 @@
     <datalist id="playerList"></datalist>
   </main>
   <script type="module">
-    import { renderChrome, esc, refreshAccountIcon } from "./assets/app.js?v=138";
-    import { signIn, signUp, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, sessionFromLink, updatePassword, apiAll } from "./assets/sb.js?v=138";
+    import { renderChrome, esc, refreshAccountIcon } from "./assets/app.js?v=139";
+    import { signIn, signUp, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, sessionFromLink, updatePassword, apiAll } from "./assets/sb.js?v=139";
     renderChrome();
     const $ = id => document.getElementById(id);
     let mode = "login";
@@ -125,13 +125,20 @@
 
     // Link the account to a name in the rankings (or create a new one).
     const claimHtml = () => `
-      <form id="claimForm" class="card form">
-        <label>Chi sei in classifica? <input list="playerList" id="pname" required placeholder="Scrivi il tuo nome e sceglilo dall'elenco"></label>
-        <button class="primary" type="submit">Collega il mio account</button>
-        <p class="muted">Non hai ancora giocato una tappa? Scrivi nome e cognome come li dirai al negozio e premi
-          <button type="button" class="link-btn" id="newPlayer">Sono un nuovo giocatore</button>.</p>
-        <p class="error" id="claimErr"></p>
-      </form>`;
+      <div class="card form claim">
+        <h2 class="claim-q">Chi sei?</h2>
+        <div class="claim-pick" role="group" aria-label="Chi sei">
+          <button type="button" data-mode="old" aria-pressed="true"><b>Ho già giocato</b><small>almeno una tappa LPR, ora o nelle stagioni passate</small></button>
+          <button type="button" data-mode="new" aria-pressed="false"><b>Sono nuovo</b><small>non ho mai giocato una tappa: creo il mio nome</small></button>
+        </div>
+        <form id="claimForm">
+          <label><span id="claimLbl">Il tuo nome in classifica</span>
+            <input list="playerList" id="pname" required autocomplete="name" placeholder="Scrivi il tuo nome e sceglilo dall'elenco"></label>
+          <p class="muted" id="claimHint">Cerca il tuo nome: ti colleghiamo alla tua storia, punti e tappe.</p>
+          <button class="primary" type="submit" id="claimBtn">Collega il mio account</button>
+          <p class="error" id="claimErr"></p>
+        </form>
+      </div>`;
     async function bindClaim() {
       const players = await apiAll("players?select=name&order=name");
       $("playerList").innerHTML = players.map(p => `<option value="${esc(p.name)}">`).join("");
@@ -146,11 +153,25 @@
           $("newName").onclick = () => link(name, true);
         }
       };
-      $("claimForm").onsubmit = e => { e.preventDefault(); link($("pname").value, false); };
-      $("newPlayer").onclick = () => {
+      // Two clear paths: link an existing name, or create a new player name (no tappa needed).
+      let mode = "old";
+      document.querySelectorAll(".claim-pick [data-mode]").forEach(b => b.onclick = () => {
+        mode = b.dataset.mode;
+        document.querySelectorAll(".claim-pick [data-mode]").forEach(x => x.setAttribute("aria-pressed", x === b));
+        const isNew = mode === "new";
+        $("pname").value = ""; $("claimErr").textContent = "";
+        $("pname").setAttribute("list", isNew ? "" : "playerList");
+        $("pname").placeholder = isNew ? "Nome e cognome, es. Marco Rossi" : "Scrivi il tuo nome e sceglilo dall'elenco";
+        $("claimLbl").textContent = isNew ? "Nome e cognome" : "Il tuo nome in classifica";
+        $("claimHint").textContent = isNew ? "Usa lo stesso nome che darai al negozio quando ti iscrivi alla tappa: i tuoi risultati finiranno qui." : "Cerca il tuo nome: ti colleghiamo alla tua storia, punti e tappe.";
+        $("claimBtn").textContent = isNew ? "Crea il mio nome giocatore" : "Collega il mio account";
+        $("pname").focus();
+      });
+      $("claimForm").onsubmit = e => {
+        e.preventDefault();
         const name = $("pname").value.trim();
-        if (name.split(/\s+/).length < 2) { $("claimErr").textContent = "Scrivi prima nome e cognome nel campo qui sopra."; $("pname").focus(); return; }
-        link(name, true);
+        if (mode === "new" && name.split(/\s+/).length < 2) { $("claimErr").textContent = "Scrivi nome e cognome."; $("pname").focus(); return; }
+        link(name, mode === "new");
       };
     }
 
@@ -210,7 +231,7 @@
           // First access: who are you?
           $("claimBox").innerHTML = `<h2>Come usi il sito?</h2>
             <div class="choose">
-              <button type="button" class="choose-btn" data-kind="player"><b>Sono un giocatore</b><span>Collego il mio nome in classifica</span></button>
+              <button type="button" class="choose-btn" data-kind="player"><b>Sono un giocatore</b><span>Collego il mio nome in classifica, o ne creo uno se sono nuovo</span></button>
               <button type="button" class="choose-btn" data-kind="store"><b>Gestisco un negozio</b><span>Inserisco tappe e risultati del mio negozio</span></button>
               <button type="button" class="choose-btn" data-kind="staff"><b>Faccio parte dello staff</b><span>Correggo tappe e risultati della lega</span></button>
             </div><div id="choiceBox"></div>`;
