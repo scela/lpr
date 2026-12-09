@@ -2,7 +2,7 @@
 // +1/+2 for friends who have no account (often people who never played), the list of who comes,
 // "add to calendar", and a reminder on the home page. Not binding: a first idea for the store.
 // DB: table rsvps + rpc rsvp_set / rsvp_cancel / rsvp_list (supabase/migrations/017_rsvps.sql).
-import { esc, av, slugify, whoAmI, parseIso } from "./app.js?v=136";
+import { esc, av, slugify, whoAmI, parseIso } from "./app.js?v=137";
 
 export const MAX_GUESTS = 5;
 const key = (store, round) => `${store}-${round}`;
@@ -13,7 +13,7 @@ const signedIn = () => !!localStorage.getItem("lpr-session");
 export async function loadRsvps(season, store = null) {
   const map = new Map();
   try {
-    const { rpc } = await import("./sb.js?v=136");
+    const { rpc } = await import("./sb.js?v=137");
     const rows = await rpc("rsvp_list", { p_season: season, p_store: store });
     for (const r of rows) {
       const k = key(r.store_id, r.round), s = map.get(k) ?? { people: [], guests: 0, total: 0, mine: null };
@@ -38,13 +38,18 @@ export function isOpen(ev, time) {
 const people = n => `${n} ${n === 1 ? "persona" : "persone"}`;
 const friends = n => `${n} ${n === 1 ? "amico" : "amici"}`;
 
-// Quiet note for lists (home, calendar, store page): only when someone booked. Nothing otherwise:
-// the "Ci sarò" button lives on the tappa page, which the row opens.
+// For lists (home, calendar, store page), like the likes on Instagram: overlapping faces of who goes
+// + "Ci va Mario e altri 6". Nothing when nobody booked: the "Ci sarò" button lives on the tappa page.
 export function rsvpPill(ev, s, href) {
   if (!s.total) return "";
-  const label = s.mine ? `✓ ci sei${s.total > 1 ? ` · ${s.total} prenotati` : ""}` : `${s.total} ${s.total === 1 ? "prenotato" : "prenotati"}`;
+  const named = s.people.filter(p => p.name), first = s.mine ?? named[0] ?? s.people[0];
+  const others = s.total - 1;
+  const who = s.mine ? "Ci vai tu" : `Ci va <b>${esc(first.name ?? "un giocatore")}</b>`;
+  const rest = others ? ` e ${others === 1 ? "un altro" : `altri ${others}`}` : "";
+  const ppl = [first, ...s.people.filter(p => p !== first)].slice(0, 3);
+  const pics = ppl.map(p => p.id ? av("p", p.id, p.name) : `<span class="av">?</span>`).join("");
   const tag = href ? "a" : "span";
-  return `<${tag} class="rsvp-pill${s.mine ? " on" : ""}"${href ? ` href="${href}"` : ""}>${label}</${tag}>`;
+  return `<${tag} class="rsvp-pill${s.mine ? " on" : ""}"${href ? ` href="${href}"` : ""}><span class="rp-faces">${pics}</span><span>${who}${rest}</span></${tag}>`;
 }
 
 // Overlapping faces of who comes (max 6, then "+n").
@@ -92,7 +97,7 @@ export function bindRsvpCard(root, ctx, s, redraw) {
   const say = msg => { card.querySelector(".rsvp-err")?.remove(); card.querySelector(".rsvp-act").insertAdjacentHTML("beforeend", `<p class="rsvp-err" role="alert">${esc(msg)}</p>`); };
   const call = async (fn, args) => {
     card.querySelectorAll("button").forEach(b => (b.disabled = true));
-    try { const { rpc } = await import("./sb.js?v=136"); await rpc(fn, { p_season: ctx.season, p_store: ctx.store, p_round: ctx.round, ...args }); await redraw(); }
+    try { const { rpc } = await import("./sb.js?v=137"); await rpc(fn, { p_season: ctx.season, p_store: ctx.store, p_round: ctx.round, ...args }); await redraw(); }
     catch (e) { card.querySelectorAll("button").forEach(b => (b.disabled = false)); say(e.message); }
   };
   card.querySelector("[data-join]")?.addEventListener("click", () => call("rsvp_set", { p_guests: 0 }));

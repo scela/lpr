@@ -1213,9 +1213,14 @@ button.rsvp-go:hover { background: #244a43; }
 .rsvp-plus { font-size: .78rem; font-weight: 800; color: var(--green); background: var(--green-soft); border-radius: 999px; padding: .05rem .45rem; }
 .rsvp-note { margin: .9rem 0 0; font-size: .8rem; }
 /* compact pill in lists */
-.rsvp-pill { display: inline-block; white-space: nowrap; font-size: .8rem; font-weight: 700; color: var(--green); text-decoration: none; }
-.rsvp-pill.on::first-letter { font-weight: 800; }
-a.rsvp-pill:hover { text-decoration: underline; }
+.rsvp-pill { display: inline-flex; align-items: center; gap: .45rem; max-width: 100%; font-size: .8rem; color: var(--muted); text-decoration: none; line-height: 1.3; }
+.rsvp-pill > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rsvp-pill b { color: var(--text); }
+.rsvp-pill.on > span:last-child { color: var(--green); font-weight: 700; }
+a.rsvp-pill:hover > span:last-child { text-decoration: underline; }
+.rp-faces { display: inline-flex; flex-shrink: 0; }
+.rp-faces .av { width: 22px; height: 22px; margin: 0 0 0 -7px; border: 1.5px solid var(--card); font-size: 8px; }
+.rp-faces .av:first-child { margin-left: 0; }
 /* home reminder: your bookings, like a ticket stub */
 .my-rsvp { display: grid; gap: .6rem; margin-bottom: 1.2rem; }
 .my-rsvp h2 { margin: 0 0 .1rem; }
@@ -1238,3 +1243,4 @@ a.rsvp-pill:hover { text-decoration: underline; }
 .ev-played .rsvp-pill { font-family: var(--sans); font-size: .72rem; font-weight: 600; }
 .ev-rsvp { display: block; margin-top: .1rem; }
 .ev-rsvp:empty { display: none; }
+.ev-rsvp .rsvp-pill > span:last-child { white-space: normal; }
