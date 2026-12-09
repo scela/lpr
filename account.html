@@ -15,7 +15,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=154">
+  <link rel="stylesheet" href="assets/style.css?v=155">
 </head>
 <body>
   <main>
@@ -90,26 +90,20 @@
     <datalist id="playerList"></datalist>
   </main>
   <script type="module">
-    import { renderChrome, esc, refreshAccountIcon } from "./assets/app.js?v=154";
-    import { signIn, signUp, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, sessionFromLink, updatePassword, apiAll } from "./assets/sb.js?v=154";
+    import { renderChrome, esc, refreshAccountIcon } from "./assets/app.js?v=155";
+    import { signIn, signUp, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, sessionFromLink, updatePassword, apiAll } from "./assets/sb.js?v=155";
     renderChrome();
     const $ = id => document.getElementById(id);
     // Social profiles: the user types a username or pastes a link; we keep a clean https link.
-    const SOCIALS = [["instagram", "Instagram", "nomeutente"], ["facebook", "Facebook", "nome.cognome o link"], ["tiktok", "TikTok", "@nomeutente"],
-      ["youtube", "YouTube", "@canale"], ["twitch", "Twitch", "canale"], ["x", "X", "@nomeutente"]];
-    const SOC_BASE = { instagram: "https://www.instagram.com/", facebook: "https://www.facebook.com/", tiktok: "https://www.tiktok.com/@",
-      youtube: "https://www.youtube.com/@", twitch: "https://www.twitch.tv/", x: "https://x.com/" };
+    const SOCIALS = [["instagram", "Instagram", "https://www.instagram.com/…"], ["facebook", "Facebook", "https://www.facebook.com/…"], ["tiktok", "TikTok", "https://www.tiktok.com/@…"],
+      ["youtube", "YouTube", "https://www.youtube.com/@…"], ["twitch", "Twitch", "https://www.twitch.tv/…"], ["x", "X", "https://x.com/…"]];
     const SOC_HOST = { instagram: /(^|\.)instagram\.com$/, facebook: /(^|\.)facebook\.com$/, tiktok: /(^|\.)tiktok\.com$/,
       youtube: /(^|\.)(youtube\.com|youtu\.be)$/, twitch: /(^|\.)twitch\.tv$/, x: /(^|\.)(x\.com|twitter\.com)$/ };
+    // Only full links to the profile are accepted (www. without https is fine).
     function socialUrl(k, v) {
-      if (/^(https?:\/\/|www\.)/i.test(v) || /\.(com|tv|be)\//i.test(v)) {
-        try { const u = new URL(/^https?:/i.test(v) ? v : `https://${v}`); u.protocol = "https:";
-          return SOC_HOST[k].test(u.hostname) && u.pathname.length > 1 ? u.toString().slice(0, 200) : null; } catch { return null; }
-      }
-      const h = v.replace(/^@/, "");
-      return /^[A-Za-z0-9._-]{1,60}$/.test(h) ? SOC_BASE[k] + h + (k === "instagram" ? "/" : "") : null;
+      try { const u = new URL(/^https?:/i.test(v) ? v : `https://${v}`); u.protocol = "https:";
+        return SOC_HOST[k].test(u.hostname) && u.pathname.length > 1 && /\./.test(v) ? u.toString().slice(0, 200) : null; } catch { return null; }
     }
-    const handleOf = (k, url) => !url ? "" : url.startsWith(SOC_BASE[k]) ? url.slice(SOC_BASE[k].length).replace(/\/$/, "") : url;
     let mode = "login";
     document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => {
       mode = b.dataset.mode;
@@ -344,8 +338,8 @@
         </div>
         <h2>I tuoi social</h2>
         <form class="card form soc-form" id="socForm">
-          <p class="muted">Compaiono come icone accanto al tuo nome nel profilo pubblico. Scrivi il nome utente o incolla il link; lascia vuoto quello che non vuoi mostrare.</p>
-          ${SOCIALS.map(([k, label, ph]) => `<label>${label} <input name="${k}" autocomplete="off" spellcheck="false" placeholder="${ph}" value="${esc(handleOf(k, p.socials?.[k]))}"></label>`).join("")}
+          <p class="muted">Compaiono come icone accanto al tuo nome nel profilo pubblico. Incolla il link del tuo profilo (aprilo nell'app o nel browser e copia l'indirizzo); lascia vuoto quello che non vuoi mostrare.</p>
+          ${SOCIALS.map(([k, label, ph]) => `<label>${label} <input name="${k}" autocomplete="off" spellcheck="false" placeholder="${ph}" value="${esc(p.socials?.[k] ?? "")}" inputmode="url"></label>`).join("")}
           <button class="primary" type="submit">Salva i social</button>
           <p class="ok" id="socOk"></p><p class="error" id="socErr"></p>
         </form>
@@ -365,7 +359,7 @@
         for (const [k, label] of SOCIALS) {
           const v = e.target[k].value.trim(); if (!v) continue;
           const url = socialUrl(k, v);
-          if (!url) { $("socErr").textContent = `${label}: non riconosco il nome utente o il link.`; e.target[k].focus(); return; }
+          if (!url) { $("socErr").textContent = `${label}: incolla il link completo del tuo profilo, per esempio ${SOCIALS.find(x => x[0] === k)[2].replace("…", "nome")}.`; e.target[k].focus(); return; }
           out[k] = url;
         }
         try { await rpc("set_my_socials", { p_socials: out }); $("socOk").textContent = "Social salvati: li trovi sul tuo profilo."; }

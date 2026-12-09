@@ -1362,11 +1362,11 @@ a.rsvp-pill:hover > span:last-child { text-decoration: underline; }
 
 /* Player profile: social links next to the name */
 .p-socials { display: flex; gap: .4rem; flex-wrap: wrap; margin-left: auto; align-self: center; }
-.soc-btn { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: var(--red);
+.soc-btn { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; color: var(--red);
   border: 1px solid color-mix(in srgb, var(--gold) 60%, transparent); background: color-mix(in srgb, #fff 35%, transparent);
   transition: background .2s, color .2s, transform .2s; }
 .soc-btn:hover { background: var(--red); color: #fff; transform: translateY(-2px); }
-.soc-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.soc-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 699px) { .title-row:has(.p-socials) { flex-wrap: wrap; } .p-socials { flex-basis: 100%; margin-left: 0; } }
 .soc-form label { display: grid; grid-template-columns: 6.5rem 1fr; align-items: center; gap: .6rem; }
 @media (max-width: 499px) { .soc-form label { grid-template-columns: 1fr; gap: .2rem; } }
