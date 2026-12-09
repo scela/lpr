@@ -750,32 +750,34 @@ details.report[open] summary { margin-bottom: .7rem; color: var(--text); }
 .ss-more b { color: var(--text); }
 .ss-more .rec { font-size: .95rem; }
 @media (max-width: 520px) { .ct-facts > div { grid-template-columns: 1fr; gap: .25rem; } }
-/* Site admin mark: wine-purple plate, double gold frame, gilded serif letters; an ivy still life
-   (assets/img/ivy-l.svg / ivy-r.svg, scripts/admin-ivy.py) climbs out of the frame on both sides.
-   Hover: lift, gold glow, the ivy stirs, a light band sweeps across the plate. */
+/* Site admin mark: a Roman temple front. Wine-purple plate with gilded letters, held by two caryatids
+   beside fluted columns (assets/img/adm-side.svg), under an entablature with gold meander (adm-frieze.svg)
+   and a pediment with a laurel wreath (adm-ped.svg), standing on marble steps. Generator: scripts/admin-temple.py.
+   Hover: lift, gold glow, a light band sweeps across the plate. */
 .staff-tag.lead { position: relative; isolation: isolate; cursor: default; display: inline-block;
-  padding: .2em 1em; border-radius: 4px; white-space: nowrap; margin: .8em 1.1em 1.1em 1.4em;
-  background: radial-gradient(120% 140% at 50% 0%, #7a2a5e, #4a1238 55%, #2c0a22);
+  padding: .2em .9em; border-radius: 2px; white-space: nowrap; margin: 2em 1.7em .8em;
+  background: linear-gradient(110deg, transparent 40%, rgb(255 228 170 / .5) 47%, rgb(255 244 214 / .85) 50%, rgb(255 228 170 / .5) 53%, transparent 60%) 120% 0 / 300% 100% no-repeat,
+    radial-gradient(120% 140% at 50% 0%, #7a2a5e, #4a1238 55%, #2c0a22);
   border: 1px solid #d7ad55; color: #f6dc8e;
-  box-shadow: inset 0 0 0 1px #2c0a22, inset 0 0 0 2px rgb(215 173 85 / .55), 0 1px 4px rgb(60 10 40 / .45);
+  box-shadow: inset 0 0 0 1px #2c0a22, inset 0 0 0 2px rgb(215 173 85 / .55);
   font-family: var(--serif); font-size: .66rem; font-weight: 700; letter-spacing: .18em; line-height: 1.3;
   text-shadow: 0 1px 0 #2c0a22, 0 0 6px rgb(246 220 142 / .35);
-  transition: box-shadow .3s, transform .3s; }
-.staff-tag.lead::before, .staff-tag.lead > i { content: ""; position: absolute; z-index: 1; top: -1.07em; width: 4em; height: 3.87em;
-  pointer-events: none; background: url("img/ivy-l.svg") center / contain no-repeat;
-  filter: drop-shadow(0 1px 1px rgb(30 20 10 / .35)); transition: transform .7s cubic-bezier(.3,1.5,.5,1); }
-.staff-tag.lead::before { left: -1.33em; transform-origin: 15% 85%; }
-.staff-tag.lead > i { right: -1.33em; background-image: url("img/ivy-r.svg"); transform-origin: 30% 15%; }
-.staff-tag.lead:hover::before { transform: rotate(-5deg) scale(1.04); }
-.staff-tag.lead:hover > i { transform: rotate(4deg) scale(1.04); }
-.staff-tag.lead::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  background: linear-gradient(110deg, transparent 40%, rgb(255 228 170 / .5) 47%, rgb(255 244 214 / .85) 50%, rgb(255 228 170 / .5) 53%, transparent 60%) 120% 0 / 300% 100% no-repeat; }
-.staff-tag.lead:hover { transform: translateY(-1px); box-shadow: inset 0 0 0 1px #2c0a22, inset 0 0 0 2px rgb(215 173 85 / .8), 0 2px 14px rgb(201 154 62 / .6); }
-.staff-tag.lead.shine::after { animation: plate-sweep 1.2s cubic-bezier(.35,.1,.35,1) forwards; }
-@keyframes plate-sweep { from { background-position: 120% 0; } to { background-position: -20% 0; } }
+  transition: filter .3s, transform .3s; }
+.staff-tag.lead::before { content: ""; position: absolute; z-index: -1; pointer-events: none; left: -1.6em; right: -1.6em; top: -1.95em; height: 1.92em;
+  background: url("img/adm-ped.svg") center top / 5.6em 1.2em no-repeat, url("img/adm-frieze.svg") center bottom / 1em .72em repeat-x; }
+.staff-tag.lead::after { content: ""; position: absolute; z-index: -1; pointer-events: none; left: -1.75em; right: -1.75em; top: 100%; height: .66em;
+  background: repeating-linear-gradient(180deg, #fbf5e6 0 .08em, #e6dabd .08em .18em, #8f7b50 .18em .22em);
+  clip-path: polygon(6% 0, 94% 0, 94% 33%, 97% 33%, 97% 66%, 100% 66%, 100% 100%, 0 100%, 0 66%, 3% 66%, 3% 33%, 6% 33%); }
+.staff-tag.lead > i { position: absolute; pointer-events: none; top: -.05em; width: 1.5em; height: 1.92em;
+  background: url("img/adm-side.svg") center / 100% 100% no-repeat; }
+.staff-tag.lead > i.l { left: -1.42em; }
+.staff-tag.lead > i.r { right: -1.42em; transform: scaleX(-1); }
+.staff-tag.lead:hover { transform: translateY(-1px); filter: drop-shadow(0 2px 6px rgb(201 154 62 / .55)); }
+.staff-tag.lead.shine { animation: plate-sweep 1.2s cubic-bezier(.35,.1,.35,1) forwards; }
+@keyframes plate-sweep { from { background-position: 120% 0, 0 0; } to { background-position: -20% 0, 0 0; } }
 h1 .staff-tag.lead { font-size: .3em; }
 @keyframes metal-sweep { to { transform: translateX(130%); } }
-@media (prefers-reduced-motion: reduce) { .staff-tag.lead.shine::after { animation-duration: .01s; } .staff-tag.lead:hover::before, .staff-tag.lead:hover > i { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .staff-tag.lead.shine { animation-duration: .01s; } }
 
 /* Profile picture zoom (player and store pages) */
 .pic-zoom:has(img) { cursor: zoom-in; }
