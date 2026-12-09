@@ -34,6 +34,13 @@ if (dbList) {
 if (cfg.season.source === "gestionale") {
   const { invites: _i, calendarStartYear: _c, ...season } = cfg.season;
   await writeFile("data/current.json", JSON.stringify({ season }));
+  // Stores still writing results in the Google Sheets: copy new tappe into the gestionale (sheets-sync function).
+  if (cfg.season.sheetsSync) {
+    const sbConf = await readFile("assets/supabase-config.js", "utf8");
+    const sbUrl = /SUPABASE_URL = "([^"]+)"/.exec(sbConf)[1];
+    const r = await fetch(`${sbUrl}/functions/v1/sheets-sync`, { method: "POST" }).then(x => x.json()).catch(e => ({ ok: false, error: e.message }));
+    console.log("sheets-sync:", JSON.stringify(r));
+  }
   await buildStoreStats();
   console.log(`Season ${season.id} is read live from the gestionale: nothing to import`);
   process.exit(0);

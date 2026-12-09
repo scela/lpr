@@ -15,7 +15,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=131">
+  <link rel="stylesheet" href="assets/style.css?v=132">
 </head>
 <body>
   <main>
@@ -42,7 +42,7 @@
         <button role="tab" data-tab="posts" aria-selected="false">Avvisi</button>
         <button role="tab" data-tab="seasons" aria-selected="false">Stagioni</button>
         <button role="tab" data-tab="arch" aria-selected="false">Archetipi</button>
-        <button role="tab" data-tab="players" data-owner aria-selected="false">Giocatori</button>
+        <button role="tab" data-tab="players" aria-selected="false">Giocatori</button>
         <button role="tab" data-tab="content" aria-selected="false">Staff e Hall of Fame</button>
       </nav>
       <p class="ok" id="msg" role="status"></p>
@@ -134,8 +134,8 @@
     </section>
   </main>
   <script type="module">
-    import { renderChrome, esc, mediaField, postCard, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=131";
-    import { signIn, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset } from "./assets/sb.js?v=131";
+    import { renderChrome, esc, mediaField, postCard, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=132";
+    import { signIn, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset } from "./assets/sb.js?v=132";
     renderChrome();
     const $ = id => document.getElementById(id);
     const S = { role: null, stores: [], seasons: [], users: [], requests: [], events: [], season: null, players: null, archs: null };
@@ -616,7 +616,7 @@
       } catch (err) { fail(err); }
     };
 
-    // ---------- players (owner: merge and rename) ----------
+    // ---------- players (all staff: merge and rename; photos owner only) ----------
     let playersLoading = null;
     function ensurePlayers() { return S.players ? Promise.resolve() : playersLoading ??= loadPlayers(true); }
     async function loadPlayers(force) {
@@ -625,7 +625,7 @@
         S.players = await all("players?select=id,name,aliases,hidden,avatar_url,results(count)&order=name");
         S.players.forEach(p => p.n = p.results?.[0]?.count ?? 0);
         $("playerNames").innerHTML = S.players.map(p => `<option value="${esc(p.name)}">`).join("");
-        if (owner()) { drawDups(); drawPlayers(); }
+        drawDups(); drawPlayers();
       } catch (err) { fail(err); } finally { playersLoading = null; }
     }
     function drawPlayers() {
@@ -635,7 +635,7 @@
       const list = S.players.filter(p => norm(p.name).includes(q) || (p.aliases ?? []).some(x => norm(x).includes(q)));
       $("plist").innerHTML = list.slice(0, 40).map(p => editRow(p, `<span class="pl-row">${pAv(p)}<span><a href="giocatore.html?p=${encodeURIComponent(slug(p.name))}"><strong>${esc(p.name)}</strong></a>
           ${p.hidden ? `<span class="pill">anonimo</span>` : ""} ${nRes(p.n)}${alsoKnown(p)}</span></span>`,
-          `<button type="button" data-photo>${p.avatar_url ? "Cambia foto" : "Metti foto"}</button>${p.avatar_url ? `<button type="button" data-nophoto>Togli foto</button>` : ""}`)).join("")
+          owner() ? `<button type="button" data-photo>${p.avatar_url ? "Cambia foto" : "Metti foto"}</button>${p.avatar_url ? `<button type="button" data-nophoto>Togli foto</button>` : ""}` : "")).join("")
         + (list.length > 40 ? `<li class="muted">Altri ${list.length - 40}: scrivi qualche lettera in più.</li>` : "") || `<li class="muted">Nessun giocatore trovato.</li>`;
     }
     $("pFind").oninput = drawPlayers;
