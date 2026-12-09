@@ -15,7 +15,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=129">
+  <link rel="stylesheet" href="assets/style.css?v=130">
 </head>
 <body>
   <main>
@@ -23,8 +23,8 @@
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, reportBlock, getContent, whoAmI, ownBar, editableAvatar, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av, getJson, slugify, loadHistory, loadSeasonList, zoomable } from "./assets/app.js?v=129";
-    import { record, bestTappa, deckStats } from "./assets/league.js?v=129";
+    import { renderChrome, todayIso, parseIso, reportBlock, getContent, whoAmI, ownBar, editableAvatar, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av, getJson, slugify, loadHistory, loadSeasonList, zoomable } from "./assets/app.js?v=130";
+    import { record, bestTappa, deckStats } from "./assets/league.js?v=130";
     renderChrome();
     const $ = id => document.getElementById(id);
     // Your own profile: settings link, tap the picture to change it.
@@ -181,8 +181,14 @@
         const vIdx = d.standings.viaggiatore.findIndex(r => r.player === id);
         const v = d.standings.viaggiatore[vIdx];
         const invStore = Object.entries(inv.stores).find(([, l]) => l.includes(id))?.[0];
-        const status = invStore ? `<span class="badge inv">Invito ${esc(d.storeName[invStore])}</span>`
-          : inv.viaggiatore.includes(id) ? `<span class="badge inv-v">Invito Viaggiatore</span>` : "";
+        // Invite to the Finale: an old cinema ticket, slightly tilted (stub + perforation + notches).
+        const seasonEnded = todayIso() > d.meta.season.end;
+        const ticket = (what, how) => `<span class="ticket" title="${seasonEnded ? "" : "Provvisorio: cambia dopo ogni tappa fino a fine stagione"}">
+            <span class="tk-stub" aria-hidden="true">LPR</span>
+            <span class="tk-main"><small>Invito alla Finale${seasonEnded ? "" : " · provvisorio"}</small><b>${what}</b><em>${how}</em></span></span>`;
+        const finalDay = d.meta.season.final ? parseIso(d.meta.season.final).toLocaleDateString("it-IT", { day: "numeric", month: "long" }) : "";
+        const status = invStore ? ticket(esc(d.storeName[invStore]), `classifica del negozio${finalDay ? ` · ${esc(finalDay)}` : ""}`)
+          : inv.viaggiatore.includes(id) ? ticket("Viaggiatore", `classifica generale${finalDay ? ` · ${esc(finalDay)}` : ""}`) : "";
         // One block per store, with the store ranking position.
         const stores = [...new Set(mine.map(r => r.store))]
           .map(s => {
@@ -195,7 +201,7 @@
             <div class="muted">Viaggiatore ${esc(d.meta.season.name)}</div>
             <div class="big">${vIdx + 1}° · ${v.points} pt</div>
             <div>${plural(v.storesVisited, "negozio visitato", "negozi visitati")} · ${plural(mine.length, "tappa", "tappe")} · winrate ${pct(v.winrate)}</div>
-            ${status ? `<div style="margin-top:.4rem">${status}</div>` : ""}
+            ${status ? `<div class="tk-wrap">${status}</div>` : ""}
           </div>
           ${careerSummary(id)}
           ${decksBox(id)}

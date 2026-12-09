@@ -15,7 +15,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=129">
+  <link rel="stylesheet" href="assets/style.css?v=130">
 </head>
 <body>
   <main>
@@ -24,9 +24,9 @@
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { mainColor, applyTheme } from "./assets/brand.js?v=129";
-    import { podium, posLabel } from "./assets/rank.js?v=129";
-    import { renderChrome, seasonQs, reportBlock, whoAmI, ownBar, loadSeason, getJson, todayIso, fmtDay, parseIso, esc, showError, staffMark, loadImages, av, loadPosts, postCard, sectionTabs, loadStoreInfo, zoomable } from "./assets/app.js?v=129";
+    import { mainColor, applyTheme } from "./assets/brand.js?v=130";
+    import { podium, posLabel } from "./assets/rank.js?v=130";
+    import { renderChrome, seasonQs, reportBlock, whoAmI, ownBar, loadSeason, getJson, todayIso, fmtDay, parseIso, esc, showError, staffMark, loadImages, av, loadPosts, postCard, sectionTabs, loadStoreInfo, zoomable } from "./assets/app.js?v=130";
     renderChrome();
     const $ = id => document.getElementById(id);
     const DAYS = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
@@ -73,7 +73,7 @@
 
       function editStoreImages(s) {
         const upload = (w, h, save) => async f => {
-          const { uploadImage, rpc } = await import("./assets/sb.js?v=129");
+          const { uploadImage, rpc } = await import("./assets/sb.js?v=130");
           const url = await uploadImage(`stores/${s}`, f, w, h);
           await (save === "logo" ? rpc("set_avatar", { p_kind: "stores", p_id: s, p_url: url }) : rpc("set_store_cover", { p_store: s, p_url: url }));
           location.reload();
