@@ -10,40 +10,70 @@ const NAV = [
 ];
 
 // Account button (top right): your profile picture when signed in (cached, then refreshed).
-// The account icon opens "your" page: management panel (staff), store management (stores),
-// your stats (players); account.html (login/settings) otherwise. Cached in localStorage.
+// Staff, admin and store accounts get a curved legend on the bottom of the circle, like a coin.
+const ROLE_RING = { owner: ["ADMIN", "admin"], staff: ["STAFF", "staff"], store: ["NEGOZIO", "store"] };
 function accountIcon(here) {
   const signedIn = !!localStorage.getItem("lpr-session");
   const label = signedIn ? "Il mio profilo" : "Accedi";
   const pic = signedIn && localStorage.getItem("lpr-avatar");
   const home = (signedIn && localStorage.getItem("lpr-home")) || "account.html";
   const mine = here === "account.html" || (signedIn && home === here + location.search);
-  return `<a class="acct${signedIn ? " on" : ""}" href="${esc(home)}" aria-label="${label}" title="${label}"${mine ? ' aria-current="page"' : ""}>${
-    pic ? `<img src="${esc(pic)}" alt="" width="36" height="36" style="width:36px;height:36px;border-radius:50%;object-fit:cover">` : `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>`}</a>`;
+  const me = signedIn ? whoAmI() : null;
+  const ring = me && (ROLE_RING[me.role] ?? (me.stores?.length ? ROLE_RING.store : null));
+  // Text runs on the bottom arc from left to right, letters upright (tops towards the centre).
+  const legend = ring ? `<svg class="acct-ring" viewBox="0 0 44 44" aria-hidden="true">
+      <path d="M5.3 25A16.8 16.8 0 0 0 38.7 25" class="band"/>
+      <path id="acctArc" d="M4.4 25A17.8 17.8 0 0 0 39.6 25" fill="none"/>
+      <text><textPath href="#acctArc" startOffset="50%" text-anchor="middle">${ring[0]}</textPath></text></svg>` : "";
+  return `<a class="acct${signedIn ? " on" : ""}${ring ? ` ring ring-${ring[1]}` : ""}" href="${esc(home)}" aria-label="${label}${ring ? ` (${ring[0].toLowerCase()})` : ""}" title="${label}"${mine ? ' aria-current="page"' : ""}>${
+    pic ? `<img src="${esc(pic)}" alt="" width="44" height="44">` : `<svg class="acct-ph" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>`}${legend}</a>`;
+}
+// Priority tabs right after the logo: your admin/staff area and your store(s).
+function roleTabs(here) {
+  const me = localStorage.getItem("lpr-session") ? whoAmI() : null;
+  if (!me) return "";
+  const cur = (href, on) => on ? ' aria-current="page"' : "";
+  const q = new URLSearchParams(location.search).get("s");
+  const tabs = [];
+  if (me.role) tabs.push(`<a class="role-tab" href="admin.html"${cur("", here === "admin.html")}>${me.role === "owner" ? "Area admin" : "Area staff"}</a>`);
+  for (const st of me.storeInfo ?? (me.stores ?? []).map(id => ({ id, name: id }))) {
+    const logo = st.logo ? `<img src="${esc(st.logo)}" alt="" width="20" height="20">` : "";
+    tabs.push(`<a class="role-tab store-tab" href="gestione.html?s=${encodeURIComponent(st.id)}"${cur("", here === "gestione.html" && q === st.id)}>${logo}<span>${esc(st.name)}</span></a>`);
+  }
+  return tabs.join("");
+}
+function drawRoleTabs() {
+  const header = document.querySelector("header.site"); if (!header) return;
+  const here = location.pathname.split("/").pop() || "index.html";
+  const html = roleTabs(here);
+  header.querySelectorAll(".role-tabs").forEach(n => { n.innerHTML = html; n.hidden = !html; });
 }
 // Works out (and caches) who the signed-in user is: avatar, home page, own player/store.
 export async function refreshAccountIcon() {
   const user = JSON.parse(localStorage.getItem("lpr-session") || "null")?.user;
   if (!user) { localStorage.removeItem("lpr-home"); localStorage.removeItem("lpr-me"); return null; }
   try {
-    const { api } = await import("./sb.js?v=141");
+    const { api } = await import("./sb.js?v=142");
     const [[c], admin, stores] = await Promise.all([
       api(`player_claims?user_id=eq.${user.id}&status=eq.approved&select=players(id,name,avatar_url,hidden)`),
-      api(`admins?user_id=eq.${user.id}&select=role`), api(`store_members?user_id=eq.${user.id}&select=store_id,stores(logo_url)`)]);
+      api(`admins?user_id=eq.${user.id}&select=role`), api(`store_members?user_id=eq.${user.id}&select=store_id,stores(name,logo_url)`)]);
     const pl = c?.players;
-    // Your icon always opens your player profile (panel and store are linked from there);
+    // Your icon always opens your player profile (panel and store are header tabs);
     // accounts without a player name go to their panel, store, or settings.
     const home = pl && !pl.hidden ? `giocatore.html?p=${encodeURIComponent(slugify(pl.name))}`
       : admin.length ? "admin.html" : stores.length ? `gestione.html?s=${encodeURIComponent(stores[0].store_id)}` : "account.html";
-    const me = { player: pl ? { id: pl.id, slug: slugify(pl.name), name: pl.name } : null, stores: stores.map(x => x.store_id), role: admin[0]?.role ?? null };
-    localStorage.setItem("lpr-me", JSON.stringify(me));
+    const me = { player: pl ? { id: pl.id, slug: slugify(pl.name), name: pl.name } : null, stores: stores.map(x => x.store_id), role: admin[0]?.role ?? null,
+      storeInfo: stores.map(x => ({ id: x.store_id, name: x.stores?.name ?? x.store_id, logo: x.stores?.logo_url ?? null })) };
+    const meJson = JSON.stringify(me), meChanged = meJson !== localStorage.getItem("lpr-me");
+    localStorage.setItem("lpr-me", meJson);
     // Players show their photo; store accounts without a player name their store logo.
     const url = pl?.avatar_url ?? (!admin.length && stores.length ? stores[0].stores?.logo_url : null) ?? null;
-    const changed = url !== localStorage.getItem("lpr-avatar") || home !== localStorage.getItem("lpr-home");
+    const changed = meChanged || url !== localStorage.getItem("lpr-avatar") || home !== localStorage.getItem("lpr-home");
     url ? localStorage.setItem("lpr-avatar", url) : localStorage.removeItem("lpr-avatar");
     localStorage.setItem("lpr-home", home);
     const a = document.querySelector("header.site .acct");
     if (a && changed) a.outerHTML = accountIcon(location.pathname.split("/").pop());
+    if (meChanged) drawRoleTabs();
     return home;
   } catch { return localStorage.getItem("lpr-home"); /* keep the cached icon */ }
 }
@@ -60,12 +90,13 @@ export function renderChrome() {
   const header = document.createElement("header");
   header.className = "site";
   const links = NAV.map(([href, label, also = []]) => `<a href="${href}"${href === here || also.includes(here) ? ' aria-current="page"' : ""}>${label}</a>`).join("");
+  const roles = roleTabs(here);
   // Phones: the tabs live in a drop-down menu opened by the button at the far left.
   header.innerHTML = `<div class="bar"><button type="button" class="burger" aria-label="Menu" aria-expanded="false" aria-controls="mnav">
       <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <a class="brand" href="index.html" aria-label="Lega Pauper Roma, home"><img src="assets/img/mark-light.png" alt=""><span>LPR</span><img class="wordmark" src="assets/img/wordmark-light.png" alt="" width="339" height="88"></a>
-    <nav class="main">${links}</nav>${accountIcon(here)}</div>
-    <nav class="mnav" id="mnav" aria-label="Menu" hidden>${links}</nav>`;
+    <span class="role-tabs"${roles ? "" : " hidden"}>${roles}</span><nav class="main">${links}</nav>${accountIcon(here)}</div>
+    <nav class="mnav" id="mnav" aria-label="Menu" hidden><span class="role-tabs"${roles ? "" : " hidden"}>${roles}</span>${links}</nav>`;
   document.body.prepend(header);
   const burger = header.querySelector(".burger"), mnav = header.querySelector(".mnav");
   const menu = open => { mnav.hidden = !open; burger.setAttribute("aria-expanded", open); header.classList.toggle("menu-open", open); };
@@ -94,7 +125,7 @@ export function renderChrome() {
 let imagesPromise;
 export function loadImages() {
   imagesPromise ??= (async () => {
-    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=141");
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=142");
     const get = async q => (await fetch(`${SUPABASE_URL}/rest/v1/${q}`, { headers: { apikey: SUPABASE_KEY } })).json();
     const [players, stores] = await Promise.all([
       get("players?avatar_url=not.is.null&hidden=eq.false&select=name,avatar_url"), get("stores?select=id,logo_url,cover_url")]);
@@ -114,18 +145,18 @@ export async function loadSeason() {
   const id = wanted || current.id;
   // Seasons run in the gestionale are computed live; Sheets seasons are static files.
   // A season with no static file (e.g. ?season=2027-spring) is looked up in the gestionale too.
-  const fromDb = async () => (await import("./season-db.js?v=141")).loadSeasonFromDb(id);
+  const fromDb = async () => (await import("./season-db.js?v=142")).loadSeasonFromDb(id);
   const data = !wanted && current.source === "gestionale" ? await fromDb()
     : await getJson(`data/${encodeURIComponent(id)}/season.json`).catch(e => fromDb().catch(() => { throw e; }));
   if (!wanted && data.meta?.season && current.finalTime) data.meta.season.finalTime ??= current.finalTime;
   // Sheets seasons: invite quotas and Campione are edited by the staff on the site (seasons table),
   // so recompute the invites with them; the file keeps the values of config/sources.json.
   if (data.results && data.meta?.season?.name && data.meta.season.source !== "archive") try {
-    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=141");
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=142");
     const res = await fetch(`${SUPABASE_URL}/rest/v1/seasons?name=eq.${encodeURIComponent(data.meta.season.name)}&select=invites,final_on`, { headers: { apikey: SUPABASE_KEY } });
     const inv = res.ok ? (await res.json())[0]?.invites : null;
     if (inv?.stores && Object.keys(inv.stores).length) {
-      const { computeAll } = await import("./league.js?v=141");
+      const { computeAll } = await import("./league.js?v=142");
       const conf = { stores: inv.stores, viaggiatore: inv.viaggiatore ?? 0, campione: inv.campione ? slugify(inv.campione) : null };
       data.invites = computeAll({ results: data.results, storeIds: data.stores.map(x => x.id), inviteConf: conf }).invites;
     }
@@ -199,7 +230,7 @@ const contentCache = {};
 export function getContent(key) {
   return contentCache[key] ??= (async () => {
     try {
-      const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=141");
+      const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=142");
       const res = await fetch(`${SUPABASE_URL}/rest/v1/site_content?key=eq.${key}&select=data`, { headers: { apikey: SUPABASE_KEY } });
       const rows = res.ok ? await res.json() : [];
       if (rows[0]?.data) return rows[0].data;
@@ -284,7 +315,7 @@ const queueAvatars = () => { if (!avQueued) { avQueued = true; requestAnimationF
 // undated posts for a week. Everything stays in the archive on annunci.html (loadAllPosts).
 export async function loadAllPosts() {
   try {
-    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=141");
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=142");
     const res = await fetch(`${SUPABASE_URL}/rest/v1/posts?published=eq.true&select=*&order=created_at.desc&limit=500`, { headers: { apikey: SUPABASE_KEY } });
     return res.ok ? await res.json() : [];
   } catch { return []; }
@@ -292,7 +323,7 @@ export async function loadAllPosts() {
 export const isCurrentPost = p => p.starts_at ? new Date(p.starts_at) >= new Date(Date.now() - 6 * 36e5) : new Date(p.created_at) >= new Date(Date.now() - 7 * 864e5);
 export async function loadPosts(store) {
   try {
-    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=141");
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=142");
     const since = new Date(Date.now() - 7 * 864e5).toISOString(), now = new Date(Date.now() - 6 * 36e5).toISOString();
     const q = `posts?published=eq.true${store ? `&store_id=eq.${encodeURIComponent(store)}` : ""}`
       + `&or=(starts_at.gte."${now}",and(starts_at.is.null,created_at.gte."${since}"))&select=*&order=created_at.desc&limit=30`;
@@ -371,7 +402,7 @@ export function mediaField(el, folder) {
     set(media) { items = (media ?? []).map(m => ({ ...m })); draw(); },
     clear() { items = []; draw(); },
     async collect() {
-      const { uploadPostFile } = await import("./sb.js?v=141");
+      const { uploadPostFile } = await import("./sb.js?v=142");
       const out = [];
       for (const m of items) out.push(m.file ? await uploadPostFile(folder(), m.file) : { url: m.url, type: m.type, name: m.name });
       return out;
@@ -389,7 +420,7 @@ const WEEKDAYS = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "
 export async function loadStoreInfo() {
   const base = await getJson("content/stores.json").catch(() => ({}));
   try {
-    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=141");
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=142");
     const res = await fetch(`${SUPABASE_URL}/rest/v1/stores?select=id,name,address,area,tappa_weekday,tappa_time,fee,links`, { headers: { apikey: SUPABASE_KEY } });
     if (res.ok) for (const r of await res.json()) {
       const live = { address: r.address, area: r.area, fee: r.fee,
@@ -453,7 +484,7 @@ export function editableAvatar(el, playerId) {
     const f = input.files[0]; if (!f) return;
     el.classList.add("busy");
     try {
-      const { uploadImage, rpc } = await import("./sb.js?v=141");
+      const { uploadImage, rpc } = await import("./sb.js?v=142");
       const url = await uploadImage(`players/${playerId}`, f);
       await rpc("set_avatar", { p_kind: "players", p_id: playerId, p_url: url });
       localStorage.setItem("lpr-avatar", url); location.reload();
@@ -482,7 +513,7 @@ export function reportBlock(el, season, tappe) {
     e.preventDefault();
     const t = tappe[form.querySelector("#repT").value], btn = form.querySelector(".primary"); btn.disabled = true;
     try {
-      const { api } = await import("./sb.js?v=141");
+      const { api } = await import("./sb.js?v=142");
       await api("reports", { method: "POST", prefer: "return=minimal", body: { season_id: season, store_id: t.store, round: t.round,
         message: form.querySelector("#repMsg").value.trim(), page: location.pathname.split("/").pop() + location.search } });
       form.outerHTML = `<p class="ok">Grazie, segnalazione inviata. La vedono lo staff e il negozio, che correggeranno la tappa se serve.</p>`;

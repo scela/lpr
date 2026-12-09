@@ -44,7 +44,7 @@ nav.main a { color: color-mix(in srgb, var(--on-red) 72%, transparent); text-dec
   border-bottom: 2px solid transparent; transition: color .2s, border-color .2s; }
 nav.main a:hover { color: var(--on-red); }
 nav.main a[aria-current="page"] { color: #fff; border-bottom-color: #c9a25b; }
-.acct { flex-shrink: 0; margin-left: auto; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+.acct { position: relative; flex-shrink: 0; margin-left: auto; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
   border: 1.5px solid #c9a25b; color: var(--on-red); transition: transform .2s, border-color .2s; }
 .acct:hover { transform: scale(1.05); border-color: #e9d3a4; }
 .acct svg { fill: none; stroke: currentColor; stroke-width: 1.8; }
@@ -52,6 +52,29 @@ nav.main a[aria-current="page"] { color: #fff; border-bottom-color: #c9a25b; }
 .acct.on svg { fill: currentColor; }
 .acct img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 .acct:has(img) { padding: 0; overflow: hidden; border-color: #c9a25b; }
+/* Role legend on the bottom arc of the account icon, like the inscription of a coin */
+.acct-ring { position: absolute; inset: -1.5px; width: calc(100% + 3px); height: calc(100% + 3px); pointer-events: none; }
+.acct .acct-ring { fill: none; stroke: none; }
+.acct-ring .band { fill: none; stroke: var(--ring-bg); stroke-width: 12; }
+.acct-ring text { fill: #ecd08f; stroke: none; font: 800 6px/1 var(--sans); letter-spacing: .07em; }
+.acct.ring { border: 1.5px solid #e2c27a; box-shadow: 0 0 0 1px rgb(0 0 0 / .25); }
+.acct.ring.on:not(:has(img)) .acct-ph { margin-top: -9px; }
+.ring-admin { --ring-bg: #4b1435; }
+.ring-staff { --ring-bg: #2f5d55; }
+.ring-store { --ring-bg: #5a0414; }
+.ring-store .acct-ring text { letter-spacing: .02em; }
+/* Priority tabs next to the logo: your area (admin/staff) and your store, gold plaques */
+.role-tabs { display: flex; gap: .35rem; flex-shrink: 0; }
+.role-tabs[hidden] { display: none; }
+.role-tab { display: inline-flex; align-items: center; gap: .35rem; max-width: 12rem; padding: .28rem .65rem; border-radius: 4px;
+  background: linear-gradient(180deg, #e6c983, #c9a25b 55%, #b08840); color: #4a0612; text-decoration: none;
+  font-family: var(--serif); font-weight: 700; font-size: .86rem; white-space: nowrap;
+  border: 1px solid #8a6a2e; box-shadow: inset 0 1px 0 rgb(255 255 255 / .45), 0 1px 2px rgb(0 0 0 / .3); transition: filter .2s, transform .2s; }
+.role-tab:hover { filter: brightness(1.07); transform: translateY(-1px); }
+.role-tab[aria-current="page"] { box-shadow: inset 0 1px 0 rgb(255 255 255 / .45), 0 0 0 2px #f3e2b4; }
+.role-tab span { overflow: hidden; text-overflow: ellipsis; }
+.role-tab img { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; flex-shrink: 0; background: #fff; }
+.bar > .role-tabs:not([hidden]) + nav.main { padding-left: .5rem; border-left: 1px solid color-mix(in srgb, #c9a25b 50%, transparent); }
 
 /* Type */
 main { max-width: 1040px; margin: 0 auto; padding: 1.2rem 1rem 1rem; }
@@ -666,6 +689,12 @@ a.person.linked:active { transform: translateY(1px); }
   .mnav a:active, .mnav a:hover { background: color-mix(in srgb, #000 16%, transparent); color: #fff; }
   .mnav a[aria-current="page"] { color: #fff; border-left-color: #c9a25b; background: color-mix(in srgb, #000 12%, transparent); }
   .mnav a + a { margin-top: .1rem; }
+  .bar > .role-tabs { display: none; }
+  .mnav .role-tabs { display: grid; gap: .4rem; padding: .3rem 0 .7rem; margin-bottom: .45rem; border-bottom: 1px solid color-mix(in srgb, #c9a25b 45%, transparent); }
+  .mnav .role-tabs[hidden] { display: none; }
+  .mnav .role-tab { min-height: 44px; max-width: none; padding: 0 .8rem; font-size: 1.05rem; border-left: 1px solid #8a6a2e; color: #4a0612; }
+  .mnav .role-tab:hover, .mnav .role-tab:active { color: #4a0612; background: linear-gradient(180deg, #ecd394, #d0aa62 55%, #b88f46); }
+  .mnav .role-tab img { width: 26px; height: 26px; }
 }
 @keyframes mnav-in { from { opacity: 0; transform: translateY(-6px); } }
 
