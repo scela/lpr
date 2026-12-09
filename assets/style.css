@@ -95,9 +95,7 @@ h1, h2, h3 { font-family: var(--serif); font-optical-sizing: auto; text-wrap: ba
 h1 { font-size: 2.1rem; margin: .5rem 0 1.5rem; color: var(--red-dark); font-weight: 600; letter-spacing: -.02em; line-height: 1.08; }
 h2 { font-size: 1.3rem; margin: 2.8rem 0 1rem; color: var(--text); font-weight: 500; letter-spacing: -.01em;
   display: flex; align-items: baseline; gap: .7rem; }
-/* 2. Section titles: an ivy leaf (the hedera of Roman inscriptions) and a rule fading out */
-h2::before { content: ""; width: 17px; height: 17px; flex-shrink: 0; align-self: center; background: var(--gold); transform: rotate(-90deg);
-  -webkit-mask: url(img/hedera.svg) center / contain no-repeat; mask: url(img/hedera.svg) center / contain no-repeat; }
+/* Section titles: a gold rule fading out after the text */
 main > h2::after, main > section > h2::after { content: ""; flex: 1; min-width: 2rem; height: 1px; align-self: center; margin-left: .3rem;
   background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 70%, transparent), transparent); }
 h3 { font-weight: 600; letter-spacing: -.005em; }

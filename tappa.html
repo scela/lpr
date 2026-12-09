@@ -15,17 +15,17 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=152">
+  <link rel="stylesheet" href="assets/style.css?v=153">
 </head>
 <body>
   <main>
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, loadStoreInfo, esc, showError, av, staffMark, parseIso, seasonQs, todayIso } from "./assets/app.js?v=152";
-    import { loadRsvps, rsvpOf, rsvpCard, bindRsvpCard, isOpen } from "./assets/rsvp.js?v=152";
-    import { podium, posLabel } from "./assets/rank.js?v=152";
-    import { record } from "./assets/league.js?v=152";
+    import { renderChrome, loadSeason, loadStoreInfo, esc, showError, av, staffMark, parseIso, seasonQs, todayIso } from "./assets/app.js?v=153";
+    import { loadRsvps, rsvpOf, rsvpCard, bindRsvpCard, isOpen } from "./assets/rsvp.js?v=153";
+    import { podium, posLabel } from "./assets/rank.js?v=153";
+    import { record } from "./assets/league.js?v=153";
     renderChrome();
     const out = document.getElementById("out");
     try {
@@ -69,7 +69,7 @@
               <p class="muted tp-note">Record vinte-perse-pareggiate ricavato dai punti di svizzera. Punti di lega: 2 di partecipazione + svizzera + 1 per la Top.</p></div></section>
           <section><h2>Metagame della tappa</h2>
             <div class="card">${meta.length ? `<ol class="rank">${meta.map(([a, c], i) => `
-              <li${podium(i)}><span class="pos">${posLabel(i)}</span><span class="name">${esc(archName[a] ?? a)}</span>
+              <li><span class="pos">${i + 1}</span><span class="name">${esc(archName[a] ?? a)}</span>
                 <span class="pts">${c.n}</span>
                 <span class="track"><span class="fill" style="width:${Math.max(4, (100 * c.n) / topMeta).toFixed(1)}%"></span></span>
                 <span class="sub muted">${Math.round((100 * c.n) / known)}% · miglior piazzamento ${c.best}°</span></li>`).join("")}</ol>
