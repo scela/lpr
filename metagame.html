@@ -15,7 +15,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=155">
+  <link rel="stylesheet" href="assets/style.css?v=156">
 </head>
 <body>
   <main>
@@ -31,8 +31,8 @@
     <div class="card"><ol class="rank" id="list"><li class="muted">Caricamento…</li></ol></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, esc, showError, seasonPicker } from "./assets/app.js?v=155";
-    import { podium, posLabel } from "./assets/rank.js?v=155";
+    import { renderChrome, loadSeason, esc, showError, seasonPicker, gl } from "./assets/app.js?v=156";
+    import { podium, posLabel } from "./assets/rank.js?v=156";
     renderChrome();
     const $ = id => document.getElementById(id);
     try {
@@ -50,7 +50,7 @@
         const list = [...counts].sort((a, b) => b[1] - a[1]);
         const top = list[0]?.[1] || 1;
         // Shares are computed only on entries with a known archetype (stores often skip it).
-        $("explain").textContent = `${known.length} mazzi con archetipo noto su ${rows.length} registrati` +
+        $("explain").innerHTML = `${known.length} mazzi con ${gl("archetipo", "archetipo")} noto su ${rows.length} registrati` +
           (rows.length > known.length ? ` (${rows.length - known.length} senza archetipo, esclusi dal conteggio).` : ".");
         $("list").innerHTML = list.length ? list.map(([id, n], i) => `
           <li><span class="pos">${i + 1}</span><span class="name">${esc(archName[id] ?? id)}</span>

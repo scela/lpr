@@ -16,18 +16,9 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=155">
+  <link rel="stylesheet" href="assets/style.css?v=156">
 </head>
 <body>
-  <div id="splash" class="splash" hidden>
-    <div class="splash-in">
-      <div class="home-logo splash-wolf" id="splashWolf"><img src="assets/img/logo.png" alt="Lega Pauper Roma" width="220" height="220"><img class="home-wordmark" src="assets/img/wordmark-wolf.png" alt="" width="369" height="96"></div>
-      <p>Il circuito Pauper dei negozi di Roma</p>
-      <a class="btn-main" href="#" id="enter">Entra come visitatore</a>
-      <a class="btn-alt" href="account.html" id="login">Accedi</a>
-      <p class="muted splash-note">Un solo accesso per giocatori, negozi e staff</p>
-    </div>
-  </div>
   <main>
     <h1 class="visually-hidden">Lega Pauper Roma</h1>
     <div class="home-logo" id="wolf"><img src="assets/img/logo.png" alt="Lega Pauper Roma" width="150" height="150"><img class="home-wordmark" src="assets/img/wordmark-wolf.png" alt="" width="369" height="96"></div>
@@ -42,20 +33,11 @@
     <div id="qualBox" hidden></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, loadStoreInfo, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av, loadPosts, postCard, loadHistory, getContent, slugify } from "./assets/app.js?v=155";
-    import { loadRsvps, rsvpOf, rsvpPill, myRsvps, isOpen } from "./assets/rsvp.js?v=155";
-    // Entry screen: shown once per browser session.
-    const splash = document.getElementById("splash");
+    import { renderChrome, loadSeason, loadStoreInfo, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av, loadPosts, postCard, loadHistory, getContent, slugify } from "./assets/app.js?v=156";
+    import { loadRsvps, rsvpOf, rsvpPill, myRsvps, isOpen } from "./assets/rsvp.js?v=156";
     // The big wolf breathes fire on hover (on touch screens, on tap).
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
-      import("./assets/wolf-fire.js?v=155").then(m => ["wolf", "splashWolf"].forEach(id => m.wolfFire(document.getElementById(id))));
-    if (!sessionStorage.getItem("lpr-entered")) { splash.hidden = false; document.body.classList.add("noscroll"); }
-    document.getElementById("login").onclick = () => sessionStorage.setItem("lpr-entered", "1");
-    document.getElementById("enter").onclick = e => {
-      e.preventDefault(); sessionStorage.setItem("lpr-entered", "1");
-      splash.classList.add("out"); document.body.classList.remove("noscroll");
-      setTimeout(() => (splash.hidden = true), 350);
-    };
+      import("./assets/wolf-fire.js?v=156").then(m => m.wolfFire(document.getElementById("wolf")));
     renderChrome();
     const box = document.getElementById("upcoming");
     try {

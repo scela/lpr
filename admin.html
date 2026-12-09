@@ -15,7 +15,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=155">
+  <link rel="stylesheet" href="assets/style.css?v=156">
 </head>
 <body>
   <main>
@@ -43,7 +43,7 @@
         <button role="tab" data-tab="seasons" aria-selected="false">Stagioni</button>
         <button role="tab" data-tab="arch" aria-selected="false">Archetipi</button>
         <button role="tab" data-tab="players" aria-selected="false">Nomi in classifica</button>
-        <button role="tab" data-tab="content" aria-selected="false">Staff e Hall of Fame</button>
+        <button role="tab" data-tab="content" aria-selected="false">Staff e Albo d'oro</button>
       </nav>
       <p class="ok" id="msg" role="status"></p>
 
@@ -136,8 +136,8 @@
     </section>
   </main>
   <script type="module">
-    import { renderChrome, esc, mediaField, postCard, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=155";
-    import { signIn, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset } from "./assets/sb.js?v=155";
+    import { renderChrome, esc, mediaField, postCard, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=156";
+    import { signIn, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset } from "./assets/sb.js?v=156";
     renderChrome();
     const $ = id => document.getElementById(id);
     const S = { role: null, stores: [], seasons: [], users: [], requests: [], events: [], season: null, players: null, archs: null };
@@ -246,7 +246,7 @@
       const good = `<div class="card all-good"><b>Tutto in ordine.</b> <span class="muted">Niente in sospeso.</span></div>`;
       if (!owner()) {
         $("tab-home").innerHTML = `
-          <p class="muted">Puoi correggere date e risultati delle tappe di tutti i negozi, stagioni, archetipi e Hall of Fame.</p>
+          <p class="muted">Puoi correggere date e risultati delle tappe di tutti i negozi, stagioni, archetipi e Albo d'oro.</p>
           <div class="kpis">
             ${kpi(`${played}/${S.events.length}`, "tappe con risultati", "gestione.html")}
             ${kpi(missing.length, missing.length === 1 ? "tappa da compilare" : "tappe da compilare", "gestione.html", missing.length)}
@@ -351,7 +351,7 @@
             <input type="file" accept="image/*" hidden data-file>
           </section>
           ${self ? "" : `<section><h4>Ruolo</h4>
-            <p class="muted">${isStaff ? "Fa parte dello staff: può correggere tappe, archetipi, stagioni e Hall of Fame." : "Non fa parte dello staff."}
+            <p class="muted">${isStaff ? "Fa parte dello staff: può correggere tappe, archetipi, stagioni e Albo d'oro." : "Non fa parte dello staff."}
               ${u.stores.length ? ` Gestisce: ${u.stores.map(s => esc(storeName(s))).join(", ")}.` : ""}</p>
             <div class="u-acts">
               ${isStaff ? `<button type="button" data-a="unstaff">Togli dallo staff</button>` : `<button type="button" data-a="staff">Rendi staff</button>`}
@@ -735,7 +735,7 @@
       const stores = new Set([...S.stores.map(s => s.name), ...ar.flatMap(r => r.slice(1).map(x => x[0]))]);
       const del = (k, i) => `<button type="button" class="x" data-del="${k}" data-i="${i}" aria-label="Rimuovi">✕</button>`;
       $("hofEd").innerHTML = `
-        <h2>Hall of Fame</h2>
+        <h2>Albo d'oro</h2>
         <form class="card form" id="hofForm">
           <datalist id="storeNames">${[...stores].map(s => `<option value="${esc(s)}">`).join("")}</datalist>
           <h3>Campioni di Roma</h3>
@@ -755,7 +755,7 @@
               <input data-k="a" data-i="${i}" data-j="${j}" data-m="2" type="number" min="0" value="${r[j]?.[2] ?? ""}" placeholder="Presenze" aria-label="Presenze"></div>`).join("")}
           </fieldset>`).join("")}
           <button type="button" data-add="a">+ Aggiungi stagione delle arene</button>
-          <button class="primary" type="submit">Salva la Hall of Fame</button>
+          <button class="primary" type="submit">Salva l'Albo d'oro</button>
         </form>`;
     }
     function drawStaff() {
@@ -806,7 +806,7 @@
         arenas: C.hof.arenas.filter(r => clean(r[0])).map(r => [clean(r[0]), ...[1, 2, 3].map(j => [clean(r[j]?.[0]), r[j]?.[1] ?? 0, r[j]?.[2] ?? 0])]),
       } : C.staff.filter(p => clean(p.name)).map(p => ({ ...p, name: clean(p.name), role: clean(p.role), what: (p.what ?? "").trim(), ask: (p.ask ?? "").trim() }));
       btn.disabled = true;
-      try { await saveContent(isHof ? "hall-of-fame" : "staff", data); say(isHof ? "Hall of Fame salvata: è già online." : "Pagina Staff salvata: è già online."); }
+      try { await saveContent(isHof ? "hall-of-fame" : "staff", data); say(isHof ? "Albo d'oro salvato: è già online." : "Pagina Staff salvata: è già online."); }
       catch (err) { fail(err); } finally { btn.disabled = false; }
     });
 

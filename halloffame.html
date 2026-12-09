@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Hall of Fame · Lega Pauper Roma</title>
+  <title>Albo d'oro · Lega Pauper Roma</title>
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Lega Pauper Roma">
-  <meta property="og:title" content="Hall of Fame · Lega Pauper Roma">
+  <meta property="og:title" content="Albo d'oro · Lega Pauper Roma">
   <meta property="og:description" content="Classifiche, calendario e tappe della Lega Pauper Roma, il circuito di Magic Pauper a Roma.">
   <meta property="og:image" content="https://legapauperroma.it/assets/img/og-image.jpg">
   <meta property="og:image:width" content="1200">
@@ -15,11 +15,11 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=155">
+  <link rel="stylesheet" href="assets/style.css?v=156">
 </head>
 <body>
   <main>
-    <h1>Hall of Fame</h1>
+    <h1>Albo d'oro</h1>
     <section class="champion-hero" id="reigning" hidden></section>
     <h2>Campioni Pauper di Roma</h2>
     <p class="muted">I vincitori della Finale LPR, la Sfida dei Campioni, stagione per stagione.</p>
@@ -29,7 +29,7 @@
     <div id="arenas"></div>
   </main>
   <script type="module">
-    import { renderChrome, getJson, getContent, esc, showError, av, slugify, loadStaffMarks, staffOnly } from "./assets/app.js?v=155";
+    import { renderChrome, getJson, getContent, esc, showError, av, slugify, loadStaffMarks, staffOnly } from "./assets/app.js?v=156";
     renderChrome();
     try {
       const [hof] = await Promise.all([getContent("hall-of-fame"), loadStaffMarks()]);
@@ -50,7 +50,7 @@
         $r.hidden = false;
         // The crest is drawn inline and its animation restarts now: first the medallion alone, then wings and swords.
         const showText = (delay = 0) => setTimeout(() => $r.querySelector(".ch-text").classList.remove("wait"), delay);
-        fetch("assets/img/champion-crest.svg?v=155").then(r => r.text()).then(svg => {
+        fetch("assets/img/champion-crest.svg?v=156").then(r => r.text()).then(svg => {
           const box = $r.querySelector(".crest-art"); box.innerHTML = svg; box.classList.add("anim");   // no drop-shadow while animating: it made the opening stutter
           const el = box.querySelector("svg"); el.setAttribute("aria-hidden", "true");
           el.pauseAnimations(); el.setCurrentTime(0);   // held on the first frame (medallion alone)

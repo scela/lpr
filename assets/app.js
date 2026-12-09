@@ -2,12 +2,16 @@
 const NAV = [
   ["index.html", "Bacheca"],
   ["annunci.html", "Annunci"],
-  ["negozio.html", "Negozi e classifiche", ["calendario.html", "classifiche.html", "tappa.html"]],
+  ["classifiche.html", "Classifiche", ["giocatore.html"]],
+  ["calendario.html", "Calendario"],
+  ["negozio.html", "Negozi", ["tappa.html"]],
   ["metagame.html", "Metagame"],
-  ["halloffame.html", "Hall of Fame"],
+  ["halloffame.html", "Albo d'oro"],
   ["staff.html", "Staff"],
   ["regolamento.html", "Regolamento"],
 ];
+// Always visible in the bar on wide screens (the rest is in the menu).
+const KEY = ["classifiche.html", "calendario.html", "negozio.html"];
 
 // Roman line icons for the menu and the area tabs (gold strokes, currentColor).
 const ICON = {
@@ -25,7 +29,8 @@ const ICON2 = {
   turba: "M12 6.2a2.4 2.4 0 1 0 0 4.8 2.4 2.4 0 1 0 0-4.8z M7.4 19.8c0-3.2 2-5.2 4.6-5.2s4.6 2 4.6 5.2 M5.8 8.2a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 1 0 0-3.8z M18.2 8.2a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 1 0 0-3.8z M2.5 18.3c0-2.5 1.4-4 3.3-4 .9 0 1.6.3 2.2.8 M21.5 18.3c0-2.5-1.4-4-3.3-4-.9 0-1.6.3-2.2.8",
 };
 Object.assign(ICON, ICON2);
-const NAV_ICON = { "index.html": "bacheca", "annunci.html": "cornu", "negozio.html": "taberna",
+ICON.laurus = "M8.6 20.5C4.8 18.6 3 15 3.4 10.6 M15.4 20.5c3.8-1.9 5.6-5.5 5.2-9.9 M5 17.8c-1.6.2-2.6-.4-3-1.4 1.2-.6 2.3-.4 3 .4z M3.8 14.4c-1.5-.3-2.3-1.2-2.4-2.3 1.3-.2 2.3.4 2.7 1.3z M3.6 11c-1.2-.8-1.6-1.9-1.4-3 1.3.1 2 .9 2.1 2z M19 17.8c1.6.2 2.6-.4 3-1.4-1.2-.6-2.3-.4-3 .4z M20.2 14.4c1.5-.3 2.3-1.2 2.4-2.3-1.3-.2-2.3.4-2.7 1.3z M20.4 11c1.2-.8 1.6-1.9 1.4-3-1.3.1-2 .9-2.1 2z M6.6 19.6c-1 1-2.1 1.2-3.1.8.5-1.1 1.6-1.5 2.6-1.3z M17.4 19.6c1 1 2.1 1.2 3.1.8-.5-1.1-1.6-1.5-2.6-1.3z";
+const NAV_ICON = { "index.html": "bacheca", "annunci.html": "cornu", "classifiche.html": "signum", "calendario.html": "miliarium", "negozio.html": "taberna", "halloffame.html": "laurus",
   "metagame.html": "scutum", "staff.html": "turba", "regolamento.html": "tabulae" };
 const ni = k => ICON[k] ? `<svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg>` : "";
 // Account button (top right): your profile picture when signed in (cached, then refreshed).
@@ -72,7 +77,7 @@ export async function refreshAccountIcon() {
   const user = JSON.parse(localStorage.getItem("lpr-session") || "null")?.user;
   if (!user) { localStorage.removeItem("lpr-home"); localStorage.removeItem("lpr-me"); return null; }
   try {
-    const { api } = await import("./sb.js?v=155");
+    const { api } = await import("./sb.js?v=156");
     const [[c], admin, stores] = await Promise.all([
       api(`player_claims?user_id=eq.${user.id}&status=eq.approved&select=players(id,name,avatar_url,hidden)`),
       api(`admins?user_id=eq.${user.id}&select=role`), api(`store_members?user_id=eq.${user.id}&select=store_id,stores(name,logo_url)`)]);
@@ -102,28 +107,83 @@ export const whoAmI = () => JSON.parse(localStorage.getItem("lpr-me") || "null")
 document.addEventListener("pointerover", e => e.target.closest?.(".staff-tag.lead, .champ-tag")?.classList.add("shine"));
 document.addEventListener("animationend", e => { if (e.animationName === "metal-sweep") e.target.classList.remove("shine"); });
 
+// Detail pages add their own steps: setCrumbs([["Negozi", "negozio.html"], ["Il Covo del Nerd"]]).
+export function setCrumbs(steps) {
+  let c = document.querySelector(".crumbs");
+  if (!c) { const main = document.querySelector("main"); if (!main) return;
+    main.insertAdjacentHTML("afterbegin", `<nav class="crumbs" aria-label="Sei qui"></nav>`); c = main.firstElementChild; }
+  c.innerHTML = `<a href="index.html">Bacheca</a>` + steps.map(([label, href], i) => ` <span aria-hidden="true">›</span> ` +
+    (href && i < steps.length - 1 ? `<a href="${esc(href)}">${esc(label)}</a>` : `<span aria-current="page">${esc(label)}</span>`)).join("");
+}
+// Search in the menu: players (this season and the archive) and stores, loaded the first time the menu opens.
+let menuSearchReady = false;
+async function menuSearch() {
+  if (menuSearchReady) return; menuSearchReady = true;
+  const input = document.getElementById("navFind"); if (!input) return;
+  const items = [];
+  suggest(input, items);
+  try {
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=156");
+    const [stores, players, hist] = await Promise.all([
+      loadStoreInfo().catch(() => ({})),
+      fetch(`${SUPABASE_URL}/rest/v1/players?select=name&hidden=eq.false&order=name`, { headers: { apikey: SUPABASE_KEY, Range: "0-9999" } }).then(r => r.json()).catch(() => []),
+      loadHistory()]);
+    for (const [id, x] of Object.entries(stores)) if (x?.name) items.push({ name: x.name, href: `negozio.html?s=${encodeURIComponent(id)}`, tag: ` <span class="muted">· negozio</span>`, av: av("s", id, x.name) });
+    const seen = new Set();
+    for (const { name } of players) { const id = slugify(name); seen.add(id); items.push({ name, href: `giocatore.html?p=${encodeURIComponent(id)}`, av: av("p", id, name) }); }
+    for (const [id, name] of Object.entries(hist.names ?? {})) if (!seen.has(id) && !id.startsWith("anonimo"))
+      items.push({ name, href: `giocatore.html?p=${encodeURIComponent(id)}`, tag: ` <span class="muted">· stagioni passate</span>`, av: av("p", id, name) });
+  } catch { /* search is optional */ }
+}
+// Season names are stored in English ("Winter 2027"): shown in Italian everywhere, without touching the data.
+const SEASON_IT = { Winter: "Inverno", Spring: "Primavera", Autumn: "Autunno" };
+const SEASON_RE = /\b(Winter|Spring|Autumn)(?= (?:\d{4}|[MDCLXVI]+)\b)/g;
+export const seasonIt = t => String(t).replace(SEASON_RE, m => SEASON_IT[m]);
+function italianSeasons(root) {
+  if (root.nodeType === 3) { if (SEASON_RE.test(root.data)) root.data = seasonIt(root.data); SEASON_RE.lastIndex = 0; return; }
+  if (root.nodeType !== 1 || root.closest?.("textarea, script, style, [contenteditable]")) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let n; (n = w.nextNode());) {
+    SEASON_RE.lastIndex = 0;
+    if (SEASON_RE.test(n.data) && !n.parentElement?.closest("textarea, script, style, [contenteditable]")) n.data = seasonIt(n.data);
+  }
+  SEASON_RE.lastIndex = 0;
+}
+// Glossary link for a league term (definitions in regolamento.html#glossario).
+export const gl = (id, label) => `<a class="gl" href="regolamento.html#g-${id}" title="Cosa vuol dire?">${label}</a>`;
 export function renderChrome() {
-  // Keep the active tab visible in the horizontally scrollable menu on phones.
-    const here = location.pathname.split("/").pop() || "index.html";
+  const here = location.pathname.split("/").pop() || "index.html";
   const header = document.createElement("header");
   header.className = "site";
-  // Always in the bar: Hall of Fame (plus your own area tabs); everything else lives in the drop-down menu.
-  const link = ([href, label, also = []]) => `<a href="${href}"${href === here || also.includes(here) ? ' aria-current="page"' : ""}>${ni(NAV_ICON[href])}${label}</a>`;
-  const TOP = ["halloffame.html"];
-  const links = NAV.filter(n => !TOP.includes(n[0])).map(link).join(""), top = NAV.filter(n => TOP.includes(n[0])).map(link).join("").replace("<a ", '<a class="hof-btn" aria-label="Hall of Fame" ').replace(">Hall of Fame<", "><span>Hall of Fame</span><i class=\"hof-r\"></i><");
+  const isHere = ([href, , also = []]) => href === here || also.includes(here);
+  const link = n => `<a href="${n[0]}"${isHere(n) ? ' aria-current="page"' : ""}>${ni(NAV_ICON[n[0]])}${n[1]}</a>`;
+  // Bar: the key pages (wide screens) and the Albo d'oro; the menu has every page and the search.
+  const links = NAV.map(link).join("");
+  const keys = NAV.filter(n => KEY.includes(n[0])).map(n => link(n).replace("<a ", '<a class="key" ')).join("");
+  const hof = link(NAV.find(n => n[0] === "halloffame.html")).replace("<a ", `<a class="hof-btn" aria-label="Albo d'oro" `)
+    .replace(/<svg class="ni"[\s\S]*?<\/svg>/, "").replace(">Albo d'oro<", "><span>Albo d'oro</span><i class=\"hof-r\"></i><");
   const roles = roleTabs(here);
-  // Phones: the tabs live in a drop-down menu opened by the button at the far left.
-  header.innerHTML = `<div class="bar"><div class="bar-l"><button type="button" class="burger" aria-label="Menu" aria-expanded="false" aria-controls="mnav">
+  header.innerHTML = `<a class="skip" href="#main">Salta al contenuto</a><div class="bar"><div class="bar-l"><button type="button" class="burger" aria-label="Menu" aria-expanded="false" aria-controls="mnav">
       <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <a class="brand" href="index.html" aria-label="Lega Pauper Roma, home"><img src="assets/img/mark-light.png" alt=""><span>LPR</span><img class="wordmark" src="assets/img/wordmark-light.png" alt="" width="339" height="88"></a></div>
-    <div class="bar-mid"><span class="role-tabs"${roles ? "" : " hidden"}>${roles}</span><nav class="main">${top}</nav></div>${accountIcon(here)}</div>
-    <nav class="mnav" id="mnav" aria-label="Menu" hidden>${links}</nav>`;
+    <nav class="main" aria-label="Pagine principali">${keys}${hof}</nav>
+    <div class="bar-r"><span class="role-tabs"${roles ? "" : " hidden"}>${roles}</span>${accountIcon(here)}</div></div>
+    <nav class="mnav" id="mnav" aria-label="Menu" hidden><div class="mnav-find"><input type="search" id="navFind" placeholder="Cerca un giocatore o un negozio…" aria-label="Cerca un giocatore o un negozio" autocomplete="off"></div>${links}</nav>`;
   document.body.prepend(header);
   const burger = header.querySelector(".burger"), mnav = header.querySelector(".mnav");
-  const menu = open => { mnav.hidden = !open; burger.setAttribute("aria-expanded", open); header.classList.toggle("menu-open", open); };
+  const menu = open => {
+    if (open === !mnav.hidden) return;
+    mnav.hidden = !open; burger.setAttribute("aria-expanded", open); header.classList.toggle("menu-open", open);
+    if (open) { menuSearch(); (matchMedia("(hover: hover)").matches ? mnav.querySelector("#navFind") : mnav.querySelector("a"))?.focus(); }
+    else if (mnav.contains(document.activeElement)) burger.focus();
+  };
   burger.onclick = e => { e.stopPropagation(); menu(mnav.hidden); };
   document.addEventListener("click", e => { if (!mnav.hidden && !mnav.contains(e.target)) menu(false); });
   document.addEventListener("keydown", e => { if (e.key === "Escape") menu(false); });
+  // Keyboard: leaving the menu with Tab closes it.
+  mnav.addEventListener("focusout", e => { if (e.relatedTarget && !mnav.contains(e.relatedTarget) && e.relatedTarget !== burger) menu(false); });
+  // Detail pages (a player, a store, a tappa) show "where am I" with setCrumbs.
+  const main = document.querySelector("main"); if (main) main.id ||= "main";
   // Light that follows the mouse on the hovered block (see .card::after in style.css).
   if (matchMedia("(hover: hover)").matches) document.addEventListener("pointermove", e => {
     const c = e.target.closest?.(".card"); if (!c) return;
@@ -132,6 +192,11 @@ export function renderChrome() {
   }, { passive: true });
   if (matchMedia("(hover: hover)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches) wolfFire(header.querySelector(".brand"));
   new MutationObserver(queueAvatars).observe(document.body, { childList: true, subtree: true });
+  italianSeasons(document.body); document.title = seasonIt(document.title);
+  new MutationObserver(ms => { for (const m of ms) m.type === "characterData" ? italianSeasons(m.target) : m.addedNodes.forEach(italianSeasons); })
+    .observe(document.body, { childList: true, subtree: true, characterData: true });
+  new MutationObserver(() => { const t = seasonIt(document.title); if (t !== document.title) document.title = t; })
+    .observe(document.querySelector("title") ?? document.head, { childList: true, subtree: true, characterData: true });
   refreshAccountIcon();
   const footer = document.createElement("footer");
   footer.className = "site";
@@ -146,7 +211,7 @@ export function renderChrome() {
 let imagesPromise;
 export function loadImages() {
   imagesPromise ??= (async () => {
-    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=155");
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=156");
     const get = async q => (await fetch(`${SUPABASE_URL}/rest/v1/${q}`, { headers: { apikey: SUPABASE_KEY } })).json();
     const [players, stores] = await Promise.all([
       get("players?avatar_url=not.is.null&hidden=eq.false&select=name,avatar_url"), get("stores?select=id,logo_url,cover_url")]);
@@ -166,18 +231,18 @@ export async function loadSeason() {
   const id = wanted || current.id;
   // Seasons run in the gestionale are computed live; Sheets seasons are static files.
   // A season with no static file (e.g. ?season=2027-spring) is looked up in the gestionale too.
-  const fromDb = async () => (await import("./season-db.js?v=155")).loadSeasonFromDb(id);
+  const fromDb = async () => (await import("./season-db.js?v=156")).loadSeasonFromDb(id);
   const data = !wanted && current.source === "gestionale" ? await fromDb()
     : await getJson(`data/${encodeURIComponent(id)}/season.json`).catch(e => fromDb().catch(() => { throw e; }));
   if (!wanted && data.meta?.season && current.finalTime) data.meta.season.finalTime ??= current.finalTime;
   // Sheets seasons: invite quotas and Campione are edited by the staff on the site (seasons table),
   // so recompute the invites with them; the file keeps the values of config/sources.json.
   if (data.results && data.meta?.season?.name && data.meta.season.source !== "archive") try {
-    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=155");
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=156");
     const res = await fetch(`${SUPABASE_URL}/rest/v1/seasons?name=eq.${encodeURIComponent(data.meta.season.name)}&select=invites,final_on`, { headers: { apikey: SUPABASE_KEY } });
     const inv = res.ok ? (await res.json())[0]?.invites : null;
     if (inv?.stores && Object.keys(inv.stores).length) {
-      const { computeAll } = await import("./league.js?v=155");
+      const { computeAll } = await import("./league.js?v=156");
       const conf = { stores: inv.stores, viaggiatore: inv.viaggiatore ?? 0, campione: inv.campione ? slugify(inv.campione) : null };
       data.invites = computeAll({ results: data.results, storeIds: data.stores.map(x => x.id), inviteConf: conf }).invites;
     }
@@ -210,7 +275,8 @@ export async function seasonPicker(el, d) {
     location.href = u.toString();
   };
   if (d.meta.season.source === "archive") el.insertAdjacentHTML("afterend",
-    `<p class="archive-note">Archivio · ${esc(d.meta.season.name)}, stagione conclusa. Le date delle tappe e alcuni archetipi non sono stati registrati.</p>`);
+    `<p class="archive-note"><strong>Stai guardando l'archivio: ${esc(d.meta.season.name)}</strong>, stagione conclusa. Le date delle tappe e alcuni archetipi non sono stati registrati.
+      <a href="${(() => { const u = new URL(location.href); u.searchParams.delete("season"); return esc(u.pathname.split("/").pop() + u.search); })()}">Torna alla stagione in corso →</a></p>`);
 }
 
 const STAFF = new Map(); // player id -> { role, tag }: tag (e.g. "ADMIN") replaces the default STAFF mark
@@ -255,7 +321,7 @@ const contentCache = {};
 export function getContent(key) {
   return contentCache[key] ??= (async () => {
     try {
-      const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=155");
+      const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=156");
       const res = await fetch(`${SUPABASE_URL}/rest/v1/site_content?key=eq.${key}&select=data`, { headers: { apikey: SUPABASE_KEY } });
       const rows = res.ok ? await res.json() : [];
       if (rows[0]?.data) return rows[0].data;
@@ -275,7 +341,9 @@ export const todayIso = () => isoOf(new Date());
 export const isoOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 export const parseIso = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
 export const addDays = (iso, n) => { const d = parseIso(iso); d.setDate(d.getDate() + n); return isoOf(d); };
-export const fmtDay = iso => parseIso(iso).toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
+// The year is shown only when it isn't the current one.
+export const fmtDay = iso => { const d = parseIso(iso);
+  return d.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", ...(d.getFullYear() !== new Date().getFullYear() && { year: "numeric" }) }); };
 
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
@@ -340,7 +408,7 @@ const queueAvatars = () => { if (!avQueued) { avQueued = true; requestAnimationF
 // undated posts for a week. Everything stays in the archive on annunci.html (loadAllPosts).
 export async function loadAllPosts() {
   try {
-    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=155");
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=156");
     const res = await fetch(`${SUPABASE_URL}/rest/v1/posts?published=eq.true&select=*&order=created_at.desc&limit=500`, { headers: { apikey: SUPABASE_KEY } });
     return res.ok ? await res.json() : [];
   } catch { return []; }
@@ -348,7 +416,7 @@ export async function loadAllPosts() {
 export const isCurrentPost = p => p.starts_at ? new Date(p.starts_at) >= new Date(Date.now() - 6 * 36e5) : new Date(p.created_at) >= new Date(Date.now() - 7 * 864e5);
 export async function loadPosts(store) {
   try {
-    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=155");
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=156");
     const since = new Date(Date.now() - 7 * 864e5).toISOString(), now = new Date(Date.now() - 6 * 36e5).toISOString();
     const q = `posts?published=eq.true${store ? `&store_id=eq.${encodeURIComponent(store)}` : ""}`
       + `&or=(starts_at.gte."${now}",and(starts_at.is.null,created_at.gte."${since}"))&select=*&order=created_at.desc&limit=30`;
@@ -427,7 +495,7 @@ export function mediaField(el, folder) {
     set(media) { items = (media ?? []).map(m => ({ ...m })); draw(); },
     clear() { items = []; draw(); },
     async collect() {
-      const { uploadPostFile } = await import("./sb.js?v=155");
+      const { uploadPostFile } = await import("./sb.js?v=156");
       const out = [];
       for (const m of items) out.push(m.file ? await uploadPostFile(folder(), m.file) : { url: m.url, type: m.type, name: m.name });
       return out;
@@ -446,7 +514,7 @@ const WEEKDAYS = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "
 export async function loadStoreInfo() {
   const base = await getJson("content/stores.json").catch(() => ({}));
   try {
-    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=155");
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=156");
     const res = await fetch(`${SUPABASE_URL}/rest/v1/stores?select=id,name,address,area,tappa_weekday,tappa_time,fee,links`, { headers: { apikey: SUPABASE_KEY } });
     if (res.ok) for (const r of await res.json()) {
       const live = { address: r.address, area: r.area, fee: r.fee,
@@ -510,7 +578,7 @@ export function editableAvatar(el, playerId) {
     const f = input.files[0]; if (!f) return;
     el.classList.add("busy");
     try {
-      const { uploadImage, rpc } = await import("./sb.js?v=155");
+      const { uploadImage, rpc } = await import("./sb.js?v=156");
       const url = await uploadImage(`players/${playerId}`, f);
       await rpc("set_avatar", { p_kind: "players", p_id: playerId, p_url: url });
       localStorage.setItem("lpr-avatar", url); location.reload();
@@ -539,7 +607,7 @@ export function reportBlock(el, season, tappe) {
     e.preventDefault();
     const t = tappe[form.querySelector("#repT").value], btn = form.querySelector(".primary"); btn.disabled = true;
     try {
-      const { api } = await import("./sb.js?v=155");
+      const { api } = await import("./sb.js?v=156");
       await api("reports", { method: "POST", prefer: "return=minimal", body: { season_id: season, store_id: t.store, round: t.round,
         message: form.querySelector("#repMsg").value.trim(), page: location.pathname.split("/").pop() + location.search } });
       form.outerHTML = `<p class="ok">Grazie, segnalazione inviata. La vedono lo staff e il negozio, che correggeranno la tappa se serve.</p>`;

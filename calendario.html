@@ -15,12 +15,11 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=155">
+  <link rel="stylesheet" href="assets/style.css?v=156">
 </head>
 <body>
   <main>
-    <h1>Negozi e classifiche</h1>
-    <div id="secTabs"></div>
+    <h1>Calendario</h1>
     <div class="controls">
       <button id="prev" aria-label="Settimana precedente">←</button>
       <strong id="range"></strong>
@@ -30,10 +29,9 @@
     <div id="week"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, todayIso, addDays, parseIso, fmtDay, esc, storeLink, av, getJson, showError, sectionTabs, loadStoreInfo } from "./assets/app.js?v=155";
-    import { loadRsvps, rsvpOf, rsvpPill, isOpen } from "./assets/rsvp.js?v=155";
+    import { renderChrome, loadSeason, todayIso, addDays, parseIso, fmtDay, esc, storeLink, av, getJson, showError, sectionTabs, loadStoreInfo } from "./assets/app.js?v=156";
+    import { loadRsvps, rsvpOf, rsvpPill, isOpen } from "./assets/rsvp.js?v=156";
     renderChrome();
-    document.getElementById("secTabs").innerHTML = sectionTabs("cal");
     const $ = id => document.getElementById(id);
     const monday = iso => addDays(iso, -((parseIso(iso).getDay() + 6) % 7));
     try {
@@ -61,7 +59,7 @@
               ${i.address ? `<a class="ev-map" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(i.address)}" target="_blank" rel="noopener" title="${esc(i.address)}" aria-label="Indicazioni per ${esc(d.storeName[e.store])}: ${esc(i.address)}">${pin}</a>` :`<span></span>`}
             </li>`;
           };
-          html += `<section class="day${day === today ? " is-today" : ""}${evs.length ? "" : " empty-day"}"><h3>${esc(fmtDay(day))}</h3>${
+          html += `<section class="day${day === today ? " is-today" : ""}${evs.length ? "" : " empty-day"}"><h2 class="day-h">${esc(fmtDay(day))}</h2>${
             evs.length ? `<ol class="card evs">${evs.sort((a, b) => (info[a.store]?.time ?? "").localeCompare(info[b.store]?.time ?? "")).map(row).join("")}</ol>`
             : `<p class="muted">Nessuna tappa</p>`}</section>`;
         }

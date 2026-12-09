@@ -15,22 +15,20 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=155">
+  <link rel="stylesheet" href="assets/style.css?v=156">
 </head>
 <body>
   <main>
-    <h1>Negozi e classifiche</h1>
-    <div id="secTabs"></div>
+    <h1>Classifiche</h1>
     <div class="controls"></div>
     <p class="muted" id="explain"></p>
     <div class="legend" id="legend"></div>
     <div class="card"><ol class="rank" id="list"><li class="muted">Caricamento…</li></ol></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, esc, showError, av, seasonPicker, seasonQs, sectionTabs } from "./assets/app.js?v=155";
-    import { rankList, podium, posLabel } from "./assets/rank.js?v=155";
+    import { renderChrome, loadSeason, esc, showError, av, seasonPicker, seasonQs, gl } from "./assets/app.js?v=156";
+    import { rankList, podium, posLabel } from "./assets/rank.js?v=156";
     renderChrome();
-    document.getElementById("secTabs").innerHTML = sectionTabs("cla");
     const $ = id => document.getElementById(id);
     { const q = new URLSearchParams(location.search), season = q.get("season");
       if (q.get("tab") === "negozi" && q.get("store")) location.replace(`negozio.html?s=${encodeURIComponent(q.get("store"))}${season ? `&season=${encodeURIComponent(season)}` : ""}`);
@@ -47,7 +45,7 @@
       const badge = (cls, txt) => `<span class="badge ${cls}">${txt}</span>`;
       // One league ranking (the Viaggiatore): each store's own ranking lives on the store page.
       const rows = d.standings.viaggiatore;
-      $("explain").innerHTML = `Somma del miglior risultato di ogni giocatore in ciascun negozio della lega.
+      $("explain").innerHTML = `La classifica ${gl("viaggiatore", "Viaggiatore")}: somma del miglior risultato di ogni giocatore in ciascun negozio della lega (in ${gl("punti", "punti di lega")}; a parità conta la ${gl("winrate", "winrate")}).
         La classifica di ogni negozio la trovi nella <a href="negozio.html${past ? `?${qs}` : ""}">pagina del negozio</a>.`;
       $("legend").innerHTML = inv.viaggiatore.length ? `${badge("inv-v", "Invito Viaggiatore")} i ${inv.viaggiatore.length} migliori senza altri inviti (provvisorio)` : "";
       rankList($("list"), rows, d.playerName, r => `${r.storesVisited} ${r.storesVisited === 1 ? "negozio" : "negozi"} · winrate ${pct(r.winrate)}` +
