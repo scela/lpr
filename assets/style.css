@@ -33,7 +33,11 @@ a:hover { color: var(--red-dark); }
 header.site { position: sticky; top: 0; z-index: 10; color: var(--on-red);
   background: color-mix(in srgb, var(--red) 94%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   border-bottom: 2px solid #c9a25b; box-shadow: 0 6px 18px -10px rgb(var(--shade) / .6); }
-.bar { display: flex; align-items: center; gap: .7rem; padding: .5rem .9rem; max-width: 1040px; margin: 0 auto; }
+.bar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: .7rem; padding: .5rem .9rem; max-width: 1040px; margin: 0 auto; }
+/* Three columns of equal sides: the middle group (area tabs + Hall of Fame) is centred on the page */
+.bar-l { display: flex; align-items: center; gap: .7rem; min-width: 0; }
+.bar-mid { display: flex; align-items: center; gap: .6rem; }
+.bar > .acct { justify-self: end; margin-left: 0; }
 .brand { display: flex; align-items: center; gap: .5rem; color: var(--on-red); text-decoration: none; flex-shrink: 0; }
 .brand img { height: 28px; width: auto; display: block; }
 .brand span { font-family: var(--serif); font-weight: 700; font-size: 1.15rem; letter-spacing: .02em; }
@@ -76,7 +80,7 @@ nav.main a[aria-current="page"] { color: #fff; border-bottom-color: #c9a25b; }
 .role-tab[aria-current="page"] { box-shadow: inset 0 1px 0 rgb(255 255 255 / .45), 0 0 0 2px #f3e2b4; }
 .role-tab span { overflow: hidden; text-overflow: ellipsis; }
 .role-tab img { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; flex-shrink: 0; background: #fff; }
-.bar > .role-tabs:not([hidden]) + nav.main { padding-left: .5rem; border-left: 1px solid color-mix(in srgb, #c9a25b 50%, transparent); }
+.bar-mid > .role-tabs:not([hidden]) + nav.main { padding-left: .7rem; border-left: 1px solid color-mix(in srgb, #c9a25b 50%, transparent); }
 
 /* Type */
 main { max-width: 1040px; margin: 0 auto; padding: 1.2rem 1rem 1rem; }
@@ -681,18 +685,16 @@ a.person.linked:active { transform: translateY(1px); }
 .burger:hover, .menu-open .burger { background: color-mix(in srgb, #000 18%, transparent); }
 nav.main { -webkit-mask-image: none; mask-image: none; flex: 0 1 auto; overflow: visible; }
 /* The tabs sit centred between the logo and the account icon (free space split on both sides) */
-.bar > .role-tabs:not([hidden]) { margin-left: auto; gap: .6rem; }
-.bar:not(:has(> .role-tabs:not([hidden]))) > nav.main { margin-left: auto; }
-.bar > .role-tabs:not([hidden]) + nav.main { margin-left: .2rem; padding-left: .8rem; }
+.bar-mid > .role-tabs { gap: .6rem; }
 /* Hall of Fame: always in the bar, a framed button with a gold laurel */
-nav.main a.hof-btn { display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .75rem .3rem .55rem; border-radius: 4px;
-  font-family: var(--serif); font-size: .95rem; font-weight: 700; letter-spacing: .01em; color: #ecd08f;
-  background: linear-gradient(180deg, rgb(0 0 0 / .12), rgb(0 0 0 / .28)); border: 1px solid #c9a25b;
-  box-shadow: inset 0 0 0 2px rgb(0 0 0 / .18), inset 0 0 0 3px rgb(201 162 91 / .45); transition: background .2s, color .2s, transform .2s; }
-nav.main a.hof-btn::before { content: ""; width: 18px; height: 18px; flex-shrink: 0; background: currentColor;
+nav.main a.hof-btn { display: inline-flex; align-items: center; gap: .45rem; padding: .32rem .7rem; border-radius: 4px;
+  font-family: var(--serif); font-size: 1rem; font-weight: 700; letter-spacing: .02em; color: #ecd08f; border: 1px solid color-mix(in srgb, #c9a25b 80%, transparent);
+  background: color-mix(in srgb, #c9a25b 8%, transparent); transition: background .2s, color .2s, border-color .2s; }
+nav.main a.hof-btn::before, nav.main a.hof-btn .hof-r { content: ""; width: 19px; height: 19px; flex-shrink: 0; background: currentColor;
   -webkit-mask: url(img/laurel.svg) center / contain no-repeat; mask: url(img/laurel.svg) center / contain no-repeat; }
-nav.main a.hof-btn:hover { color: #f6e3b0; background: linear-gradient(180deg, rgb(0 0 0 / .05), rgb(0 0 0 / .2)); transform: translateY(-1px); }
-nav.main a.hof-btn[aria-current="page"] { color: #fff; border-color: #ecd08f; }
+nav.main a.hof-btn .hof-r { transform: scaleX(-1); }
+nav.main a.hof-btn:hover { color: #f6e3b0; border-color: #ecd08f; background: color-mix(in srgb, #c9a25b 18%, transparent); }
+nav.main a.hof-btn[aria-current="page"] { color: #fff; border-color: #ecd08f; background: color-mix(in srgb, #c9a25b 16%, transparent); }
 .mnav:not([hidden]) { display: grid; position: absolute; top: 100%; left: max(.4rem, calc(50% - 520px + .4rem)); width: min(300px, calc(100vw - .8rem));
   padding: .45rem; background: var(--red); border: 1px solid #c9a25b; border-top: 0; border-radius: 0 0 var(--radius-sm) var(--radius-sm);
   box-shadow: 0 14px 28px -12px rgb(var(--shade) / .7); animation: mnav-in .18s ease-out; }
@@ -707,10 +709,13 @@ nav.main a.hof-btn[aria-current="page"] { color: #fff; border-color: #ecd08f; }
 .mnav a[aria-current="page"] .ni, .mnav a:hover .ni { color: #ecd08f; }
 .role-tab .ni { width: 18px; height: 18px; stroke-width: 1.7; }
 @media (max-width: 699px) {
-  .bar { gap: .45rem; padding-inline: .6rem; }
+  .bar { display: flex; gap: .45rem; padding-inline: .6rem; }
+  /* Phones: not enough room for three equal columns; the middle group is centred in the free space */
+  .bar-mid { margin-inline: auto; }
+  .brand span, nav.main a.hof-btn .hof-r { display: none; }
   .mnav:not([hidden]) { left: 0; width: 100%; border-inline: 0; border-radius: 0; padding: .35rem .6rem .8rem; }
   nav.main a.hof-btn { padding: .26rem .5rem .26rem .4rem; font-size: .82rem; gap: .25rem; }
-  nav.main a.hof-btn::before { width: 15px; height: 15px; }
+  nav.main a.hof-btn::before, nav.main a.hof-btn .hof-r { width: 15px; height: 15px; }
   .role-tab { padding: .26rem .5rem; font-size: .8rem; }
   .rt-pre, .store-tab:has(img) span { display: none; }
   .rt-n { text-transform: capitalize; }
@@ -718,10 +723,12 @@ nav.main a.hof-btn[aria-current="page"] { color: #fff; border-color: #ecd08f; }
   .store-tab img { width: 24px; height: 24px; }
   .bar:has(.role-tabs:not([hidden])) .brand span { display: none; }
   /* With your area tabs too, Hall of Fame keeps only its laurel (still a framed button) */
-  .bar:has(> .role-tabs:not([hidden])) nav.main a.hof-btn span { display: none; }
-  .bar:has(> .role-tabs:not([hidden])) nav.main a.hof-btn { padding: .3rem .45rem; }
-  .bar:has(> .role-tabs:not([hidden])) nav.main a.hof-btn::before { width: 20px; height: 20px; }
-  .bar > .role-tabs:not([hidden]) + nav.main { padding-left: .5rem; }
+  .bar:has(.role-tabs:not([hidden])) nav.main a.hof-btn span, .bar:has(.role-tabs:not([hidden])) nav.main a.hof-btn .hof-r { display: none; }
+  .bar:has(.role-tabs:not([hidden])) nav.main a.hof-btn { padding: .3rem .45rem; }
+  .bar:has(.role-tabs:not([hidden])) nav.main a.hof-btn::before { width: 20px; height: 20px; }
+  .bar-mid > .role-tabs:not([hidden]) + nav.main { padding-left: .5rem; }
+  .bar-mid, .bar-mid > .role-tabs { gap: .45rem; }
+  .bar-l { gap: .45rem; }
 }
 @keyframes mnav-in { from { opacity: 0; transform: translateY(-6px); } }
 
