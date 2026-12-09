@@ -15,7 +15,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=149">
+  <link rel="stylesheet" href="assets/style.css?v=150">
 </head>
 <body>
   <main>
@@ -24,10 +24,10 @@
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { mainColor, applyTheme } from "./assets/brand.js?v=149";
-    import { podium, posLabel } from "./assets/rank.js?v=149";
-    import { renderChrome, seasonQs, reportBlock, whoAmI, ownBar, loadSeason, getJson, todayIso, fmtDay, parseIso, esc, showError, staffMark, loadImages, av, loadPosts, postCard, sectionTabs, loadStoreInfo, zoomable } from "./assets/app.js?v=149";
-    import { loadRsvps, rsvpOf, rsvpPill, isOpen } from "./assets/rsvp.js?v=149";
+    import { mainColor, applyTheme } from "./assets/brand.js?v=150";
+    import { podium, posLabel, rankList } from "./assets/rank.js?v=150";
+    import { renderChrome, seasonQs, seasonPicker, reportBlock, whoAmI, ownBar, loadSeason, getJson, todayIso, fmtDay, parseIso, esc, showError, staffMark, loadImages, av, loadPosts, postCard, sectionTabs, loadStoreInfo, zoomable } from "./assets/app.js?v=150";
+    import { loadRsvps, rsvpOf, rsvpPill, isOpen } from "./assets/rsvp.js?v=150";
     renderChrome();
     const $ = id => document.getElementById(id);
     const DAYS = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
@@ -36,7 +36,7 @@
       const [d, info, im] = await Promise.all([loadSeason(), loadStoreInfo(), loadImages()]);
       const today = todayIso();
       const rankPos = Object.fromEntries((d.standings.storeRanking ?? []).map((r, i) => [r.store, { ...r, pos: i + 1 }]));
-      const evs = s => d.events.filter(e => e.store === s).sort((a, b) => a.date.localeCompare(b.date));
+      const evs = s => d.events.filter(e => e.store === s && e.date).sort((a, b) => a.date.localeCompare(b.date));
       // Usual weekday = the most frequent one in the calendar.
       const weekday = s => {
         const c = new Map(); evs(s).forEach(e => { const w = parseIso(e.date).getDay(); c.set(w, (c.get(w) ?? 0) + 1); });
@@ -60,21 +60,31 @@
       const daysTo = iso => Math.round((parseIso(iso) - parseIso(today)) / 864e5);
       const cap = t => t ? t[0].toUpperCase() + t.slice(1) : t;
 
-      function list() {
-        $("secTabs").innerHTML = sectionTabs("neg");
-        const ids = [...d.stores].sort((a, b) => a.name.localeCompare(b.name)).map(s => s.id);
-        $("out").innerHTML = `<p class="muted">Tocca un negozio per classifica, prossime tappe e metagame.</p>` + ids.map(s => {
-          const i = info[s] ?? {}, n = nextOf(s);
-          return `<a class="card store-card has-logo" href="negozio.html?s=${s}">
-            ${av("s", s, i.name ?? d.storeName[s], "md")}<div><strong>${esc(i.name ?? d.storeName[s])}</strong> ${i.area ? `<span class="muted">· ${esc(i.area)}</span>` : ""}
-            <div class="muted">Tappe: ${esc(when(s))}</div>
-            ${n ? `<div>Prossima: <strong>Tappa ${n.round}</strong>, ${esc(fmtDay(n.date))}</div>` : ""}</div></a>`;
-        }).join("");
+      // Store list = the Arene ranking: stores ordered by total participations, top three are the Arene.
+      const ARENA = ["Arena d'Oro", "Arena d'Argento", "Arena di Bronzo"];
+      const past = !!seasonQs(d), qs = seasonQs(d);
+      async function list() {
+        $("secTabs").innerHTML = sectionTabs("neg") + `<div class="controls" id="seasonCtl"></div>`;
+        await seasonPicker($("seasonCtl"), d);
+        const ranking = d.standings.storeRanking ?? [];
+        const ranked = ranking.map(r => r.store).filter(s => d.storeName[s]);
+        const rest = d.stores.map(s => s.id).filter(s => !ranked.includes(s)).sort((a, b) => d.storeName[a].localeCompare(d.storeName[b]));
+        const top = ranking[0]?.participations || 1;
+        $("out").innerHTML = `<p class="muted">Negozi in ordine di presenze ${past ? `nella ${esc(d.meta.season.name)}` : "in questa stagione"}: i primi tre sono le Arene d'Oro, d'Argento e di Bronzo. Tocca un negozio per classifica, tappe e metagame.</p>
+          <div class="card"><ol class="rank store-rank">${[...ranked, ...rest].map((s, k) => {
+            const i = info[s] ?? {}, n = !past && nextOf(s), r = rankPos[s];
+            return `<li${r ? podium(k) : ""}><span class="pos">${r ? posLabel(k) : "–"}</span>
+              <a class="name" href="negozio.html?s=${s}${past ? `&${qs}` : ""}">${av("s", s, i.name ?? d.storeName[s])}${esc(i.name ?? d.storeName[s])}${r && k < 3 ? `<span class="podium-title">${ARENA[k]}</span>` : ""}</a>
+              <span class="pts">${r ? r.participations : ""}</span>
+              ${r ? `<span class="track"><span class="fill" style="width:${Math.max(2, (100 * r.participations) / top).toFixed(1)}%"></span></span>` : ""}
+              <span class="sub muted">${[i.area && !past ? esc(i.area) : "", r ? `${r.tappe} ${r.tappe === 1 ? "tappa" : "tappe"} · media ${r.average.toFixed(1)} · ${r.distinctPlayers} giocatori diversi` : "nessuna tappa ancora",
+                n ? `prossima: Tappa ${n.round}, ${esc(fmtDay(n.date))}` : !past ? esc(when(s)) : ""].filter(Boolean).join(" · ")}</span></li>`;
+          }).join("")}</ol></div>`;
       }
 
       function editStoreImages(s) {
         const upload = (w, h, save) => async f => {
-          const { uploadImage, rpc } = await import("./assets/sb.js?v=149");
+          const { uploadImage, rpc } = await import("./assets/sb.js?v=150");
           const url = await uploadImage(`stores/${s}`, f, w, h);
           await (save === "logo" ? rpc("set_avatar", { p_kind: "stores", p_id: s, p_url: url }) : rpc("set_store_cover", { p_store: s, p_url: url }));
           location.reload();
@@ -96,6 +106,36 @@
         wire($("coverEdit"), upload(1200, 400, "cover"));
       }
 
+      // Full store ranking: first 10, then "show all"; invites and the dashed line under the last one.
+      function storeRanking(table, invited, elsewhere) {
+        const sub = r => `${r.events} ${r.events === 1 ? "tappa" : "tappe"} · winrate ${Math.round(r.winrate * 100)}% · migliore ${r.best}` +
+          (invited.has(r.player) ? `<span class="badge inv">Invito</span>`
+            : elsewhere[r.player] ? `<span class="badge out">invito ${esc(d.storeName[elsewhere[r.player]])}</span>` : "");
+        const draw = all => {
+          rankList($("storeRank"), all ? table : table.slice(0, 10), d.playerName, sub);
+          const cut = table.findIndex(r => r.player === [...invited].at(-1));
+          if (cut >= 0) $("storeRank").querySelectorAll("li")[cut]?.classList.add("cut");
+          $("rankMore").innerHTML = !all && table.length > 10 ? `<button type="button" class="btn-alt more-btn">Mostra tutta la classifica (${table.length})</button>` : "";
+          $("rankMore").querySelector("button")?.addEventListener("click", () => draw(true));
+        };
+        draw(false);
+      }
+      // A past season: only what the archive knows (no dates): Arena, ranking, decks.
+      function pastDetail(s, name, r) {
+        const table = d.standings.stores[s] ?? [];
+        const invited = new Set(d.invites?.stores?.[s] ?? []), elsewhere = {};
+        for (const [st, list] of Object.entries(d.invites?.stores ?? {})) if (st !== s) list.forEach(p => (elsewhere[p] = st));
+        $("out").innerHTML = `
+          <h2 id="classifica">Classifica</h2>
+          <div class="controls" id="seasonCtl"></div>
+          ${r ? `<p class="muted">${r.pos <= 3 ? `<b>${ARENA[r.pos - 1]}</b> · ` : ""}${r.pos}° su ${d.standings.storeRanking.length} negozi per presenze · ${r.participations} presenze in ${r.tappe} tappe</p>` : ""}
+          <div class="card"><ol class="rank" id="storeRank"></ol><div id="rankMore"></div></div>
+          <p><a href="metagame.html?store=${s}&${qs}">Metagame della stagione →</a></p>
+          <p><a href="negozio.html?${qs}">← Tutti i negozi</a></p>`;
+        storeRanking(table, invited, elsewhere);
+        seasonPicker($("seasonCtl"), d);
+      }
+
       function detail(s) {
         const i = info[s] ?? {}, r = rankPos[s], name = i.name ?? d.storeName[s];
         document.title = `${name} · Lega Pauper Roma`;
@@ -112,7 +152,7 @@
         // Your own store (or the site owner): tap the logo or the cover button to change them right here.
         if (me && (me.stores.includes(s) || me.role === "owner")) editStoreImages(s);
         // Bookings: count on the next tappe tiles and on "Prossima tappa".
-        if (!seasonQs(d)) loadRsvps(d.meta.season.id, s).then(map => {
+        if (!past) loadRsvps(d.meta.season.id, s).then(map => {
           if (!map.ok) return;
           document.querySelectorAll(".tappa.has-book").forEach(li => {
             const ev = d.events.find(e => e.id === li.dataset.ev), r = ev && rsvpOf(map, ev);
@@ -126,13 +166,14 @@
                 : `<a class="btn-main next-book${r.mine ? " on" : ""}" href="${href}">${r.mine ? "✓ Prenotato" : "Ci sarò"}</a>`));
           }
         });
-        loadPosts(s).then(posts => {
+        if (!past) loadPosts(s).then(posts => {
           if (!posts.length || !$("posts")) return;
           $("posts").innerHTML = posts.map(p => postCard(p, d.storeName)).join(""); $("postsBox").hidden = false;
         });
         if (im.logo[s]) {
           mainColor(im.logo[s]).then(c => c && applyTheme(c)).catch(() => {});
         }
+        if (past) return pastDetail(s, name, r);
         const table = d.standings.stores[s] ?? [];
         const invited = new Set(d.invites?.stores?.[s] ?? []);
         const quota = d.invites?.quota?.[s] ?? 0;
@@ -175,20 +216,17 @@
               <span class="tappa-d"><b>${dt.getDate()}</b>${esc(dt.toLocaleDateString("it-IT", { month: "short" }).replace(".", ""))} <i>${esc(dt.toLocaleDateString("it-IT", { weekday: "short" }).replace(".", ""))}</i></span>
               <span class="tappa-s">${e.players ? `<b>${e.players}</b> giocatori` : st === "next" ? (e.date === today ? "oggi" : "prossima") : st === "past" ? "in attesa" : ""}</span></li>`;
           }).join("")}</ol>
-          <h2>Classifica</h2>
-          <div class="card"><ol class="rank">${table.slice(0, 10).map((p, k) => `
-            <li${podium(k)}><span class="pos">${posLabel(k)}</span><a class="name" href="giocatore.html?p=${p.player}">${av("p", p.player, d.playerName[p.player])}${esc(d.playerName[p.player])}${staffMark(p.player)}</a>
-              <span class="pts">${p.points}</span>
-              <span class="track"><span class="fill" style="width:${Math.max(2, 100 * p.points / table[0].points).toFixed(1)}%"></span></span>
-              ${invited.has(p.player) ? `<span class="sub"><span class="badge inv">Invito</span></span>`
-                : elsewhere[p.player] ? `<span class="sub"><span class="badge out">invito ${esc(d.storeName[elsewhere[p.player]])}</span></span>` : ""}</li>`).join("") || `<li class="empty">Ancora nessun risultato.</li>`}</ol>
-            <p><a href="classifiche.html?tab=negozi&store=${s}">Classifica completa →</a>
-            ${quota ? `<span class="muted"> · ${quota} ${quota === 1 ? "invito" : "inviti"} alla Finale</span>` : ""}</p></div>
+          <h2 id="classifica">Classifica</h2>
+          <div class="controls" id="seasonCtl"></div>
+          <p class="muted">Somma delle 6 migliori tappe di ogni giocatore in questo negozio.${quota ? ` ${quota} ${quota === 1 ? "invito" : "inviti"} alla Finale (provvisori).` : ""}</p>
+          <div class="card"><ol class="rank" id="storeRank"></ol><div id="rankMore"></div></div>
           ${topArch.length ? `<h2>Mazzi più giocati</h2><div class="card"><ol class="timeline">${topArch.map(([a, n]) =>
             `<li><span>${esc(archName[a] ?? a)}</span><span class="who">${Math.round(100 * n / res.length)}%</span></li>`).join("")}</ol>
             <p><a href="metagame.html?store=${s}">Metagame completo →</a></p></div>` : ""}
           <div id="repBox"></div>
           <p><a href="negozio.html">← Tutti i negozi</a></p>`;
+        storeRanking(table, invited, elsewhere);
+        seasonPicker($("seasonCtl"), d);
         reportBlock($("repBox"), d.meta.season.name, evs(s).filter(e => e.players).map(e => ({ store: s, storeName: name, round: e.round, date: e.date })));
       }
 

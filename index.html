@@ -16,7 +16,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=149">
+  <link rel="stylesheet" href="assets/style.css?v=150">
 </head>
 <body>
   <div id="splash" class="splash" hidden>
@@ -42,13 +42,13 @@
     <div id="qualBox" hidden></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, loadStoreInfo, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av, loadPosts, postCard, loadHistory, getContent, slugify } from "./assets/app.js?v=149";
-    import { loadRsvps, rsvpOf, rsvpPill, myRsvps, isOpen } from "./assets/rsvp.js?v=149";
+    import { renderChrome, loadSeason, loadStoreInfo, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av, loadPosts, postCard, loadHistory, getContent, slugify } from "./assets/app.js?v=150";
+    import { loadRsvps, rsvpOf, rsvpPill, myRsvps, isOpen } from "./assets/rsvp.js?v=150";
     // Entry screen: shown once per browser session.
     const splash = document.getElementById("splash");
     // The big wolf breathes fire on hover (on touch screens, on tap).
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
-      import("./assets/wolf-fire.js?v=149").then(m => ["wolf", "splashWolf"].forEach(id => m.wolfFire(document.getElementById(id))));
+      import("./assets/wolf-fire.js?v=150").then(m => ["wolf", "splashWolf"].forEach(id => m.wolfFire(document.getElementById(id))));
     if (!sessionStorage.getItem("lpr-entered")) { splash.hidden = false; document.body.classList.add("noscroll"); }
     document.getElementById("login").onclick = () => sessionStorage.setItem("lpr-entered", "1");
     document.getElementById("enter").onclick = e => {
@@ -154,7 +154,7 @@
         const storeIds = Object.entries(inv.quota ?? {}).filter(([st]) => inv.stores[st]?.length)
           .sort((a, b) => b[1] - a[1] || d.storeName[a[0]].localeCompare(d.storeName[b[0]])).map(([st]) => st);
         const storeSeats = storeIds.reduce((n, st) => n + inv.stores[st].length, 0);
-        const storeRows = storeIds.map(st => `<div class="q-row"><a class="q-head" href="classifiche.html?tab=negozi&store=${encodeURIComponent(st)}">${av("s", st, d.storeName[st], "md")}<span class="q-t"><strong>${esc(d.storeName[st])}</strong><small>${inv.stores[st].length} ${inv.stores[st].length === 1 ? "posto" : "posti"}</small></span></a>
+        const storeRows = storeIds.map(st => `<div class="q-row"><a class="q-head" href="negozio.html?s=${encodeURIComponent(st)}">${av("s", st, d.storeName[st], "md")}<span class="q-t"><strong>${esc(d.storeName[st])}</strong><small>${inv.stores[st].length} ${inv.stores[st].length === 1 ? "posto" : "posti"}</small></span></a>
           <div class="q-pls">${inv.stores[st].map(chip).join("")}</div></div>`).join("");
         const storesBox = `<div class="q-grp q-stores"><button class="q-head q-open" type="button" aria-expanded="false" aria-controls="qStores">
             <span class="q-logos">${storeIds.slice(0, 5).map(st => av("s", st, d.storeName[st], "md")).join("")}</span>

@@ -15,103 +15,46 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=149">
+  <link rel="stylesheet" href="assets/style.css?v=150">
 </head>
 <body>
   <main>
     <h1>Negozi e classifiche</h1>
     <div id="secTabs"></div>
-    <div class="tabs" role="tablist">
-      <button role="tab" data-tab="viaggiatore" aria-selected="true">Viaggiatore</button>
-      <button role="tab" data-tab="negozi" aria-selected="false">Per negozio</button>
-      <button role="tab" data-tab="arene" aria-selected="false">Arene</button>
-    </div>
-    <div class="controls">
-      <select id="store" hidden aria-label="Negozio"></select>
-    </div>
+    <div class="controls"></div>
     <p class="muted" id="explain"></p>
     <div class="legend" id="legend"></div>
     <div class="card"><ol class="rank" id="list"><li class="muted">Caricamento…</li></ol></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, esc, showError, av, seasonPicker, seasonQs, sectionTabs } from "./assets/app.js?v=149";
-    import { rankList, podium, posLabel } from "./assets/rank.js?v=149";
+    import { renderChrome, loadSeason, esc, showError, av, seasonPicker, seasonQs, sectionTabs } from "./assets/app.js?v=150";
+    import { rankList, podium, posLabel } from "./assets/rank.js?v=150";
     renderChrome();
     document.getElementById("secTabs").innerHTML = sectionTabs("cla");
     const $ = id => document.getElementById(id);
+    { const q = new URLSearchParams(location.search), season = q.get("season");
+      if (q.get("tab") === "negozi" && q.get("store")) location.replace(`negozio.html?s=${encodeURIComponent(q.get("store"))}${season ? `&season=${encodeURIComponent(season)}` : ""}`);
+      else if (q.get("tab") === "arene") location.replace(`negozio.html${season ? `?season=${encodeURIComponent(season)}` : ""}`); }
     const pct = x => `${Math.round(x * 100)}%`;
     try {
       const d = await loadSeason();
       const past = d.meta.season.source === "archive", qs = seasonQs(d);
       await seasonPicker(document.querySelector(".controls"), d);
-      const stores = [...d.stores].sort((a, b) => a.name.localeCompare(b.name));
-      $("store").innerHTML = stores.map(s => `<option value="${s.id}">${s.name}</option>`).join("");
-      const params = new URLSearchParams(location.search);
-      let tab = ["negozi", "arene"].includes(params.get("tab")) ? params.get("tab") : "viaggiatore";
-      if (params.get("store")) $("store").value = params.get("store");
-
       const inv = d.invites ?? { stores: {}, viaggiatore: [], quota: {} };
       const storeOf = {}; // player -> store where he currently holds a store invite
       for (const [store, list] of Object.entries(inv.stores)) list.forEach(p => (storeOf[p] = store));
       const viagg = new Set(inv.viaggiatore);
       const badge = (cls, txt) => `<span class="badge ${cls}">${txt}</span>`;
-
-      function drawArene() {
-        $("explain").textContent = "Negozi ordinati per presenze totali nella stagione. I primi tre diventano Arena d'Oro, d'Argento e di Bronzo.";
-        $("legend").innerHTML = "";
-        const rows = d.standings.storeRanking ?? [];
-        const top = rows[0]?.participations || 1, medals = ["Oro", "Argento", "Bronzo"];
-        $("list").innerHTML = rows.map((r, i) => `
-          <li${podium(i)}><span class="pos">${posLabel(i)}</span><a class="name" href="${past ? `classifiche.html?${qs}&tab=negozi&store=${r.store}` : `negozio.html?s=${r.store}`}">${av("s", r.store, d.storeName[r.store])}${esc(d.storeName[r.store])}${medals[i] ? `<span class="podium-title">Arena ${medals[i] === "Oro" ? "d'Oro" : medals[i] === "Argento" ? "d'Argento" : "di Bronzo"}</span>` : ""}</a>
-            <span class="pts">${r.participations}</span>
-            <span class="track"><span class="fill" style="width:${Math.max(2, (100 * r.participations) / top).toFixed(1)}%"></span></span>
-            <span class="sub muted">${r.tappe} ${r.tappe === 1 ? "tappa" : "tappe"} · media ${r.average.toFixed(1)} · ${r.distinctPlayers} giocatori diversi</span></li>`).join("");
-      }
-
-      function draw() {
-        document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === tab));
-        $("store").hidden = tab !== "negozi";
-        if (tab === "arene") return drawArene();
-        const q = "";
-        let rows, sub, cutAt;
-        if (tab === "viaggiatore") {
-          rows = d.standings.viaggiatore;
-          sub = r => `${r.storesVisited} ${r.storesVisited === 1 ? "negozio" : "negozi"} · winrate ${pct(r.winrate)}` +
-            (viagg.has(r.player) ? badge("inv-v", "Invito Viaggiatore")
-              : storeOf[r.player] ? badge("out", `invito ${esc(d.storeName[storeOf[r.player]])}`) : "");
-          $("explain").textContent = "Somma del miglior risultato di ogni giocatore in ciascun negozio della lega.";
-          $("legend").innerHTML = inv.viaggiatore.length ? `${badge("inv-v", "Invito Viaggiatore")} i ${inv.viaggiatore.length} migliori senza altri inviti (provvisorio)` : "";
-          const last = rows.findIndex(r => r.player === inv.viaggiatore.at(-1));
-          cutAt = last;
-        } else {
-          const store = $("store").value;
-          rows = d.standings.stores[store] ?? [];
-          const n = inv.quota?.[store] ?? 0;
-          const mine = new Set(inv.stores[store] ?? []);
-          sub = r => `${r.events} ${r.events === 1 ? "tappa" : "tappe"} · winrate ${pct(r.winrate)} · migliore ${r.best}` +
-            (mine.has(r.player) ? badge("inv", "Invito")
-              : storeOf[r.player] ? badge("out", `invito ${esc(d.storeName[storeOf[r.player]])}`) : "");
-          $("explain").textContent = "Somma delle 6 migliori tappe del giocatore in questo negozio.";
-          $("legend").innerHTML = past ? ""
-            : n ? `${badge("inv", "Invito")} ${n} ${n === 1 ? "invito" : "inviti"} alla Finale LPR per questo negozio (provvisorio)`
-            : "Nessun invito previsto per questo negozio in questa stagione.";
-          cutAt = rows.findIndex(r => r.player === [...mine].at(-1));
-        }
-        // Keep the real position when filtering by name.
-        const ranked = rows.map((r, i) => ({ ...r, _pos: i }));
-        const shown = q ? ranked.filter(r => (d.playerName[r.player] ?? r.player).toLowerCase().includes(q)) : ranked;
-        rankList($("list"), shown, d.playerName, sub);
-        const lis = $("list").querySelectorAll("li");
-        shown.forEach((r, i) => {
-          if (!lis[i]) return;
-          if (!q && r._pos === cutAt) lis[i].classList.add("cut"); // dashed line under the last invite
-          // Bars are always scaled on the real leader, not on the filtered one.
-          if (rows[0]) lis[i].querySelector(".fill").style.width = `${Math.max(2, (100 * r.points) / rows[0].points)}%`;
-        });
-      }
-      document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { tab = b.dataset.tab; draw(); });
-      $("store").onchange = draw;
-      draw();
+      // One league ranking (the Viaggiatore): each store's own ranking lives on the store page.
+      const rows = d.standings.viaggiatore;
+      $("explain").innerHTML = `Somma del miglior risultato di ogni giocatore in ciascun negozio della lega.
+        La classifica di ogni negozio la trovi nella <a href="negozio.html${past ? `?${qs}` : ""}">pagina del negozio</a>.`;
+      $("legend").innerHTML = inv.viaggiatore.length ? `${badge("inv-v", "Invito Viaggiatore")} i ${inv.viaggiatore.length} migliori senza altri inviti (provvisorio)` : "";
+      rankList($("list"), rows, d.playerName, r => `${r.storesVisited} ${r.storesVisited === 1 ? "negozio" : "negozi"} · winrate ${pct(r.winrate)}` +
+        (viagg.has(r.player) ? badge("inv-v", "Invito Viaggiatore")
+          : storeOf[r.player] ? badge("out", `invito ${esc(d.storeName[storeOf[r.player]])}`) : ""));
+      const cutAt = rows.findIndex(r => r.player === inv.viaggiatore.at(-1));
+      if (cutAt >= 0) $("list").querySelectorAll("li")[cutAt]?.classList.add("cut"); // dashed line under the last invite
     } catch (err) { showError($("list"), err); }
   </script>
   <script data-goatcounter="https://albafvcens.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>

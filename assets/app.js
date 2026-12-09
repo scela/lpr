@@ -12,7 +12,7 @@ const NAV = [
 // Roman line icons for the menu and the area tabs (gold strokes, currentColor).
 const ICON = {
   bacheca: "M6.5 7h11v10h-11z M6.5 9.3 3 12l3.5 2.7 M17.5 9.3 21 12l-3.5 2.7 M9 10.5h6 M9 13.5h4",
-  cornu: "M2.8 19.2C8.5 19.4 15 15.4 17.2 4.6 M2.8 19.2c6.6 2 16-1.6 18.8-12.4 M17.2 4.6c1.3-.9 4.2.3 4.4 2.2 M9.3 17.4l.9 2.4 M14.2 13.6l1.8 1.8",
+  cornu: "M17.2 3.6c2.4 4.6.8 11.6-4.2 14.1-4 2-8.4.3-9.6-3.2-1-3 .8-5.8 3.6-6.2 2.4-.3 4.1 1.4 4 3.3-.1 1.4-1.1 2.2-2.2 2.1 M21.2 5.4c1.4 6-1.6 12.8-7 15.1-5.6 2.4-11.6-.2-12.6-5.6 M17.2 3.6l4-1.2v3 M8.8 13.7l-.6.9",
   signum: "M12 2.5v19 M10.6 4.6 12 2.5l1.4 2.1 M8 6.5h8 M8 6.5v1.6 M16 6.5v1.6 M12 9.3a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 1 0 0-3.6z M12 14.3a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 1 0 0-3.6z M9.5 21.5h5",
   miliarium: "M6.5 21h11 M8 21V8.5a4 4 0 0 1 8 0V21 M10.3 10.5h3.4 M10.3 13.5h3.4 M10.3 16.5h3.4",
   scutum: "M5 4.5h7a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18V6A1.5 1.5 0 0 1 5 4.5z M8.5 10.3a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 1 0 0-3.4z M8.5 4.5v5.8 M8.5 13.7v5.8 M15.5 15.5 21 3.5 M14 14.6l3.2 1.8 M15.5 15.5l-1.3 2.9",
@@ -21,7 +21,7 @@ const ICON = {
   aquila: "M12 6a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 1 0 0-2.6z M13.2 7l1.4.4-1.3.5 M12 9.4c-1.1 0-1.8 1.4-1.8 3s.8 2.7 1.8 3.2c1-.5 1.8-1.6 1.8-3.2s-.7-3-1.8-3z M10.4 11 3.4 3.6 M10.3 11.6 3 7.4 M10.3 12.3 4.2 11 M3.4 3.6C3 5 3 6.3 3 7.4 M3 7.4c.2 1.4.6 2.6 1.2 3.6 M13.6 11l7-7.4 M13.7 11.6l7.3-4.2 M13.7 12.3l6.1-1.3 M20.6 3.6c.4 1.4.4 2.7.4 3.8 M21 7.4c-.2 1.4-.6 2.6-1.2 3.6 M11.2 15.4 10.2 18.5 M12.8 15.4l1 3.1 M8 18.5h8",
 };
 const ICON2 = {
-  taberna: "M3.5 9.5h17 M4.2 9.5 6 4.5h12l1.8 5 M3.5 9.5c0 1.4 1 2.3 2.4 2.3s2.4-.9 2.4-2.3c0 1.4 1 2.3 2.4 2.3s2.4-.9 2.4-2.3c0 1.4 1 2.3 2.4 2.3s2.4-.9 2.4-2.3c0 1.4 1 2.3 2.4 2.3s2.4-.9 2.4-2.3 M5 12v8.5h14V12 M10 20.5v-5.2h4v5.2 M3.5 20.5h17",
+  taberna: "M3 10h18 M4.6 4.8h14.8L21 10 M3 10l1.6-5.2 M9.2 4.8 8.8 10 M14.8 4.8l.4 5.2 M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0 M4.6 12.6V20h14.8v-7.4 M13.6 20v-5h3v5 M7.2 14.8h3.6v3H7.2z M2.5 20h19",
   turba: "M12 6.2a2.4 2.4 0 1 0 0 4.8 2.4 2.4 0 1 0 0-4.8z M7.4 19.8c0-3.2 2-5.2 4.6-5.2s4.6 2 4.6 5.2 M5.8 8.2a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 1 0 0-3.8z M18.2 8.2a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 1 0 0-3.8z M2.5 18.3c0-2.5 1.4-4 3.3-4 .9 0 1.6.3 2.2.8 M21.5 18.3c0-2.5-1.4-4-3.3-4-.9 0-1.6.3-2.2.8",
 };
 Object.assign(ICON, ICON2);
@@ -72,7 +72,7 @@ export async function refreshAccountIcon() {
   const user = JSON.parse(localStorage.getItem("lpr-session") || "null")?.user;
   if (!user) { localStorage.removeItem("lpr-home"); localStorage.removeItem("lpr-me"); return null; }
   try {
-    const { api } = await import("./sb.js?v=149");
+    const { api } = await import("./sb.js?v=150");
     const [[c], admin, stores] = await Promise.all([
       api(`player_claims?user_id=eq.${user.id}&status=eq.approved&select=players(id,name,avatar_url,hidden)`),
       api(`admins?user_id=eq.${user.id}&select=role`), api(`store_members?user_id=eq.${user.id}&select=store_id,stores(name,logo_url)`)]);
@@ -146,7 +146,7 @@ export function renderChrome() {
 let imagesPromise;
 export function loadImages() {
   imagesPromise ??= (async () => {
-    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=149");
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=150");
     const get = async q => (await fetch(`${SUPABASE_URL}/rest/v1/${q}`, { headers: { apikey: SUPABASE_KEY } })).json();
     const [players, stores] = await Promise.all([
       get("players?avatar_url=not.is.null&hidden=eq.false&select=name,avatar_url"), get("stores?select=id,logo_url,cover_url")]);
@@ -166,18 +166,18 @@ export async function loadSeason() {
   const id = wanted || current.id;
   // Seasons run in the gestionale are computed live; Sheets seasons are static files.
   // A season with no static file (e.g. ?season=2027-spring) is looked up in the gestionale too.
-  const fromDb = async () => (await import("./season-db.js?v=149")).loadSeasonFromDb(id);
+  const fromDb = async () => (await import("./season-db.js?v=150")).loadSeasonFromDb(id);
   const data = !wanted && current.source === "gestionale" ? await fromDb()
     : await getJson(`data/${encodeURIComponent(id)}/season.json`).catch(e => fromDb().catch(() => { throw e; }));
   if (!wanted && data.meta?.season && current.finalTime) data.meta.season.finalTime ??= current.finalTime;
   // Sheets seasons: invite quotas and Campione are edited by the staff on the site (seasons table),
   // so recompute the invites with them; the file keeps the values of config/sources.json.
   if (data.results && data.meta?.season?.name && data.meta.season.source !== "archive") try {
-    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=149");
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=150");
     const res = await fetch(`${SUPABASE_URL}/rest/v1/seasons?name=eq.${encodeURIComponent(data.meta.season.name)}&select=invites,final_on`, { headers: { apikey: SUPABASE_KEY } });
     const inv = res.ok ? (await res.json())[0]?.invites : null;
     if (inv?.stores && Object.keys(inv.stores).length) {
-      const { computeAll } = await import("./league.js?v=149");
+      const { computeAll } = await import("./league.js?v=150");
       const conf = { stores: inv.stores, viaggiatore: inv.viaggiatore ?? 0, campione: inv.campione ? slugify(inv.campione) : null };
       data.invites = computeAll({ results: data.results, storeIds: data.stores.map(x => x.id), inviteConf: conf }).invites;
     }
@@ -251,7 +251,7 @@ const contentCache = {};
 export function getContent(key) {
   return contentCache[key] ??= (async () => {
     try {
-      const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=149");
+      const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=150");
       const res = await fetch(`${SUPABASE_URL}/rest/v1/site_content?key=eq.${key}&select=data`, { headers: { apikey: SUPABASE_KEY } });
       const rows = res.ok ? await res.json() : [];
       if (rows[0]?.data) return rows[0].data;
@@ -336,7 +336,7 @@ const queueAvatars = () => { if (!avQueued) { avQueued = true; requestAnimationF
 // undated posts for a week. Everything stays in the archive on annunci.html (loadAllPosts).
 export async function loadAllPosts() {
   try {
-    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=149");
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=150");
     const res = await fetch(`${SUPABASE_URL}/rest/v1/posts?published=eq.true&select=*&order=created_at.desc&limit=500`, { headers: { apikey: SUPABASE_KEY } });
     return res.ok ? await res.json() : [];
   } catch { return []; }
@@ -344,7 +344,7 @@ export async function loadAllPosts() {
 export const isCurrentPost = p => p.starts_at ? new Date(p.starts_at) >= new Date(Date.now() - 6 * 36e5) : new Date(p.created_at) >= new Date(Date.now() - 7 * 864e5);
 export async function loadPosts(store) {
   try {
-    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=149");
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=150");
     const since = new Date(Date.now() - 7 * 864e5).toISOString(), now = new Date(Date.now() - 6 * 36e5).toISOString();
     const q = `posts?published=eq.true${store ? `&store_id=eq.${encodeURIComponent(store)}` : ""}`
       + `&or=(starts_at.gte."${now}",and(starts_at.is.null,created_at.gte."${since}"))&select=*&order=created_at.desc&limit=30`;
@@ -423,7 +423,7 @@ export function mediaField(el, folder) {
     set(media) { items = (media ?? []).map(m => ({ ...m })); draw(); },
     clear() { items = []; draw(); },
     async collect() {
-      const { uploadPostFile } = await import("./sb.js?v=149");
+      const { uploadPostFile } = await import("./sb.js?v=150");
       const out = [];
       for (const m of items) out.push(m.file ? await uploadPostFile(folder(), m.file) : { url: m.url, type: m.type, name: m.name });
       return out;
@@ -442,7 +442,7 @@ const WEEKDAYS = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "
 export async function loadStoreInfo() {
   const base = await getJson("content/stores.json").catch(() => ({}));
   try {
-    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=149");
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=150");
     const res = await fetch(`${SUPABASE_URL}/rest/v1/stores?select=id,name,address,area,tappa_weekday,tappa_time,fee,links`, { headers: { apikey: SUPABASE_KEY } });
     if (res.ok) for (const r of await res.json()) {
       const live = { address: r.address, area: r.area, fee: r.fee,
@@ -506,7 +506,7 @@ export function editableAvatar(el, playerId) {
     const f = input.files[0]; if (!f) return;
     el.classList.add("busy");
     try {
-      const { uploadImage, rpc } = await import("./sb.js?v=149");
+      const { uploadImage, rpc } = await import("./sb.js?v=150");
       const url = await uploadImage(`players/${playerId}`, f);
       await rpc("set_avatar", { p_kind: "players", p_id: playerId, p_url: url });
       localStorage.setItem("lpr-avatar", url); location.reload();
@@ -535,7 +535,7 @@ export function reportBlock(el, season, tappe) {
     e.preventDefault();
     const t = tappe[form.querySelector("#repT").value], btn = form.querySelector(".primary"); btn.disabled = true;
     try {
-      const { api } = await import("./sb.js?v=149");
+      const { api } = await import("./sb.js?v=150");
       await api("reports", { method: "POST", prefer: "return=minimal", body: { season_id: season, store_id: t.store, round: t.round,
         message: form.querySelector("#repMsg").value.trim(), page: location.pathname.split("/").pop() + location.search } });
       form.outerHTML = `<p class="ok">Grazie, segnalazione inviata. La vedono lo staff e il negozio, che correggeranno la tappa se serve.</p>`;
