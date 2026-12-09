@@ -673,30 +673,31 @@ a.person.linked:active { transform: translateY(1px); }
   color: var(--red); text-decoration: none; margin: .1rem 0 .55rem; text-wrap: balance; }
 .ch-name:hover { color: var(--red-dark); }
 
-/* Phone menu: burger at the far left opens a drop-down with every tab */
-.burger { display: none; place-items: center; width: 40px; height: 40px; margin-left: -.35rem; padding: 0; border: 0; border-radius: var(--radius-sm);
-  background: transparent; color: var(--on-red); }
+/* Menu: burger at the far left opens a drop-down with every page (phone and desktop);
+   only Hall of Fame and your own area tabs stay in the bar. */
+.burger { display: grid; place-items: center; width: 40px; height: 40px; margin-left: -.35rem; padding: 0; border: 0; border-radius: var(--radius-sm);
+  background: transparent; color: var(--on-red); flex-shrink: 0; }
 .burger svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; transition: transform .2s; }
 .burger:hover, .menu-open .burger { background: color-mix(in srgb, #000 18%, transparent); }
-.mnav { display: none; }
+nav.main { -webkit-mask-image: none; mask-image: none; }
+.mnav:not([hidden]) { display: grid; position: absolute; top: 100%; left: max(.4rem, calc(50% - 520px + .4rem)); width: min(300px, calc(100vw - .8rem));
+  padding: .45rem; background: var(--red); border: 1px solid #c9a25b; border-top: 0; border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  box-shadow: 0 14px 28px -12px rgb(var(--shade) / .7); animation: mnav-in .18s ease-out; }
+.mnav a { display: flex; align-items: center; min-height: 46px; padding: 0 .8rem; color: color-mix(in srgb, var(--on-red) 82%, transparent);
+  text-decoration: none; font-family: var(--serif); font-size: 1.12rem; font-weight: 600; border-radius: var(--radius-sm); border-left: 3px solid transparent; }
+.mnav a:active, .mnav a:hover { background: color-mix(in srgb, #000 16%, transparent); color: #fff; }
+.mnav a[aria-current="page"] { color: #fff; border-left-color: #c9a25b; background: color-mix(in srgb, #000 12%, transparent); }
+.mnav a + a { margin-top: .1rem; }
 @media (max-width: 699px) {
-  .burger { display: grid; }
-  nav.main { display: none; }
-  .bar { gap: .5rem; }
-  .bar .acct { margin-left: auto; }
-  .mnav:not([hidden]) { display: grid; padding: .35rem .6rem .8rem; border-top: 1px solid color-mix(in srgb, #c9a25b 45%, transparent);
-    animation: mnav-in .18s ease-out; }
-  .mnav a { display: flex; align-items: center; min-height: 46px; padding: 0 .8rem; color: color-mix(in srgb, var(--on-red) 82%, transparent);
-    text-decoration: none; font-family: var(--serif); font-size: 1.12rem; font-weight: 600; border-radius: var(--radius-sm); border-left: 3px solid transparent; }
-  .mnav a:active, .mnav a:hover { background: color-mix(in srgb, #000 16%, transparent); color: #fff; }
-  .mnav a[aria-current="page"] { color: #fff; border-left-color: #c9a25b; background: color-mix(in srgb, #000 12%, transparent); }
-  .mnav a + a { margin-top: .1rem; }
-  .bar > .role-tabs { display: none; }
-  .mnav .role-tabs { display: grid; gap: .4rem; padding: .3rem 0 .7rem; margin-bottom: .45rem; border-bottom: 1px solid color-mix(in srgb, #c9a25b 45%, transparent); }
-  .mnav .role-tabs[hidden] { display: none; }
-  .mnav .role-tab { min-height: 44px; max-width: none; padding: 0 .8rem; font-size: 1.05rem; border-left: 1px solid #8a6a2e; color: #4a0612; }
-  .mnav .role-tab:hover, .mnav .role-tab:active { color: #4a0612; background: linear-gradient(180deg, #ecd394, #d0aa62 55%, #b88f46); }
-  .mnav .role-tab img { width: 26px; height: 26px; }
+  .bar { gap: .45rem; padding-inline: .6rem; }
+  .mnav:not([hidden]) { left: 0; width: 100%; border-inline: 0; border-radius: 0; padding: .35rem .6rem .8rem; }
+  nav.main a { padding-inline: .4rem; font-size: .86rem; }
+  .role-tab { padding: .26rem .5rem; font-size: .8rem; }
+  .rt-pre, .store-tab:has(img) span { display: none; }
+  .rt-n { text-transform: capitalize; }
+  .store-tab:has(img) { padding: .2rem; border-radius: 50%; }
+  .store-tab img { width: 24px; height: 24px; }
+  .bar:has(.role-tabs:not([hidden])) .brand span { display: none; }
 }
 @keyframes mnav-in { from { opacity: 0; transform: translateY(-6px); } }
 
@@ -718,8 +719,6 @@ a.person.linked:active { transform: translateY(1px); }
 .up-time { display: grid; justify-items: end; text-align: right; line-height: 1.05; }
 .up-time b { font-family: var(--serif); font-size: 1.45rem; font-weight: 600; color: var(--red); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
 .up-time small { font-size: .7rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
-/* Safety: never hide the tabs unless the phone menu button is there. */
-@media (max-width: 699px) { .bar:not(:has(.burger)) nav.main { display: flex; } }
 details.report { margin-top: 1.6rem; }
 details.report summary { color: var(--muted); font-weight: 600; }
 details.report[open] summary { margin-bottom: .7rem; color: var(--text); }
