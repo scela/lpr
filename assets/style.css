@@ -17,7 +17,8 @@
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body { margin: 0; color: var(--text); line-height: 1.65; -webkit-text-size-adjust: 100%; font-size: 15.5px;
-  background: radial-gradient(900px 460px at 50% -140px, color-mix(in srgb, var(--red) 20%, transparent), transparent 72%), var(--bg);
+  background: radial-gradient(900px 460px at 50% -140px, color-mix(in srgb, var(--red) 20%, transparent), transparent 72%),
+    url(img/travertine.svg) 0 0 / 700px 700px, var(--bg);
   background-attachment: fixed; min-height: 100dvh; }
 /* Vignette: page edges darken a little, like an old print. */
 body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 999;
@@ -31,8 +32,14 @@ a:hover { color: var(--red-dark); }
 
 /* Header: dark glass bar with the wolf, gold hairline */
 header.site { position: sticky; top: 0; z-index: 10; color: var(--on-red);
-  background: color-mix(in srgb, var(--red) 94%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-  border-bottom: 2px solid #c9a25b; box-shadow: 0 6px 18px -10px rgb(var(--shade) / .6); }
+  background: url(img/porphyry.svg) 0 0 / 240px 240px, color-mix(in srgb, var(--red) 96%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid #c9a25b; box-shadow: 0 6px 18px -10px rgb(var(--shade) / .6); }
+/* 1. Greek key band under the bar (and over the footer) */
+header.site::after, footer.site::before { content: ""; position: absolute; left: 0; right: 0; height: 15px; pointer-events: none;
+  background: url(img/meander.svg) 0 1px / 14px 14px repeat-x, #5e0814; border-bottom: 1px solid #c9a25b; }
+header.site::after { top: 100%; }
+footer.site { position: relative; }
+footer.site::before { top: 0; border-bottom: 0; border-top: 1px solid #c9a25b; }
 .bar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: .7rem; padding: .5rem .9rem; max-width: 1040px; margin: 0 auto; }
 /* Three columns of equal sides: the middle group (area tabs + Hall of Fame) is centred on the page */
 .bar-l { display: flex; align-items: center; gap: .7rem; min-width: 0; }
@@ -83,12 +90,16 @@ nav.main a[aria-current="page"] { color: #fff; border-bottom-color: #c9a25b; }
 .bar-mid > .role-tabs:not([hidden]) + nav.main { padding-left: .7rem; border-left: 1px solid color-mix(in srgb, #c9a25b 50%, transparent); }
 
 /* Type */
-main { max-width: 1040px; margin: 0 auto; padding: 1.2rem 1rem 1rem; }
+main { max-width: 1040px; margin: 0 auto; padding: calc(1.2rem + 12px) 1rem 1rem; }
 h1, h2, h3 { font-family: var(--serif); font-optical-sizing: auto; text-wrap: balance; }
 h1 { font-size: 2.1rem; margin: .5rem 0 1.5rem; color: var(--red-dark); font-weight: 600; letter-spacing: -.02em; line-height: 1.08; }
 h2 { font-size: 1.3rem; margin: 2.8rem 0 1rem; color: var(--text); font-weight: 500; letter-spacing: -.01em;
   display: flex; align-items: baseline; gap: .7rem; }
-h2::before { content: ""; width: 18px; height: 2px; background: var(--gold); flex-shrink: 0; transform: translateY(-.3em); }
+/* 2. Section titles: an ivy leaf (the hedera of Roman inscriptions) and a rule fading out */
+h2::before { content: ""; width: 17px; height: 17px; flex-shrink: 0; align-self: center; background: var(--gold); transform: rotate(-90deg);
+  -webkit-mask: url(img/hedera.svg) center / contain no-repeat; mask: url(img/hedera.svg) center / contain no-repeat; }
+main > h2::after, main > section > h2::after { content: ""; flex: 1; min-width: 2rem; height: 1px; align-self: center; margin-left: .3rem;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 70%, transparent), transparent); }
 h3 { font-weight: 600; letter-spacing: -.005em; }
 p { text-wrap: pretty; }
 @media (min-width: 720px) { h1 { font-size: 2.7rem; } body { font-size: 16px; } }
@@ -177,6 +188,10 @@ input::placeholder, textarea::placeholder { color: color-mix(in srgb, var(--mute
 /* Home + highlight blocks: dark panel with a burgundy glow, not a flat colour slab */
 .home-logo { position: relative; display: block; width: 150px; margin: .4rem auto .8rem; }
 .home-logo > img:first-child { display: block; width: 100%; height: auto; }
+/* 3. A tier of Colosseum arches, faint like a watermark, behind the home wolf */
+#wolf::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 52%; width: min(680px, 94vw); aspect-ratio: 640 / 230;
+  transform: translate(-50%, -50%); background: url(img/arches.svg) center / contain no-repeat; opacity: .1; pointer-events: none;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); mask: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); }
 /* The wolf breathes fire: a canvas of flame tongues next to its mouth (assets/wolf-fire.js). */
 .wolf-layer { position: absolute; left: 0; top: 0; width: 100%; height: auto; pointer-events: none; }
 .wolf-head { transition: transform .28s cubic-bezier(.3,1.4,.5,1); }
@@ -695,7 +710,7 @@ nav.main a.hof-btn::before, nav.main a.hof-btn .hof-r { content: ""; width: 19px
 nav.main a.hof-btn .hof-r { transform: scaleX(-1); }
 nav.main a.hof-btn:hover { color: #f6e3b0; border-color: #ecd08f; background: color-mix(in srgb, #c9a25b 18%, transparent); }
 nav.main a.hof-btn[aria-current="page"] { color: #fff; border-color: #ecd08f; background: color-mix(in srgb, #c9a25b 16%, transparent); }
-.mnav:not([hidden]) { display: grid; position: absolute; top: 100%; left: max(.4rem, calc(50% - 520px + .4rem)); width: min(300px, calc(100vw - .8rem));
+.mnav:not([hidden]) { display: grid; position: absolute; top: calc(100% + 13px); left: max(.4rem, calc(50% - 520px + .4rem)); width: min(300px, calc(100vw - .8rem));
   padding: .45rem; background: var(--red); border: 1px solid #c9a25b; border-top: 0; border-radius: 0 0 var(--radius-sm) var(--radius-sm);
   box-shadow: 0 14px 28px -12px rgb(var(--shade) / .7); animation: mnav-in .18s ease-out; }
 .mnav a { display: flex; align-items: center; min-height: 46px; padding: 0 .8rem; color: color-mix(in srgb, var(--on-red) 82%, transparent);

@@ -15,11 +15,12 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=148">
+  <link rel="stylesheet" href="assets/style.css?v=149">
 </head>
 <body>
   <main>
-    <h1>Classifiche</h1>
+    <h1>Negozi e classifiche</h1>
+    <div id="secTabs"></div>
     <div class="tabs" role="tablist">
       <button role="tab" data-tab="viaggiatore" aria-selected="true">Viaggiatore</button>
       <button role="tab" data-tab="negozi" aria-selected="false">Per negozio</button>
@@ -33,9 +34,10 @@
     <div class="card"><ol class="rank" id="list"><li class="muted">Caricamento…</li></ol></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, esc, showError, av, seasonPicker, seasonQs } from "./assets/app.js?v=148";
-    import { rankList, podium, posLabel } from "./assets/rank.js?v=148";
+    import { renderChrome, loadSeason, esc, showError, av, seasonPicker, seasonQs, sectionTabs } from "./assets/app.js?v=149";
+    import { rankList, podium, posLabel } from "./assets/rank.js?v=149";
     renderChrome();
+    document.getElementById("secTabs").innerHTML = sectionTabs("cla");
     const $ = id => document.getElementById(id);
     const pct = x => `${Math.round(x * 100)}%`;
     try {
