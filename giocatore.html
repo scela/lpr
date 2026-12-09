@@ -15,7 +15,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=153">
+  <link rel="stylesheet" href="assets/style.css?v=154">
 </head>
 <body>
   <main>
@@ -23,11 +23,30 @@
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, todayIso, parseIso, reportBlock, getContent, whoAmI, ownBar, editableAvatar, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av, getJson, slugify, loadHistory, loadSeasonList, zoomable } from "./assets/app.js?v=153";
-    import { record, bestTappa, deckStats } from "./assets/league.js?v=153";
+    import { renderChrome, todayIso, parseIso, reportBlock, getContent, whoAmI, ownBar, editableAvatar, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av, getJson, slugify, loadHistory, loadSeasonList, zoomable } from "./assets/app.js?v=154";
+    import { record, bestTappa, deckStats } from "./assets/league.js?v=154";
     renderChrome();
     const $ = id => document.getElementById(id);
     // Your own profile: settings link, tap the picture to change it.
+    // The player's social profiles (set from Impostazioni), as round buttons next to the name.
+    const SOCIAL = {
+      instagram: ["Instagram", '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6"/>'],
+      facebook: ["Facebook", '<path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H8v4h2v6h4v-6h3l1-4h-4V8z"/>'],
+      tiktok: ["TikTok", '<path d="M14 3.5v11.2a3.8 3.8 0 1 1-3.3-3.8 M14 3.5c.4 2.6 2.2 4.4 5 4.6"/>'],
+      youtube: ["YouTube", '<rect x="2.8" y="5.8" width="18.4" height="12.4" rx="3.5"/><path d="M10.2 9.3v5.4l4.6-2.7z"/>'],
+      twitch: ["Twitch", '<path d="M4.5 3.5h15v10l-4 4h-4l-3 3v-3h-4z M10.5 8v4 M15 8v4"/>'],
+      x: ["X", '<path d="M4.5 4h4l11 16h-4z M19 4l-6.2 7.1 M5 20l6.2-7.1"/>'],
+    };
+    async function showSocials(name) {
+      try {
+        const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=154");
+        const [row] = await fetch(`${SUPABASE_URL}/rest/v1/players?name=eq.${encodeURIComponent(name)}&hidden=eq.false&select=socials`, { headers: { apikey: SUPABASE_KEY } }).then(r => r.json());
+        const links = Object.entries(row?.socials ?? {}).filter(([k, u]) => SOCIAL[k] && /^https:\/\//.test(u));
+        if (!links.length || document.querySelector(".p-socials")) return;
+        $("title").insertAdjacentHTML("afterend", `<span class="p-socials">${links.map(([k, u]) =>
+          `<a class="soc-btn" href="${esc(u)}" target="_blank" rel="noopener me" aria-label="${SOCIAL[k][0]}" title="${SOCIAL[k][0]}"><svg viewBox="0 0 24 24" aria-hidden="true">${SOCIAL[k][1]}</svg></a>`).join("")}</span>`);
+      } catch { /* socials are optional */ }
+    }
     function markOwnProfile(id) {
       const me = whoAmI();
       if (me?.player?.slug !== id || $("ownBar")) return;
@@ -170,14 +189,14 @@
           const n = hist.names[id] ?? hofName.get(id) ?? staffName.get(id);
           document.title = `${n} · Lega Pauper Roma`;
           $("title").innerHTML = esc(n) + staffMark(id, true);
-          $("pic").innerHTML = av("p", id, n, "lg"); zoomable($("pic"), n); markOwnProfile(id);
+          $("pic").innerHTML = av("p", id, n, "lg"); zoomable($("pic"), n); markOwnProfile(id); showSocials(n);
           $("out").innerHTML = `<div class="card"><span class="muted">Nessuna tappa giocata nella stagione attuale, ${esc(d.meta.season.name)}.</span></div>` + careerSummary(id) + decksBox(id) + careerSeasons(id);
           return;
         }
         if (!name) { newPlayer(id); return; }
         document.title = `${name} · Lega Pauper Roma`;
         $("title").innerHTML = esc(name) + staffMark(id, true);
-        $("pic").innerHTML = av("p", id, name, "lg"); zoomable($("pic"), name); markOwnProfile(id);
+        $("pic").innerHTML = av("p", id, name, "lg"); zoomable($("pic"), name); markOwnProfile(id); showSocials(name);
         const mine = d.results.filter(r => r.player === id);
         const vIdx = d.standings.viaggiatore.findIndex(r => r.player === id);
         const v = d.standings.viaggiatore[vIdx];
@@ -229,14 +248,14 @@
       async function newPlayer(id) {
         let n = whoAmI()?.player?.slug === id ? whoAmI().player.name : null;
         if (!n) try {
-          const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=153");
+          const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=154");
           const rows = await fetch(`${SUPABASE_URL}/rest/v1/players?select=name&hidden=eq.false`, { headers: { apikey: SUPABASE_KEY, Range: "0-4999" } }).then(r => r.json());
           n = rows.find(r => slugify(r.name) === id)?.name ?? null;
         } catch { /* offline */ }
         if (!n) { $("pic").innerHTML = ""; $("title").textContent = "Giocatore non trovato"; $("out").innerHTML = `<p class="muted">Cerca il nome dalla <a href="index.html">pagina principale</a>.</p>`; return; }
         document.title = `${n} · Lega Pauper Roma`;
         $("title").innerHTML = esc(n) + staffMark(id, true);
-        $("pic").innerHTML = av("p", id, n, "lg"); zoomable($("pic"), n); markOwnProfile(id);
+        $("pic").innerHTML = av("p", id, n, "lg"); zoomable($("pic"), n); markOwnProfile(id); showSocials(n);
         const own = whoAmI()?.player?.slug === id, today = todayIso();
         const next = d.events.filter(e => e.date >= today && !e.players).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 4);
         $("out").innerHTML = `

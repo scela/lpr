@@ -15,7 +15,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=153">
+  <link rel="stylesheet" href="assets/style.css?v=154">
 </head>
 <body>
   <main>
@@ -90,10 +90,26 @@
     <datalist id="playerList"></datalist>
   </main>
   <script type="module">
-    import { renderChrome, esc, refreshAccountIcon } from "./assets/app.js?v=153";
-    import { signIn, signUp, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, sessionFromLink, updatePassword, apiAll } from "./assets/sb.js?v=153";
+    import { renderChrome, esc, refreshAccountIcon } from "./assets/app.js?v=154";
+    import { signIn, signUp, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, sessionFromLink, updatePassword, apiAll } from "./assets/sb.js?v=154";
     renderChrome();
     const $ = id => document.getElementById(id);
+    // Social profiles: the user types a username or pastes a link; we keep a clean https link.
+    const SOCIALS = [["instagram", "Instagram", "nomeutente"], ["facebook", "Facebook", "nome.cognome o link"], ["tiktok", "TikTok", "@nomeutente"],
+      ["youtube", "YouTube", "@canale"], ["twitch", "Twitch", "canale"], ["x", "X", "@nomeutente"]];
+    const SOC_BASE = { instagram: "https://www.instagram.com/", facebook: "https://www.facebook.com/", tiktok: "https://www.tiktok.com/@",
+      youtube: "https://www.youtube.com/@", twitch: "https://www.twitch.tv/", x: "https://x.com/" };
+    const SOC_HOST = { instagram: /(^|\.)instagram\.com$/, facebook: /(^|\.)facebook\.com$/, tiktok: /(^|\.)tiktok\.com$/,
+      youtube: /(^|\.)(youtube\.com|youtu\.be)$/, twitch: /(^|\.)twitch\.tv$/, x: /(^|\.)(x\.com|twitter\.com)$/ };
+    function socialUrl(k, v) {
+      if (/^(https?:\/\/|www\.)/i.test(v) || /\.(com|tv|be)\//i.test(v)) {
+        try { const u = new URL(/^https?:/i.test(v) ? v : `https://${v}`); u.protocol = "https:";
+          return SOC_HOST[k].test(u.hostname) && u.pathname.length > 1 ? u.toString().slice(0, 200) : null; } catch { return null; }
+      }
+      const h = v.replace(/^@/, "");
+      return /^[A-Za-z0-9._-]{1,60}$/.test(h) ? SOC_BASE[k] + h + (k === "instagram" ? "/" : "") : null;
+    }
+    const handleOf = (k, url) => !url ? "" : url.startsWith(SOC_BASE[k]) ? url.slice(SOC_BASE[k].length).replace(/\/$/, "") : url;
     let mode = "login";
     document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => {
       mode = b.dataset.mode;
@@ -252,7 +268,7 @@
         try { await updatePassword($("cp1").value); e.target.reset(); $("cpOk").textContent = "Password aggiornata."; } catch (err) { $("cpErr").textContent = err.message; }
       };
       const [[claim], admin, stores] = await Promise.all([
-        api(`player_claims?user_id=eq.${user.id}&status=eq.approved&select=*,players(id,name,hidden,avatar_url)`),
+        api(`player_claims?user_id=eq.${user.id}&status=eq.approved&select=*,players(id,name,hidden,avatar_url,socials)`),
         api(`admins?user_id=eq.${user.id}&select=role`), api(`store_members?user_id=eq.${user.id}&select=store_id`)]);
       refreshAccountIcon();
       $("delBox").hidden = admin[0]?.role === "owner";   // the site owner's account cannot be deleted
@@ -326,6 +342,13 @@
           <p class="muted">I tuoi risultati restano validi per classifiche e inviti.</p>
           <p class="ok" id="privOk"></p>
         </div>
+        <h2>I tuoi social</h2>
+        <form class="card form soc-form" id="socForm">
+          <p class="muted">Compaiono come icone accanto al tuo nome nel profilo pubblico. Scrivi il nome utente o incolla il link; lascia vuoto quello che non vuoi mostrare.</p>
+          ${SOCIALS.map(([k, label, ph]) => `<label>${label} <input name="${k}" autocomplete="off" spellcheck="false" placeholder="${ph}" value="${esc(handleOf(k, p.socials?.[k]))}"></label>`).join("")}
+          <button class="primary" type="submit">Salva i social</button>
+          <p class="ok" id="socOk"></p><p class="error" id="socErr"></p>
+        </form>
         <h2>Profilo</h2>
         <div class="card set-list">
           ${p.avatar_url ? `<button type="button" class="set-row" id="noPhoto">Rimuovi la foto profilo</button>` : ""}
@@ -335,6 +358,18 @@
       $("unlink").onclick = async e => {
         if (!e.target.dataset.sure) { e.target.dataset.sure = 1; e.target.textContent = "Sicuro? Tocca di nuovo per scollegare"; return; }
         await api(`player_claims?user_id=eq.${user.id}`, { method: "DELETE" }); show();
+      };
+      $("socForm").onsubmit = async e => {
+        e.preventDefault(); $("socOk").textContent = $("socErr").textContent = "";
+        const out = {};
+        for (const [k, label] of SOCIALS) {
+          const v = e.target[k].value.trim(); if (!v) continue;
+          const url = socialUrl(k, v);
+          if (!url) { $("socErr").textContent = `${label}: non riconosco il nome utente o il link.`; e.target[k].focus(); return; }
+          out[k] = url;
+        }
+        try { await rpc("set_my_socials", { p_socials: out }); $("socOk").textContent = "Social salvati: li trovi sul tuo profilo."; }
+        catch (err) { $("socErr").textContent = /set_my_socials/.test(err.message) ? "Manca un aggiornamento del database: avvisa il responsabile del sito." : err.message; }
       };
       $("hidden").onchange = async e => {
         try { await rpc("set_my_privacy", { p_hidden: e.target.checked }); $("privOk").textContent = "Preferenza salvata."; }

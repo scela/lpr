@@ -1359,3 +1359,14 @@ a.rsvp-pill:hover > span:last-child { text-decoration: underline; }
 .danger .del-btn, .danger-btn { background: transparent; color: var(--red); border: 1px solid var(--red); border-radius: var(--radius-sm); padding: .5rem .9rem; font: inherit; font-weight: 700; cursor: pointer; }
 .danger .del-btn:hover, .danger-btn:hover { background: var(--red); color: var(--on-red); }
 .first-steps .big { font-size: clamp(1.5rem, 5vw, 2rem); line-height: 1.15; }
+
+/* Player profile: social links next to the name */
+.p-socials { display: flex; gap: .4rem; flex-wrap: wrap; margin-left: auto; align-self: center; }
+.soc-btn { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: var(--red);
+  border: 1px solid color-mix(in srgb, var(--gold) 60%, transparent); background: color-mix(in srgb, #fff 35%, transparent);
+  transition: background .2s, color .2s, transform .2s; }
+.soc-btn:hover { background: var(--red); color: #fff; transform: translateY(-2px); }
+.soc-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 699px) { .title-row:has(.p-socials) { flex-wrap: wrap; } .p-socials { flex-basis: 100%; margin-left: 0; } }
+.soc-form label { display: grid; grid-template-columns: 6.5rem 1fr; align-items: center; gap: .6rem; }
+@media (max-width: 499px) { .soc-form label { grid-template-columns: 1fr; gap: .2rem; } }
