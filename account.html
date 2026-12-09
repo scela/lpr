@@ -15,7 +15,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=140">
+  <link rel="stylesheet" href="assets/style.css?v=141">
 </head>
 <body>
   <main>
@@ -90,8 +90,8 @@
     <datalist id="playerList"></datalist>
   </main>
   <script type="module">
-    import { renderChrome, esc, refreshAccountIcon } from "./assets/app.js?v=140";
-    import { signIn, signUp, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, sessionFromLink, updatePassword, apiAll } from "./assets/sb.js?v=140";
+    import { renderChrome, esc, refreshAccountIcon } from "./assets/app.js?v=141";
+    import { signIn, signUp, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, sessionFromLink, updatePassword, apiAll } from "./assets/sb.js?v=141";
     renderChrome();
     const $ = id => document.getElementById(id);
     let mode = "login";
@@ -297,12 +297,10 @@
               try { await rpc("claim_player", { p_name: meta.name, p_new: true }); await goProfile(); return; }
               catch (err) { autoErr = err.message; }
             }
-            $("claimBox").innerHTML = claimHtml() + `<p class="muted role-alt">Gestisci un negozio o fai parte dello staff?
-              <button type="button" class="link-btn" data-alt="store">Accesso negozio</button> · <button type="button" class="link-btn" data-alt="staff">Accesso staff</button></p><div id="choiceBox"></div>`;
+            $("claimBox").innerHTML = claimHtml();
             await bindClaim();
             if (meta.name) { $("pname").value = meta.name; }
             if (autoErr) $("claimErr").textContent = autoErr;
-            document.querySelectorAll("[data-alt]").forEach(b => b.onclick = () => reqForm(b.dataset.alt, $("choiceBox"), false));
           }
         }
         return;
@@ -320,17 +318,6 @@
         catch (err) { $("photoMsg").className = "error"; $("photoMsg").textContent = err.message; }
       };
       $("claimBox").innerHTML = ""; if (req) pending();
-      else if (!hasRole) {
-        // A player can still ask to become store manager or staff later.
-        $("claimBox").innerHTML = `<div class="card ask-role"><p><strong>Fai parte dello staff o gestisci un negozio?</strong></p>
-          <p class="muted">Chiedi l'accesso: lo approva il responsabile del sito.</p>
-          <div class="btn-row two"><button type="button" data-ask="staff">Chiedi accesso staff</button><button type="button" data-ask="store">Chiedi accesso negozio</button></div>
-          <div id="askBox"></div></div>`;
-        document.querySelectorAll("[data-ask]").forEach(b => b.onclick = () => {
-          document.querySelectorAll("[data-ask]").forEach(x => x.classList.toggle("on", x === b));
-          reqForm(b.dataset.ask, $("askBox"), false);
-        });
-      }
       $("settings").innerHTML += `
         <h2>Privacy</h2>
         <div class="card form">
