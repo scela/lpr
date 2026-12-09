@@ -16,7 +16,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=137">
+  <link rel="stylesheet" href="assets/style.css?v=138">
 </head>
 <body>
   <div id="splash" class="splash" hidden>
@@ -42,13 +42,13 @@
     <div id="qualBox" hidden></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, loadStoreInfo, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av, loadPosts, postCard, loadHistory, getContent, slugify } from "./assets/app.js?v=137";
-    import { loadRsvps, rsvpOf, rsvpPill, myRsvps, isOpen } from "./assets/rsvp.js?v=137";
+    import { renderChrome, loadSeason, loadStoreInfo, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av, loadPosts, postCard, loadHistory, getContent, slugify } from "./assets/app.js?v=138";
+    import { loadRsvps, rsvpOf, rsvpPill, myRsvps, isOpen } from "./assets/rsvp.js?v=138";
     // Entry screen: shown once per browser session.
     const splash = document.getElementById("splash");
     // The big wolf breathes fire on hover (on touch screens, on tap).
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
-      import("./assets/wolf-fire.js?v=137").then(m => ["wolf", "splashWolf"].forEach(id => m.wolfFire(document.getElementById(id))));
+      import("./assets/wolf-fire.js?v=138").then(m => ["wolf", "splashWolf"].forEach(id => m.wolfFire(document.getElementById(id))));
     if (!sessionStorage.getItem("lpr-entered")) { splash.hidden = false; document.body.classList.add("noscroll"); }
     document.getElementById("login").onclick = () => sessionStorage.setItem("lpr-entered", "1");
     document.getElementById("enter").onclick = e => {
@@ -130,7 +130,7 @@
         <div class="up-day"><h3 class="up-date">${dayLabel(day)}</h3>
           <ol class="card up-list">${list.filter(e => e.date === day).map(e => {
             const i = info[e.store] ?? {}, name = d.storeName[e.store];
-            return `<li data-ev="${esc(e.id)}"><a href="tappa.html?e=${encodeURIComponent(e.id)}">${av("s", e.store, name, "md")}
+            return `<li data-ev="${esc(e.id)}"><a href="negozio.html?s=${encodeURIComponent(e.store)}">${av("s", e.store, name, "md")}
               <span class="up-main"><strong>${esc(name)}</strong><span class="muted">Tappa ${e.round}${i.area ? ` · ${esc(i.area)}` : ""}${i.fee ? ` · ${esc(i.fee)}` : ""}</span><span class="up-rsvp"></span></span>
               <span class="up-time">${i.time ? `<b>${esc(i.time)}</b><small>inizio</small>` : `<small>orario<br>da definire</small>`}</span></a></li>`;
           }).join("")}</ol></div>`).join("")

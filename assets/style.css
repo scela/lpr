@@ -1244,3 +1244,9 @@ a.rsvp-pill:hover > span:last-child { text-decoration: underline; }
 .ev-rsvp { display: block; margin-top: .1rem; }
 .ev-rsvp:empty { display: none; }
 .ev-rsvp .rsvp-pill > span:last-child { white-space: normal; }
+.next-book { display: block; margin-top: .6rem; padding: .5rem .8rem; text-align: center; font-size: .92rem; background: var(--green); }
+.next-book:hover { background: #244a43; }
+.next-book.on { background: transparent; color: var(--green); border: 1px solid var(--green); }
+#nextRsvp .rsvp-pill { display: flex; }
+.next-book { white-space: nowrap; }
+#nextRsvp .rsvp-pill > span:last-child { white-space: normal; }
