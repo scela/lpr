@@ -142,6 +142,14 @@ for (const r of calRows.slice(1)) {
     events.push({ id, store, round: i + 1, date, players: results.filter(x => x.event === id).length });
   });
 }
+// Manual date fixes that win over the Calendario sheet (e.g. a store moved a tappa):
+// config season.dateOverrides = { storeId: { round: "YYYY-MM-DD" } }.
+for (const [store, rounds] of Object.entries(cfg.season.dateOverrides ?? {}))
+  for (const [round, date] of Object.entries(rounds)) {
+    const ev = events.find(e => e.store === store && e.round === +round);
+    if (ev) ev.date = date;
+    else events.push({ id: `${store}-${round}`, store, round: +round, date, players: results.filter(x => x.event === `${store}-${round}`).length });
+  }
 // Privacy: players who asked to be hidden (flag "hidden" in the gestionale) get an
 // anonymous id and name everywhere in the public data. Their results still count.
 const anonOf = new Map(); // real slug -> anonymous id
