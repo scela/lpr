@@ -29,7 +29,8 @@ function parseCsv(text: string) {
 async function json(url: string, init: RequestInit = {}) {
   const res = await fetch(url, init);
   if (!res.ok) throw new Error(`${url.split("?")[0]}: HTTP ${res.status} ${await res.text()}`);
-  return res.status === 204 ? null : res.json();
+  const t = await res.text();   // writes answer 201/204 with an empty body
+  return t ? JSON.parse(t) : null;
 }
 const db = (path: string, init: RequestInit = {}) => json(`${URL_}/rest/v1/${path}`, { ...init, headers: { ...H, ...(init.headers ?? {}) } });
 async function dbAll(path: string) {
