@@ -15,7 +15,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=128">
+  <link rel="stylesheet" href="assets/style.css?v=129">
 </head>
 <body>
   <main>
@@ -23,8 +23,8 @@
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, reportBlock, getContent, whoAmI, ownBar, editableAvatar, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av, getJson, slugify, loadHistory, loadSeasonList, zoomable } from "./assets/app.js?v=128";
-    import { record, bestTappa, deckStats } from "./assets/league.js?v=128";
+    import { renderChrome, reportBlock, getContent, whoAmI, ownBar, editableAvatar, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av, getJson, slugify, loadHistory, loadSeasonList, zoomable } from "./assets/app.js?v=129";
+    import { record, bestTappa, deckStats } from "./assets/league.js?v=129";
     renderChrome();
     const $ = id => document.getElementById(id);
     // Your own profile: settings link, tap the picture to change it.
@@ -207,7 +207,7 @@
                 <span class="sb-pos"><b>${pos + 1}°</b><span>in classifica</span></span></div>
               ${tappe.length > 1 ? `<div class="sb-sum"><span><b>${row.points}</b> pt nelle migliori 6</span><span>win rate <b>${pct(row.winrate)}</b></span></div>` : ""}
               <ol class="sb-tappe">${tappe.map(r => `
-                <li><div><strong>Tappa ${r.round}</strong>${eventDate[r.event] ? `<span class="muted">${esc(fmtDay(eventDate[r.event]))}</span>` : ""}</div>
+                <li><div><a class="tp-a" href="tappa.html?e=${encodeURIComponent(r.event)}"><strong>Tappa ${r.round}</strong></a>${eventDate[r.event] ? `<span class="muted">${esc(fmtDay(eventDate[r.event]))}</span>` : ""}</div>
                   <div class="sb-mid"><span class="rec">${record(r).join("-")}</span><span class="muted">${r.archetype ? esc(archName[r.archetype]) : "mazzo non registrato"}</span></div>
                   <span class="sb-pts"><b>${r.leaguePoints}</b> pt</span></li>`).join("")}</ol>
             </div>`).join("")}

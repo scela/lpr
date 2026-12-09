@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tappa · Lega Pauper Roma</title>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Lega Pauper Roma">
+  <meta property="og:title" content="Tappa · Lega Pauper Roma">
+  <meta property="og:description" content="Classifiche, calendario e tappe della Lega Pauper Roma, il circuito di Magic Pauper a Roma.">
+  <meta property="og:image" content="https://legapauperroma.it/assets/img/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <meta name="theme-color" content="#7d0f23">
+  <link rel="stylesheet" href="assets/style.css?v=129">
+</head>
+<body>
+  <main>
+    <div id="out"><p class="muted">Caricamento…</p></div>
+  </main>
+  <script type="module">
+    import { renderChrome, loadSeason, esc, showError, av, staffMark, parseIso, seasonQs } from "./assets/app.js?v=129";
+    import { podium, posLabel } from "./assets/rank.js?v=129";
+    import { record } from "./assets/league.js?v=129";
+    renderChrome();
+    const out = document.getElementById("out");
+    try {
+      const d = await loadSeason();
+      const id = new URLSearchParams(location.search).get("e");
+      const ev = d.events.find(e => e.id === id);
+      const rows = d.results.filter(r => r.event === id).sort((a, b) => a.rank - b.rank);
+      if (!ev || !rows.length) throw new Error("Tappa non trovata o senza risultati.");
+      const archName = Object.fromEntries(d.archetypes.map(a => [a.id, a.name]));
+      const qs = seasonQs(d), q = qs ? `&${qs}` : "";
+      const store = d.storeName[ev.store], n = rows.length;
+      const rounds = Math.max(...rows.map(r => r.swissRounds || 0));
+      // Top cut from the Regolamento bands: up to 8 players Top 2, 9-16 Top 4, 17+ Top 8.
+      const topN = n <= 8 ? 2 : n <= 16 ? 4 : 8;
+      const deck = r => r.archetype ? esc(archName[r.archetype] ?? r.archetypeRaw) : r.archetypeRaw ? esc(r.archetypeRaw) : `<span class="muted">mazzo non registrato</span>`;
+      const name = r => esc(d.playerName[r.player] ?? r.player);
+      const win = rows[0];
+      const date = ev.date ? parseIso(ev.date).toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : "";
+      // Metagame of this tappa: archetypes by number of players, with the best finish of each.
+      const counts = new Map();
+      rows.filter(r => r.archetype).forEach(r => { const c = counts.get(r.archetype) ?? { n: 0, best: r.rank }; c.n++; c.best = Math.min(c.best, r.rank); counts.set(r.archetype, c); });
+      const meta = [...counts].sort((a, b) => b[1].n - a[1].n || a[1].best - b[1].best);
+      const known = rows.filter(r => r.archetype).length, topMeta = meta[0]?.[1].n || 1;
+      document.title = `${store} · Tappa ${ev.round} · Lega Pauper Roma`;
+      out.innerHTML = `
+        <p class="crumb"><a href="negozio.html?s=${encodeURIComponent(ev.store)}${q}">${av("s", ev.store, store)} ${esc(store)}</a></p>
+        <h1>Tappa ${ev.round}</h1>
+        <p class="muted tp-facts">${esc(date)}${date ? " · " : ""}<b>${n}</b> giocatori · ${rounds} turni di svizzera · Top ${topN} · ${esc(d.meta.season.name)}</p>
+        <a class="card tp-win" href="giocatore.html?p=${encodeURIComponent(win.player)}">
+          <span class="tp-crown roman">I</span>${av("p", win.player, d.playerName[win.player], "md")}
+          <span class="tp-wt"><small>Vincitore</small><strong>${name(win)}</strong><span>${deck(win)} · ${record(win).join("-")}</span></span></a>
+        <div class="tp-cols">
+          <section><h2>Classifica</h2>
+            <div class="card"><ol class="rank tp-rank">${rows.map((r, i) => `
+              <li${podium(i)}${i === topN - 1 ? ' data-cut="1"' : ""}><span class="pos">${posLabel(i)}</span>
+                <a class="name" href="giocatore.html?p=${encodeURIComponent(r.player)}${q}">${av("p", r.player, d.playerName[r.player])}${name(r)}${staffMark(r.player)}</a>
+                <span class="pts">${r.leaguePoints}<small> pt</small></span>
+                <span class="sub muted">${deck(r)} · ${record(r).join("-")}</span></li>`).join("")}</ol>
+              <p class="muted tp-note">Record vinte-perse-pareggiate ricavato dai punti di svizzera. Punti di lega: 2 di partecipazione + svizzera + 1 per la Top.</p></div></section>
+          <section><h2>Metagame della tappa</h2>
+            <div class="card">${meta.length ? `<ol class="rank">${meta.map(([a, c], i) => `
+              <li${podium(i)}><span class="pos">${posLabel(i)}</span><span class="name">${esc(archName[a] ?? a)}</span>
+                <span class="pts">${c.n}</span>
+                <span class="track"><span class="fill" style="width:${Math.max(4, (100 * c.n) / topMeta).toFixed(1)}%"></span></span>
+                <span class="sub muted">${Math.round((100 * c.n) / known)}% · miglior piazzamento ${c.best}°</span></li>`).join("")}</ol>
+              ${known < n ? `<p class="muted tp-note">${n - known} ${n - known === 1 ? "mazzo non registrato" : "mazzi non registrati"}.</p>` : ""}`
+              : `<p class="muted">Il negozio non ha registrato i mazzi di questa tappa.</p>`}</div></section>
+        </div>`;
+    } catch (err) { showError(out, err); }
+  </script>
+</body>
+</html>
