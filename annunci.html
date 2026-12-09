@@ -15,27 +15,29 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=132">
+  <link rel="stylesheet" href="assets/style.css?v=133">
 </head>
 <body>
   <main>
     <h1>Annunci</h1>
-    <p class="muted">Tutti gli eventi, gli avvisi e gli articoli pubblicati dalla lega e dai negozi. Quelli recenti compaiono anche in bacheca: gli eventi fino al giorno in cui si svolgono, gli altri per una settimana.</p>
+    <p class="muted">Tutti gli eventi, gli avvisi e gli articoli pubblicati dallo staff della lega. Quelli recenti compaiono anche in bacheca: gli eventi fino al giorno in cui si svolgono, gli altri per una settimana. I post dei negozi sono nelle pagine dei negozi.</p>
     <div class="controls an-filters">
       <div class="chips" id="kinds" role="group" aria-label="Tipo"></div>
-      <select id="from" aria-label="Pubblicato da"><option value="">Lega e negozi</option><option value="lega">Solo Staff LPR</option></select>
+      <select id="from" aria-label="Pubblicato da" hidden><option value="">Tutto lo staff</option></select>
     </div>
     <div id="list"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, loadAllPosts, isCurrentPost, postCard, loadSeason, esc, showError } from "./assets/app.js?v=132";
+    import { renderChrome, loadAllPosts, isCurrentPost, postCard, loadStaffMarks, esc, showError } from "./assets/app.js?v=133";
     renderChrome();
     const $ = id => document.getElementById(id);
     try {
-      const [posts, d] = await Promise.all([loadAllPosts(), loadSeason().catch(() => ({ stores: [], storeName: {} }))]);
-      const storeName = d.storeName ?? {};
-      [...(d.stores ?? [])].sort((a, b) => a.name.localeCompare(b.name)).filter(s => posts.some(p => p.store_id === s.id))
-        .forEach(s => $("from").insertAdjacentHTML("beforeend", `<option value="${esc(s.id)}">${esc(s.name)}</option>`));
+      // Only league posts (staff): store posts live on the store pages and on the home page.
+      const [all] = await Promise.all([loadAllPosts(), loadStaffMarks()]);
+      const posts = all.filter(p => !p.store_id), storeName = {};
+      const authors = [...new Set(posts.map(p => p.author_name).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+      if (authors.length > 1) { $("from").hidden = false;
+        authors.forEach(a => $("from").insertAdjacentHTML("beforeend", `<option value="${esc(a)}">${esc(a)}</option>`)); }
       const KINDS = [["", "Tutti"], ["articolo", "Articoli"], ["evento", "Eventi"], ["avviso", "Avvisi"], ["live", "Live"]].filter(([k]) => !k || posts.some(p => p.kind === k));
       let kind = "";
       $("kinds").innerHTML = KINDS.map(([k, l]) => `<button type="button" class="chip" data-k="${k}" aria-pressed="${k === kind}">${l}</button>`).join("");
@@ -43,7 +45,7 @@
       const month = p => new Date(p.created_at).toLocaleDateString("it-IT", { month: "long", year: "numeric" });
       function draw() {
         const from = $("from").value;
-        const rows = posts.filter(p => (!kind || p.kind === kind) && (!from || (from === "lega" ? !p.store_id : p.store_id === from)));
+        const rows = posts.filter(p => (!kind || p.kind === kind) && (!from || p.author_name === from));
         let last = "";
         $("list").innerHTML = rows.length ? rows.map(p => {
           const m = month(p), head = m !== last ? `<h2 class="an-month">${esc(m[0].toUpperCase() + m.slice(1))}</h2>` : ""; last = m;
