@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Annunci · Lega Pauper Roma</title>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Lega Pauper Roma">
+  <meta property="og:title" content="Annunci · Lega Pauper Roma">
+  <meta property="og:description" content="Classifiche, calendario e tappe della Lega Pauper Roma, il circuito di Magic Pauper a Roma.">
+  <meta property="og:image" content="https://legapauperroma.it/assets/img/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <meta name="theme-color" content="#7d0f23">
+  <link rel="stylesheet" href="assets/style.css?v=131">
+</head>
+<body>
+  <main>
+    <h1>Annunci</h1>
+    <p class="muted">Tutti gli eventi, gli avvisi e gli articoli pubblicati dalla lega e dai negozi. Quelli recenti compaiono anche in bacheca: gli eventi fino al giorno in cui si svolgono, gli altri per una settimana.</p>
+    <div class="controls an-filters">
+      <div class="chips" id="kinds" role="group" aria-label="Tipo"></div>
+      <select id="from" aria-label="Pubblicato da"><option value="">Lega e negozi</option><option value="lega">Solo Staff LPR</option></select>
+    </div>
+    <div id="list"><p class="muted">Caricamento…</p></div>
+  </main>
+  <script type="module">
+    import { renderChrome, loadAllPosts, isCurrentPost, postCard, loadSeason, esc, showError } from "./assets/app.js?v=131";
+    renderChrome();
+    const $ = id => document.getElementById(id);
+    try {
+      const [posts, d] = await Promise.all([loadAllPosts(), loadSeason().catch(() => ({ stores: [], storeName: {} }))]);
+      const storeName = d.storeName ?? {};
+      [...(d.stores ?? [])].sort((a, b) => a.name.localeCompare(b.name)).filter(s => posts.some(p => p.store_id === s.id))
+        .forEach(s => $("from").insertAdjacentHTML("beforeend", `<option value="${esc(s.id)}">${esc(s.name)}</option>`));
+      const KINDS = [["", "Tutti"], ["articolo", "Articoli"], ["evento", "Eventi"], ["avviso", "Avvisi"], ["live", "Live"]].filter(([k]) => !k || posts.some(p => p.kind === k));
+      let kind = "";
+      $("kinds").innerHTML = KINDS.map(([k, l]) => `<button type="button" class="chip" data-k="${k}" aria-pressed="${k === kind}">${l}</button>`).join("");
+      // Grouped by month of publication, newest first; posts still shown on the home page are marked.
+      const month = p => new Date(p.created_at).toLocaleDateString("it-IT", { month: "long", year: "numeric" });
+      function draw() {
+        const from = $("from").value;
+        const rows = posts.filter(p => (!kind || p.kind === kind) && (!from || (from === "lega" ? !p.store_id : p.store_id === from)));
+        let last = "";
+        $("list").innerHTML = rows.length ? rows.map(p => {
+          const m = month(p), head = m !== last ? `<h2 class="an-month">${esc(m[0].toUpperCase() + m.slice(1))}</h2>` : ""; last = m;
+          return head + (isCurrentPost(p) ? postCard(p, storeName).replace('<article class="card post">', '<article class="card post"><span class="an-live">In bacheca</span>') : postCard(p, storeName));
+        }).join("") : `<p class="empty">Ancora nessun annuncio${kind || from ? " con questi filtri" : ""}.</p>`;
+      }
+      $("kinds").onclick = e => { const b = e.target.closest("[data-k]"); if (!b) return; kind = b.dataset.k;
+        $("kinds").querySelectorAll("[data-k]").forEach(x => x.setAttribute("aria-pressed", x === b)); draw(); };
+      $("from").onchange = draw;
+      draw();
+    } catch (err) { showError($("list"), err); }
+  </script>
+</body>
+</html>

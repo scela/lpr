@@ -1136,3 +1136,16 @@ a.tp-a:hover { color: var(--red); }
   .hero .tk-wrap { position: absolute; right: 2.6rem; top: 50%; transform: translateY(-50%); margin: 0; font-size: 1.15rem; } }
 .tk-main { padding-right: 1.8rem; }
 .tk-main small { white-space: nowrap; } @media (max-width: 420px) { .tk-main small { letter-spacing: .08em; font-size: .58rem; } .tk-main { padding-left: .8rem; padding-right: 1.3rem; } }
+
+/* Annunci: archive of every post, filters on top, grouped by month */
+.an-filters { flex-wrap: wrap; gap: .5rem; align-items: center; }
+.chips { display: flex; flex-wrap: wrap; gap: .35rem; }
+.chip { font: inherit; font-size: .85rem; font-weight: 600; padding: .35rem .8rem; border-radius: 999px; cursor: pointer;
+  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent); background: var(--card); color: var(--text); transition: border-color .2s, background .2s; }
+.chip:hover { border-color: var(--gold); }
+.chip[aria-pressed="true"] { background: var(--red); border-color: var(--red); color: var(--on-red); }
+.an-month { margin-top: 1.4rem; }
+#list .post { margin-bottom: .8rem; position: relative; }
+.an-live { position: absolute; top: .9rem; right: 1rem; font-size: .68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--green); border: 1px solid color-mix(in srgb, var(--green) 50%, transparent); border-radius: 999px; padding: .1rem .5rem; }
+.an-all { margin: .3rem 0 0; text-align: right; font-weight: 600; }
