@@ -15,7 +15,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=133">
+  <link rel="stylesheet" href="assets/style.css?v=135">
 </head>
 <body>
   <main>
@@ -136,8 +136,9 @@
     </section>
   </main>
   <script type="module">
-    import { renderChrome, esc, mediaField, postCard, av, ownBar, refreshAccountIcon } from "./assets/app.js?v=133";
-    import { signIn, signOut, currentUser, api, rpc, uploadImage, apiAll } from "./assets/sb.js?v=133";
+    import { renderChrome, esc, mediaField, postCard, av, ownBar, refreshAccountIcon } from "./assets/app.js?v=135";
+    import { signIn, signOut, currentUser, api, rpc, uploadImage, apiAll } from "./assets/sb.js?v=135";
+    import { loadRsvps, rsvpOf } from "./assets/rsvp.js?v=135";
     renderChrome();
     const $ = id => document.getElementById(id);
     const today = new Date().toISOString().slice(0, 10);
@@ -286,7 +287,8 @@
         <h2>Prossima tappa</h2>
         ${next ? `<div class="card next-tappa" data-open="${next.id}" role="button" tabindex="0"><div class="nt-date"><b>${new Date(next.played_on + "T12:00").getDate()}</b>${esc(dayShort(next.played_on).replace(/^\d+\s*/, ""))}</div>
             <div><strong>Tappa ${next.round}</strong><div class="muted">${esc(dayLong(next.played_on))} · ${daysTo(next.played_on) === 1 ? "domani" : `tra ${daysTo(next.played_on)} giorni`}</div></div>
-            <button type="button" class="link-btn" data-go="dates">Cambia data</button></div>`
+            <button type="button" class="link-btn" data-go="dates">Cambia data</button></div>
+          <div id="nextRsvp"></div>`
           : `<div class="card"><span class="muted">Nessuna tappa in programma.</span> <button type="button" class="link-btn" data-go="dates">Aggiungi date</button></div>`}
         <h2>${state.full ? "La tua stagione" : "La stagione"}</h2>
         <div class="card"><p class="season-sum"><strong>${done.length} ${done.length === 1 ? "tappa giocata" : "tappe giocate"}</strong> su ${evs.length || "—"}
@@ -294,6 +296,18 @@
           <ol class="tappe">${evs.map(tile).join("")}</ol></div>
         <div id="numbers"></div>`;
       drawNumbers();
+      if (next) drawNextRsvp(next);
+    }
+
+    // Who booked the next tappa ("Ci sarò" on the site): a first idea of how many will come.
+    async function drawNextRsvp(next) {
+      const sid = storeId(), map = await loadRsvps(seasonId(), sid);
+      const box = $("nextRsvp"); if (!box || !map.ok || sid !== storeId()) return;
+      const r = rsvpOf(map, { store: sid, round: next.round });
+      box.innerHTML = `<div class="card rsvp-store"><strong>${r.total ? `${r.total} ${r.total === 1 ? "persona prenotata" : "persone prenotate"}` : "Ancora nessuna prenotazione"}</strong>
+        ${r.guests ? `<span class="muted"> · di cui ${r.guests} ${r.guests === 1 ? "amico" : "amici"} senza account</span>` : ""}
+        ${r.people.length ? `<p class="muted">${r.people.map(p => esc(p.name ?? "Giocatore anonimo") + (p.guests ? ` (+${p.guests})` : "")).join(", ")}</p>` : `<p class="muted">I giocatori si prenotano con «Ci sarò» dalla pagina della tappa sul sito. Non è obbligatorio.</p>`}
+        <a href="tappa.html?e=${encodeURIComponent(`${sid}-${next.round}`)}">Pagina della tappa →</a></div>`;
     }
 
     // Store in numbers: archive + Sheets seasons from data/store-stats.json, gestionale seasons live from the DB.

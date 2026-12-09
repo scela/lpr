@@ -15,7 +15,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=133">
+  <link rel="stylesheet" href="assets/style.css?v=135">
 </head>
 <body>
   <main>
@@ -30,7 +30,8 @@
     <div id="week"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, todayIso, addDays, parseIso, fmtDay, esc, storeLink, av, getJson, showError, sectionTabs, loadStoreInfo } from "./assets/app.js?v=133";
+    import { renderChrome, loadSeason, todayIso, addDays, parseIso, fmtDay, esc, storeLink, av, getJson, showError, sectionTabs, loadStoreInfo } from "./assets/app.js?v=135";
+    import { loadRsvps, rsvpOf, rsvpPill, isOpen } from "./assets/rsvp.js?v=135";
     renderChrome();
     document.getElementById("secTabs").innerHTML = sectionTabs("cal");
     const $ = id => document.getElementById(id);
@@ -51,10 +52,11 @@
           const row = e => {
             const i = info[e.store] ?? {};
             const meta = [`Tappa ${e.round}`, i.area, i.fee].filter(Boolean).map(esc).join(" · ");
+            const book = rsvps?.ok && isOpen(e, i.time);   // bookable: the row opens the tappa page, with who comes
             return `<li class="ev">
               <span class="ev-time">${esc(i.time ?? "—")}</span>
-              <a class="ev-main" href="negozio.html?s=${encodeURIComponent(e.store)}">${av("s", e.store, d.storeName[e.store], "md")}
-                <span><span class="ev-name">${esc(d.storeName[e.store])}</span><span class="ev-meta">${meta}</span></span></a>
+              <a class="ev-main" href="${book ? `tappa.html?e=${encodeURIComponent(e.id)}` : `negozio.html?s=${encodeURIComponent(e.store)}`}">${av("s", e.store, d.storeName[e.store], "md")}
+                <span><span class="ev-name">${esc(d.storeName[e.store])}</span><span class="ev-meta">${meta}</span>${book ? `<span class="ev-rsvp">${rsvpPill(e, rsvpOf(rsvps, e), null)}</span>` : ""}</span></a>
               <span class="ev-played">${e.players ? `${e.players}<small>giocatori</small>` : ""}</span>
               ${i.address ? `<a class="ev-map" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(i.address)}" target="_blank" rel="noopener" title="${esc(i.address)}" aria-label="Indicazioni per ${esc(d.storeName[e.store])}: ${esc(i.address)}">${pin}</a>` :`<span></span>`}
             </li>`;
@@ -65,6 +67,9 @@
         }
         $("week").innerHTML = html;
       }
+      // Bookings arrive after the first draw.
+      let rsvps = null;
+      if (d.meta.season.source !== "archive") loadRsvps(d.meta.season.id).then(m => { rsvps = m; if (m.ok) draw(); });
       $("prev").onclick = () => { start = addDays(start, -7); draw(); };
       $("next").onclick = () => { start = addDays(start, 7); draw(); };
       $("now").onclick = () => { start = monday(today); draw(); };

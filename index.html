@@ -16,7 +16,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=133">
+  <link rel="stylesheet" href="assets/style.css?v=135">
 </head>
 <body>
   <div id="splash" class="splash" hidden>
@@ -34,6 +34,7 @@
     <div class="controls home-search">
       <input type="search" id="find" list="findlist" placeholder="Cerca un giocatore o un negozio…" aria-label="Cerca un giocatore o un negozio" autocomplete="off">
     </div>
+    <div id="myRsvp"></div>
     <div class="card hero" id="countdown" hidden></div>
     <div id="postsBox" hidden><h2>Eventi e avvisi</h2><div id="posts"></div><p class="an-all"><a href="annunci.html">Tutti gli annunci →</a></p></div>
     <h2>Prossimi giorni</h2>
@@ -41,12 +42,13 @@
     <div id="qualBox" hidden></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, loadStoreInfo, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av, loadPosts, postCard, loadHistory, getContent, slugify } from "./assets/app.js?v=133";
+    import { renderChrome, loadSeason, loadStoreInfo, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av, loadPosts, postCard, loadHistory, getContent, slugify } from "./assets/app.js?v=135";
+    import { loadRsvps, rsvpOf, rsvpPill, myRsvps, isOpen } from "./assets/rsvp.js?v=135";
     // Entry screen: shown once per browser session.
     const splash = document.getElementById("splash");
     // The big wolf breathes fire on hover (on touch screens, on tap).
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
-      import("./assets/wolf-fire.js?v=133").then(m => ["wolf", "splashWolf"].forEach(id => m.wolfFire(document.getElementById(id))));
+      import("./assets/wolf-fire.js?v=135").then(m => ["wolf", "splashWolf"].forEach(id => m.wolfFire(document.getElementById(id))));
     if (!sessionStorage.getItem("lpr-entered")) { splash.hidden = false; document.body.classList.add("noscroll"); }
     document.getElementById("login").onclick = () => sessionStorage.setItem("lpr-entered", "1");
     document.getElementById("enter").onclick = e => {
@@ -128,11 +130,20 @@
         <div class="up-day"><h3 class="up-date">${dayLabel(day)}</h3>
           <ol class="card up-list">${list.filter(e => e.date === day).map(e => {
             const i = info[e.store] ?? {}, name = d.storeName[e.store];
-            return `<li><a href="negozio.html?s=${encodeURIComponent(e.store)}">${av("s", e.store, name, "md")}
-              <span class="up-main"><strong>${esc(name)}</strong><span class="muted">Tappa ${e.round}${i.area ? ` · ${esc(i.area)}` : ""}${i.fee ? ` · ${esc(i.fee)}` : ""}</span></span>
+            return `<li data-ev="${esc(e.id)}"><a href="tappa.html?e=${encodeURIComponent(e.id)}">${av("s", e.store, name, "md")}
+              <span class="up-main"><strong>${esc(name)}</strong><span class="muted">Tappa ${e.round}${i.area ? ` · ${esc(i.area)}` : ""}${i.fee ? ` · ${esc(i.fee)}` : ""}</span><span class="up-rsvp"></span></span>
               <span class="up-time">${i.time ? `<b>${esc(i.time)}</b><small>inizio</small>` : `<small>orario<br>da definire</small>`}</span></a></li>`;
           }).join("")}</ol></div>`).join("")
         : `<p class="empty">Nessuna tappa in programma.</p>`);
+      // Bookings: your reminder at the top, and how many come to each upcoming tappa (loaded after the page).
+      if (s.source !== "archive") loadRsvps(s.id).then(map => {
+        if (!map.ok) return;
+        document.getElementById("myRsvp").innerHTML = myRsvps(map, d, info, today);
+        box.querySelectorAll("li[data-ev]").forEach(li => {
+          const ev = d.events.find(e => e.id === li.dataset.ev);
+          if (ev && isOpen(ev, info[ev.store]?.time)) li.querySelector(".up-rsvp").innerHTML = rsvpPill(ev, rsvpOf(map, ev), null);
+        });
+      });
       // Who would play the Finale if the season ended today: every invite, grouped by how it was earned.
       const inv = d.invites, sea = d.meta.season;
       if (inv && sea.final && today <= sea.final) {

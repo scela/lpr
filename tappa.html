@@ -15,16 +15,17 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=133">
+  <link rel="stylesheet" href="assets/style.css?v=135">
 </head>
 <body>
   <main>
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, esc, showError, av, staffMark, parseIso, seasonQs } from "./assets/app.js?v=133";
-    import { podium, posLabel } from "./assets/rank.js?v=133";
-    import { record } from "./assets/league.js?v=133";
+    import { renderChrome, loadSeason, loadStoreInfo, esc, showError, av, staffMark, parseIso, seasonQs, todayIso } from "./assets/app.js?v=135";
+    import { loadRsvps, rsvpOf, rsvpCard, bindRsvpCard, isOpen } from "./assets/rsvp.js?v=135";
+    import { podium, posLabel } from "./assets/rank.js?v=135";
+    import { record } from "./assets/league.js?v=135";
     renderChrome();
     const out = document.getElementById("out");
     try {
@@ -32,7 +33,9 @@
       const id = new URLSearchParams(location.search).get("e");
       const ev = d.events.find(e => e.id === id);
       const rows = d.results.filter(r => r.event === id).sort((a, b) => a.rank - b.rank);
-      if (!ev || !rows.length) throw new Error("Tappa non trovata o senza risultati.");
+      if (!ev) throw new Error("Tappa non trovata.");
+      if (!rows.length) await upcoming(d, ev);
+      else {
       const archName = Object.fromEntries(d.archetypes.map(a => [a.id, a.name]));
       const qs = seasonQs(d), q = qs ? `&${qs}` : "";
       const store = d.storeName[ev.store], n = rows.length;
@@ -73,7 +76,34 @@
               ${known < n ? `<p class="muted tp-note">${n - known} ${n - known === 1 ? "mazzo non registrato" : "mazzi non registrati"}.</p>` : ""}`
               : `<p class="muted">Il negozio non ha registrato i mazzi di questa tappa.</p>`}</div></section>
         </div>`;
+      }
     } catch (err) { showError(out, err); }
+
+    // A tappa not played yet: when and where, and the bookings ("Ci sarò").
+    async function upcoming(d, ev) {
+      const info = (await loadStoreInfo().catch(() => ({})))[ev.store] ?? {}, store = d.storeName[ev.store];
+      const date = parseIso(ev.date), cap = t => t[0].toUpperCase() + t.slice(1);
+      const days = Math.round((date - parseIso(todayIso())) / 864e5);
+      const when = days === 0 ? "oggi" : days === 1 ? "domani" : days > 1 ? `tra ${days} giorni` : "";
+      const ctx = { season: d.meta.season.id, store: ev.store, round: ev.round, storeName: store, date: ev.date, time: info.time, address: info.address, fee: info.fee };
+      const open = d.meta.season.source !== "archive" && isOpen(ev, info.time);
+      document.title = `${store} · Tappa ${ev.round} · Lega Pauper Roma`;
+      async function draw() {
+        const map = open ? await loadRsvps(ctx.season, ev.store) : new Map(), s = rsvpOf(map, ev);
+        out.innerHTML = `
+          <p class="crumb"><a href="negozio.html?s=${encodeURIComponent(ev.store)}">${av("s", ev.store, store)} ${esc(store)}</a></p>
+          <h1>Tappa ${ev.round}</h1>
+          <div class="card tp-when">
+            <span class="pe-date"><b>${date.getDate()}</b>${esc(date.toLocaleDateString("it-IT", { month: "short" }).replace(".", ""))}</span>
+            <div><strong>${esc(cap(date.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" })))}${when ? ` <span class="tag soon">${when}</span>` : ""}</strong>
+              <span class="muted">${info.time ? `ore ${esc(info.time)}` : "orario da confermare"}${info.fee ? ` · iscrizione ${esc(info.fee)}` : ""} · ${esc(d.meta.season.name)}</span>
+              ${info.address ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(info.address)}" target="_blank" rel="noopener">${esc(info.address)} ↗</a>` : ""}</div>
+          </div>
+          ${open && map.ok ? rsvpCard(s, ctx) : `<p class="muted">${open ? "Le prenotazioni non sono disponibili in questo momento." : "La classifica di questa tappa non è ancora stata pubblicata."}</p>`}`;
+        if (open && map.ok) bindRsvpCard(out, ctx, s, draw);
+      }
+      await draw();
+    }
   </script>
   <script data-goatcounter="https://albafvcens.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>

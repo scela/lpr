@@ -15,7 +15,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=133">
+  <link rel="stylesheet" href="assets/style.css?v=135">
 </head>
 <body>
   <main>
@@ -24,9 +24,10 @@
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { mainColor, applyTheme } from "./assets/brand.js?v=133";
-    import { podium, posLabel } from "./assets/rank.js?v=133";
-    import { renderChrome, seasonQs, reportBlock, whoAmI, ownBar, loadSeason, getJson, todayIso, fmtDay, parseIso, esc, showError, staffMark, loadImages, av, loadPosts, postCard, sectionTabs, loadStoreInfo, zoomable } from "./assets/app.js?v=133";
+    import { mainColor, applyTheme } from "./assets/brand.js?v=135";
+    import { podium, posLabel } from "./assets/rank.js?v=135";
+    import { renderChrome, seasonQs, reportBlock, whoAmI, ownBar, loadSeason, getJson, todayIso, fmtDay, parseIso, esc, showError, staffMark, loadImages, av, loadPosts, postCard, sectionTabs, loadStoreInfo, zoomable } from "./assets/app.js?v=135";
+    import { loadRsvps, rsvpOf, rsvpPill, isOpen } from "./assets/rsvp.js?v=135";
     renderChrome();
     const $ = id => document.getElementById(id);
     const DAYS = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
@@ -73,7 +74,7 @@
 
       function editStoreImages(s) {
         const upload = (w, h, save) => async f => {
-          const { uploadImage, rpc } = await import("./assets/sb.js?v=133");
+          const { uploadImage, rpc } = await import("./assets/sb.js?v=135");
           const url = await uploadImage(`stores/${s}`, f, w, h);
           await (save === "logo" ? rpc("set_avatar", { p_kind: "stores", p_id: s, p_url: url }) : rpc("set_store_cover", { p_store: s, p_url: url }));
           location.reload();
@@ -110,6 +111,15 @@
         $("logo").innerHTML = av("s", s, name, "xl"); zoomable($("logo"), name);
         // Your own store (or the site owner): tap the logo or the cover button to change them right here.
         if (me && (me.stores.includes(s) || me.role === "owner")) editStoreImages(s);
+        // Bookings: count on the next tappe tiles and on "Prossima tappa".
+        if (!seasonQs(d)) loadRsvps(d.meta.season.id, s).then(map => {
+          if (!map.ok) return;
+          document.querySelectorAll(".tappa.has-book").forEach(li => {
+            const ev = d.events.find(e => e.id === li.dataset.ev), r = ev && rsvpOf(map, ev);
+            li.querySelector(".tappa-s").insertAdjacentHTML("beforeend", r?.mine ? `<em class="tb-in">✓ ci sei</em>` : r?.total ? `<em>${r.total} ${r.total === 1 ? "viene" : "vengono"}</em>` : "");
+          });
+          if (next && isOpen(next, i.time)) $("nextRsvp")?.insertAdjacentHTML("beforeend", rsvpPill(next, rsvpOf(map, next), `tappa.html?e=${encodeURIComponent(next.id)}`));
+        });
         loadPosts(s).then(posts => {
           if (!posts.length || !$("posts")) return;
           $("posts").innerHTML = posts.map(p => postCard(p, d.storeName)).join(""); $("postsBox").hidden = false;
@@ -134,7 +144,7 @@
               <div class="muted">${i.time ? `ore ${esc(i.time)}` : "orario da confermare"}${i.fee ? ` · iscrizione ${esc(i.fee)}` : ""}</div></div>
             <div class="card fact"><div class="fact-k">Prossima tappa</div>
               ${next ? `<div class="fact-v">${esc(parseIso(next.date).toLocaleDateString("it-IT", { day: "numeric", month: "short" }))}</div>
-              <div class="muted">Tappa ${next.round} · ${daysTo(next.date) === 0 ? "oggi" : daysTo(next.date) === 1 ? "domani" : `tra ${daysTo(next.date)} giorni`}</div>`
+              <div class="muted">Tappa ${next.round} · ${daysTo(next.date) === 0 ? "oggi" : daysTo(next.date) === 1 ? "domani" : `tra ${daysTo(next.date)} giorni`}</div><div id="nextRsvp"></div>`
               : `<div class="fact-v">—</div><div class="muted">stagione conclusa</div>`}</div>
             ${i.address ? `<a class="card fact fact-link" href="${maps(i.address)}" target="_blank" rel="noopener"><div class="fact-k">Dove ↗</div>
               <div class="fact-v">${esc(i.area ?? "Roma")}</div>
@@ -153,8 +163,8 @@
           <h2>Tappe</h2>
           <ol class="tappe">${evs(s).map(e => {
             const dt = parseIso(e.date), st = e.players ? "done" : e.date === next?.date ? "next" : e.date < today ? "past" : "todo";
-            const link = e.players && d.results.some(x => x.event === e.id);
-            return `<li class="tappa ${st}${link ? " has-link" : ""}">${link ? `<a class="tappa-link" href="tappa.html?e=${encodeURIComponent(e.id)}${seasonQs(d) ? `&${seasonQs(d)}` : ""}" aria-label="Tappa ${e.round}: classifica e metagame"></a>` : ""}
+            const link = e.players && d.results.some(x => x.event === e.id), book = !e.players && !seasonQs(d) && isOpen(e, i.time);
+            return `<li class="tappa ${st}${link ? " has-link" : book ? " has-book" : ""}" data-ev="${esc(e.id)}">${link || book ? `<a class="tappa-link" href="tappa.html?e=${encodeURIComponent(e.id)}${seasonQs(d) ? `&${seasonQs(d)}` : ""}" aria-label="Tappa ${e.round}: ${link ? "classifica e metagame" : "prenotati"}"></a>` : ""}
               <span class="tappa-n">${e.round}</span>
               <span class="tappa-d"><b>${dt.getDate()}</b>${esc(dt.toLocaleDateString("it-IT", { month: "short" }).replace(".", ""))} <i>${esc(dt.toLocaleDateString("it-IT", { weekday: "short" }).replace(".", ""))}</i></span>
               <span class="tappa-s">${e.players ? `<b>${e.players}</b> giocatori` : st === "next" ? (e.date === today ? "oggi" : "prossima") : st === "past" ? "in attesa" : ""}</span></li>`;
