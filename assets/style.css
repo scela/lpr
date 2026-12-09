@@ -45,7 +45,7 @@ footer.site::before { top: 0; border-bottom: 0; border-top: 1px solid #c9a25b; }
 .bar-l { display: flex; align-items: center; gap: .7rem; min-width: 0; }
 .bar-r { justify-self: end; display: flex; align-items: center; gap: .55rem; }
 .bar-r .acct { margin-left: 0; }
-nav.main { display: flex; align-items: center; gap: .15rem; }
+nav.main { display: flex; align-items: center; gap: .15rem; white-space: nowrap; }
 nav.main a.key { display: inline-flex; align-items: center; gap: .4rem; }
 nav.main a.key .ni { width: 18px; height: 18px; color: #d4b06a; }
 nav.main a.key + a.hof-btn { margin-left: .6rem; }
@@ -53,9 +53,20 @@ nav.main a.key + a.hof-btn { margin-left: .6rem; }
 .bar-r .store-tab:has(img) span { display: none; }
 .bar-r .store-tab:has(img) { padding: .2rem; border-radius: 50%; }
 .bar-r .store-tab img { width: 26px; height: 26px; }
-@media (max-width: 1099px) { nav.main a.key .ni { display: none; } }
-@media (max-width: 899px) { nav.main a.key { display: none; } }
-@media (min-width: 900px) { .mnav a.in-bar { display: none; } }
+/* The bar shrinks step by step only when its content doesn't fit (fitBar in app.js, any language):
+   1 key-page icons, 2 key pages (back in the menu), 3 area tab labels, 4 smaller Albo d'oro, 5 tighter. */
+header.site:not(.fit-2) .mnav a.in-bar { display: none; }
+.fit-1 nav.main a.key .ni, .fit-2 nav.main a.key { display: none; }
+.fit-3 .role-tab span, .fit-3 .rt-pre { display: none; }
+.fit-3 .role-tab { padding: .3rem .45rem; }
+.fit-4 .brand span, .fit-4 nav.main a.hof-btn .hof-r { display: none; }
+.fit-4 nav.main a.hof-btn { padding: .26rem .5rem .26rem .4rem; font-size: .82rem; gap: .25rem; }
+.fit-4 nav.main a.hof-btn::before { width: 15px; height: 15px; }
+.fit-5 .bar { gap: .3rem; padding-inline: .45rem; }
+.fit-5 .bar-l, .fit-5 .bar-r, .fit-5 .bar-r > .role-tabs { gap: .25rem; }
+.fit-5 nav.main a.hof-btn { font-size: .76rem; padding: .24rem .4rem; }
+.fit-5 .lang-btn { width: 30px; }
+.fit-6 nav.main a.hof-btn::before { display: none; }
 /* Skip link (keyboard): visible only when focused */
 .skip { position: absolute; left: .6rem; top: -3rem; z-index: 20; padding: .5rem .9rem; border-radius: 6px; background: #fff; color: var(--red-dark); font-weight: 700; }
 .skip:focus { top: .5rem; }
@@ -153,7 +164,7 @@ input::placeholder, textarea::placeholder { color: color-mix(in srgb, var(--mute
   border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
 .rank li:last-child { border-bottom: 0; }
 .rank .pos { color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; font-family: var(--serif); }
-.rank .name { color: inherit; text-decoration: none; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color .2s; }
+.rank .name { color: inherit; text-decoration: none; font-weight: 600; overflow-wrap: anywhere; transition: color .2s; }
 .rank .name:hover { color: var(--red); }
 .rank .pts { font-family: var(--serif); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--green); font-size: 1.15rem; }
 .rank .track { display: block; grid-column: 2 / 4; height: 4px; background: rgb(var(--shade) / .1); border-radius: 2px; overflow: hidden; }
@@ -749,20 +760,15 @@ nav.main a.hof-btn[aria-current="page"] { color: #fff; border-color: #ecd08f; ba
   /* Phones: not enough room for three equal columns; the middle group is centred in the free space */
   nav.main { margin-inline: auto; }
   .bar-r { margin-left: 0; }
-  .brand span, nav.main a.hof-btn .hof-r { display: none; }
+  .brand span { display: none; }
   .mnav:not([hidden]) { left: 0; width: 100%; border-inline: 0; border-radius: 0; padding: .35rem .6rem .8rem; }
-  nav.main a.hof-btn { padding: .26rem .5rem .26rem .4rem; font-size: .82rem; gap: .25rem; }
+  nav.main a.hof-btn { padding: .26rem .55rem; font-size: .86rem; gap: .3rem; }
   nav.main a.hof-btn::before, nav.main a.hof-btn .hof-r { width: 15px; height: 15px; }
   .role-tab { padding: .26rem .5rem; font-size: .8rem; }
   .rt-pre, .store-tab:has(img) span { display: none; }
   .rt-n { text-transform: capitalize; }
   .store-tab:has(img) { padding: .2rem; border-radius: 50%; }
   .store-tab img { width: 24px; height: 24px; }
-  .bar:has(.role-tabs:not([hidden])) .brand span { display: none; }
-  /* With your area tabs too, Hall of Fame keeps only its laurel (still a framed button) */
-  .bar:has(.role-tabs:not([hidden])) nav.main a.hof-btn span, .bar:has(.role-tabs:not([hidden])) nav.main a.hof-btn .hof-r { display: none; }
-  .bar:has(.role-tabs:not([hidden])) nav.main a.hof-btn { padding: .3rem .45rem; }
-  .bar:has(.role-tabs:not([hidden])) nav.main a.hof-btn::before { width: 20px; height: 20px; }
   .bar-r, .bar-r > .role-tabs { gap: .4rem; }
   .bar-l { gap: .45rem; }
 }
@@ -1427,3 +1433,6 @@ a.gl:hover { color: var(--red); }
 .lang-pal button:hover, .lang-pal button:focus-visible { background: rgb(255 255 255 / .08); }
 .lang-pal button[aria-current] { border-color: color-mix(in srgb, #d4b06a 70%, transparent); color: #f6e3b0; }
 @media (max-width: 699px) { .lang-btn { width: 36px; } .lang-btn .flag { width: 22px; height: 15px; } }
+/* Names in rankings wrap instead of hiding their badges: medals and marks go on the next line when needed */
+.rank .name .medals, .rank .name .staff-tag, .rank .name .champ-tag { overflow-wrap: normal; }
+.rank .name .medals { row-gap: .25em; flex-wrap: wrap; }
