@@ -15,7 +15,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=139">
+  <link rel="stylesheet" href="assets/style.css?v=140">
 </head>
 <body>
   <main>
@@ -27,6 +27,16 @@
         <button role="tab" data-mode="signup" aria-selected="false">Registrati</button>
       </div>
       <form id="authForm" class="card form">
+        <div id="kindBox" hidden>
+          <span class="kind-q">Chi sei?</span>
+          <div class="kind-pick" role="radiogroup" aria-label="Chi sei">
+            <button type="button" role="radio" data-kind="player" aria-checked="true">Giocatore</button>
+            <button type="button" role="radio" data-kind="store" aria-checked="false">Negozio</button>
+            <button type="button" role="radio" data-kind="staff" aria-checked="false">Staff LPR</button>
+          </div>
+          <label id="nameBox">Nome e cognome <input id="suName" list="playerList" autocomplete="name" placeholder="Come ti iscrivi alle tappe, es. Marco Rossi"></label>
+          <p class="muted kind-hint" id="kindHint"></p>
+        </div>
         <label>Email <input type="email" id="email" required autocomplete="username"></label>
         <label>Password <input type="password" id="password" required minlength="8" autocomplete="current-password"></label>
         <label id="password2Box" hidden>Ripeti la password <input type="password" id="password2" minlength="8" autocomplete="new-password"></label>
@@ -36,6 +46,9 @@
         <p class="error" id="authErr"></p><p class="ok" id="authOk"></p>
         <button type="button" class="link-btn" id="forgot">Password dimenticata?</button>
       </form>
+      <div id="authOk2" class="card done-card" hidden><b>Account creato!</b>
+        <p>Ti abbiamo mandato un'email: apri il link di conferma da questo telefono o computer e sei dentro, senza fare altro.</p>
+        <p class="muted">Non la trovi? Guarda nello spam o nelle promozioni.</p></div>
       <form id="forgotForm" class="card form" hidden>
         <h3 style="margin-top:0">Reimposta la password</h3>
         <label>La tua email <input type="email" id="fEmail" required autocomplete="username"></label>
@@ -69,12 +82,16 @@
       <div id="claimBox"></div>
       <div id="settings"></div>
       <button id="logout" type="button" class="logout">Esci</button>
+      <details class="danger" id="delBox"><summary>Elimina il mio account</summary>
+        <p class="muted">Cancelliamo l'account, l'email e la foto profilo; prenotazioni e richieste spariscono. I risultati delle tappe giocate restano nella storia della lega, come per chi non ha mai avuto un account. Non si può annullare.</p>
+        <button type="button" id="delMe" class="del-btn">Elimina definitivamente</button><p class="error" id="delErr"></p>
+      </details>
     </section>
     <datalist id="playerList"></datalist>
   </main>
   <script type="module">
-    import { renderChrome, esc, refreshAccountIcon } from "./assets/app.js?v=139";
-    import { signIn, signUp, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, sessionFromLink, updatePassword, apiAll } from "./assets/sb.js?v=139";
+    import { renderChrome, esc, refreshAccountIcon } from "./assets/app.js?v=140";
+    import { signIn, signUp, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, sessionFromLink, updatePassword, apiAll } from "./assets/sb.js?v=140";
     renderChrome();
     const $ = id => document.getElementById(id);
     let mode = "login";
@@ -83,10 +100,32 @@
       document.querySelectorAll("[data-mode]").forEach(x => x.setAttribute("aria-selected", x === b));
       $("authBtn").textContent = mode === "login" ? "Accedi" : "Crea account";
       $("consentBox").hidden = mode === "login"; $("forgot").hidden = mode !== "login";
+      $("kindBox").hidden = mode === "login"; $("suName").required = mode === "signup" && kind === "player";
+      if (mode === "signup") loadNames();
       $("password2Box").hidden = mode === "login"; $("password2").required = mode === "signup";
       $("password").placeholder = mode === "signup" ? "Almeno 8 caratteri" : "";
       $("password").autocomplete = mode === "login" ? "current-password" : "new-password";
     });
+    // Sign-up: who you are is asked once, here. Players give their name now: if it is already in the
+    // rankings the account is linked to it, otherwise a new player is created (no tappa needed).
+    let kind = "player", names = null;
+    const loadNames = async () => {
+      if (names) return;
+      names = (await apiAll("players?select=name&hidden=eq.false&order=name").catch(() => [])).map(p => p.name);
+      $("playerList").innerHTML = names.map(n => `<option value="${esc(n)}">`).join("");
+    };
+    const nameHint = () => {
+      if (kind !== "player") { $("kindHint").textContent = kind === "store" ? "Dopo la conferma dell'email scegli il tuo negozio: l'accesso lo approva il responsabile del sito." : "Dopo la conferma dell'email chiedi l'accesso staff: lo approva il responsabile del sito."; return; }
+      const v = $("suName").value.trim(), hit = names?.find(n => n.toLowerCase() === v.toLowerCase());
+      $("kindHint").innerHTML = !v ? "Se hai già giocato sceglilo dall'elenco: ritrovi tutta la tua storia. Se sei nuovo scrivi nome e cognome." 
+        : hit ? `<span class="ok">✓ Sei in classifica: colleghiamo l'account ai tuoi risultati.</span>` : "Nuovo giocatore: creiamo il tuo profilo con questo nome.";
+    };
+    document.querySelectorAll(".kind-pick [data-kind]").forEach(b => b.onclick = () => {
+      kind = b.dataset.kind;
+      document.querySelectorAll(".kind-pick [data-kind]").forEach(x => x.setAttribute("aria-checked", x === b));
+      $("nameBox").hidden = kind !== "player"; $("suName").required = kind === "player"; nameHint();
+    });
+    $("suName").oninput = nameHint; nameHint();
     $("authForm").onsubmit = async e => {
       e.preventDefault(); $("authErr").textContent = ""; $("authOk").textContent = "";
       const email = $("email").value.trim(), pw = $("password").value;
@@ -94,8 +133,10 @@
         if (mode === "signup") {
           if (pw !== $("password2").value) { $("authErr").textContent = "Le due password non coincidono."; $("password2").focus(); return; }
           if (!$("consent").checked) { $("authErr").textContent = "Per creare l'account devi avere almeno 14 anni e aver letto l'informativa."; return; }
-          const r = await signUp(email, pw);
-          if (r.needsConfirmation) { $("authOk").textContent = "Account creato! Controlla la tua email e clicca il link di conferma, poi accedi."; return; }
+          const nm = $("suName").value.trim().replace(/\s+/g, " ");
+          if (kind === "player" && nm.split(" ").length < 2) { $("authErr").textContent = "Scrivi nome e cognome."; $("suName").focus(); return; }
+          const r = await signUp(email, pw, { kind, ...(kind === "player" ? { name: nm } : {}) });
+          if (r.needsConfirmation) { $("authForm").hidden = true; $("authOk2").hidden = false; return; }
         } else {
           await signIn(email, pw);
           const home = await refreshAccountIcon();   // your page: stats, store page or management panel
@@ -122,6 +163,13 @@
       catch (err) { $("rErr").textContent = err.message; }
     };
     $("logout").onclick = () => { signOut(); location.reload(); };
+    $("delMe").onclick = async e => {
+      const b = e.currentTarget;
+      if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "Sicuro? Tocca di nuovo per eliminare tutto"; return; }
+      b.disabled = true;
+      try { await rpc("delete_my_account", {}); signOut(); location.href = "index.html"; }
+      catch (err) { b.disabled = false; $("delErr").textContent = err.message; }
+    };
 
     // Link the account to a name in the rankings (or create a new one).
     const claimHtml = () => `
@@ -144,7 +192,7 @@
       $("playerList").innerHTML = players.map(p => `<option value="${esc(p.name)}">`).join("");
       const link = async (name, isNew) => {
         $("claimErr").textContent = "";
-        try { await rpc("claim_player", { p_name: name, p_new: isNew }); show(); }
+        try { await rpc("claim_player", { p_name: name, p_new: isNew }); await goProfile(); }
         catch (err) {
           if (err.message !== "NOT_FOUND") { $("claimErr").textContent = err.message; return; }
           // Not in the rankings yet: confirm it is a new player (avoids typos creating duplicates).
@@ -175,6 +223,12 @@
       };
     }
 
+    // After linking a name: straight to your player profile (that is "your page" from now on).
+    async function goProfile() {
+      const home = await refreshAccountIcon();
+      if (home?.startsWith("giocatore.html")) location.href = home; else show();
+    }
+
     let STORES = [];
     async function show() {
       const user = currentUser();
@@ -201,6 +255,7 @@
         api(`player_claims?user_id=eq.${user.id}&status=eq.approved&select=*,players(id,name,hidden,avatar_url)`),
         api(`admins?user_id=eq.${user.id}&select=role`), api(`store_members?user_id=eq.${user.id}&select=store_id`)]);
       refreshAccountIcon();
+      $("delBox").hidden = admin[0]?.role === "owner";   // the site owner's account cannot be deleted
       // Your own area (panel, store, stats) is the icon top right: no extra buttons here.
       if (!claim && stores.length === 1 && !admin.length) {
         // Store account: the card shows the store, its logo is changed from the store area.
@@ -228,19 +283,27 @@
           if (location.hash === "#gioco") $("gioco").scrollIntoView({ block: "center" });
         } else if (req) pending();
         else {
-          // First access: who are you?
-          $("claimBox").innerHTML = `<h2>Come usi il sito?</h2>
-            <div class="choose">
-              <button type="button" class="choose-btn" data-kind="player"><b>Sono un giocatore</b><span>Collego il mio nome in classifica, o ne creo uno se sono nuovo</span></button>
-              <button type="button" class="choose-btn" data-kind="store"><b>Gestisco un negozio</b><span>Inserisco tappe e risultati del mio negozio</span></button>
-              <button type="button" class="choose-btn" data-kind="staff"><b>Faccio parte dello staff</b><span>Correggo tappe e risultati della lega</span></button>
-            </div><div id="choiceBox"></div>`;
-          document.querySelectorAll("[data-kind]").forEach(b => b.onclick = () => {
-            document.querySelectorAll("[data-kind]").forEach(x => x.classList.toggle("on", x === b));
-            const k = b.dataset.kind;
-            if (k === "player") { $("choiceBox").innerHTML = claimHtml(); bindClaim(); }
-            else reqForm(k, $("choiceBox"), true);
-          });
+          // First access: what was chosen at sign-up is not asked again.
+          const meta = user.user_metadata ?? {};
+          if (meta.kind === "store" || meta.kind === "staff") {
+            $("claimBox").innerHTML = `<h2>${meta.kind === "store" ? "Il tuo negozio" : "Accesso staff"}</h2><div id="choiceBox"></div>
+              <p class="muted role-alt">Ti sei iscritto come giocatore? <button type="button" class="link-btn" id="asPlayer">Collega o crea il tuo nome</button></p>`;
+            reqForm(meta.kind, $("choiceBox"), true);
+            $("asPlayer").onclick = () => { $("claimBox").innerHTML = claimHtml(); bindClaim(); };
+          } else {
+            let autoErr = "";
+            if (meta.name && !sessionStorage.getItem("lpr-autoclaim")) {
+              sessionStorage.setItem("lpr-autoclaim", "1");
+              try { await rpc("claim_player", { p_name: meta.name, p_new: true }); await goProfile(); return; }
+              catch (err) { autoErr = err.message; }
+            }
+            $("claimBox").innerHTML = claimHtml() + `<p class="muted role-alt">Gestisci un negozio o fai parte dello staff?
+              <button type="button" class="link-btn" data-alt="store">Accesso negozio</button> · <button type="button" class="link-btn" data-alt="staff">Accesso staff</button></p><div id="choiceBox"></div>`;
+            await bindClaim();
+            if (meta.name) { $("pname").value = meta.name; }
+            if (autoErr) $("claimErr").textContent = autoErr;
+            document.querySelectorAll("[data-alt]").forEach(b => b.onclick = () => reqForm(b.dataset.alt, $("choiceBox"), false));
+          }
         }
         return;
       }
@@ -343,7 +406,12 @@
       sessionFromLink(hp).then(() => { $("reset").hidden = false; $("np1").focus(); })
         .catch(err => { $("auth").hidden = false; $("authErr").textContent = err.message + ": chiedi un nuovo link."; });
     }
-    else if (location.hash.includes("access_token")) { history.replaceState(null, "", location.pathname); $("auth").hidden = false; $("authOk").textContent = "Email confermata! Ora accedi con email e password."; }
+    else if (location.hash.includes("access_token")) {
+      // Email confirmed: signed in at once, then the first access goes on by itself.
+      history.replaceState(null, "", location.pathname);
+      sessionFromLink(hp).then(() => show())
+        .catch(() => { $("auth").hidden = false; $("authOk").textContent = "Email confermata! Ora accedi con email e password."; });
+    }
     else if (location.hash.includes("error")) { history.replaceState(null, "", location.pathname); $("auth").hidden = false; $("authErr").textContent = "Link scaduto o non valido. Se stavi reimpostando la password, chiedi un nuovo link."; }
     else show();
   </script>

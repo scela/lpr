@@ -1,5 +1,5 @@
 // Minimal Supabase client (Auth + REST) on plain fetch: no external library.
-import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js?v=139";
+import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js?v=140";
 
 const KEY = "lpr-session";
 let session = JSON.parse(localStorage.getItem(KEY) || "null");
@@ -73,10 +73,12 @@ export async function apiAll(path) {
 export const rpc = (fn, args) => api(`rpc/${fn}`, { method: "POST", body: args });
 
 // Player self-registration. Supabase may require email confirmation first.
-export async function signUp(email, password) {
+// data: what the person told us at sign-up ({ kind: player|store|staff, name }), kept in user_metadata
+// and used at the first access so nothing is asked twice.
+export async function signUp(email, password, meta = {}) {
   const res = await fetch(`${SUPABASE_URL}/auth/v1/signup?redirect_to=${encodeURIComponent(location.href.split("#")[0])}`, {
     method: "POST", headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify({ email, password, data: meta }),
   });
   const data = await res.json();
   if (!res.ok) throw new Error(data.msg || data.error_description || "Registrazione non riuscita");

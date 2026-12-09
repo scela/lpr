@@ -15,7 +15,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=139">
+  <link rel="stylesheet" href="assets/style.css?v=140">
 </head>
 <body>
   <main>
@@ -134,8 +134,8 @@
     </section>
   </main>
   <script type="module">
-    import { renderChrome, esc, mediaField, postCard, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=139";
-    import { signIn, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset } from "./assets/sb.js?v=139";
+    import { renderChrome, esc, mediaField, postCard, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=140";
+    import { signIn, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset } from "./assets/sb.js?v=140";
     renderChrome();
     const $ = id => document.getElementById(id);
     const S = { role: null, stores: [], seasons: [], users: [], requests: [], events: [], season: null, players: null, archs: null };
@@ -362,6 +362,7 @@
             <div class="u-acts">
               ${u.confirmed ? "" : `<button type="button" data-a="confirm">Conferma l'email a mano</button>`}
               <button type="button" data-a="reset">Invia link per nuova password</button>
+              ${u.role === "owner" ? "" : `<button type="button" data-a="delete" class="danger-btn">Elimina l'account</button>`}
             </div>
             <p class="muted small">${u.confirmed ? "Email confermata." : "Non ha ancora confermato l'email: se non gli arriva il messaggio, confermala tu."}</p>
           </section>
@@ -407,6 +408,11 @@
         const s = box.querySelector("[data-storesel]").value;
         await rpc("staff_link_account", { p_email: u.email, p_store: s, p_make_admin: false });
         await done(`${u.email} ora gestisce ${storeName(s)}.`);
+      });
+      act("delete", async b => {
+        if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = `Sicuro? Elimina ${u.email}`; return; }
+        await rpc("owner_delete_account", { p_user: u.user_id });
+        await done(`Account ${u.email} eliminato. I suoi risultati restano nella storia della lega.`);
       });
       act("confirm", async () => { await rpc("owner_confirm_email", { p_user: u.user_id }); await done("Email confermata: ora può accedere."); });
       act("reset", async b => {
