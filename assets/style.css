@@ -701,6 +701,11 @@ nav.main a.hof-btn[aria-current="page"] { color: #fff; border-color: #ecd08f; }
 .mnav a:active, .mnav a:hover { background: color-mix(in srgb, #000 16%, transparent); color: #fff; }
 .mnav a[aria-current="page"] { color: #fff; border-left-color: #c9a25b; background: color-mix(in srgb, #000 12%, transparent); }
 .mnav a + a { margin-top: .1rem; }
+.ni { width: 21px; height: 21px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.mnav a { gap: .75rem; }
+.mnav a .ni { color: #d4b06a; width: 25px; height: 25px; }
+.mnav a[aria-current="page"] .ni, .mnav a:hover .ni { color: #ecd08f; }
+.role-tab .ni { width: 18px; height: 18px; stroke-width: 1.7; }
 @media (max-width: 699px) {
   .bar { gap: .45rem; padding-inline: .6rem; }
   .mnav:not([hidden]) { left: 0; width: 100%; border-inline: 0; border-radius: 0; padding: .35rem .6rem .8rem; }
