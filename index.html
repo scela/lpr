@@ -16,6 +16,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
+  <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
   <link rel="stylesheet" href="assets/style.css?v=157">
 </head>
 <body>
@@ -33,7 +34,7 @@
     <div id="qualBox" hidden></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, loadStoreInfo, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av, loadPosts, postCard, loadHistory, getContent, slugify } from "./assets/app.js?v=157";
+    import { renderChrome, loadSeason, loadStoreInfo, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av, loadPosts, postCard, loadHistory, getContent, slugify, locale } from "./assets/app.js?v=157";
     import { loadRsvps, rsvpOf, rsvpPill, myRsvps, isOpen } from "./assets/rsvp.js?v=157";
     // The big wolf breathes fire on hover (on touch screens, on tap).
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
@@ -63,7 +64,7 @@
       const s = d.meta.season, cd = document.getElementById("countdown");
       if (s.final) {
         const days = Math.round((parseIso(s.final) - parseIso(today)) / 864e5);
-        const fmt = iso => parseIso(iso).toLocaleDateString("it-IT", { day: "numeric", month: "long" });
+        const fmt = iso => parseIso(iso).toLocaleDateString(locale, { day: "numeric", month: "long" });
         cd.hidden = false;
         cd.className = "card countdown";
         cd.title = `Ultime tappe entro il ${fmt(s.end)}`;
@@ -146,8 +147,8 @@
         const ended = today > sea.end;
         const qb = document.getElementById("qualBox");
         qb.innerHTML = `<h2>${ended ? "Qualificati alla Finale" : "Se la stagione finisse oggi"}</h2>
-          <div class="card qual"><p class="q-lead">Questi ${total} giocatori ${ended ? "giocano" : "giocherebbero"} la <strong>Sfida dei Campioni</strong> del ${esc(parseIso(sea.final).toLocaleDateString("it-IT", { day: "numeric", month: "long" }))}.
-            ${ended ? "" : `Gli inviti cambiano dopo ogni tappa, fino al ${esc(parseIso(sea.end).toLocaleDateString("it-IT", { day: "numeric", month: "long" }))}.`}</p>
+          <div class="card qual"><p class="q-lead">Questi ${total} giocatori ${ended ? "giocano" : "giocherebbero"} la <strong>Sfida dei Campioni</strong> del ${esc(parseIso(sea.final).toLocaleDateString(locale, { day: "numeric", month: "long" }))}.
+            ${ended ? "" : `Gli inviti cambiano dopo ogni tappa, fino al ${esc(parseIso(sea.end).toLocaleDateString(locale, { day: "numeric", month: "long" }))}.`}</p>
             <div class="q-grid">
               ${inv.campione ? group(`<span class="q-ico lau"></span>`, ["Campione di Roma", "invitato di diritto"], "halloffame.html", [inv.campione], " q-champ") : ""}
               ${storesBox}

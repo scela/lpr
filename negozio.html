@@ -15,6 +15,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
+  <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
   <link rel="stylesheet" href="assets/style.css?v=157">
 </head>
 <body>
@@ -26,7 +27,7 @@
   <script type="module">
     import { mainColor, applyTheme } from "./assets/brand.js?v=157";
     import { podium, posLabel, rankList } from "./assets/rank.js?v=157";
-    import { renderChrome, setCrumbs, seasonQs, seasonPicker, reportBlock, whoAmI, ownBar, loadSeason, getJson, todayIso, fmtDay, parseIso, esc, showError, staffMark, loadImages, av, loadPosts, postCard, sectionTabs, loadStoreInfo, zoomable, gl } from "./assets/app.js?v=157";
+    import { renderChrome, setCrumbs, seasonQs, seasonPicker, reportBlock, whoAmI, ownBar, loadSeason, getJson, todayIso, fmtDay, parseIso, esc, showError, staffMark, loadImages, av, loadPosts, postCard, sectionTabs, loadStoreInfo, zoomable, gl, locale } from "./assets/app.js?v=157";
     import { loadRsvps, rsvpOf, rsvpPill, isOpen } from "./assets/rsvp.js?v=157";
     renderChrome();
     const $ = id => document.getElementById(id);
@@ -191,7 +192,7 @@
               <div class="fact-v">${esc(cap(dayOf(s)) ?? "Giorno variabile")}</div>
               <div class="muted">${i.time ? `ore ${esc(i.time)}` : "orario da confermare"}${i.fee ? ` · iscrizione ${esc(i.fee)}` : ""}</div></div>
             <div class="card fact"><div class="fact-k">Prossima tappa</div>
-              ${next ? `<div class="fact-v">${esc(parseIso(next.date).toLocaleDateString("it-IT", { day: "numeric", month: "short" }))}</div>
+              ${next ? `<div class="fact-v">${esc(parseIso(next.date).toLocaleDateString(locale, { day: "numeric", month: "short" }))}</div>
               <div class="muted">Tappa ${next.round} · ${daysTo(next.date) === 0 ? "oggi" : daysTo(next.date) === 1 ? "domani" : `tra ${daysTo(next.date)} giorni`}</div><div id="nextRsvp"></div>`
               : `<div class="fact-v">—</div><div class="muted">stagione conclusa</div>`}</div>
             ${i.address ? `<a class="card fact fact-link" href="${maps(i.address)}" target="_blank" rel="noopener"><div class="fact-k">Dove ↗</div>
@@ -214,7 +215,7 @@
             const link = e.players && d.results.some(x => x.event === e.id), book = !e.players && !seasonQs(d) && isOpen(e, i.time);
             return `<li class="tappa ${st}${link ? " has-link" : book ? " has-book" : ""}" data-ev="${esc(e.id)}">${link || book ? `<a class="tappa-link" href="tappa.html?e=${encodeURIComponent(e.id)}${seasonQs(d) ? `&${seasonQs(d)}` : ""}" aria-label="Tappa ${e.round}: ${link ? "classifica e metagame" : "prenotati"}"></a>` : ""}
               <span class="tappa-n">${e.round}</span>
-              <span class="tappa-d"><b>${dt.getDate()}</b>${esc(dt.toLocaleDateString("it-IT", { month: "short" }).replace(".", ""))} <i>${esc(dt.toLocaleDateString("it-IT", { weekday: "short" }).replace(".", ""))}</i></span>
+              <span class="tappa-d"><b>${dt.getDate()}</b>${esc(dt.toLocaleDateString(locale, { month: "short" }).replace(".", ""))} <i>${esc(dt.toLocaleDateString(locale, { weekday: "short" }).replace(".", ""))}</i></span>
               <span class="tappa-s">${e.players ? `<b>${e.players}</b> giocatori` : st === "next" ? (e.date === today ? "oggi" : "prossima") : st === "past" ? "in attesa" : ""}</span></li>`;
           }).join("")}</ol>
           <h2 id="classifica">Classifica</h2>

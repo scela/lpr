@@ -2,7 +2,7 @@
 // +1/+2 for friends who have no account (often people who never played), the list of who comes,
 // "add to calendar", and a reminder on the home page. Not binding: a first idea for the store.
 // DB: table rsvps + rpc rsvp_set / rsvp_cancel / rsvp_list (supabase/migrations/017_rsvps.sql).
-import { esc, av, slugify, whoAmI, parseIso } from "./app.js?v=157";
+import { esc, av, slugify, whoAmI, parseIso, locale } from "./app.js?v=157";
 
 export const MAX_GUESTS = 5;
 const key = (store, round) => `${store}-${round}`;
@@ -138,9 +138,9 @@ export function myRsvps(map, d, info, today) {
     const dt = parseIso(ev.date), i = info[ev.store] ?? {}, days = Math.round((dt - parseIso(today)) / 864e5);
     const when = days === 0 ? "Oggi" : days === 1 ? "Domani" : `Tra ${days} giorni`;
     return `<a class="card mr-item" href="tappa.html?e=${encodeURIComponent(ev.id)}">
-      <span class="pe-date"><b>${dt.getDate()}</b>${esc(dt.toLocaleDateString("it-IT", { month: "short" }).replace(".", ""))}</span>
+      <span class="pe-date"><b>${dt.getDate()}</b>${esc(dt.toLocaleDateString(locale, { month: "short" }).replace(".", ""))}</span>
       <span class="mr-main"><strong>${esc(d.storeName[ev.store])} · Tappa ${ev.round}</strong>
-        <span>${esc(dt.toLocaleDateString("it-IT", { weekday: "long" }))}${i.time ? ` ore ${esc(i.time)}` : ""} · ${s.mine.guests ? `tu + ${friends(s.mine.guests)}` : "ci sei tu"} · ${people(s.total)} in tutto</span></span>
+        <span>${esc(dt.toLocaleDateString(locale, { weekday: "long" }))}${i.time ? ` ore ${esc(i.time)}` : ""} · ${s.mine.guests ? `tu + ${friends(s.mine.guests)}` : "ci sei tu"} · ${people(s.total)} in tutto</span></span>
       <span class="mr-when">${when}</span></a>`;
   }).join("")}</section>`;
 }

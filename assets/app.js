@@ -1,4 +1,6 @@
 // Shared helpers for every page: data loading, header/footer, date formatting.
+import { langPicker, bindLangPicker, startTranslation, locale, lang } from "./i18n.js?v=157";
+export { t, locale, lang } from "./i18n.js?v=157";
 const NAV = [
   ["index.html", "Bacheca"],
   ["annunci.html", "Annunci"],
@@ -168,9 +170,10 @@ export function renderChrome() {
       <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <a class="brand" href="index.html" aria-label="Lega Pauper Roma, home"><img src="assets/img/mark-light.png" alt=""><span>LPR</span><img class="wordmark" src="assets/img/wordmark-light.png" alt="" width="339" height="88"></a></div>
     <nav class="main" aria-label="Pagine principali">${keys}${hof}</nav>
-    <div class="bar-r"><span class="role-tabs"${roles ? "" : " hidden"}>${roles}</span>${accountIcon(here)}</div></div>
+    <div class="bar-r"><span class="role-tabs"${roles ? "" : " hidden"}>${roles}</span>${langPicker()}${accountIcon(here)}</div></div>
     <nav class="mnav" id="mnav" aria-label="Menu" hidden><div class="mnav-find"><input type="search" id="navFind" placeholder="Cerca un giocatore o un negozio…" aria-label="Cerca un giocatore o un negozio" autocomplete="off"></div>${links}</nav>`;
   document.body.prepend(header);
+  bindLangPicker(header);
   const burger = header.querySelector(".burger"), mnav = header.querySelector(".mnav");
   const menu = open => {
     if (open === !mnav.hidden) return;
@@ -193,11 +196,12 @@ export function renderChrome() {
   }, { passive: true });
   if (matchMedia("(hover: hover)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches) wolfFire(header.querySelector(".brand"));
   new MutationObserver(queueAvatars).observe(document.body, { childList: true, subtree: true });
-  italianSeasons(document.body); document.title = seasonIt(document.title);
+  // Other languages translate the season names themselves (see i18n.js).
+  if (lang === "it") { italianSeasons(document.body); document.title = seasonIt(document.title);
   new MutationObserver(ms => { for (const m of ms) m.type === "characterData" ? italianSeasons(m.target) : m.addedNodes.forEach(italianSeasons); })
     .observe(document.body, { childList: true, subtree: true, characterData: true });
   new MutationObserver(() => { const t = seasonIt(document.title); if (t !== document.title) document.title = t; })
-    .observe(document.querySelector("title") ?? document.head, { childList: true, subtree: true, characterData: true });
+    .observe(document.querySelector("title") ?? document.head, { childList: true, subtree: true, characterData: true }); }
   refreshAccountIcon();
   const footer = document.createElement("footer");
   footer.className = "site";
@@ -206,6 +210,7 @@ export function renderChrome() {
     Contatti: <a href="mailto:legapauperroma@gmail.com">legapauperroma@gmail.com</a> · <a href="staff.html">Staff</a> · <a href="privacy.html">Privacy</a> · <a href="account.html">Il mio account</a><br>
     Fan Content non ufficiale consentito dalla Fan Content Policy. Non approvato né sostenuto da Wizards. Parti del materiale utilizzato sono di proprietà di Wizards of the Coast. ©Wizards of the Coast LLC.`;
   document.body.append(footer);
+  startTranslation();
 }
 
 // Profile pictures saved in the gestionale (read live, so changes show at once).
@@ -344,7 +349,7 @@ export const parseIso = s => { const [y, m, d] = s.split("-").map(Number); retur
 export const addDays = (iso, n) => { const d = parseIso(iso); d.setDate(d.getDate() + n); return isoOf(d); };
 // The year is shown only when it isn't the current one.
 export const fmtDay = iso => { const d = parseIso(iso);
-  return d.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", ...(d.getFullYear() !== new Date().getFullYear() && { year: "numeric" }) }); };
+  return d.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long", ...(d.getFullYear() !== new Date().getFullYear() && { year: "numeric" }) }); };
 
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
@@ -431,7 +436,7 @@ export async function loadPosts(store) {
 const KIND = { evento: "Evento", avviso: "Avviso", live: "Live", articolo: "Articolo" };
 const ago = iso => {
   const d = Math.floor((Date.now() - new Date(iso)) / 864e5);
-  return d <= 0 ? "oggi" : d === 1 ? "ieri" : d < 7 ? `${d} giorni fa` : new Date(iso).toLocaleDateString("it-IT", { day: "numeric", month: "long" });
+  return d <= 0 ? "oggi" : d === 1 ? "ieri" : d < 7 ? `${d} giorni fa` : new Date(iso).toLocaleDateString(locale, { day: "numeric", month: "long" });
 };
 // A post as on a social feed: author, title, event date, text (folded when long), photos, attachments, link.
 export function postCard(p, storeName = {}) {
@@ -452,9 +457,9 @@ export function postCard(p, storeName = {}) {
       <div><b>${href ? `<a href="${href}">${esc(who)}</a>` : esc(who)}${mark}</b>
         <span>${KIND[p.kind] ?? esc(p.kind)} · ${ago(p.created_at)}</span></div></header>
     <h3>${esc(p.title)}</h3>
-    ${d ? `<div class="post-event"><span class="pe-date"><b>${d.getDate()}</b>${esc(d.toLocaleDateString("it-IT", { month: "short" }).replace(".", ""))}</span>
-      <span><strong>${esc(d.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" }))}</strong>
-      <span class="muted">ore ${esc(d.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }))}</span></span></div>` : ""}
+    ${d ? `<div class="post-event"><span class="pe-date"><b>${d.getDate()}</b>${esc(d.toLocaleDateString(locale, { month: "short" }).replace(".", ""))}</span>
+      <span><strong>${esc(d.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" }))}</strong>
+      <span class="muted">ore ${esc(d.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" }))}</span></span></div>` : ""}
     ${p.body ? `<div class="post-body${long ? " folded" : ""}"><p>${esc(p.body).replace(/\n/g, "<br>")}</p></div>
       ${long ? `<button type="button" class="link-btn post-more">Mostra tutto</button>` : ""}` : ""}
     ${imgs.length ? `<div class="post-gallery n${Math.min(imgs.length, 4)}">${imgs.slice(0, 4).map((m, i) =>
@@ -596,7 +601,7 @@ function alertBox(text) {
 export function reportBlock(el, season, tappe) {
   if (!el || !tappe.length) return;
   const signed = !!JSON.parse(localStorage.getItem("lpr-session") || "null")?.user;
-  const short = iso => iso ? ` · ${parseIso(iso).toLocaleDateString("it-IT", { day: "numeric", month: "short" })}` : "";
+  const short = iso => iso ? ` · ${parseIso(iso).toLocaleDateString(locale, { day: "numeric", month: "short" })}` : "";
   el.innerHTML = `<details class="card report"><summary>Hai visto un errore in una tappa? Segnalalo</summary>
     ${signed ? `<form class="form" id="repForm">
       <label>Quale tappa? <select id="repT" required>${tappe.map((t, i) => `<option value="${i}">${esc(t.storeName)} · Tappa ${t.round}${short(t.date)}</option>`).join("")}</select></label>

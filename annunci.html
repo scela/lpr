@@ -15,6 +15,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
+  <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
   <link rel="stylesheet" href="assets/style.css?v=157">
 </head>
 <body>
@@ -28,7 +29,7 @@
     <div id="list"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, loadAllPosts, isCurrentPost, postCard, loadStaffMarks, esc, showError } from "./assets/app.js?v=157";
+    import { renderChrome, loadAllPosts, isCurrentPost, postCard, loadStaffMarks, esc, showError, locale } from "./assets/app.js?v=157";
     renderChrome();
     const $ = id => document.getElementById(id);
     try {
@@ -42,7 +43,7 @@
       let kind = "";
       $("kinds").innerHTML = KINDS.map(([k, l]) => `<button type="button" class="chip" data-k="${k}" aria-pressed="${k === kind}">${l}</button>`).join("");
       // Grouped by month of publication, newest first; posts still shown on the home page are marked.
-      const month = p => new Date(p.created_at).toLocaleDateString("it-IT", { month: "long", year: "numeric" });
+      const month = p => new Date(p.created_at).toLocaleDateString(locale, { month: "long", year: "numeric" });
       function draw() {
         const from = $("from").value;
         const rows = posts.filter(p => (!kind || p.kind === kind) && (!from || p.author_name === from));

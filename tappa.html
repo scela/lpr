@@ -15,6 +15,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
+  <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
   <link rel="stylesheet" href="assets/style.css?v=157">
 </head>
 <body>
@@ -22,7 +23,7 @@
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, setCrumbs, loadSeason, loadStoreInfo, esc, showError, av, staffMark, parseIso, seasonQs, todayIso, gl } from "./assets/app.js?v=157";
+    import { renderChrome, setCrumbs, loadSeason, loadStoreInfo, esc, showError, av, staffMark, parseIso, seasonQs, todayIso, gl, locale } from "./assets/app.js?v=157";
     import { loadRsvps, rsvpOf, rsvpCard, bindRsvpCard, isOpen } from "./assets/rsvp.js?v=157";
     import { podium, posLabel } from "./assets/rank.js?v=157";
     import { record } from "./assets/league.js?v=157";
@@ -45,7 +46,7 @@
       const deck = r => r.archetype ? esc(archName[r.archetype] ?? r.archetypeRaw) : r.archetypeRaw ? esc(r.archetypeRaw) : `<span class="muted">mazzo non registrato</span>`;
       const name = r => esc(d.playerName[r.player] ?? r.player);
       const win = rows[0];
-      const date = ev.date ? parseIso(ev.date).toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : "";
+      const date = ev.date ? parseIso(ev.date).toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : "";
       // Metagame of this tappa: archetypes by number of players, with the best finish of each.
       const counts = new Map();
       rows.filter(r => r.archetype).forEach(r => { const c = counts.get(r.archetype) ?? { n: 0, best: r.rank }; c.n++; c.best = Math.min(c.best, r.rank); counts.set(r.archetype, c); });
@@ -94,8 +95,8 @@
         out.innerHTML = `
           <h1>Tappa ${ev.round} <span class="h1-sub">${av("s", ev.store, store)} ${esc(store)}</span></h1>
           <div class="card tp-when">
-            <span class="pe-date"><b>${date.getDate()}</b>${esc(date.toLocaleDateString("it-IT", { month: "short" }).replace(".", ""))}</span>
-            <div><strong>${esc(cap(date.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" })))}${when ? ` <span class="tag soon">${when}</span>` : ""}</strong>
+            <span class="pe-date"><b>${date.getDate()}</b>${esc(date.toLocaleDateString(locale, { month: "short" }).replace(".", ""))}</span>
+            <div><strong>${esc(cap(date.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" })))}${when ? ` <span class="tag soon">${when}</span>` : ""}</strong>
               <span class="muted">${info.time ? `ore ${esc(info.time)}` : "orario da confermare"}${info.fee ? ` · iscrizione ${esc(info.fee)}` : ""} · ${esc(d.meta.season.name)}</span>
               ${info.address ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(info.address)}" target="_blank" rel="noopener">${esc(info.address)} ↗</a>` : ""}</div>
           </div>
