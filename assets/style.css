@@ -1213,10 +1213,9 @@ button.rsvp-go:hover { background: #244a43; }
 .rsvp-plus { font-size: .78rem; font-weight: 800; color: var(--green); background: var(--green-soft); border-radius: 999px; padding: .05rem .45rem; }
 .rsvp-note { margin: .9rem 0 0; font-size: .8rem; }
 /* compact pill in lists */
-.rsvp-pill { display: inline-flex; align-items: center; gap: .25em; white-space: nowrap; padding: .2rem .65rem; border-radius: 999px; font-size: .78rem;
-  text-decoration: none; color: var(--green); border: 1px solid color-mix(in srgb, var(--green) 55%, transparent); background: color-mix(in srgb, var(--field) 60%, transparent); }
-.rsvp-pill:hover { background: var(--green-soft); color: var(--green); }
-.rsvp-pill.on { background: var(--green); color: var(--on-red); border-color: var(--green); }
+.rsvp-pill { display: inline-block; white-space: nowrap; font-size: .8rem; font-weight: 700; color: var(--green); text-decoration: none; }
+.rsvp-pill.on::first-letter { font-weight: 800; }
+a.rsvp-pill:hover { text-decoration: underline; }
 /* home reminder: your bookings, like a ticket stub */
 .my-rsvp { display: grid; gap: .6rem; margin-bottom: 1.2rem; }
 .my-rsvp h2 { margin: 0 0 .1rem; }
@@ -1231,12 +1230,11 @@ button.rsvp-go:hover { background: #244a43; }
 @media (max-width: 560px) { .rsvp-num b { font-size: 2.1rem; } .rsvp-guests { flex-direction: column; align-items: stretch; } .stepper { align-self: center; } }
 .rsvp-store p { margin: .35rem 0; }
 .up-rsvp:empty { display: none; }
-.up-rsvp { margin-top: .3rem; }
+.up-rsvp { margin-top: .1rem; }
 .tappa.has-book { cursor: pointer; transition: border-color .2s, transform .15s; }
 .tappa.has-book:hover { border-color: var(--green); transform: translateY(-1px); }
 .tappa-s em { display: block; margin-top: .15rem; font-style: normal; font-size: .68rem; color: var(--green); font-weight: 700; }
-.tappa.has-book .tappa-s::after { content: "prenotati →"; display: block; margin-top: .15rem; font-size: .68rem; color: var(--green); font-weight: 600; }
-.tappa.has-book .tappa-s:has(.tb-in)::after { content: none; }
-#nextRsvp .rsvp-pill { margin-top: .4rem; }
+#nextRsvp .rsvp-pill { margin-top: .2rem; }
 .ev-played .rsvp-pill { font-family: var(--sans); font-size: .72rem; font-weight: 600; }
-.ev-rsvp { display: block; margin-top: .3rem; }
+.ev-rsvp { display: block; margin-top: .1rem; }
+.ev-rsvp:empty { display: none; }

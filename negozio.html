@@ -15,7 +15,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=135">
+  <link rel="stylesheet" href="assets/style.css?v=136">
 </head>
 <body>
   <main>
@@ -24,10 +24,10 @@
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { mainColor, applyTheme } from "./assets/brand.js?v=135";
-    import { podium, posLabel } from "./assets/rank.js?v=135";
-    import { renderChrome, seasonQs, reportBlock, whoAmI, ownBar, loadSeason, getJson, todayIso, fmtDay, parseIso, esc, showError, staffMark, loadImages, av, loadPosts, postCard, sectionTabs, loadStoreInfo, zoomable } from "./assets/app.js?v=135";
-    import { loadRsvps, rsvpOf, rsvpPill, isOpen } from "./assets/rsvp.js?v=135";
+    import { mainColor, applyTheme } from "./assets/brand.js?v=136";
+    import { podium, posLabel } from "./assets/rank.js?v=136";
+    import { renderChrome, seasonQs, reportBlock, whoAmI, ownBar, loadSeason, getJson, todayIso, fmtDay, parseIso, esc, showError, staffMark, loadImages, av, loadPosts, postCard, sectionTabs, loadStoreInfo, zoomable } from "./assets/app.js?v=136";
+    import { loadRsvps, rsvpOf, rsvpPill, isOpen } from "./assets/rsvp.js?v=136";
     renderChrome();
     const $ = id => document.getElementById(id);
     const DAYS = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
@@ -74,7 +74,7 @@
 
       function editStoreImages(s) {
         const upload = (w, h, save) => async f => {
-          const { uploadImage, rpc } = await import("./assets/sb.js?v=135");
+          const { uploadImage, rpc } = await import("./assets/sb.js?v=136");
           const url = await uploadImage(`stores/${s}`, f, w, h);
           await (save === "logo" ? rpc("set_avatar", { p_kind: "stores", p_id: s, p_url: url }) : rpc("set_store_cover", { p_store: s, p_url: url }));
           location.reload();
@@ -116,7 +116,7 @@
           if (!map.ok) return;
           document.querySelectorAll(".tappa.has-book").forEach(li => {
             const ev = d.events.find(e => e.id === li.dataset.ev), r = ev && rsvpOf(map, ev);
-            li.querySelector(".tappa-s").insertAdjacentHTML("beforeend", r?.mine ? `<em class="tb-in">✓ ci sei</em>` : r?.total ? `<em>${r.total} ${r.total === 1 ? "viene" : "vengono"}</em>` : "");
+            li.querySelector(".tappa-s").insertAdjacentHTML("beforeend", r?.mine ? `<em class="tb-in">✓ ci sei</em>` : r?.total ? `<em>${r.total} ${r.total === 1 ? "prenotato" : "prenotati"}</em>` : "");
           });
           if (next && isOpen(next, i.time)) $("nextRsvp")?.insertAdjacentHTML("beforeend", rsvpPill(next, rsvpOf(map, next), `tappa.html?e=${encodeURIComponent(next.id)}`));
         });
