@@ -16,7 +16,7 @@
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=178">
+  <link rel="stylesheet" href="assets/style.css?v=179">
 </head>
 <body>
   <main>
@@ -24,8 +24,8 @@
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, setCrumbs, todayIso, parseIso, reportBlock, getContent, whoAmI, ownBar, editableAvatar, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av, getJson, slugify, loadHistory, loadSeasonList, zoomable, locale, seasonWith, wrappedOpen, wrappedBanner } from "./assets/app.js?v=178";
-    import { record, bestTappa, deckStats } from "./assets/league.js?v=178";
+    import { renderChrome, setCrumbs, todayIso, parseIso, reportBlock, getContent, whoAmI, ownBar, editableAvatar, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av, getJson, slugify, loadHistory, loadSeasonList, zoomable, locale, seasonWith, wrappedOpen, wrappedBanner } from "./assets/app.js?v=179";
+    import { record, bestTappa, deckStats } from "./assets/league.js?v=179";
     renderChrome();
     const $ = id => document.getElementById(id);
     // Your own profile: settings link, tap the picture to change it.
@@ -40,7 +40,7 @@
     };
     async function showSocials(name) {
       try {
-        const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=178");
+        const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=179");
         const [row] = await fetch(`${SUPABASE_URL}/rest/v1/players?name=eq.${encodeURIComponent(name)}&hidden=eq.false&select=socials`, { headers: { apikey: SUPABASE_KEY } }).then(r => r.json());
         const links = Object.entries(row?.socials ?? {}).filter(([k, u]) => SOCIAL[k] && /^https:\/\//.test(u));
         if (!links.length || document.querySelector(".p-socials")) return;
@@ -219,10 +219,9 @@
             const pos = table.findIndex(r => r.player === id);
             return { s, pos, row: table[pos], tappe: mine.filter(r => r.store === s).sort((a, b) => a.round - b.round) };
           }).sort((a, b) => b.row.points - a.row.points);
-        // Phones: name and whole-career numbers first (one screenshot), then this season with the invite.
-        const phone = matchMedia("(max-width: 699px)").matches;
+        // Name and whole-career numbers first (his rule, phone and desktop), then this season with the invite.
         $("out").innerHTML = `
-          ${phone ? careerSummary(id) : ""}
+          ${careerSummary(id)}
           <details class="card hero season-box">
             <summary>
               <div class="muted">Viaggiatore ${esc(d.meta.season.name)}</div>
@@ -246,7 +245,6 @@
             </div>
           </details>
           ${wrappedOpen(d) ? wrappedBanner(d, id, whoAmI()?.player?.slug === id) : ""}
-          ${phone ? "" : careerSummary(id)}
           ${decksBox(id)}
           ${careerSeasons(id)}
           <div id="repBox"></div>`;
@@ -259,7 +257,7 @@
       async function newPlayer(id) {
         let n = whoAmI()?.player?.slug === id ? whoAmI().player.name : null;
         if (!n) try {
-          const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=178");
+          const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=179");
           const rows = await fetch(`${SUPABASE_URL}/rest/v1/players?select=name&hidden=eq.false`, { headers: { apikey: SUPABASE_KEY, Range: "0-4999" } }).then(r => r.json());
           n = rows.find(r => slugify(r.name) === id)?.name ?? null;
         } catch { /* offline */ }

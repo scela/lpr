@@ -19,12 +19,12 @@ html { scroll-behavior: smooth; }
 body { margin: 0; color: var(--text); line-height: 1.65; -webkit-text-size-adjust: 100%; font-size: 15.5px;
   background: radial-gradient(900px 460px at 50% -140px, color-mix(in srgb, var(--red) 20%, transparent), transparent 72%),
     url(img/travertine.svg) 0 0 / 700px 700px, var(--bg);
-  background-attachment: fixed; min-height: 100dvh; }
+  min-height: 100dvh; }
 /* Vignette: page edges darken a little, like an old print. */
 body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 999;
   background: radial-gradient(ellipse 85% 75% at 50% 42%, transparent 50%, rgb(var(--shade) / .38) 100%); }
 /* Subtle grain so the dark surfaces don't look flat. */
-body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 1000; opacity: .05; mix-blend-mode: overlay;
+body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 1000; opacity: .035;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 a { color: var(--gold-light); text-decoration-color: color-mix(in srgb, var(--gold) 50%, transparent); text-underline-offset: 3px; transition: color .2s; }
 a:hover { color: var(--red-dark); }
@@ -370,6 +370,9 @@ h1 .staff-tag { font-size: .3em; letter-spacing: .08em; white-space: nowrap; }
   .card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s;
     background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), #ffffff73, transparent 70%); mix-blend-mode: soft-light; }
   .card:hover::after { opacity: 1; }
+  /* Tall open boxes: no lift and no mouse light, they made scrolling stutter. */
+  .season-box[open]:hover { transform: none; }
+  .season-box[open]::after { content: none; }
   .rank li { transition: background .2s; border-radius: 6px; }
   .rank li:hover { background: rgb(var(--shade) / .05); }
 }
