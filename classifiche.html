@@ -160,7 +160,7 @@
       const rows = d.standings.viaggiatore;
       $("explain").innerHTML = `La classifica ${gl("viaggiatore", "Viaggiatore")}: somma del miglior risultato di ogni giocatore in ciascun negozio della lega (in ${gl("punti", "punti di lega")}; a parità conta la ${gl("winrate", "winrate")}).
         La classifica di ogni negozio la trovi nella <a href="negozio.html${past ? `?${qs}` : ""}">pagina del negozio</a>.`;
-      $("legend").innerHTML = inv.viaggiatore.length ? `${badge("inv-v", "Invito Viaggiatore")} i ${inv.viaggiatore.length} migliori senza altri inviti (provvisorio)` : "";
+      $("legend").innerHTML = ""; // his rule: the badges on the rows already say it
       rankList($("list"), rows, d.playerName, r => `${r.storesVisited} ${r.storesVisited === 1 ? "negozio" : "negozi"} · winrate ${pct(r.winrate)}` +
         (viagg.has(r.player) ? badge("inv-v", "Invito Viaggiatore")
           : storeOf[r.player] ? badge("out", `invito ${esc(d.storeName[storeOf[r.player]])}`) : ""));
