@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=198">
+  <link rel="stylesheet" href="assets/style.css?v=199">
 </head>
 <body>
   <main>
@@ -29,8 +29,8 @@
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, setCrumbs, todayIso, parseIso, reportBlock, getContent, whoAmI, ownBar, editableAvatar, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av, getJson, slugify, loadHistory, loadPlayerNames, loadSeasonList, seasonQs, zoomable, locale, seasonWith, wrappedOpen, wrappedBanner } from "./assets/app.js?v=198";
-    import { record, bestTappa, deckStats } from "./assets/league.js?v=198";
+    import { renderChrome, setCrumbs, todayIso, parseIso, reportBlock, getContent, whoAmI, ownBar, editableAvatar, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av, getJson, slugify, loadHistory, loadPlayerNames, loadSeasonList, seasonQs, zoomable, locale, seasonWith, wrappedOpen, wrappedBanner } from "./assets/app.js?v=199";
+    import { record, bestTappa, deckStats } from "./assets/league.js?v=199";
     renderChrome();
     const $ = id => document.getElementById(id);
     // Your own profile: settings link, tap the picture to change it.
@@ -47,7 +47,7 @@
     };
     async function showSocials(name) {
       try {
-        const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=198");
+        const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=199");
         const [row] = await fetch(`${SUPABASE_URL}/rest/v1/players?name=eq.${encodeURIComponent(name)}&hidden=eq.false&select=socials`, { headers: { apikey: SUPABASE_KEY } }).then(r => r.json());
         const links = Object.entries(row?.socials ?? {}).filter(([k, u]) => SOCIAL[k] && /^https:\/\//.test(u));
         if (!links.length || document.querySelector(".p-socials")) return;
@@ -84,13 +84,13 @@
       function careerRows(id) {
         const rows = (hist.players[id] ?? []).map(([si, tappe, pts, pos, wins, nStores, best, decks, stores, swiss]) =>
           ({ id: hist.seasons[si], name: sName[hist.seasons[si]] ?? hist.seasons[si], of: hist.counts?.[si], tappe, pts, pos, wins, nStores, past: true,
-             best: best && { w: best[0], l: best[1], d: best[2], store: best[3], round: best[4], won: !!best[5] }, decks: decks ?? {}, stores: stores ?? {}, swiss: swiss ?? null }));
+             best: best && { w: best[0], l: best[1], d: best[2], store: best[3], round: best[4], won: !!best[5], deck: best[6] ?? null }, decks: decks ?? {}, stores: stores ?? {}, swiss: swiss ?? null }));
         const now = d.results.filter(r => r.player === id);
         if (now.length && d.meta.season.source !== "archive" && !hist.seasons.includes(d.meta.season.id)) {
           const vi = d.standings.viaggiatore.findIndex(r => r.player === id), v = d.standings.viaggiatore[vi];
           rows.unshift({ id: d.meta.season.id, name: d.meta.season.name, of: d.standings.viaggiatore.length, tappe: now.length,
             pts: v.points, pos: vi + 1, wins: now.filter(r => r.rank === 1).length, nStores: v.storesVisited, live: true,
-            best: (b => b && (([w, l, dr]) => ({ w, l, d: dr, store: d.storeName[b.store], round: b.round, won: b.rank === 1 }))(record(b)))(bestTappa(now)),
+            best: (b => b && (([w, l, dr]) => ({ w, l, d: dr, store: d.storeName[b.store], round: b.round, won: b.rank === 1, deck: b.archetype ? archName[b.archetype] ?? null : null }))(record(b)))(bestTappa(now)),
             decks: deckStats(now, archName),
             swiss: [now.reduce((a, r) => a + (r.swissPoints ?? 0), 0), now.reduce((a, r) => a + 3 * (r.swissRounds ?? 0), 0)],
             stores: now.reduce((o, r) => { const k = d.storeName[r.store] ?? r.store; o[k] = (o[k] ?? 0) + 1; return o; }, {}) });
@@ -151,7 +151,7 @@
               <div><b>${rows.length}</b><span>${rows.length === 1 ? "stagione" : "stagioni"}</span></div>
             </div>
             ${bestAll || fav || favStore ? `<div class="ct-facts">
-              ${bestAll ? `<div><span class="ct-k">Miglior risultato</span><span class="ct-v"><b class="rec">${rec(bestAll.best)}</b>${bestAll.best.won ? `<span class="ct-won">tappa vinta</span>` : ""}<small>${esc(bestAll.best.store)}, tappa ${bestAll.best.round} · ${esc(bestAll.name)}</small></span></div>` : ""}
+              ${bestAll ? `<div><span class="ct-k">Miglior risultato</span><span class="ct-v"><b class="rec">${rec(bestAll.best)}</b>${bestAll.best.won ? `<span class="ct-won">tappa vinta</span>` : ""}<small>${bestAll.best.deck ? `${esc(bestAll.best.deck)} · ` : ""}${esc(bestAll.best.store)}, tappa ${bestAll.best.round} · ${esc(bestAll.name)}</small></span></div>` : ""}
               ${favStore ? `<div><span class="ct-k">Negozio preferito</span><span class="ct-v">${(sid => sid ? `<a href="negozio.html?s=${encodeURIComponent(sid)}"><b>${esc(d.storeName[sid])}</b></a>` : `<b>${esc(favStore[0])}</b>`)(Object.keys(d.storeName).find(k => slugify(d.storeName[k]) === slugify(favStore[0]) || k === slugify(favStore[0])))}<small>${favStore[1]} ${favStore[1] === 1 ? "tappa" : "tappe"} su ${sum("tappe")}${st.size > 1 ? ` · ${st.size} negozi visitati` : ""}</small></span></div>` : ""}
               ${fav ? `<div><span class="ct-k">Mazzo preferito</span><span class="ct-v"><b>${esc(fav[0])}</b><small>giocato ${fav[1]} ${fav[1] === 1 ? "volta" : "volte"}</small></span></div>` : ""}
             </div>` : ""}
@@ -177,7 +177,7 @@
               ${isChamp ? `<div class="ss-champ"><span class="wreath">I</span>Campione di Roma</div>` : ""}
               <div class="ss-pos"><b>${r.pos}°</b><span>nel Viaggiatore${r.of ? `<br>su ${r.of} giocatori` : ""}</span></div>
               ${top ? `<div class="ss-bar" title="Primo ${top}% della classifica"><i style="width:${Math.max(3, 100 - top + 1)}%"></i></div>` : ""}
-              ${r.best || topDeck(r.decks) ? `<div class="ss-more">${r.best ? `<div><span>Miglior tappa</span><span>${r.best.won ? `<span class="ct-won">vinta</span>` : ""}<b class="rec">${rec(r.best)}</b></span></div>` : ""}${topDeck(r.decks) ? `<div><span>Mazzo</span><b>${esc(topDeck(r.decks)[0])}</b></div>` : ""}</div>` : ""}
+              ${r.best || topDeck(r.decks) ? `<div class="ss-more">${r.best ? `<div><span>Miglior tappa</span><span>${r.best.won ? `<span class="ct-won">vinta</span>` : ""}<b class="rec">${rec(r.best)}</b>${r.best.deck ? `<small class="ss-bdeck">${esc(r.best.deck)}</small>` : ""}</span></div>` : ""}${topDeck(r.decks) ? `<div><span>Mazzo più giocato</span><b>${esc(topDeck(r.decks)[0])}</b></div>` : ""}</div>` : ""}
               <div class="ss-facts">
                 <span><b>${r.pts}</b> pt</span><span><b>${r.tappe}</b> ${r.tappe === 1 ? "tappa" : "tappe"}</span>
                 <span><b>${r.nStores}</b> ${r.nStores === 1 ? "negozio" : "negozi"}</span>${r.wins ? `<span class="ss-wins"><b>${r.wins}</b> ${r.wins === 1 ? "vittoria" : "vittorie"}</span>` : ""}

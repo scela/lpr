@@ -98,7 +98,7 @@ export async function buildArchive({ hiddenNames = [], dbAliases = {}, log = con
       const [vp, pts, nStores] = vPos.get(p.id) ?? [null, 0, 0];
       const b = bestTappa(mine);
       (history[p.id] ??= []).push([si, mine.length, pts, vp, mine.filter(r => r.rank === 1).length, nStores,
-        b ? [...record(b), storeName[b.store], b.round, b.rank === 1 ? 1 : 0] : null, deckStats(mine, archName), storeCount(mine, storeName),
+        b ? [...record(b), storeName[b.store], b.round, b.rank === 1 ? 1 : 0, b.archetype ? archName[b.archetype] ?? null : null] : null, deckStats(mine, archName), storeCount(mine, storeName),
         [mine.reduce((a, r) => a + (r.swissPoints ?? 0), 0), mine.reduce((a, r) => a + 3 * (r.swissRounds ?? 0), 0)]]);
     }
     log(`Closed ${d.meta.season.name}: ${d.results.length} results in the history`);
@@ -147,7 +147,7 @@ export async function buildArchive({ hiddenNames = [], dbAliases = {}, log = con
       const b = bestTappa(mine);
       const decks = deckStats(mine, archName);
       (history[p.id] ??= []).push([si, mine.length, pts, vp, mine.filter(r => r.rank === 1).length, nStores,
-        b ? [...record(b), storeName[b.store], b.round, b.rank === 1 ? 1 : 0] : null, decks, storeCount(mine, storeName),
+        b ? [...record(b), storeName[b.store], b.round, b.rank === 1 ? 1 : 0, b.archetype ? archName[b.archetype] ?? null : null] : null, decks, storeCount(mine, storeName),
         // Swiss points won and possible in the season (career winrate on the player page).
         [mine.reduce((a, r) => a + (r.swissPoints ?? 0), 0), mine.reduce((a, r) => a + 3 * (r.swissRounds ?? 0), 0)]]);
     }

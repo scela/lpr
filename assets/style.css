@@ -1723,3 +1723,6 @@ a.h1-sub:hover { border-color: var(--red); background: color-mix(in srgb, #fff 5
 .tappa-w { margin-top: 1.05rem; font-size: .8rem; font-weight: 600; line-height: 1.2; min-height: 2.4em; overflow-wrap: anywhere; }
 .tappa-w small { display: block; font-size: .62rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--gold); }
 .past-back { display: inline-block; margin: .2rem 0 .8rem; font-weight: 600; }
+/* Season tile: the deck of the best tappa, under its record. */
+.ss-more > div > span:last-child:has(.ss-bdeck) { flex-wrap: wrap; justify-content: flex-end; row-gap: 0; }
+.ss-bdeck { flex-basis: 100%; text-align: right; font-size: .78rem; color: var(--muted); }
