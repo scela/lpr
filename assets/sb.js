@@ -1,9 +1,9 @@
 // Minimal Supabase client (Auth + REST) on plain fetch: no external library.
-import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js?v=196";
+import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js?v=197";
 
 const KEY = "lpr-session";
 let session = JSON.parse(localStorage.getItem(KEY) || "null");
-const save = s => { session = s; s ? localStorage.setItem(KEY, JSON.stringify(s)) : localStorage.removeItem(KEY); };
+const save = s => { session = s; try { s ? localStorage.setItem(KEY, JSON.stringify(s)) : localStorage.removeItem(KEY); } catch { /* storage blocked: memory only */ } };
 
 async function authCall(grant, body) {
   const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=${grant}`, {
@@ -23,11 +23,25 @@ export function currentUser() { return session?.user ?? null; }
 // with the refresh token, which Supabase keeps valid as long as it is used.
 // Another tab may have renewed it already, so always re-read the stored session first;
 // on network errors keep the session (offline is not a logout).
-const stored = () => JSON.parse(localStorage.getItem(KEY) || "null");
+const stored = () => { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch { return null; } };
+// Some in-app browsers (Google app, Instagram...) do not keep localStorage: then the session
+// lives only in memory for this page, instead of being lost at the first upload.
+// One refresh at a time: parallel calls share it (a refresh token can be used only once).
+let refreshing = null;
 async function token() {
-  session = stored();
+  session = stored() ?? session;
   if (!session) return null;
-  if (session.expires_at - 60 < Date.now() / 1000) {
+  if (session.expires_at - 60 < Date.now() / 1000) return refreshing ??= refresh().finally(() => { refreshing = null; });
+  return session.access_token;
+}
+// Uploads need a signed-in user: say so plainly instead of sending "Bearer null".
+async function userToken() {
+  const t = await token();
+  if (!t) throw new Error("Sessione scaduta: esci, accedi di nuovo e riprova. Se hai aperto il sito da Instagram o dall'app Google, aprilo in Safari o Chrome.");
+  return t;
+}
+async function refresh() {
+  {
     const used = session.refresh_token;
     let res;
     try {
@@ -99,7 +113,7 @@ export async function uploadImage(folder, file, width = 400, height = 400) {
   const blob = await new Promise(r => canvas.toBlob(r, "image/webp", 0.85));
   const path = `${folder}/${Date.now()}.webp`;
   const res = await fetch(`${SUPABASE_URL}/storage/v1/object/avatars/${path}`, {
-    method: "POST", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${await token()}`, "Content-Type": "image/webp" }, body: blob,
+    method: "POST", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${await userToken()}`, "Content-Type": "image/webp" }, body: blob,
   });
   if (!res.ok) throw new Error((await res.json().catch(() => ({}))).message || "Caricamento non riuscito");
   return `${SUPABASE_URL}/storage/v1/object/public/avatars/${path}`;
@@ -134,7 +148,7 @@ export async function uploadPostFile(folder, file) {
   } else if (file.type !== "application/pdf") throw new Error("Solo foto o PDF");
   const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
   const res = await fetch(`${SUPABASE_URL}/storage/v1/object/posts/${path}`, {
-    method: "POST", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${await token()}`, "Content-Type": ct }, body: blob,
+    method: "POST", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${await userToken()}`, "Content-Type": ct }, body: blob,
   });
   if (!res.ok) throw new Error((await res.json().catch(() => ({}))).message || `Caricamento di ${file.name} non riuscito`);
   return { url: `${SUPABASE_URL}/storage/v1/object/public/posts/${path}`, type, name: file.name };
