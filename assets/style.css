@@ -1682,10 +1682,13 @@ a.h1-sub:hover { border-color: var(--red); background: color-mix(in srgb, #fff 5
 
 .post-body p:has(> br:only-child), .rt-area p:has(> br:only-child) { height: .6em; margin: 0; overflow: hidden; }
 
-/* "Installa l'app" at the bottom of the menu */
-.mnav-install { margin-top: .4rem; padding-top: .4rem; border-top: 1px solid color-mix(in srgb, #c9a25b 40%, transparent); }
-.mnav-install button { display: flex; align-items: center; gap: .75rem; width: 100%; min-height: 46px; padding: 0 .8rem; border: 0; background: none;
-  font: inherit; font-weight: 600; color: #ecd08f; cursor: pointer; text-align: left; border-radius: 6px; }
-.mnav-install button:hover { background: color-mix(in srgb, #000 16%, transparent); }
-.mnav-install .ni { color: #d4b06a; width: 25px; height: 25px; }
-.mnav-install p { margin: .2rem .8rem .6rem; font-size: .88rem; line-height: 1.5; color: color-mix(in srgb, var(--on-red) 88%, transparent); }
+/* Install banner (home, signed-in only) and Impostazioni button */
+.install-banner { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: .9rem; padding: .8rem .9rem .8rem 1rem; }
+.install-banner img { border-radius: 11px; box-shadow: 0 2px 6px rgb(var(--shade) / .25); }
+.install-banner b { display: block; font-family: var(--serif); font-size: 1.02rem; }
+.install-banner span { font-size: .88rem; color: var(--muted); }
+.install-banner p { margin: .35rem 0 0; font-size: .86rem; }
+.install-banner .ib-go { white-space: nowrap; }
+.ib-x { width: 2rem; height: 2rem; border: 0; border-radius: 50%; background: none; font-size: 1.4rem; line-height: 1; color: var(--muted); cursor: pointer; }
+.ib-x:hover { background: rgb(var(--shade) / .08); color: var(--text); }
+@media (max-width: 560px) { .install-banner { grid-template-columns: auto 1fr auto; } .install-banner .ib-go { grid-column: 2; justify-self: start; } .install-banner .ib-x { grid-row: 1; grid-column: 3; } }

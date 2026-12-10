@@ -1,7 +1,7 @@
 // Builds a season (same shape as data/<season>/season.json) live from the gestionale,
 // so results entered by the stores show up on the site at once.
-import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js?v=187";
-import { computeAll } from "./league.js?v=187";
+import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js?v=188";
+import { computeAll } from "./league.js?v=188";
 
 const slug = s => String(s ?? "").replace(/\s+/g, " ").trim().normalize("NFKD").replace(/[̀-ͯ]/g, "")
   .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
