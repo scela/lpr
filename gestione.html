@@ -266,10 +266,11 @@
       state.events.forEach(e => e.n = e.results?.[0]?.count ?? 0);
       // A season whose results the stores still write in the Google Sheets (config sheetsSync): the sheets-sync
       // function copies them here every hour, so the store is not asked to type them; edits made here win over the Sheet.
-      state.sheets = false;
+      // 10/12 his decision: stores enter results here from now on, also in a sheetsSync season.
+      state.sheets = false; state.sync = false;
       try {
         cfgSeason ??= (await fetch("config/sources.json?v=" + Math.floor(Date.now() / 36e5)).then(r => r.json())).season;
-        state.sheets = !!(cfgSeason?.sheetsSync && seasonId() === cfgSeason.dbId);
+        state.sync = !!(cfgSeason?.sheetsSync && seasonId() === cfgSeason.dbId);
       } catch { /* no config: behave as a gestionale season */ }
     }
     let cfgSeason = null;
@@ -300,8 +301,8 @@
         evs.length < 6 ? `<button class="todo-btn" data-go="dates"><b>${evs.length ? `Aggiungi le date mancanti (${evs.length} su 6-8)` : "Inserisci le date delle tappe"}</b><span>Servono per il calendario del sito: da 6 a 8 tappe a stagione</span></button>` : "",
       ].filter(Boolean);
       $("home").innerHTML = `
-        ${state.sheets ? `<div class="card sheets-note"><b>Per la ${esc(cfgSeason.name)} i risultati si inseriscono ancora nei Google Sheet, come sempre.</b>
-          <span class="muted">Il sito li copia da solo ogni ora. Se serve correggere una tappa, puoi farlo qui: la correzione fatta sul sito vale sopra il foglio. Dalla prossima stagione i risultati si inseriranno direttamente qui.</span></div>` : ""}
+        ${state.sync ? `<div class="card sheets-note"><b>Da ora i risultati delle tappe si inseriscono qui sul sito.</b>
+          <span class="muted">Le tappe già scritte nel Google Sheet il sito le copia da solo ogni ora. Quello che inserisci o correggi qui vale sempre sopra il foglio.</span></div>` : ""}
         ${actions.length ? `<h2>Da fare</h2><div class="todo">${actions.join("")}</div>`
           : state.sheets ? "" : `<div class="card all-good"><b>Tutto in ordine.</b> <span class="muted">Le date ci sono e tutte le tappe giocate hanno i risultati.</span></div>`}
         <h2>Prossima tappa</h2>
