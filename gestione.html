@@ -15,7 +15,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=181">
+  <link rel="stylesheet" href="assets/style.css?v=182">
 </head>
 <body>
   <main>
@@ -138,9 +138,10 @@
     </section>
   </main>
   <script type="module">
-    import { renderChrome, esc, mediaField, postCard, av, ownBar, refreshAccountIcon } from "./assets/app.js?v=181";
-    import { signIn, signOut, currentUser, api, rpc, uploadImage, apiAll } from "./assets/sb.js?v=181";
-    import { loadRsvps, rsvpOf } from "./assets/rsvp.js?v=181";
+    import { renderChrome, esc, mediaField, postCard, av, ownBar, refreshAccountIcon } from "./assets/app.js?v=182";
+    import { richEditor } from "./assets/richtext.js?v=182";
+    import { signIn, signOut, currentUser, api, rpc, uploadImage, apiAll } from "./assets/sb.js?v=182";
+    import { loadRsvps, rsvpOf } from "./assets/rsvp.js?v=182";
     renderChrome();
     const $ = id => document.getElementById(id);
     // Store channels: key (as saved in stores.links), label, placeholder. Hosts accepted for each.
@@ -585,7 +586,7 @@
     const localDT = iso => { const d = new Date(iso); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
     function editPost(p) {
       editing = p.id;
-      $("pKind").value = p.kind; $("pTitle").value = p.title; $("pBody").value = p.body ?? ""; $("pUrl").value = p.url ?? "";
+      $("pKind").value = p.kind; $("pTitle").value = p.title; bodyEd.set(p.body ?? ""); $("pUrl").value = p.url ?? "";
       $("pStart").value = p.starts_at ? localDT(p.starts_at) : ""; mediaBox.set(p.media);
       $("postForm").querySelector(".primary").textContent = "Salva modifiche";
       if (!$("postCancel")) $("postForm").querySelector(".primary").insertAdjacentHTML("afterend", `<button type="button" id="postCancel" class="btn-alt">Annulla modifica</button>`);
@@ -598,6 +599,7 @@
       $("postForm").querySelector(".primary").textContent = "Pubblica"; $("postCancel")?.remove();
     }
     const mediaBox = mediaField($("pMedia"), () => storeId());
+    const bodyEd = richEditor($("pBody"));
     const postBody = async () => ({ kind: $("pKind").value, title: $("pTitle").value.trim(), body: $("pBody").value.trim() || null,
       url: $("pUrl").value.trim() || null, starts_at: $("pStart").value ? new Date($("pStart").value).toISOString() : null,
       media: await mediaBox.collect() });
@@ -616,6 +618,7 @@
     };
     $("postForm").onsubmit = async e => {
       e.preventDefault();
+      if (bodyEd.tooLong()) return say("Il testo è troppo lungo: massimo 3000 caratteri.", true);
       say("Pubblico l'avviso…");
       try {
         if (editing) {
