@@ -1550,3 +1550,12 @@ html:has(.wr-main) { scroll-snap-type: y proximity; }
 a.h1-sub { color: var(--red); text-decoration: none; padding: .2rem .7rem .2rem .25rem; border-radius: 999px;
   border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent); background: color-mix(in srgb, #fff 30%, transparent); transition: background .2s, border-color .2s; }
 a.h1-sub:hover { border-color: var(--red); background: color-mix(in srgb, #fff 55%, transparent); color: var(--red-dark); }
+/* Store page: the store's channels under the cover, labelled buttons in the store colour */
+.store-follow { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem; margin: -.4rem 0 1.2rem; padding: .75rem .9rem;
+  border-radius: 0 0 var(--radius-sm, 10px) var(--radius-sm, 10px); background: color-mix(in srgb, var(--card) 85%, transparent);
+  border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent); border-top: 0; }
+.sf-k { flex-basis: 100%; text-align: center; font-size: .72rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+.sf-btn { display: inline-flex; align-items: center; gap: .4rem; padding: .45rem .85rem .45rem .7rem; border-radius: 999px; text-decoration: none;
+  font-size: .88rem; font-weight: 700; color: var(--on-red); background: var(--red); box-shadow: 0 2px 8px rgb(var(--shade) / .18); transition: transform .2s, background .2s; }
+.sf-btn:hover { background: var(--red-dark); color: var(--on-red); transform: translateY(-2px); }
+.sf-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }

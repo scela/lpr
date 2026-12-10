@@ -15,7 +15,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=172">
+  <link rel="stylesheet" href="assets/style.css?v=173">
 </head>
 <body>
   <main>
@@ -113,9 +113,10 @@
           <label>Costo d'iscrizione <input id="iFee" placeholder="es. 5,50 €" maxlength="20"></label>
           <label>Indirizzo <input id="iAddr" placeholder="Via…, CAP Roma" maxlength="160"></label>
           <label>Quartiere / zona <input id="iArea" placeholder="es. San Lorenzo" maxlength="40"></label>
-          <label>Pagina Facebook <input type="url" id="iFb" placeholder="https://facebook.com/…"></label>
-          <label>Instagram <input type="url" id="iIg" placeholder="https://instagram.com/…"></label>
-          <label>Sito web <input type="url" id="iWeb" placeholder="https://…"></label>
+          <h3 class="soc-h">Social e canali del negozio</h3>
+          <p class="muted">Compaiono in evidenza nella pagina pubblica del negozio, sotto la copertina. Incolla il link alla pagina (lascia vuoto quello che non usi).</p>
+          <div id="iSoc" class="soc-form"></div>
+          <p class="error" id="iSocErr" hidden></p>
           <button class="primary" type="submit">Salva informazioni</button>
         </form>
       </div>
@@ -136,11 +137,22 @@
     </section>
   </main>
   <script type="module">
-    import { renderChrome, esc, mediaField, postCard, av, ownBar, refreshAccountIcon } from "./assets/app.js?v=172";
-    import { signIn, signOut, currentUser, api, rpc, uploadImage, apiAll } from "./assets/sb.js?v=172";
-    import { loadRsvps, rsvpOf } from "./assets/rsvp.js?v=172";
+    import { renderChrome, esc, mediaField, postCard, av, ownBar, refreshAccountIcon } from "./assets/app.js?v=173";
+    import { signIn, signOut, currentUser, api, rpc, uploadImage, apiAll } from "./assets/sb.js?v=173";
+    import { loadRsvps, rsvpOf } from "./assets/rsvp.js?v=173";
     renderChrome();
     const $ = id => document.getElementById(id);
+    // Store channels: key (as saved in stores.links), label, placeholder. Hosts accepted for each.
+    const STORE_SOCIALS = [["Instagram", "Instagram", "instagram.com/…"], ["Facebook", "Facebook", "facebook.com/…"], ["WhatsApp", "WhatsApp (canale o gruppo)", "whatsapp.com/channel/… o chat.whatsapp.com/…"],
+      ["Telegram", "Telegram", "t.me/…"], ["Discord", "Discord", "discord.gg/…"], ["TikTok", "TikTok", "tiktok.com/@…"], ["YouTube", "YouTube", "youtube.com/@…"],
+      ["Twitch", "Twitch", "twitch.tv/…"], ["X", "X", "x.com/…"], ["Sito", "Sito web", "https://…"]];
+    const STORE_HOST = { Instagram: /(^|\.)instagram\.com$/, Facebook: /(^|\.)(facebook\.com|fb\.com)$/, WhatsApp: /(^|\.)(whatsapp\.com|wa\.me)$/,
+      Telegram: /(^|\.)(t\.me|telegram\.me)$/, Discord: /(^|\.)(discord\.gg|discord\.com)$/, TikTok: /(^|\.)tiktok\.com$/, YouTube: /(^|\.)(youtube\.com|youtu\.be)$/,
+      Twitch: /(^|\.)twitch\.tv$/, X: /(^|\.)(x\.com|twitter\.com)$/, Sito: /\./ };
+    function storeSocialUrl(k, v) {
+      try { const u = new URL(/^https?:/i.test(v) ? v : `https://${v}`); u.protocol = "https:";
+        return STORE_HOST[k].test(u.hostname) && (k === "Sito" || u.pathname.length > 1) ? u.toString().slice(0, 300) : null; } catch { return null; }
+    }
     const today = new Date().toISOString().slice(0, 10);
     const state = { stores: [], seasons: [], players: [], archetypes: [], events: [] };
     const say = (t, err = false) => { $("msg").textContent = t; $("msg").className = err ? "error" : "ok"; if (t) setTimeout(() => (t === $("msg").textContent) && say(""), 6000); };
@@ -199,15 +211,23 @@
       const [st] = await api(`stores?id=eq.${storeId()}&select=logo_url,cover_url,tappa_weekday,tappa_time,fee,address,area,links`);
       $("iDay").value = st?.tappa_weekday ?? ""; $("iTime").value = st?.tappa_time?.slice(0, 5) ?? ""; $("iFee").value = st?.fee ?? "";
       $("iAddr").value = st?.address ?? ""; $("iArea").value = st?.area ?? "";
-      $("iFb").value = st?.links?.Facebook ?? ""; $("iIg").value = st?.links?.Instagram ?? ""; $("iWeb").value = st?.links?.Sito ?? "";
+      $("iSoc").innerHTML = STORE_SOCIALS.map(([k, label, ph]) => `<label>${label} <input type="text" inputmode="url" data-soc="${k}" placeholder="${ph}" value="${esc(st?.links?.[k] ?? "")}" autocomplete="off"></label>`).join("");
       $("logoImg").hidden = !st?.logo_url; if (st?.logo_url) $("logoImg").src = st.logo_url;
       $("coverImg").hidden = !st?.cover_url; if (st?.cover_url) $("coverImg").src = st.cover_url;
     }
     $("infoForm").onsubmit = async e => {
       e.preventDefault();
+      // Social links: each must be a link to that platform (the site and the database accept only https).
+      const links = {}, bad = [];
+      for (const el of document.querySelectorAll("#iSoc [data-soc]")) {
+        const k = el.dataset.soc, v = el.value.trim(); if (!v) continue;
+        const u = storeSocialUrl(k, v); if (u) { links[k] = u; el.value = u; } else bad.push(STORE_SOCIALS.find(x => x[0] === k)[1]);
+      }
+      $("iSocErr").hidden = !bad.length; $("iSocErr").textContent = bad.length ? `Controlla questi link: ${bad.join(", ")}. Incolla l'indirizzo completo della pagina.` : "";
+      if (bad.length) return;
       try {
         await rpc("set_store_info", { p_store: storeId(), p_info: { weekday: $("iDay").value, time: $("iTime").value, fee: $("iFee").value,
-          address: $("iAddr").value, area: $("iArea").value, links: { Facebook: $("iFb").value.trim(), Instagram: $("iIg").value.trim(), Sito: $("iWeb").value.trim() } } });
+          address: $("iAddr").value, area: $("iArea").value, links } });
         say("Informazioni salvate."); await drawProfile();
       } catch (err) { say(err.message, true); }
     };

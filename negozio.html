@@ -16,7 +16,7 @@
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=172">
+  <link rel="stylesheet" href="assets/style.css?v=173">
 </head>
 <body>
   <main>
@@ -25,10 +25,10 @@
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { mainColor, applyTheme } from "./assets/brand.js?v=172";
-    import { podium, posLabel, rankList } from "./assets/rank.js?v=172";
-    import { renderChrome, setCrumbs, seasonQs, seasonPicker, reportBlock, whoAmI, ownBar, loadSeason, getJson, todayIso, fmtDay, parseIso, esc, showError, staffMark, loadImages, av, loadPosts, postCard, sectionTabs, loadStoreInfo, zoomable, gl, locale, seasonWith } from "./assets/app.js?v=172";
-    import { loadRsvps, rsvpOf, rsvpPill, isOpen } from "./assets/rsvp.js?v=172";
+    import { mainColor, applyTheme } from "./assets/brand.js?v=173";
+    import { podium, posLabel, rankList } from "./assets/rank.js?v=173";
+    import { renderChrome, setCrumbs, seasonQs, seasonPicker, reportBlock, whoAmI, ownBar, loadSeason, getJson, todayIso, fmtDay, parseIso, esc, showError, staffMark, loadImages, av, loadPosts, postCard, sectionTabs, loadStoreInfo, zoomable, gl, locale, seasonWith } from "./assets/app.js?v=173";
+    import { loadRsvps, rsvpOf, rsvpPill, isOpen } from "./assets/rsvp.js?v=173";
     renderChrome();
     const $ = id => document.getElementById(id);
     const DAYS = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
@@ -53,11 +53,25 @@
         Instagram: '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6"/>',
         Sito: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 2.5 14.4 0 17M12 3.5c-2.5 2.6-2.5 14.4 0 17"/>',
         Mappa: '<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+        TikTok: '<path d="M14 3.5v11.2a3.8 3.8 0 1 1-3.3-3.8 M14 3.5c.4 2.6 2.2 4.4 5 4.6"/>',
+        YouTube: '<rect x="2.8" y="5.8" width="18.4" height="12.4" rx="3.5"/><path d="M10.2 9.3v5.4l4.6-2.7z"/>',
+        Twitch: '<path d="M4.5 3.5h15v10l-4 4h-4l-3 3v-3h-4z M10.5 8v4 M15 8v4"/>',
+        X: '<path d="M4.5 4h4l11 16h-4z M19 4l-6.2 7.1 M5 20l6.2-7.1"/>',
+        WhatsApp: '<path d="M4 20l1.2-3.8A8.2 8.2 0 1 1 8 19z"/><path d="M9.2 8.6c.2-.5.6-.5.9-.5l.6 1.4-.6.8c.5 1.1 1.4 2 2.5 2.5l.8-.6 1.4.6c0 .3 0 .7-.5.9-.8.5-2.4.2-3.9-1.3S8.7 9.4 9.2 8.6z"/>',
+        Telegram: '<path d="M20.5 4.2 3.6 10.8c-.8.3-.7 1.4.1 1.6l4.1 1.2 1.6 5c.2.7 1.1.9 1.6.3l2.3-2.4 4.2 3.1c.6.4 1.4.1 1.6-.6L21.7 5.4c.2-.8-.5-1.5-1.2-1.2z M7.8 13.6l9.4-6.1-7 7.4"/>',
+        Discord: '<path d="M8.5 6.5c-1.6.3-3 .9-4 1.6-1.4 2.6-2 5.3-1.8 8.4 1.4 1 2.9 1.8 4.5 2.2l1.1-1.8M15.5 6.5c1.6.3 3 .9 4 1.6 1.4 2.6 2 5.3 1.8 8.4-1.4 1-2.9 1.8-4.5 2.2l-1.1-1.8M7.5 16.2c2.9 1.3 6.1 1.3 9 0M8.6 7.6c2.2-.6 4.6-.6 6.8 0"/><circle cx="9.3" cy="12.6" r="1.2"/><circle cx="14.7" cy="12.6" r="1.2"/>',
+      };
+      // The store's channels: a band of labelled buttons under the cover ("Segui il negozio"), in a fixed order.
+      const CHANNELS = ["Instagram", "Facebook", "WhatsApp", "Telegram", "Discord", "TikTok", "YouTube", "Twitch", "X", "Sito"];
+      const CH_LABEL = { Sito: "Sito web" };
+      const followHtml = s => {
+        const l = info[s]?.links ?? {}, list = CHANNELS.filter(k => l[k]);
+        return list.length ? `<nav class="store-follow" aria-label="Social e canali del negozio"><span class="sf-k">Segui il negozio</span>${list.map(k =>
+          `<a class="sf-btn" href="${esc(l[k])}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k] ?? ICON.Sito}</svg><span>${esc(CH_LABEL[k] ?? k)}</span></a>`).join("")}</nav>` : "";
       };
       const iconBtn = (label, url) => `<a class="icon-btn" href="${esc(url)}" target="_blank" rel="noopener" aria-label="${esc(label)}" title="${esc(label)}">
         <svg viewBox="0 0 24 24" aria-hidden="true">${ICON[label] ?? ICON.Sito}</svg></a>`;
-      const linksHtml = s => [...Object.entries(info[s]?.links ?? {}), ...(info[s]?.address ? [["Mappa", maps(info[s].address)]] : [])]
-        .map(([k, u]) => iconBtn(k, u)).join("");
+      const linksHtml = s => (info[s]?.address ? [["Mappa", maps(info[s].address)]] : []).map(([k, u]) => iconBtn(k, u)).join("");
       const daysTo = iso => Math.round((parseIso(iso) - parseIso(today)) / 864e5);
       const cap = t => t ? t[0].toUpperCase() + t.slice(1) : t;
 
@@ -85,7 +99,7 @@
 
       function editStoreImages(s) {
         const upload = (w, h, save) => async f => {
-          const { uploadImage, rpc } = await import("./assets/sb.js?v=172");
+          const { uploadImage, rpc } = await import("./assets/sb.js?v=173");
           const url = await uploadImage(`stores/${s}`, f, w, h);
           await (save === "logo" ? rpc("set_avatar", { p_kind: "stores", p_id: s, p_url: url }) : rpc("set_store_cover", { p_store: s, p_url: url }));
           location.reload();
@@ -145,9 +159,10 @@
         $("listHead").hidden = true; $("hero").hidden = false; $("heroTitle").textContent = name;
         $("heroSub").textContent = [i.area, "Roma"].filter(Boolean).join(" · ");
         $("heroLinks").innerHTML = linksHtml(s);
+        document.querySelector(".store-follow")?.remove(); $("hero").insertAdjacentHTML("afterend", followHtml(s));
         const me = whoAmI();   // your own store (or staff): shortcuts to the management area
         if (me && (me.stores.includes(s) || me.role) && !document.querySelector(".own-bar"))
-          $("hero").after(ownBar([[`gestione.html?s=${encodeURIComponent(s)}`, me.stores.includes(s) ? "Gestisci il negozio" : "Area negozi"]]));
+          (document.querySelector(".store-follow") ?? $("hero")).after(ownBar([[`gestione.html?s=${encodeURIComponent(s)}`, me.stores.includes(s) ? "Gestisci il negozio" : "Area negozi"]]));
         const next = nextOf(s);
         if (im.cover[s]) $("hero").style.setProperty("--cover", `url("${im.cover[s]}")`);
         $("logo").innerHTML = av("s", s, name, "xl"); zoomable($("logo"), name);
