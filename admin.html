@@ -15,7 +15,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=179">
+  <link rel="stylesheet" href="assets/style.css?v=180">
 </head>
 <body>
   <main>
@@ -137,8 +137,8 @@
     </section>
   </main>
   <script type="module">
-    import { renderChrome, esc, mediaField, postCard, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=179";
-    import { signIn, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset } from "./assets/sb.js?v=179";
+    import { renderChrome, esc, mediaField, postCard, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=180";
+    import { signIn, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset } from "./assets/sb.js?v=180";
     renderChrome();
     const $ = id => document.getElementById(id);
     const S = { role: null, stores: [], seasons: [], users: [], requests: [], events: [], season: null, players: null, archs: null };
@@ -554,7 +554,7 @@
       $("calcInv").onclick = async () => {
         $("closeInv").innerHTML = `<p class="muted">Calcolo in corso…</p>`;
         try {
-          const { loadSeasonFromDb } = await import("./assets/season-db.js?v=179");
+          const { loadSeasonFromDb } = await import("./assets/season-db.js?v=180");
           const d = await loadSeasonFromDb(s.id), inv = d.invites ?? { stores: {}, viaggiatore: [] };
           const nm = p => d.playerName?.[p] ?? d.players.find(x => x.id === p)?.name ?? p;
           const all = [...Object.values(inv.stores ?? {}).flat(), ...(inv.viaggiatore ?? []), ...(inv.campione ? [inv.campione] : [])];

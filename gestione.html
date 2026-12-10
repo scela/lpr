@@ -15,7 +15,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=179">
+  <link rel="stylesheet" href="assets/style.css?v=180">
 </head>
 <body>
   <main>
@@ -44,11 +44,12 @@
       </div>
       <p class="ok" id="msg"></p>
 
-      <div id="tab-home"><div id="home"><p class="muted">Caricamento…</p></div></div>
+      <div id="tab-home"><div id="home"><p class="muted">Caricamento…</p></div>
+        <p class="muted guide-link">Come funziona il pannello? <a href="guida-negozi.html">Leggi la guida per i negozi</a>.</p></div>
 
       <div id="tab-tappe" hidden>
         <div id="tappeView">
-          <p class="muted">Tocca una tappa per inserire o correggere i risultati.</p>
+          <p class="muted">Tocca una tappa per inserire o correggere i risultati. Dubbi? Leggi la <a href="guida-negozi.html#risultati">guida per i negozi</a>.</p>
           <ol class="card shop-tappe" id="tappeList"></ol>
           <details class="card dates" id="dates"><summary>Date delle tappe</summary>
             <p class="muted">Da 6 a 8 tappe nella stagione. Le date compaiono subito nel calendario del sito.</p>
@@ -122,7 +123,7 @@
       </div>
 
       <div id="tab-posts" hidden>
-        <p class="muted">Gli avvisi compaiono subito in Bacheca e nella pagina del negozio. Gli eventi (con data e ora) restano visibili fino a qualche ora dopo l'inizio; gli avvisi senza data per 30 giorni.</p>
+        <p class="muted">Gli avvisi compaiono subito in Bacheca e nella pagina del negozio. Gli eventi (con data e ora) restano visibili fino a qualche ora dopo l'inizio; gli avvisi senza data per 7 giorni.</p>
         <form id="postForm" class="card form">
           <label>Tipo <select id="pKind"><option value="evento">Evento</option><option value="avviso">Avviso</option><option value="live">Live streaming</option></select></label>
           <label>Titolo <input id="pTitle" required maxlength="120"></label>
@@ -137,9 +138,9 @@
     </section>
   </main>
   <script type="module">
-    import { renderChrome, esc, mediaField, postCard, av, ownBar, refreshAccountIcon } from "./assets/app.js?v=179";
-    import { signIn, signOut, currentUser, api, rpc, uploadImage, apiAll } from "./assets/sb.js?v=179";
-    import { loadRsvps, rsvpOf } from "./assets/rsvp.js?v=179";
+    import { renderChrome, esc, mediaField, postCard, av, ownBar, refreshAccountIcon } from "./assets/app.js?v=180";
+    import { signIn, signOut, currentUser, api, rpc, uploadImage, apiAll } from "./assets/sb.js?v=180";
+    import { loadRsvps, rsvpOf } from "./assets/rsvp.js?v=180";
     renderChrome();
     const $ = id => document.getElementById(id);
     // Store channels: key (as saved in stores.links), label, placeholder. Hosts accepted for each.
