@@ -1707,3 +1707,4 @@ a.h1-sub:hover { border-color: var(--red); background: color-mix(in srgb, #fff 5
 /* EndStep: their own colours (gold sigil on black), as in their logo. */
 .soc-btn.soc-endstep { background: #0a0908; color: #c9963c; border-color: #0a0908; }
 .soc-btn.soc-endstep:hover { background: #1d1a16; color: #dcaa4c; }
+.soc-btn.soc-endstep svg { width: 22px; height: 22px; }
