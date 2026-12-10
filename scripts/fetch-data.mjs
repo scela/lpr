@@ -20,13 +20,50 @@ async function dbPlayers() {
   return res.json();
 }
 const dbList = await dbPlayers().catch(e => { console.warn("WARN gestionale players not loaded:", e.message); return null; });
+
+// Seasons closed from the admin panel ("Chiudi la stagione"): frozen into static files (source "closed",
+// final invites from seasons.final), added to the archive, and the current season moves on:
+// current = the oldest season not closed that has started; if none has, the last closed one
+// (so the Finale and the qualified players stay on the site until the next season starts).
+const closedInfo = await closedSeasons().catch(e => { console.warn("WARN closed seasons not loaded:", e.message); return null; });
+async function closedSeasons() {
+  const sbConf = await readFile("assets/supabase-config.js", "utf8");
+  const sbUrl = /SUPABASE_URL = "([^"]+)"/.exec(sbConf)[1], sbKey = /SUPABASE_KEY = "([^"]+)"/.exec(sbConf)[1];
+  const res = await fetch(`${sbUrl}/rest/v1/seasons?select=id,name,starts_on,ends_on,final_on,closed_at,final&order=starts_on`, { headers: { apikey: sbKey } });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`); // before migration 021 (no closed_at): nothing to do
+  const rows = await res.json(), done = rows.filter(r => r.closed_at);
+  if (!done.length) return null;
+  const { loadSeasonFromDb } = await import("../assets/season-db.js");
+  const files = [];
+  for (const r of [...done].reverse()) {
+    const d = await loadSeasonFromDb(r.id);
+    d.meta.season.source = "closed"; d.meta.season.closedAt = r.closed_at;
+    if (r.final?.invites) d.invites = r.final.invites;
+    await mkdir(`data/${r.id}`, { recursive: true });
+    await writeFile(`data/${r.id}/season.json`, JSON.stringify(d));
+    files.push(d);
+    console.log(`Closed season ${r.id}: ${d.results.length} results frozen`);
+  }
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Rome" });
+  const cur = rows.find(r => !r.closed_at && r.starts_on <= today) ?? done.at(-1);
+  return { files, cur };
+}
+if (closedInfo) {
+  const c = closedInfo.cur;
+  if (c.id !== cfg.season.id || c.closed_at) {
+    const keep = c.id === cfg.season.id ? cfg.season : {};
+    cfg.season = { ...keep, id: c.id, dbId: c.id, name: c.name, start: c.starts_on, end: c.ends_on, final: c.final_on,
+      finalTime: keep.finalTime ?? cfg.season.finalTime ?? "10:00", source: c.closed_at ? "closed" : "gestionale",
+      sheetsSync: !c.closed_at && !!keep.sheetsSync };
+  }
+}
 // Past seasons: rebuilt every run so privacy and merges apply to the archive too.
 // Without the privacy list the archive files are left as they are.
 if (dbList) {
   const hiddenNames = dbList.filter(p => p.hidden).flatMap(p => [p.name, ...(p.aliases ?? [])]);
   const dbAliases = {};
   for (const p of dbList) for (const a of p.aliases ?? []) dbAliases[a.replace(/\s+/g, " ").trim().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")] = p.name;
-  await buildArchive({ hiddenNames, dbAliases });
+  await buildArchive({ hiddenNames, dbAliases, closed: closedInfo?.files ?? [], current: cfg.season });
 }
 
 // Weekly encrypted backup of the gestionale (db-backup function): saved in data/backup/ and committed
@@ -57,7 +94,7 @@ try {
 
 // Seasons run in the gestionale are computed live by the site (assets/season-db.js):
 // here we only tell the site which season is current.
-if (cfg.season.source === "gestionale") {
+if (cfg.season.source === "gestionale" || cfg.season.source === "closed") {
   const { invites: _i, calendarStartYear: _c, ...season } = cfg.season;
   await writeFile("data/current.json", JSON.stringify({ season }));
   // Stores still writing results in the Google Sheets: copy new tappe into the gestionale (sheets-sync function).

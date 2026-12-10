@@ -15,7 +15,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=176">
+  <link rel="stylesheet" href="assets/style.css?v=177">
 </head>
 <body>
   <main>
@@ -104,6 +104,7 @@
         <p class="muted">Date, quote di inviti per negozio, inviti Viaggiatore e Campione di Roma. Le classifiche usano subito questi numeri.</p>
         <div class="controls"><select id="seaPick" aria-label="Stagione"></select><button type="button" id="seaNew">+ Nuova stagione</button></div>
         <form id="seaForm" class="card form"></form>
+        <div id="seaClose"></div>
       </div>
 
       <div id="tab-arch" hidden>
@@ -136,8 +137,8 @@
     </section>
   </main>
   <script type="module">
-    import { renderChrome, esc, mediaField, postCard, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=176";
-    import { signIn, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset } from "./assets/sb.js?v=176";
+    import { renderChrome, esc, mediaField, postCard, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=177";
+    import { signIn, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset } from "./assets/sb.js?v=177";
     renderChrome();
     const $ = id => document.getElementById(id);
     const S = { role: null, stores: [], seasons: [], users: [], requests: [], events: [], season: null, players: null, archs: null };
@@ -201,7 +202,8 @@
     async function loadAll() {
       const [stores, seasons, users, requests, reports] = await Promise.all([
         api("stores?select=id,name,area,active&order=name"),
-        api("seasons?select=id,name,starts_on,ends_on,final_on,invites&order=starts_on.desc"),
+        api("seasons?select=id,name,starts_on,ends_on,final_on,invites,closed_at&order=starts_on.desc")
+          .catch(() => api("seasons?select=id,name,starts_on,ends_on,final_on,invites&order=starts_on.desc")), // before migration 021
         owner() ? rpc("owner_list_users", {}).catch(() => null) : [],
         owner() ? rpc("owner_list_requests", {}).catch(() => []) : [],
         rpc("list_reports", { p_status: "open" }).catch(() => null),
@@ -516,6 +518,63 @@
       };
       $("seaForm").oninput = total; total();
       ensurePlayers();
+      drawClose(isNew ? null : s);
+    }
+    // "Chiudi la stagione" (owner): freezes results and standings, fixes the Finale invites, archives the
+    // season; the site moves to the next season when it starts (scripts/fetch-data.mjs).
+    async function drawClose(s) {
+      const box = $("seaClose");
+      if (!s || !owner()) { box.innerHTML = ""; return; }
+      if (s.closed_at) {
+        box.innerHTML = `<div class="card form close-box"><h3>Stagione chiusa</h3>
+          <p>Chiusa il ${esc(when(s.closed_at))}. Classifiche e inviti sono congelati e i risultati non si possono più modificare.</p>
+          <button type="button" id="reopen">Riapri la stagione</button>
+          <p class="muted small">Riaprila solo per correggere un errore, poi richiudila: gli inviti vengono ricalcolati alla nuova chiusura.</p></div>`;
+        $("reopen").onclick = async e => {
+          if (!e.target.dataset.sure) { e.target.dataset.sure = 1; e.target.textContent = "Sicuro? Tocca di nuovo per riaprire"; return; }
+          try { await rpc("reopen_season", { p_season: s.id }); await loadAll(); say("Stagione riaperta: ora i risultati si possono di nuovo modificare."); } catch (err) { fail(err); }
+        };
+        return;
+      }
+      const next = S.seasons.filter(x => x.starts_on > s.starts_on).sort((a, b) => a.starts_on.localeCompare(b.starts_on))[0];
+      const evs = await api(`events?season_id=eq.${encodeURIComponent(s.id)}&select=id,store_id,round,played_on,results(count)`).catch(() => []);
+      const missing = evs.filter(e => e.played_on <= today && !e.results?.[0]?.count), future = evs.filter(e => e.played_on > today);
+      const day = d => new Date(d + "T12:00").toLocaleDateString("it-IT", { day: "numeric", month: "long" });
+      box.innerHTML = `<div class="card form close-box"><h3>Chiudi la stagione</h3>
+        <ul class="close-list">
+          <li>Congela classifiche e risultati: nessuno potrà più modificarli (puoi sempre riaprirla).</li>
+          <li>Fissa gli inviti alla Finale, quelli che vedi qui sotto.</li>
+          <li>Sposta la stagione nell'archivio, con profili, classifiche di sempre e Wrapped.</li>
+          <li>${next ? `Il sito passa a ${esc(next.name)} quando inizia, il ${esc(day(next.starts_on))}; fino ad allora restano la Finale e i qualificati.`
+            : `Non c'è ancora la stagione successiva: creala con «+ Nuova stagione», il sito ci passerà quando inizia.`}</li>
+        </ul>
+        ${missing.length ? `<p class="error">${missing.length === 1 ? "1 tappa già giocata è" : `${missing.length} tappe già giocate sono`} senza risultati: ${missing.map(e => `${esc(storeName(e.store_id))} T${e.round}`).join(", ")}.</p>` : ""}
+        ${future.length ? `<p class="error">${future.length === 1 ? "1 tappa è" : `${future.length} tappe sono`} ancora da giocare (l'ultima il ${esc(day(future.at(-1).played_on))}): chiudi dopo l'ultima tappa.</p>` : ""}
+        <div id="closeInv"><button type="button" id="calcInv">Calcola gli inviti definitivi</button></div></div>`;
+      $("calcInv").onclick = async () => {
+        $("closeInv").innerHTML = `<p class="muted">Calcolo in corso…</p>`;
+        try {
+          const { loadSeasonFromDb } = await import("./assets/season-db.js?v=177");
+          const d = await loadSeasonFromDb(s.id), inv = d.invites ?? { stores: {}, viaggiatore: [] };
+          const nm = p => d.playerName?.[p] ?? d.players.find(x => x.id === p)?.name ?? p;
+          const all = [...Object.values(inv.stores ?? {}).flat(), ...(inv.viaggiatore ?? []), ...(inv.campione ? [inv.campione] : [])];
+          const names = Object.fromEntries(all.map(p => [p, nm(p)]));
+          const row = (label, list) => `<li><b>${esc(label)}</b>: ${list.length ? list.map(p => esc(names[p])).join(", ") : "nessuno"}</li>`;
+          $("closeInv").innerHTML = `<h4>Inviti alla Finale (${all.length})</h4><ul class="close-list">
+            ${inv.campione ? row("Campione di Roma", [inv.campione]) : ""}
+            ${Object.entries(inv.stores ?? {}).map(([st, l]) => row(storeName(st), l)).join("")}
+            ${row("Viaggiatore", inv.viaggiatore ?? [])}</ul>
+            <button type="button" class="primary" id="doClose">Chiudi la stagione ${esc(s.name)}</button>`;
+          $("doClose").onclick = async e => {
+            if (!e.target.dataset.sure) { e.target.dataset.sure = 1; e.target.textContent = "Sicuro? Tocca di nuovo per chiudere"; return; }
+            e.target.disabled = true;
+            try {
+              await rpc("close_season", { p_season: s.id, p_final: { invites: inv, names, at: new Date().toISOString() } });
+              await loadAll(); say(`${s.name} chiusa. Il sito si aggiorna al prossimo aggiornamento dei dati (entro un'ora).`);
+            } catch (err) { fail(err); e.target.disabled = false; }
+          };
+        } catch (err) { $("closeInv").innerHTML = ""; fail(err); }
+      };
     }
     $("seaForm").onsubmit = async e => {
       e.preventDefault();

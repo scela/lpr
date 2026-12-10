@@ -1617,3 +1617,7 @@ a.h1-sub:hover { border-color: var(--red); background: color-mix(in srgb, #fff 5
 .wr-mates a { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: .45rem; align-items: center; text-align: left; max-width: 11rem; }
 .wr-mates a .av { grid-row: 1 / 3; }
 .wr-mates span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.15; }
+/* Admin: close the season */
+.close-box { margin-top: 1rem; }
+.close-list { margin: .3rem 0 .6rem; padding-left: 1.2rem; display: grid; gap: .35rem; }
+.close-box h4 { margin: .6rem 0 .2rem; }

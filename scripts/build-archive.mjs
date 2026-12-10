@@ -43,7 +43,9 @@ function seasonOf(label) {
   return { id: `${year}-${kind}`, name: `${SEASON_NAMES[kind]} ${year}`, sort: year * 10 + SEASON_ORDER[kind] };
 }
 
-export async function buildArchive({ hiddenNames = [], dbAliases = {}, log = console.log } = {}) {
+// closed: seasons closed in the gestionale (season.json objects, newest first), already written to data/;
+// current: the season in progress for the picker (default: config/sources.json).
+export async function buildArchive({ hiddenNames = [], dbAliases = {}, log = console.log, closed = [], current: cur = null } = {}) {
   const cfg = JSON.parse(await readFile("config/sources.json", "utf8"));
   const archAliases = JSON.parse(await readFile("config/archetype-aliases.json", "utf8"));
   const playerAliases = JSON.parse(await readFile("config/player-aliases.json", "utf8"));
@@ -83,7 +85,27 @@ export async function buildArchive({ hiddenNames = [], dbAliases = {}, log = con
   const history = {}; // player id -> [[season index, tappe, points, viaggiatore position, tappe won, stores]]
   const names = {};
   const counts = []; // players in the Viaggiatore of each season
-  for (const [si, { season, rows: sr }] of seasons.entries()) {
+  // Closed gestionale seasons come first in the history (they are newer than the spreadsheet archive).
+  for (const [si, d] of closed.entries()) {
+    counts[si] = d.standings.viaggiatore.length;
+    const vPos = new Map(d.standings.viaggiatore.map((r, i) => [r.player, [i + 1, r.points, r.storesVisited]]));
+    const archName = Object.fromEntries(d.archetypes.map(a => [a.id, a.name]));
+    const storeName = Object.fromEntries(d.stores.map(x => [x.id, x.name]));
+    for (const p of d.players) {
+      if (p.id.startsWith("anonimo-")) continue; // per-season anonymous ids: not one person across seasons
+      names[p.id] = p.name;
+      const mine = d.results.filter(r => r.player === p.id);
+      const [vp, pts, nStores] = vPos.get(p.id) ?? [null, 0, 0];
+      const b = bestTappa(mine);
+      (history[p.id] ??= []).push([si, mine.length, pts, vp, mine.filter(r => r.rank === 1).length, nStores,
+        b ? [...record(b), storeName[b.store], b.round, b.rank === 1 ? 1 : 0] : null, deckStats(mine, archName), storeCount(mine, storeName),
+        [mine.reduce((a, r) => a + (r.swissPoints ?? 0), 0), mine.reduce((a, r) => a + 3 * (r.swissRounds ?? 0), 0)]]);
+    }
+    log(`Closed ${d.meta.season.name}: ${d.results.length} results in the history`);
+  }
+  const off = closed.length;
+  for (const [i, { season, rows: sr }] of seasons.entries()) {
+    const si = off + i;
     const stores = new Map(), players = new Map(), archetypes = new Map(), results = [], warnings = [], pos = new Map();
     for (const r of sr) {
       const store = slug(r.storeName), player = pid(r.id);
@@ -132,12 +154,13 @@ export async function buildArchive({ hiddenNames = [], dbAliases = {}, log = con
     log(`Archive ${season.name}: ${results.length} results, ${players.size} players, ${events.length} tappe`);
   }
 
-  const { invites: _i, calendarStartYear: _c, ...current } = cfg.season;
+  const current = cur ?? cfg.season;
   const list = [{ id: current.id, name: current.name, current: true },
+    ...closed.filter(d => d.meta.season.id !== current.id).map(d => ({ id: d.meta.season.id, name: d.meta.season.name, archive: true })),
     ...seasons.map(({ season }) => ({ id: season.id, name: season.name, archive: true }))];
   await writeFile("data/seasons.json", JSON.stringify(list));
   await writeFile("data/history.json", JSON.stringify({
-    seasons: seasons.map(({ season }) => season.id), counts, names, players: history }));
+    seasons: [...closed.map(d => d.meta.season.id), ...seasons.map(({ season }) => season.id)], counts, names, players: history }));
 }
 
 // Standalone: node scripts/build-archive.mjs (no privacy list: for local tests only).
