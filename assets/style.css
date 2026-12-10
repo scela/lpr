@@ -1054,18 +1054,18 @@ img.cover { display: block; width: 100%; max-width: 100%; height: auto; aspect-r
   font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; line-height: 1.1; }
 .pe-date b { font-family: var(--serif); font-size: 1.35rem; letter-spacing: 0; }
 .post-body p { margin: .3rem 0; max-width: 68ch; white-space: normal; overflow-wrap: anywhere; }
-.post-body.folded { max-height: 9.2em; overflow: hidden; -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); }
+.post-body.folded { max-height: 12em; overflow: hidden; -webkit-mask-image: linear-gradient(#000 calc(100% - 2.2em), transparent); mask-image: linear-gradient(#000 calc(100% - 2.2em), transparent); }
 .post-more { margin: .1rem 0 .2rem; font-size: .88rem; }
-.post-gallery { display: grid; gap: 3px; margin: .8rem 0 .2rem; border-radius: var(--radius-sm); overflow: hidden; }
+.post-gallery { display: grid; gap: 3px; margin: .6rem 0 .8rem; max-width: 560px; border-radius: var(--radius-sm); overflow: hidden; }
 .post-gallery.n2 { grid-template-columns: 1fr 1fr; }
 .post-gallery.n3 { grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; }
 .post-gallery.n3 .post-img:first-child { grid-row: span 2; }
 .post-gallery.n4 { grid-template-columns: 1fr 1fr; }
 .post-img { position: relative; display: block; padding: 0; border: 0; border-radius: 0; background: var(--card-2); cursor: zoom-in; overflow: hidden; }
 .post-img img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .3s; }
-.post-gallery.n1 { display: flex; justify-content: center; border-radius: 0; overflow: visible; }
+.post-gallery.n1 { display: flex; justify-content: center; max-width: 100%; border-radius: 0; overflow: visible; }
 .post-gallery.n1 .post-img { background: none; overflow: visible; max-width: 100%; }
-.post-gallery.n1 .post-img img { width: auto; height: auto; max-width: 100%; max-height: min(80vh, 760px); object-fit: contain; border-radius: var(--radius-sm); }
+.post-gallery.n1 .post-img img { width: auto; height: auto; max-width: 100%; max-height: min(60vh, 420px); object-fit: contain; border-radius: var(--radius-sm); }
 .post-gallery.n1 .post-img:hover img { transform: none; }
 .post-gallery:not(.n1) .post-img { aspect-ratio: 1; }
 .post-gallery.n3 .post-img:first-child { aspect-ratio: auto; }
@@ -1679,3 +1679,5 @@ a.h1-sub:hover { border-color: var(--red); background: color-mix(in srgb, #fff 5
 .post-body { max-width: 68ch; overflow-wrap: anywhere; }
 .rt-area:empty::before, .rt-area:has(> p:only-child > br:only-child)::before { content: attr(data-ph); color: var(--muted); opacity: .7; pointer-events: none; position: absolute; }
 .rt-area { position: relative; }
+
+.post-body p:has(> br:only-child), .rt-area p:has(> br:only-child) { height: .6em; margin: 0; overflow: hidden; }
