@@ -26,7 +26,6 @@
 <body>
   <main>
     <h1>Annunci</h1>
-    <p class="muted">Tutti gli eventi, gli avvisi e gli articoli pubblicati dallo staff della lega. Quelli recenti compaiono anche in bacheca: gli eventi fino al giorno in cui si svolgono, gli altri per una settimana. I post dei negozi sono nelle pagine dei negozi.</p>
     <div class="controls an-filters">
       <div class="chips" id="kinds" role="group" aria-label="Tipo"></div>
       <select id="from" aria-label="Pubblicato da" hidden><option value="">Tutto lo staff</option></select>
@@ -34,7 +33,7 @@
     <div id="list"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, loadAllPosts, isCurrentPost, postCard, loadStaffMarks, esc, showError, locale } from "./assets/app.js?v=188";
+    import { renderChrome, loadAllPosts, postCard, loadStaffMarks, esc, showError, locale } from "./assets/app.js?v=188";
     renderChrome();
     const $ = id => document.getElementById(id);
     try {
@@ -55,7 +54,7 @@
         let last = "";
         $("list").innerHTML = rows.length ? rows.map(p => {
           const m = month(p), head = m !== last ? `<h2 class="an-month">${esc(m[0].toUpperCase() + m.slice(1))}</h2>` : ""; last = m;
-          return head + (isCurrentPost(p) ? postCard(p, storeName).replace('<article class="card post">', '<article class="card post"><span class="an-live">In bacheca</span>') : postCard(p, storeName));
+          return head + postCard(p, storeName);
         }).join("") : `<p class="empty">Ancora nessun annuncio${kind || from ? " con questi filtri" : ""}.</p>`;
       }
       $("kinds").onclick = e => { const b = e.target.closest("[data-k]"); if (!b) return; kind = b.dataset.k;
