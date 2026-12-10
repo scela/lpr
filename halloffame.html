@@ -16,7 +16,7 @@
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=183">
+  <link rel="stylesheet" href="assets/style.css?v=184">
 </head>
 <body>
   <main>
@@ -30,7 +30,7 @@
     <div id="arenas"></div>
   </main>
   <script type="module">
-    import { renderChrome, getJson, getContent, esc, showError, av, slugify, loadStaffMarks, staffOnly } from "./assets/app.js?v=183";
+    import { renderChrome, getJson, getContent, esc, showError, av, slugify, loadStaffMarks, staffOnly } from "./assets/app.js?v=184";
     renderChrome();
     try {
       const [hof] = await Promise.all([getContent("hall-of-fame"), loadStaffMarks()]);
@@ -51,7 +51,7 @@
         $r.hidden = false;
         // The crest is drawn inline and its animation restarts now: first the medallion alone, then wings and swords.
         const showText = (delay = 0) => setTimeout(() => $r.querySelector(".ch-text").classList.remove("wait"), delay);
-        fetch("assets/img/champion-crest.svg?v=183").then(r => r.text()).then(svg => {
+        fetch("assets/img/champion-crest.svg?v=184").then(r => r.text()).then(svg => {
           const box = $r.querySelector(".crest-art"); box.innerHTML = svg; box.classList.add("anim");   // no drop-shadow while animating: it made the opening stutter
           const el = box.querySelector("svg"); el.setAttribute("aria-hidden", "true");
           el.pauseAnimations(); el.setCurrentTime(0);   // held on the first frame (medallion alone)

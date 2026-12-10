@@ -16,15 +16,15 @@
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=183">
+  <link rel="stylesheet" href="assets/style.css?v=184">
 </head>
 <body>
   <main class="wr-main">
     <div id="wr"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, esc, showError, av, whoAmI, slugify, seasonWith, seasonIt, loadImages, todayIso, addDays, parseIso, locale, lang, t, fmtDay, loadHistory, loadSeasonList, loadStoreInfo, getJson } from "./assets/app.js?v=183";
-    import { record, bestTappa, deckStats, NOT_A_DECK } from "./assets/league.js?v=183";
+    import { renderChrome, loadSeason, esc, showError, av, whoAmI, slugify, seasonWith, seasonIt, loadImages, todayIso, addDays, parseIso, locale, lang, t, fmtDay, loadHistory, loadSeasonList, loadStoreInfo, getJson } from "./assets/app.js?v=184";
+    import { record, bestTappa, deckStats, NOT_A_DECK } from "./assets/league.js?v=184";
     renderChrome();
     // Height of the sticky header, so every slide snaps right under it.
     const setHdr = () => document.documentElement.style.setProperty("--hdr", `${document.querySelector("header.site")?.offsetHeight ?? 64}px`);
@@ -278,7 +278,7 @@
     }
     async function nextSeasonOf(season) {
       try {
-        const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=183");
+        const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=184");
         const after = season.end ?? season.start ?? todayIso();
         const res = await fetch(`${SUPABASE_URL}/rest/v1/seasons?select=id,name,starts_on&starts_on=gt.${after}&order=starts_on&limit=1`, { headers: { apikey: SUPABASE_KEY } });
         return res.ok ? (await res.json())[0] ?? null : null;

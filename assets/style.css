@@ -18,7 +18,7 @@
 html { scroll-behavior: smooth; }
 body { margin: 0; color: var(--text); line-height: 1.65; -webkit-text-size-adjust: 100%; font-size: 15.5px;
   background: radial-gradient(900px 460px at 50% -140px, color-mix(in srgb, var(--red) 20%, transparent), transparent 72%),
-    url(img/travertine.svg) 0 0 / 700px 700px, var(--bg);
+    url(img/travertine.svg?v=2) 0 0 / 700px 700px, var(--bg);
   min-height: 100dvh; }
 /* Vignette: page edges darken a little, like an old print. */
 body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 999;
@@ -1063,7 +1063,10 @@ img.cover { display: block; width: 100%; max-width: 100%; height: auto; aspect-r
 .post-gallery.n4 { grid-template-columns: 1fr 1fr; }
 .post-img { position: relative; display: block; padding: 0; border: 0; border-radius: 0; background: var(--card-2); cursor: zoom-in; overflow: hidden; }
 .post-img img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .3s; }
-.post-gallery.n1 .post-img img { max-height: 480px; }
+.post-gallery.n1 { display: flex; justify-content: center; border-radius: 0; overflow: visible; }
+.post-gallery.n1 .post-img { background: none; overflow: visible; max-width: 100%; }
+.post-gallery.n1 .post-img img { width: auto; height: auto; max-width: 100%; max-height: min(80vh, 760px); object-fit: contain; border-radius: var(--radius-sm); }
+.post-gallery.n1 .post-img:hover img { transform: none; }
 .post-gallery:not(.n1) .post-img { aspect-ratio: 1; }
 .post-gallery.n3 .post-img:first-child { aspect-ratio: auto; }
 .post-img:hover img { transform: scale(1.03); }
