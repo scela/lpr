@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=189">
+  <link rel="stylesheet" href="assets/style.css?v=190">
 </head>
 <body>
   <main>
@@ -30,10 +30,10 @@
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { mainColor, applyTheme } from "./assets/brand.js?v=189";
-    import { podium, posLabel, rankList } from "./assets/rank.js?v=189";
-    import { renderChrome, setCrumbs, seasonQs, seasonPicker, reportBlock, whoAmI, ownBar, loadSeason, getJson, todayIso, fmtDay, parseIso, esc, showError, staffMark, loadImages, av, loadPosts, postCard, sectionTabs, loadStoreInfo, zoomable, gl, locale, seasonWith } from "./assets/app.js?v=189";
-    import { loadRsvps, rsvpOf, rsvpPill, isOpen } from "./assets/rsvp.js?v=189";
+    import { mainColor, applyTheme } from "./assets/brand.js?v=190";
+    import { podium, posLabel, rankList } from "./assets/rank.js?v=190";
+    import { renderChrome, setCrumbs, seasonQs, seasonPicker, reportBlock, whoAmI, ownBar, loadSeason, getJson, todayIso, fmtDay, parseIso, esc, showError, staffMark, loadImages, av, loadPosts, postCard, sectionTabs, loadStoreInfo, zoomable, gl, locale, seasonWith } from "./assets/app.js?v=190";
+    import { loadRsvps, rsvpOf, rsvpPill, isOpen } from "./assets/rsvp.js?v=190";
     renderChrome();
     const $ = id => document.getElementById(id);
     const DAYS = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
@@ -90,21 +90,28 @@
         const ranked = ranking.map(r => r.store).filter(s => d.storeName[s]);
         const rest = d.stores.map(s => s.id).filter(s => !ranked.includes(s)).sort((a, b) => d.storeName[a].localeCompare(d.storeName[b]));
         const top = ranking[0]?.participations || 1;
-        $("out").innerHTML = `<p class="muted">Negozi in ordine di presenze ${past ? esc(seasonWith("in", d.meta.season.name)) : "in questa stagione"}: i primi tre sono le ${gl("arene", "Arene")} d'Oro, d'Argento e di Bronzo. Tocca un negozio per classifica, tappe e metagame.</p>
+        $("out").innerHTML = `<p class="muted">In ordine di presenze ${past ? esc(seasonWith("in", d.meta.season.name)) : "in questa stagione"}: i primi tre sono le ${gl("arene", "Arene")}.</p>
           <div class="card"><ol class="rank store-rank">${[...ranked, ...rest].map((s, k) => {
             const i = info[s] ?? {}, n = !past && nextOf(s), r = rankPos[s];
+            const pin = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>';
+            const cal = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>';
+            const short = iso => new Date(iso + "T12:00").toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short" }).replace(/\./g, "");
+            const chips = [
+              r && k < 3 ? `<span class="sr-chip arena">${ARENA[k]}</span>` : "",
+              i.area && !past ? `<span class="sr-chip">${pin}${esc(i.area)}</span>` : "",
+              n ? `<span class="sr-chip next">${cal}Tappa ${n.round} · ${esc(short(n.date))}</span>` : !r && !past ? `<span class="sr-chip">nessuna tappa ancora</span>` : "",
+            ].filter(Boolean).join("");
             return `<li${r ? podium(k) : ""}><span class="pos">${r ? posLabel(k) : "–"}</span>
-              <a class="name" href="negozio.html?s=${s}${past ? `&${qs}` : ""}">${av("s", s, i.name ?? d.storeName[s])}${esc(i.name ?? d.storeName[s])}${r && k < 3 ? `<span class="podium-title">${ARENA[k]}</span>` : ""}</a>
-              <span class="pts">${r ? r.participations : ""}</span>
+              <a class="name" href="negozio.html?s=${s}${past ? `&${qs}` : ""}">${av("s", s, i.name ?? d.storeName[s])}${esc(i.name ?? d.storeName[s])}</a>
+              <span class="pts">${r ? `${r.participations}<small>presenze</small>` : ""}</span>
               ${r ? `<span class="track"><span class="fill" style="width:${Math.max(2, (100 * r.participations) / top).toFixed(1)}%"></span></span>` : ""}
-              <span class="sub muted">${[i.area && !past ? esc(i.area) : "", r ? `${r.tappe} ${r.tappe === 1 ? "tappa" : "tappe"} · media ${r.average.toFixed(1)} · ${r.distinctPlayers} giocatori diversi` : "nessuna tappa ancora",
-                n ? `prossima: Tappa ${n.round}, ${esc(fmtDay(n.date))}` : !past ? esc(when(s)) : ""].filter(Boolean).join(" · ")}</span></li>`;
+              ${chips ? `<span class="sub sr-chips">${chips}</span>` : ""}</li>`;
           }).join("")}</ol></div>`;
       }
 
       function editStoreImages(s) {
         const upload = (w, h, save) => async f => {
-          const { uploadImage, rpc } = await import("./assets/sb.js?v=189");
+          const { uploadImage, rpc } = await import("./assets/sb.js?v=190");
           const url = await uploadImage(`stores/${s}`, f, w, h);
           await (save === "logo" ? rpc("set_avatar", { p_kind: "stores", p_id: s, p_url: url }) : rpc("set_store_cover", { p_store: s, p_url: url }));
           location.reload();
