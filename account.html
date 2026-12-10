@@ -22,7 +22,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=195">
+  <link rel="stylesheet" href="assets/style.css?v=196">
 </head>
 <body>
   <main>
@@ -33,6 +33,8 @@
         <button role="tab" data-mode="login" aria-selected="true">Accedi</button>
         <button role="tab" data-mode="signup" aria-selected="false">Registrati</button>
       </div>
+      <p class="auth-note" id="loginNote">Prima volta qui? Anche se sei già in classifica devi creare il tuo account una volta: premi <b>Registrati</b>.</p>
+      <p class="auth-note" id="signupNote" hidden><b>Hai già giocato almeno una tappa?</b> Il tuo nome è già in classifica, ma l'account va creato: scrivi il tuo nome qui sotto e toccalo nell'elenco. Ritrovi subito tutti i tuoi risultati.</p>
       <form id="authForm" class="card form">
         <div id="kindBox" hidden>
           <span class="kind-q">Chi sei?</span>
@@ -41,7 +43,8 @@
             <button type="button" role="radio" data-kind="store" aria-checked="false">Negozio</button>
             <button type="button" role="radio" data-kind="staff" aria-checked="false">Staff LPR</button>
           </div>
-          <label id="nameBox">Nome e cognome <input id="suName" list="playerList" autocomplete="name" placeholder="Come ti iscrivi alle tappe, es. Marco Rossi"></label>
+          <label id="nameBox">Il tuo nome da giocatore <input id="suName" autocomplete="off" placeholder="Nome e cognome, es. Marco Rossi"></label>
+          <div class="name-picks" id="namePicks" hidden></div>
           <p class="muted kind-hint" id="kindHint"></p>
         </div>
         <label>Email <input type="email" id="email" required autocomplete="username"></label>
@@ -97,8 +100,8 @@
     <datalist id="playerList"></datalist>
   </main>
   <script type="module">
-    import { renderChrome, esc, refreshAccountIcon, isInstalled, installButton } from "./assets/app.js?v=195";
-    import { signIn, signUp, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, sessionFromLink, updatePassword, apiAll, setUserMeta } from "./assets/sb.js?v=195";
+    import { renderChrome, esc, refreshAccountIcon, isInstalled, installButton } from "./assets/app.js?v=196";
+    import { signIn, signUp, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, sessionFromLink, updatePassword, apiAll, setUserMeta } from "./assets/sb.js?v=196";
     renderChrome();
     const $ = id => document.getElementById(id);
     // Social profiles: the user types a username or pastes a link; we keep a clean https link.
@@ -111,6 +114,8 @@
       try { const u = new URL(/^https?:/i.test(v) ? v : `https://${v}`); u.protocol = "https:";
         return SOC_HOST[k].test(u.hostname) && u.pathname.length > 1 && /\./.test(v) ? u.toString().slice(0, 200) : null; } catch { return null; }
     }
+    // Same slug rule as scripts/fetch-data.mjs.
+    const slug = s => s.replace(/\s+/g, " ").trim().normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     let mode = "login";
     document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => {
       mode = b.dataset.mode;
@@ -118,7 +123,8 @@
       $("authBtn").textContent = mode === "login" ? "Accedi" : "Crea account";
       $("consentBox").hidden = mode === "login"; $("forgot").hidden = mode !== "login";
       $("kindBox").hidden = mode === "login"; $("suName").required = mode === "signup" && kind === "player";
-      if (mode === "signup") loadNames();
+      if (mode === "signup") loadNames().then(nameHint);
+      $("loginNote").hidden = mode !== "login"; $("signupNote").hidden = mode !== "signup";
       $("password2Box").hidden = mode === "login"; $("password2").required = mode === "signup";
       $("password").placeholder = mode === "signup" ? "Almeno 8 caratteri" : "";
       $("password").autocomplete = mode === "login" ? "current-password" : "new-password";
@@ -134,6 +140,11 @@
     const nameHint = () => {
       if (kind !== "player") { $("kindHint").textContent = kind === "store" ? "Dopo la conferma dell'email scegli il tuo negozio: l'accesso lo approva il responsabile del sito." : "Dopo la conferma dell'email chiedi l'accesso staff: lo approva il responsabile del sito."; return; }
       const v = $("suName").value.trim(), hit = names?.find(n => n.toLowerCase() === v.toLowerCase());
+      // Matching names as tappable chips (the browser's own suggestion list is hard to see on phones).
+      const q = slug(v), picks = !hit && q.length >= 2 && names ? names.filter(n => slug(n).includes(q)).slice(0, 6) : [];
+      $("namePicks").hidden = !picks.length;
+      $("namePicks").innerHTML = picks.length ? `<span class="muted">Sei tu? Tocca il tuo nome:</span>` + picks.map(n => `<button type="button" data-n="${esc(n)}">${esc(n)}</button>`).join("") : "";
+      if (picks.length) { $("kindHint").textContent = "Non sei nessuno di questi? Scrivi nome e cognome completi: creiamo un nuovo profilo."; return; }
       $("kindHint").innerHTML = !v ? "Se hai già giocato sceglilo dall'elenco: ritrovi tutta la tua storia. Se sei nuovo scrivi nome e cognome." 
         : hit ? `<span class="ok">✓ Sei in classifica: colleghiamo l'account ai tuoi risultati.</span>` : "Nuovo giocatore: creiamo il tuo profilo con questo nome.";
     };
@@ -143,6 +154,10 @@
       $("nameBox").hidden = kind !== "player"; $("suName").required = kind === "player"; nameHint();
     });
     $("suName").oninput = nameHint; nameHint();
+    $("namePicks").onclick = e => { const b = e.target.closest("button[data-n]"); if (!b) return; $("suName").value = b.dataset.n; nameHint(); $("email").focus(); };
+    // From "Sei tu?" on a player profile: sign-up open, with that name already written.
+    { const q = new URLSearchParams(location.search);
+      if (q.has("registrati")) { document.querySelector('[data-mode="signup"]').click(); if (q.get("nome")) { $("suName").value = q.get("nome"); loadNames().then(nameHint); } } }
     $("authForm").onsubmit = async e => {
       e.preventDefault(); $("authErr").textContent = ""; $("authOk").textContent = "";
       const email = $("email").value.trim(), pw = $("password").value;
@@ -437,8 +452,6 @@
         catch (err) { $("reqErr").textContent = err.message; }
       };
     }
-    // Same slug rule as scripts/fetch-data.mjs.
-    const slug = s => s.replace(/\s+/g, " ").trim().normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     // Back from an email link: Supabase appends #access_token=...&type=recovery|signup (or #error=...).
     const hp = new URLSearchParams(location.hash.slice(1));
     if (hp.get("type") === "recovery" && hp.get("access_token")) {

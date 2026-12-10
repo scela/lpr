@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=195">
+  <link rel="stylesheet" href="assets/style.css?v=196">
 </head>
 <body>
   <main>
@@ -29,8 +29,8 @@
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, setCrumbs, todayIso, parseIso, reportBlock, getContent, whoAmI, ownBar, editableAvatar, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av, getJson, slugify, loadHistory, loadSeasonList, zoomable, locale, seasonWith, wrappedOpen, wrappedBanner } from "./assets/app.js?v=195";
-    import { record, bestTappa, deckStats } from "./assets/league.js?v=195";
+    import { renderChrome, setCrumbs, todayIso, parseIso, reportBlock, getContent, whoAmI, ownBar, editableAvatar, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av, getJson, slugify, loadHistory, loadPlayerNames, loadSeasonList, zoomable, locale, seasonWith, wrappedOpen, wrappedBanner } from "./assets/app.js?v=196";
+    import { record, bestTappa, deckStats } from "./assets/league.js?v=196";
     renderChrome();
     const $ = id => document.getElementById(id);
     // Your own profile: settings link, tap the picture to change it.
@@ -47,7 +47,7 @@
     };
     async function showSocials(name) {
       try {
-        const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=195");
+        const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=196");
         const [row] = await fetch(`${SUPABASE_URL}/rest/v1/players?name=eq.${encodeURIComponent(name)}&hidden=eq.false&select=socials`, { headers: { apikey: SUPABASE_KEY } }).then(r => r.json());
         const links = Object.entries(row?.socials ?? {}).filter(([k, u]) => SOCIAL[k] && /^https:\/\//.test(u));
         if (!links.length || document.querySelector(".p-socials")) return;
@@ -192,6 +192,10 @@
       const eventDate = Object.fromEntries(d.events.map(e => [e.id, e.date]));
       const inv = d.invites ?? { stores: {}, viaggiatore: [] };
 
+      // Signed-out visitors: "is this you?" opens the sign-up with this name already chosen.
+      const claimCta = n => localStorage.getItem("lpr-session") ? "" :
+        `<a class="claim-cta" href="account.html?registrati&nome=${encodeURIComponent(n)}"><span><b>Sei tu?</b> Crea il tuo account e collega questo profilo: ritrovi tutti i tuoi risultati.</span><i aria-hidden="true">→</i></a>`;
+
       function show(id) {
         const name = d.playerName[id];
         // Not in this season: past players (archive), champions and staff members.
@@ -200,7 +204,7 @@
           document.title = `${n} · Lega Pauper Roma`; setCrumbs([["Classifiche", "classifiche.html"], [n]]);
           $("title").innerHTML = esc(n) + staffMark(id, true);
           $("pic").innerHTML = av("p", id, n, "lg"); zoomable($("pic"), n); markOwnProfile(id); showSocials(n);
-          $("out").innerHTML = `<div class="card"><span class="muted">Nessuna tappa giocata nella stagione attuale, ${esc(d.meta.season.name)}.</span></div>` + careerSummary(id) + decksBox(id) + careerSeasons(id);
+          $("out").innerHTML = `<div class="card"><span class="muted">Nessuna tappa giocata nella stagione attuale, ${esc(d.meta.season.name)}.</span></div>` + careerSummary(id) + claimCta(n) + decksBox(id) + careerSeasons(id);
           return;
         }
         if (!name) { newPlayer(id); return; }
@@ -229,6 +233,7 @@
         // Name and whole-career numbers first (his rule, phone and desktop), then this season with the invite.
         $("out").innerHTML = `
           ${careerSummary(id)}
+          ${claimCta(name)}
           <details class="card hero season-box">
             <summary>
               <div class="muted">Viaggiatore ${esc(d.meta.season.name)}</div>
@@ -264,8 +269,7 @@
       async function newPlayer(id) {
         let n = whoAmI()?.player?.slug === id ? whoAmI().player.name : null;
         if (!n) try {
-          const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=195");
-          const rows = await fetch(`${SUPABASE_URL}/rest/v1/players?select=name&hidden=eq.false`, { headers: { apikey: SUPABASE_KEY, Range: "0-4999" } }).then(r => r.json());
+          const rows = await loadPlayerNames();
           n = rows.find(r => slugify(r.name) === id)?.name ?? null;
         } catch { /* offline */ }
         if (!n) { $("pic").innerHTML = ""; $("title").textContent = "Giocatore non trovato"; $("out").innerHTML = `<p class="muted">Cerca il nome dalla <a href="index.html">pagina principale</a>.</p>`; return; }
@@ -281,6 +285,7 @@
             <p>${own ? "Gioca una tappa in uno dei negozi della lega: dopo la classifica qui compariranno i tuoi punti, la posizione nel Viaggiatore, i mazzi e lo storico. Iscriviti in negozio con questo stesso nome."
               : `${esc(n)} non ha ancora giocato tappe LPR. Le statistiche compariranno qui dopo la prima.`}</p>
           </div>
+          ${own ? "" : claimCta(n)}
           ${next.length ? `<h2>Prossime tappe</h2><div class="card"><ol class="fs-next">${next.map(e => `<li><a href="negozio.html?s=${encodeURIComponent(e.store)}">${av("s", e.store, d.storeName[e.store])}<span><strong>${esc(d.storeName[e.store])}</strong><span class="muted">Tappa ${e.round} · ${esc(fmtDay(e.date))}</span></span></a></li>`).join("")}</ol>
             ${own ? `<p class="muted fs-tip">Apri un negozio e premi «Ci sarò» per prenotarti. Puoi portare anche amici che non hanno mai giocato.</p>` : ""}</div>` : ""}
           <p class="muted">Come funziona la lega: <a href="regolamento.html">regolamento</a> · <a href="calendario.html">calendario completo</a></p>`;

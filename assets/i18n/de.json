@@ -603,5 +603,16 @@
 "Aggiungi": "Hinzufügen",
 "Installa l'app": "App installieren",
 "Chiudi": "Schließen",
-"Se crei un account: email, password (conservata cifrata dal fornitore, nessuno di noi può leggerla), il nome in classifica a cui colleghi l'account e, se li aggiungi, una foto profilo e i link ai tuoi profili social (Instagram, Facebook, TikTok, YouTube, Twitch, X, EndStep), che compaiono pubblicamente sul tuo profilo giocatore. Servono a farti accedere e a gestire il tuo profilo (art. {0}.b GDPR). Per creare un account devi avere almeno {1} anni.": "Wenn du ein Konto erstellst: E-Mail, Passwort (vom Anbieter verschlüsselt gespeichert, niemand von uns kann es lesen), der Name in der Wertung, mit dem du das Konto verknüpfst, und, falls du sie hinzufügst, ein Profilfoto und Links zu deinen Social-Media-Profilen (Instagram, Facebook, TikTok, YouTube, Twitch, X, EndStep), die öffentlich auf deinem Spielerprofil erscheinen. Sie dienen dazu, dich anzumelden und dein Profil zu verwalten (Art. {0} Abs. 1 lit. b DSGVO). Für ein Konto musst du mindestens {1} Jahre alt sein."
+"Se crei un account: email, password (conservata cifrata dal fornitore, nessuno di noi può leggerla), il nome in classifica a cui colleghi l'account e, se li aggiungi, una foto profilo e i link ai tuoi profili social (Instagram, Facebook, TikTok, YouTube, Twitch, X, EndStep), che compaiono pubblicamente sul tuo profilo giocatore. Servono a farti accedere e a gestire il tuo profilo (art. {0}.b GDPR). Per creare un account devi avere almeno {1} anni.": "Wenn du ein Konto erstellst: E-Mail, Passwort (vom Anbieter verschlüsselt gespeichert, niemand von uns kann es lesen), der Name in der Wertung, mit dem du das Konto verknüpfst, und, falls du sie hinzufügst, ein Profilfoto und Links zu deinen Social-Media-Profilen (Instagram, Facebook, TikTok, YouTube, Twitch, X, EndStep), die öffentlich auf deinem Spielerprofil erscheinen. Sie dienen dazu, dich anzumelden und dein Profil zu verwalten (Art. {0} Abs. 1 lit. b DSGVO). Für ein Konto musst du mindestens {1} Jahre alt sein.",
+"Nome e cognome, es. Marco Rossi": "Vor- und Nachname, z. B. Marco Rossi",
+"Prima volta qui? Anche se sei già in classifica devi creare il tuo account una volta: premi": "Zum ersten Mal hier? Auch wenn du schon in der Rangliste stehst, musst du einmal dein Konto erstellen: tippe auf",
+"Hai già giocato almeno una tappa?": "Hast du schon mindestens eine Etappe gespielt?",
+"Il tuo nome è già in classifica, ma l'account va creato: scrivi il tuo nome qui sotto e toccalo nell'elenco. Ritrovi subito tutti i tuoi risultati.": "Dein Name steht schon in der Rangliste, aber das Konto muss erstellt werden: schreib unten deinen Namen und tippe ihn in der Liste an. Sofort findest du alle deine Ergebnisse.",
+"Il tuo nome da giocatore": "Dein Spielername",
+"Nuovo giocatore: creiamo il tuo profilo con questo nome.": "Neuer Spieler: wir erstellen dein Profil mit diesem Namen.",
+"Crea account": "Konto erstellen",
+"Sei tu? Tocca il tuo nome:": "Bist du das? Tippe auf deinen Namen:",
+"Sei tu?": "Bist du das?",
+"Crea il tuo account e collega questo profilo: ritrovi tutti i tuoi risultati.": "Erstelle dein Konto und verknüpfe dieses Profil: dort findest du alle deine Ergebnisse.",
+"Non sei nessuno di questi? Scrivi nome e cognome completi: creiamo un nuovo profilo.": "Keiner davon? Schreib deinen vollständigen Vor- und Nachnamen: wir erstellen ein neues Profil."
 }

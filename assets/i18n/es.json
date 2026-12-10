@@ -603,5 +603,16 @@
 "Aggiungi": "Añadir",
 "Installa l'app": "Instalar la app",
 "Chiudi": "Cerrar",
-"Se crei un account: email, password (conservata cifrata dal fornitore, nessuno di noi può leggerla), il nome in classifica a cui colleghi l'account e, se li aggiungi, una foto profilo e i link ai tuoi profili social (Instagram, Facebook, TikTok, YouTube, Twitch, X, EndStep), che compaiono pubblicamente sul tuo profilo giocatore. Servono a farti accedere e a gestire il tuo profilo (art. {0}.b GDPR). Per creare un account devi avere almeno {1} anni.": "Si creas una cuenta: email, contraseña (guardada cifrada por el proveedor, ninguno de nosotros puede leerla), el nombre de la clasificación al que vinculas la cuenta y, si los añades, una foto de perfil y los enlaces a tus perfiles sociales (Instagram, Facebook, TikTok, YouTube, Twitch, X, EndStep), que aparecen públicamente en tu perfil de jugador. Sirven para que accedas y gestiones tu perfil (art. {0}.b RGPD). Para crear una cuenta debes tener al menos {1} años."
+"Se crei un account: email, password (conservata cifrata dal fornitore, nessuno di noi può leggerla), il nome in classifica a cui colleghi l'account e, se li aggiungi, una foto profilo e i link ai tuoi profili social (Instagram, Facebook, TikTok, YouTube, Twitch, X, EndStep), che compaiono pubblicamente sul tuo profilo giocatore. Servono a farti accedere e a gestire il tuo profilo (art. {0}.b GDPR). Per creare un account devi avere almeno {1} anni.": "Si creas una cuenta: email, contraseña (guardada cifrada por el proveedor, ninguno de nosotros puede leerla), el nombre de la clasificación al que vinculas la cuenta y, si los añades, una foto de perfil y los enlaces a tus perfiles sociales (Instagram, Facebook, TikTok, YouTube, Twitch, X, EndStep), que aparecen públicamente en tu perfil de jugador. Sirven para que accedas y gestiones tu perfil (art. {0}.b RGPD). Para crear una cuenta debes tener al menos {1} años.",
+"Nome e cognome, es. Marco Rossi": "Nombre y apellido, p. ej. Marco Rossi",
+"Prima volta qui? Anche se sei già in classifica devi creare il tuo account una volta: premi": "¿Primera vez aquí? Aunque ya estés en la clasificación, tienes que crear tu cuenta una vez: pulsa",
+"Hai già giocato almeno una tappa?": "¿Ya has jugado al menos una etapa?",
+"Il tuo nome è già in classifica, ma l'account va creato: scrivi il tuo nome qui sotto e toccalo nell'elenco. Ritrovi subito tutti i tuoi risultati.": "Tu nombre ya está en la clasificación, pero hay que crear la cuenta: escribe tu nombre abajo y tócalo en la lista. Encontrarás enseguida todos tus resultados.",
+"Il tuo nome da giocatore": "Tu nombre de jugador",
+"Nuovo giocatore: creiamo il tuo profilo con questo nome.": "Jugador nuevo: creamos tu perfil con este nombre.",
+"Crea account": "Crear cuenta",
+"Sei tu? Tocca il tuo nome:": "¿Eres tú? Toca tu nombre:",
+"Sei tu?": "¿Eres tú?",
+"Crea il tuo account e collega questo profilo: ritrovi tutti i tuoi risultati.": "Crea tu cuenta y vincula este perfil: encontrarás todos tus resultados.",
+"Non sei nessuno di questi? Scrivi nome e cognome completi: creiamo un nuovo profilo.": "¿No eres ninguno de estos? Escribe tu nombre y apellido completos: creamos un perfil nuevo."
 }

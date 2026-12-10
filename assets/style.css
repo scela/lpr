@@ -1708,3 +1708,14 @@ a.h1-sub:hover { border-color: var(--red); background: color-mix(in srgb, #fff 5
 .soc-btn.soc-endstep { background: #0a0908; color: #c9963c; border-color: #0a0908; }
 .soc-btn.soc-endstep:hover { background: #1d1a16; color: #dcaa4c; }
 .soc-btn.soc-endstep svg { width: 22px; height: 22px; }
+/* Sign-up help: a line above the form, and matching player names as tappable chips. */
+.auth-note { margin: .2rem 0 .7rem; padding: .6rem .8rem; border-left: 3px solid var(--gold); background: rgba(184,132,46,.09); border-radius: 0 8px 8px 0; font-size: .92rem; line-height: 1.45; }
+.name-picks { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; margin: -.2rem 0 .3rem; }
+.name-picks > span { width: 100%; font-size: .85rem; }
+.name-picks button { font: inherit; font-size: .9rem; padding: .3rem .7rem; border-radius: 999px; border: 1px solid var(--green); background: #fff8; color: var(--green); cursor: pointer; }
+.name-picks button:hover { background: var(--green); color: #fff; }
+/* "Sei tu?" on a player profile, for signed-out visitors. */
+.claim-cta { display: flex; align-items: center; gap: .8rem; margin: .8rem 0; padding: .7rem .9rem; border: 1px dashed var(--gold); border-radius: 10px; color: inherit; text-decoration: none; font-size: .93rem; line-height: 1.4; background: rgba(184,132,46,.07); }
+.claim-cta b { color: var(--red); }
+.claim-cta i { font-style: normal; margin-left: auto; color: var(--gold); font-size: 1.2rem; }
+.claim-cta:hover { background: rgba(184,132,46,.15); }

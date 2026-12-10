@@ -603,5 +603,16 @@
 "Aggiungi": "Add",
 "Installa l'app": "Install the app",
 "Chiudi": "Close",
-"Se crei un account: email, password (conservata cifrata dal fornitore, nessuno di noi può leggerla), il nome in classifica a cui colleghi l'account e, se li aggiungi, una foto profilo e i link ai tuoi profili social (Instagram, Facebook, TikTok, YouTube, Twitch, X, EndStep), che compaiono pubblicamente sul tuo profilo giocatore. Servono a farti accedere e a gestire il tuo profilo (art. {0}.b GDPR). Per creare un account devi avere almeno {1} anni.": "If you create an account: email, password (stored encrypted by the provider, none of us can read it), the name in the standings you link the account to and, if you add them, a profile photo and links to your social profiles (Instagram, Facebook, TikTok, YouTube, Twitch, X, EndStep), which appear publicly on your player profile. They are needed to let you log in and manage your profile (art. {0}.b GDPR). You must be at least {1} to create an account."
+"Se crei un account: email, password (conservata cifrata dal fornitore, nessuno di noi può leggerla), il nome in classifica a cui colleghi l'account e, se li aggiungi, una foto profilo e i link ai tuoi profili social (Instagram, Facebook, TikTok, YouTube, Twitch, X, EndStep), che compaiono pubblicamente sul tuo profilo giocatore. Servono a farti accedere e a gestire il tuo profilo (art. {0}.b GDPR). Per creare un account devi avere almeno {1} anni.": "If you create an account: email, password (stored encrypted by the provider, none of us can read it), the name in the standings you link the account to and, if you add them, a profile photo and links to your social profiles (Instagram, Facebook, TikTok, YouTube, Twitch, X, EndStep), which appear publicly on your player profile. They are needed to let you log in and manage your profile (art. {0}.b GDPR). You must be at least {1} to create an account.",
+"Nome e cognome, es. Marco Rossi": "First and last name, e.g. Marco Rossi",
+"Prima volta qui? Anche se sei già in classifica devi creare il tuo account una volta: premi": "First time here? Even if you are already in the rankings, you need to create your account once: tap",
+"Hai già giocato almeno una tappa?": "Have you already played at least one stage?",
+"Il tuo nome è già in classifica, ma l'account va creato: scrivi il tuo nome qui sotto e toccalo nell'elenco. Ritrovi subito tutti i tuoi risultati.": "Your name is already in the rankings, but the account must be created: type your name below and tap it in the list. All your results show up at once.",
+"Il tuo nome da giocatore": "Your player name",
+"Nuovo giocatore: creiamo il tuo profilo con questo nome.": "New player: we create your profile with this name.",
+"Crea account": "Create account",
+"Sei tu? Tocca il tuo nome:": "Is that you? Tap your name:",
+"Sei tu?": "Is that you?",
+"Crea il tuo account e collega questo profilo: ritrovi tutti i tuoi risultati.": "Create your account and link this profile: all your results will be there.",
+"Non sei nessuno di questi? Scrivi nome e cognome completi: creiamo un nuovo profilo.": "None of these? Type your full first and last name: we create a new profile."
 }
