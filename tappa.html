@@ -16,17 +16,17 @@
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=171">
+  <link rel="stylesheet" href="assets/style.css?v=172">
 </head>
 <body>
   <main>
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, setCrumbs, loadSeason, loadStoreInfo, esc, showError, av, staffMark, parseIso, seasonQs, todayIso, gl, locale } from "./assets/app.js?v=171";
-    import { loadRsvps, rsvpOf, rsvpCard, bindRsvpCard, isOpen } from "./assets/rsvp.js?v=171";
-    import { podium, posLabel } from "./assets/rank.js?v=171";
-    import { record } from "./assets/league.js?v=171";
+    import { renderChrome, setCrumbs, loadSeason, loadStoreInfo, esc, showError, av, staffMark, parseIso, seasonQs, todayIso, gl, locale } from "./assets/app.js?v=172";
+    import { loadRsvps, rsvpOf, rsvpCard, bindRsvpCard, isOpen } from "./assets/rsvp.js?v=172";
+    import { podium, posLabel } from "./assets/rank.js?v=172";
+    import { record } from "./assets/league.js?v=172";
     renderChrome();
     const out = document.getElementById("out");
     try {
@@ -55,7 +55,7 @@
       document.title = `${store} · Tappa ${ev.round} · Lega Pauper Roma`;
       setCrumbs([["Negozi", "negozio.html"], [store, `negozio.html?s=${encodeURIComponent(ev.store)}${q}`], [`Tappa ${ev.round}`]]);
       out.innerHTML = `
-        <h1>Tappa ${ev.round} <span class="h1-sub">${av("s", ev.store, store)} ${esc(store)}</span></h1>
+        <h1>Tappa ${ev.round} <a class="h1-sub" href="negozio.html?s=${encodeURIComponent(ev.store)}${q}">${av("s", ev.store, store)} <span>${esc(store)}</span> <span aria-hidden="true">›</span></a></h1>
         <p class="muted tp-facts">${esc(date)}${date ? " · " : ""}<b>${n}</b> giocatori · ${rounds} turni di ${gl("svizzera", "svizzera")} · ${gl("top", `Top ${topN}`)} · ${esc(d.meta.season.name)}</p>
         <a class="card tp-win" href="giocatore.html?p=${encodeURIComponent(win.player)}">
           <span class="tp-crown roman">I</span>${av("p", win.player, d.playerName[win.player], "md")}
@@ -93,7 +93,7 @@
       async function draw() {
         const map = open ? await loadRsvps(ctx.season, ev.store) : new Map(), s = rsvpOf(map, ev);
         out.innerHTML = `
-          <h1>Tappa ${ev.round} <span class="h1-sub">${av("s", ev.store, store)} ${esc(store)}</span></h1>
+          <h1>Tappa ${ev.round} <a class="h1-sub" href="negozio.html?s=${encodeURIComponent(ev.store)}">${av("s", ev.store, store)} <span>${esc(store)}</span> <span aria-hidden="true">›</span></a></h1>
           <div class="card tp-when">
             <span class="pe-date"><b>${date.getDate()}</b>${esc(date.toLocaleDateString(locale, { month: "short" }).replace(".", ""))}</span>
             <div><strong>${esc(cap(date.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" })))}${when ? ` <span class="tag soon">${when}</span>` : ""}</strong>

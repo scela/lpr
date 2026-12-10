@@ -1514,3 +1514,39 @@ a.gl:hover { color: var(--red); }
 .badge-tip.below::after { bottom: 100%; border-bottom-color: var(--red-dark, #4e0812); }
 .badge-tip.above::after { top: 100%; border-top-color: var(--red-dark, #4e0812); }
 @keyframes tipIn { from { opacity: 0; transform: translateY(-3px); } }
+/* Wrapped: the season recap, one "slide" per screen, then the picture to share */
+.wr-main { max-width: 560px; }
+.wr-slide { min-height: min(78svh, 46rem); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .9rem; text-align: center;
+  margin: 0 0 1.2rem; padding: 2.2rem 1.4rem; border-radius: var(--radius, 14px); scroll-snap-align: start;
+  background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--red) 12%, transparent), transparent 65%), var(--card);
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); box-shadow: 0 10px 30px rgb(var(--shade) / .12); }
+html:has(.wr-main) { scroll-snap-type: y proximity; }
+.wr-slide h1 { margin: 0; font-size: 2.4rem; }
+.wr-kicker { margin: 0; font-size: .8rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+.wr-big { display: flex; flex-direction: column; align-items: center; line-height: 1; }
+.wr-big b { font-family: var(--serif); font-weight: 600; font-size: clamp(4rem, 22vw, 6.5rem); color: var(--green); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.wr-big span { margin-top: .45rem; font-size: 1rem; color: var(--muted); font-weight: 600; }
+.wr-row { display: flex; justify-content: center; gap: 2.6rem; margin-top: .6rem; }
+.wr-row .wr-big b { font-size: 3rem; }
+.wr-note { margin: 0; color: var(--muted); font-size: 1rem; max-width: 26rem; }
+.wr-note b { color: var(--text); }
+.wr-rec { margin: 0; font-weight: 700; color: var(--text); }
+.wr-who, .wr-store { display: flex; flex-direction: column; align-items: center; gap: .7rem; }
+.wr-who strong, .wr-store strong { font-family: var(--serif); font-size: 1.9rem; font-weight: 600; color: var(--red-dark); line-height: 1.1; }
+.wr-who .av.lg, .wr-store .av.lg { width: 112px; height: 112px; font-size: 2.2rem; }
+.wr-deck { margin: .2rem 0; font-size: 2.3rem; color: var(--red-dark); }
+.wr-invite { margin: .4rem 0 0; padding: .7rem 1.4rem; border: 2px solid var(--gold); border-radius: 8px; color: var(--red); font-size: .8rem;
+  font-weight: 800; letter-spacing: .12em; text-transform: uppercase; transform: rotate(-2deg); background: color-mix(in srgb, #fff 35%, transparent); }
+.wr-invite b { font-family: var(--serif); font-size: 1.5rem; letter-spacing: .02em; text-transform: none; }
+.wr-logo { width: 120px; height: auto; }
+.wr-hint { margin-top: 1.4rem; color: var(--muted); font-size: .9rem; animation: wrHint 1.6s ease-in-out infinite alternate; }
+@keyframes wrHint { to { transform: translateY(6px); } }
+.wr-end canvas { width: min(100%, 320px); height: auto; aspect-ratio: 9 / 16; border-radius: 10px; box-shadow: 0 12px 30px rgb(var(--shade) / .3); }
+.wr-actions { display: flex; gap: .6rem; width: min(100%, 320px); }
+.wr-actions > * { flex: 1; }
+.wr-wait { text-align: center; padding: 2rem 1.4rem; }
+.wr-wait h1 { font-size: 1.8rem; margin: 0 0 .8rem; }
+@media (prefers-reduced-motion: reduce) { .wr-hint { animation: none; } }
+a.h1-sub { color: var(--red); text-decoration: none; padding: .2rem .7rem .2rem .25rem; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent); background: color-mix(in srgb, #fff 30%, transparent); transition: background .2s, border-color .2s; }
+a.h1-sub:hover { border-color: var(--red); background: color-mix(in srgb, #fff 55%, transparent); color: var(--red-dark); }
