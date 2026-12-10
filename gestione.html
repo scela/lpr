@@ -301,8 +301,6 @@
         evs.length < 6 ? `<button class="todo-btn" data-go="dates"><b>${evs.length ? `Aggiungi le date mancanti (${evs.length} su 6-8)` : "Inserisci le date delle tappe"}</b><span>Servono per il calendario del sito: da 6 a 8 tappe a stagione</span></button>` : "",
       ].filter(Boolean);
       $("home").innerHTML = `
-        ${state.sync ? `<div class="card sheets-note"><b>Da ora i risultati delle tappe si inseriscono qui sul sito.</b>
-          <span class="muted">Le tappe già scritte nel Google Sheet il sito le copia da solo ogni ora. Quello che inserisci o correggi qui vale sempre sopra il foglio.</span></div>` : ""}
         ${actions.length ? `<h2>Da fare</h2><div class="todo">${actions.join("")}</div>`
           : state.sheets ? "" : `<div class="card all-good"><b>Tutto in ordine.</b> <span class="muted">Le date ci sono e tutte le tappe giocate hanno i risultati.</span></div>`}
         <h2>Prossima tappa</h2>
