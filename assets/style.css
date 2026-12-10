@@ -340,7 +340,7 @@ h1 .staff-tag { font-size: .3em; letter-spacing: .08em; white-space: nowrap; }
     var(--cover) center / cover no-repeat,
     radial-gradient(120% 120% at 85% 0%, var(--red), var(--red-dark) 70%); }
 .store-hero-in { display: flex; align-items: center; gap: .9rem; padding: 1rem; }
-@media (max-width: 699px) { .store-hero { margin-top: -1.2rem; } }
+@media (max-width: 699px) { .store-hero { margin-top: -1.2rem; } .crumbs ~ .store-hero { margin-top: 0; } }
 .store-hero h1 { margin: 0; color: #fff; text-shadow: 0 2px 14px #000c; font-size: 2rem; }
 @media (min-width: 700px) { .store-hero { min-height: 240px; margin: 0 0 1.2rem; border-radius: var(--radius); overflow: hidden; } .store-hero h1 { font-size: 2.6rem; } }
 
