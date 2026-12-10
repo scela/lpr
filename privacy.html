@@ -16,12 +16,12 @@
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=169">
+  <link rel="stylesheet" href="assets/style.css?v=170">
 </head>
 <body>
   <main class="legal">
     <h1>Privacy e note legali</h1>
-    <p class="muted">Ultimo aggiornamento: 9 dicembre 2026</p>
+    <p class="muted">Ultimo aggiornamento: 10 dicembre 2026</p>
 
     <h2>Chi è il titolare</h2>
     <p id="titolare">Il titolare del trattamento è Francesco Scelsa, che gestisce il sito per conto dello staff della Lega Pauper Roma (LPR),
@@ -65,10 +65,13 @@
     <p>Il sito è pubblicato su GitHub Pages (GitHub Inc., USA, aderente all'EU-US Data Privacy Framework), che registra dati tecnici come l'indirizzo IP per sicurezza.
       Account, risultati, immagini e documenti allegati sono su Supabase, con server nell'Unione Europea (Irlanda).
       I pulsanti «mappa» aprono Google Maps: da lì vale l'informativa di Google.</p>
+    <p>Una volta a settimana una copia di sicurezza del database, account compresi, viene salvata su GitHub cifrata (AES-256): senza la chiave, che ha solo il titolare, è illeggibile. Serve solo a ripristinare il sito in caso di guasto.</p>
 
     <h2>Per quanto tempo</h2>
     <p>I risultati fanno parte dello storico della lega e restano pubblicati finché la lega esiste, salvo tua richiesta di anonimizzazione.
       L'account resta finché non chiedi di cancellarlo; la foto profilo e i link social puoi rimuoverli in ogni momento dalle Impostazioni.</p>
+
+    <p>Le copie di sicurezza cifrate restano conservate; se un giorno servisse ripristinarne una, i dati di cui avevi chiesto la cancellazione verrebbero cancellati di nuovo.</p>
 
     <h2>I tuoi diritti</h2>
     <p>Puoi chiedere accesso, rettifica, cancellazione, limitazione, portabilità dei dati e opporti alla pubblicazione (artt. 15-21 GDPR).
@@ -86,7 +89,7 @@
       Il sito è gratuito e non ha scopo di lucro.</p>
   </main>
   <script type="module">
-    import { renderChrome } from "./assets/app.js?v=169";
+    import { renderChrome } from "./assets/app.js?v=170";
     renderChrome();
   </script>
   <script data-goatcounter="https://albafvcens.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>

@@ -29,6 +29,24 @@ if (dbList) {
   await buildArchive({ hiddenNames, dbAliases });
 }
 
+// Weekly encrypted backup of the gestionale (db-backup function): saved in data/backup/ and committed
+// with the data. Skipped while the last one is younger than 7 days; a failure never stops the update.
+await backupDb();
+async function backupDb() {
+  const FILE = "data/backup/lpr-backup.json";
+  try {
+    const last = JSON.parse(await readFile(FILE, "utf8").catch(() => "{}"));
+    if (last.created && Date.now() - Date.parse(last.created) < 7 * 864e5 - 36e5) return;
+    const sbUrl = /SUPABASE_URL = "([^"]+)"/.exec(await readFile("assets/supabase-config.js", "utf8"))[1];
+    const r = await fetch(`${sbUrl}/functions/v1/db-backup`, { method: "POST" }).then(x => x.json());
+    if (!r.ok) return console.log("db-backup: not saved:", r.error);
+    const { ok: _ok, ...backup } = r;
+    await mkdir("data/backup", { recursive: true });
+    await writeFile(FILE, JSON.stringify(backup));
+    console.log("db-backup: saved", backup.created, JSON.stringify(backup.counts));
+  } catch (e) { console.log("db-backup: failed:", e.message); }
+}
+
 // Seasons run in the gestionale are computed live by the site (assets/season-db.js):
 // here we only tell the site which season is current.
 if (cfg.season.source === "gestionale") {

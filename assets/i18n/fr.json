@@ -414,5 +414,7 @@
 "In quante stagioni ha giocato ognuno, dall'Inverno {0} a oggi. A parità, prima chi ha iniziato prima e poi chi ha giocato più tappe.": "Combien de saisons chacun a jouées, de l'Hiver {0} à aujourd'hui. À égalité, d'abord celui qui a commencé le plus tôt, puis celui qui a joué le plus d'étapes.",
 "Sviluppatore del sito della Lega Pauper Roma": "Développeur du site de la Lega Pauper Roma",
 "Admin LPR": "Admin LPR",
-"La lega esiste dall'Inverno {0}; queste classifiche contano i risultati delle tappe dall'Inverno {1} in poi.": "La ligue existe depuis l'Hiver {0} ; ces classements comptent les résultats des étapes à partir de l'Hiver {1}."
+"La lega esiste dall'Inverno {0}; queste classifiche contano i risultati delle tappe dall'Inverno {1} in poi.": "La ligue existe depuis l'Hiver {0} ; ces classements comptent les résultats des étapes à partir de l'Hiver {1}.",
+"Una volta a settimana una copia di sicurezza del database, account compresi, viene salvata su GitHub cifrata (AES-256): senza la chiave, che ha solo il titolare, è illeggibile. Serve solo a ripristinare il sito in caso di guasto.": "Une fois par semaine, une copie de sauvegarde de la base de données, comptes compris, est enregistrée sur GitHub chiffrée (AES-256) : sans la clé, que seul le responsable possède, elle est illisible. Elle sert uniquement à restaurer le site en cas de panne.",
+"Le copie di sicurezza cifrate restano conservate; se un giorno servisse ripristinarne una, i dati di cui avevi chiesto la cancellazione verrebbero cancellati di nuovo.": "Les sauvegardes chiffrées sont conservées ; s'il fallait un jour en restaurer une, les données dont tu as demandé la suppression seraient supprimées à nouveau."
 }
