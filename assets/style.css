@@ -22,6 +22,9 @@ body { margin: 0; color: var(--text); line-height: 1.65; -webkit-text-size-adjus
   min-height: 100dvh; }
 /* Vignette: page edges darken a little, like an old print. */
 body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 999;
+  /* No darkening behind the header and the phone status bar (his rule): the vignette starts below them. */
+  -webkit-mask-image: linear-gradient(transparent calc(env(safe-area-inset-top) + 70px), #000 calc(env(safe-area-inset-top) + 160px));
+  mask-image: linear-gradient(transparent calc(env(safe-area-inset-top) + 70px), #000 calc(env(safe-area-inset-top) + 160px));
   background: radial-gradient(ellipse 85% 75% at 50% 42%, transparent 50%, rgb(var(--shade) / .38) 100%); }
 /* Subtle grain so the dark surfaces don't look flat. */
 body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 1000; opacity: .035;
@@ -32,7 +35,7 @@ a:hover { color: var(--red-dark); }
 
 /* Header: dark glass bar with the wolf, gold hairline */
 header.site { position: sticky; top: 0; z-index: 1001; padding-top: env(safe-area-inset-top); color: var(--on-red);
-  background: url(img/porphyry.svg) 0 0 / 240px 240px, color-mix(in srgb, var(--red) 96%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  background: url(img/porphyry.svg) 0 0 / 240px 240px, var(--red);
   border-bottom: 1px solid #c9a25b; box-shadow: 0 6px 18px -10px rgb(var(--shade) / .6); }
 /* 1. Greek key band under the bar (and over the footer) */
 header.site::after, footer.site::before { content: ""; position: absolute; left: 0; right: 0; height: 15px; pointer-events: none;
