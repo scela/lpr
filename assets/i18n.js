@@ -24,7 +24,7 @@ const FLAG = {
 export const flag = code => `<svg class="flag" viewBox="0 0 3 2" aria-hidden="true">${FLAG[code]}</svg>`;
 
 let dict = null;
-const ready = lang === "it" ? Promise.resolve() : fetch(`assets/i18n/${lang}.json?v=158`).then(r => r.json()).then(d => { dict = d; }).catch(() => {});
+const ready = lang === "it" ? Promise.resolve() : fetch(`assets/i18n/${lang}.json?v=159`).then(r => r.json()).then(d => { dict = d; }).catch(() => {});
 const missing = new Set(); // filled for the collection script (localStorage lpr-i18n-collect)
 const collect = !!localStorage.getItem("lpr-i18n-collect");
 if (collect) window.__i18nMissing = missing;
@@ -72,7 +72,8 @@ export function t(text) {
     if (out == null) return s;
   }
   if (out == null) { if (collect) missing.add(tplOf(core)); return s; }
-  const lead = s.match(/^\s*/)[0], tail = s.match(/\s*$/)[0];
+  // A translation that starts with punctuation sticks to the word before it ("Arenas. Tap…").
+  const lead = /^[.,;:!?)]/.test(out) ? "" : s.match(/^\s*/)[0], tail = s.match(/\s*$/)[0];
   return lead + out + tail;
 }
 

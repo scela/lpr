@@ -16,7 +16,7 @@
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=158">
+  <link rel="stylesheet" href="assets/style.css?v=159">
 </head>
 <body>
   <main>
@@ -24,8 +24,8 @@
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, setCrumbs, todayIso, parseIso, reportBlock, getContent, whoAmI, ownBar, editableAvatar, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av, getJson, slugify, loadHistory, loadSeasonList, zoomable, locale } from "./assets/app.js?v=158";
-    import { record, bestTappa, deckStats } from "./assets/league.js?v=158";
+    import { renderChrome, setCrumbs, todayIso, parseIso, reportBlock, getContent, whoAmI, ownBar, editableAvatar, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av, getJson, slugify, loadHistory, loadSeasonList, zoomable, locale, seasonWith } from "./assets/app.js?v=159";
+    import { record, bestTappa, deckStats } from "./assets/league.js?v=159";
     renderChrome();
     const $ = id => document.getElementById(id);
     // Your own profile: settings link, tap the picture to change it.
@@ -40,7 +40,7 @@
     };
     async function showSocials(name) {
       try {
-        const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=158");
+        const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=159");
         const [row] = await fetch(`${SUPABASE_URL}/rest/v1/players?name=eq.${encodeURIComponent(name)}&hidden=eq.false&select=socials`, { headers: { apikey: SUPABASE_KEY } }).then(r => r.json());
         const links = Object.entries(row?.socials ?? {}).filter(([k, u]) => SOCIAL[k] && /^https:\/\//.test(u));
         if (!links.length || document.querySelector(".p-socials")) return;
@@ -75,9 +75,9 @@
       const sName = Object.fromEntries(seasonList.map(x => [x.id, x.name]));
       const yearOf = name => name.match(/\d{4}/)?.[0] ?? "";
       function careerRows(id) {
-        const rows = (hist.players[id] ?? []).map(([si, tappe, pts, pos, wins, nStores, best, decks, stores]) =>
+        const rows = (hist.players[id] ?? []).map(([si, tappe, pts, pos, wins, nStores, best, decks, stores, swiss]) =>
           ({ id: hist.seasons[si], name: sName[hist.seasons[si]] ?? hist.seasons[si], of: hist.counts?.[si], tappe, pts, pos, wins, nStores, past: true,
-             best: best && { w: best[0], l: best[1], d: best[2], store: best[3], round: best[4], won: !!best[5] }, decks: decks ?? {}, stores: stores ?? {} }));
+             best: best && { w: best[0], l: best[1], d: best[2], store: best[3], round: best[4], won: !!best[5] }, decks: decks ?? {}, stores: stores ?? {}, swiss: swiss ?? null }));
         const now = d.results.filter(r => r.player === id);
         if (now.length && d.meta.season.source !== "archive") {
           const vi = d.standings.viaggiatore.findIndex(r => r.player === id), v = d.standings.viaggiatore[vi];
@@ -85,6 +85,7 @@
             pts: v.points, pos: vi + 1, wins: now.filter(r => r.rank === 1).length, nStores: v.storesVisited, live: true,
             best: (b => b && (([w, l, dr]) => ({ w, l, d: dr, store: d.storeName[b.store], round: b.round, won: b.rank === 1 }))(record(b)))(bestTappa(now)),
             decks: deckStats(now, archName),
+            swiss: [now.reduce((a, r) => a + (r.swissPoints ?? 0), 0), now.reduce((a, r) => a + 3 * (r.swissRounds ?? 0), 0)],
             stores: now.reduce((o, r) => { const k = d.storeName[r.store] ?? r.store; o[k] = (o[k] ?? 0) + 1; return o; }, {}) });
         }
         return rows;
@@ -127,6 +128,8 @@
         const best = rows.reduce((a, r) => (r.pos < a.pos || (r.pos === a.pos && r.pts > a.pts) ? r : a));
         const first = rows.at(-1);
         const wins = sum("wins");
+        // Career winrate: Swiss points won / possible, over the seasons that recorded them.
+        const sw = rows.filter(r => r.swiss?.[1]), wr = sw.length ? sw.reduce((a, r) => a + r.swiss[0], 0) / sw.reduce((a, r) => a + r.swiss[1], 0) : null;
         // Best tappa ever: more wins, then fewer losses, then a tappa won, then the most recent.
         const bestAll = rows.filter(r => r.best).sort((a, b) => b.best.w - a.best.w || a.best.l - b.best.l || b.best.won - a.best.won)[0];
         const fav = (d0 => d0 && [d0.name, d0.n])(careerDecks(rows)[0]);
@@ -134,11 +137,12 @@
         const st = new Map(); for (const r of rows) for (const [k, n] of Object.entries(r.stores ?? {})) st.set(k, (st.get(k) ?? 0) + n);
         const favStore = [...st].sort((a, b) => b[1] - a[1])[0];
         return `<div class="card career-top">
-            <div class="ct-head"><span class="ct-title">Carriera in LPR</span><span class="muted">dalla ${esc(first.name)}</span></div>
+            <div class="ct-head"><span class="ct-title">Carriera in LPR</span><span class="muted">${esc(seasonWith("da", first.name))}</span></div>
             <div class="ct-stats">
-              <div><b>${rows.length}</b><span>${rows.length === 1 ? "stagione" : "stagioni"}</span></div>
+              <div class="ct-main"><b>${wins}</b><span>${wins === 1 ? "tappa vinta" : "tappe vinte"}</span></div>
+              ${wr != null ? `<div class="ct-main"><b>${Math.round(wr * 100)}%</b><span>winrate generale</span></div>` : ""}
               <div><b>${sum("tappe")}</b><span>tappe giocate</span></div>
-              <div><b>${wins}</b><span>${wins === 1 ? "tappa vinta" : "tappe vinte"}</span></div>
+              <div><b>${rows.length}</b><span>${rows.length === 1 ? "stagione" : "stagioni"}</span></div>
               <div class="ct-best"><b>${best.pos}°</b><span>miglior Viaggiatore<br><em>${esc(best.name)}</em></span></div>
             </div>
             ${bestAll || fav || favStore ? `<div class="ct-facts">
@@ -176,7 +180,7 @@
             </a>`;
         }
         return `<h2 id="stagioni">Stagione per stagione</h2><div class="career-seasons">${html}</div></div>
-          <p class="muted career-foot">Posizione e punti nella classifica Viaggiatore di ogni stagione. Le stagioni passate vengono dall'archivio della lega (dalla Winter 2023): tocca una stagione per vederne la classifica. Il record è vinte-perse-pareggiate, ricavato dai punti di svizzera.</p>`;
+          <p class="muted career-foot">Posizione e punti nella classifica Viaggiatore di ogni stagione. Le stagioni passate vengono dall'archivio della lega (${esc(seasonWith("da", "Winter 2023"))}): tocca una stagione per vederne la classifica. Il record è vinte-perse-pareggiate, ricavato dai punti di svizzera.</p>`;
       }
 
       const archName = Object.fromEntries(d.archetypes.map(a => [a.id, a.name]));
@@ -249,7 +253,7 @@
       async function newPlayer(id) {
         let n = whoAmI()?.player?.slug === id ? whoAmI().player.name : null;
         if (!n) try {
-          const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=158");
+          const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=159");
           const rows = await fetch(`${SUPABASE_URL}/rest/v1/players?select=name&hidden=eq.false`, { headers: { apikey: SUPABASE_KEY, Range: "0-4999" } }).then(r => r.json());
           n = rows.find(r => slugify(r.name) === id)?.name ?? null;
         } catch { /* offline */ }
