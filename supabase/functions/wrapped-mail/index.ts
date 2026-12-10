@@ -130,7 +130,8 @@ Deno.serve(async req => {
       });
       // Also a sample of the "you missed it" version.
       if (list[0]) list.push({ ...mail(list[0].to[0], null, null, target, null) });
-      list.forEach(m => m.subject = `[Prova] ${m.subject}`);
+      // Test emails open the Wrapped even before the season ends (?anteprima).
+      list.forEach(m => { m.subject = `[Prova] ${m.subject}`; m.html = m.html.replaceAll("wrapped.html?", "wrapped.html?anteprima&"); m.text = m.text.replaceAll("wrapped.html?", "wrapped.html?anteprima&"); });
     } else {
       for (const u of users) {
         const p = byUser.get(u.id) as any;
