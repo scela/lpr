@@ -340,7 +340,7 @@ h1 .staff-tag { font-size: .3em; letter-spacing: .08em; white-space: nowrap; }
     var(--cover) center / cover no-repeat,
     radial-gradient(120% 120% at 85% 0%, var(--red), var(--red-dark) 70%); }
 .store-hero-in { display: flex; align-items: center; gap: .9rem; padding: 1rem; }
-@media (max-width: 699px) { .store-hero { margin-top: -1.2rem; } .crumbs ~ .store-hero { margin-top: 0; } }
+@media (max-width: 699px) { .store-hero { margin-top: -1.2rem; } }
 .store-hero h1 { margin: 0; color: #fff; text-shadow: 0 2px 14px #000c; font-size: 2rem; }
 @media (min-width: 700px) { .store-hero { min-height: 240px; margin: 0 0 1.2rem; border-radius: var(--radius); overflow: hidden; } .store-hero h1 { font-size: 2.6rem; } }
 
@@ -1252,7 +1252,7 @@ a.tp-a:hover { color: var(--red); }
   background: linear-gradient(180deg, #8b1424, #5e0a16); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .tk-main em { font-style: italic; font-size: .78rem; color: #7a5a2a; }
 @media (prefers-reduced-motion: reduce) { .ticket { transition: none; } }
-@media (min-width: 700px) { .hero:has(.tk-wrap) { position: relative; min-height: 9.5rem; }
+@media (min-width: 700px) { .hero:not(.season-box):has(.tk-wrap), .season-box > summary:has(.tk-wrap) { position: relative; min-height: 9.5rem; }
   .hero .tk-wrap { position: absolute; right: 2.6rem; top: 50%; transform: translateY(-50%); margin: 0; font-size: 1.15rem; } }
 .tk-main { padding-right: 1.8rem; }
 .tk-main small { white-space: nowrap; } @media (max-width: 420px) { .tk-main small { letter-spacing: .08em; font-size: .58rem; } .tk-main { padding-left: .8rem; padding-right: 1.3rem; } }
@@ -1456,3 +1456,38 @@ a.gl:hover { color: var(--red); }
   .controls:has(.sort-pick) .season-pick { display: contents; }
   .controls:has(.sort-pick) select { width: 100%; min-width: 0; }
 }
+/* Phones: no breadcrumbs (his choice: the bar and the back button are enough) */
+@media (max-width: 699px) { .crumbs { display: none; } }
+/* Player page: this season's box opens to show the tappe store by store */
+.season-box { padding: 0; }
+.season-box > summary { list-style: none; cursor: pointer; padding: 1.4rem 1.5rem 0; border-radius: inherit; }
+.season-box > summary::-webkit-details-marker { display: none; }
+.season-box > summary:focus-visible { outline: 2px solid var(--gold); outline-offset: -4px; }
+.sx-cue { display: flex; justify-content: center; align-items: center; gap: .5rem; margin: 1rem -1.5rem 0; padding: .75rem 1rem;
+  border-top: 1px dotted color-mix(in srgb, var(--gold) 60%, transparent); color: var(--red); font-weight: 700; font-size: .92rem; transition: background .2s, color .2s; }
+.sx-cue i { width: .55rem; height: .55rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); transition: transform .25s; }
+.season-box > summary:hover .sx-cue { background: rgb(var(--shade) / .05); color: var(--red-dark); }
+.season-box[open] .sx-cue i { transform: translateY(2px) rotate(225deg); }
+.season-box .sx-close, .season-box[open] .sx-open { display: none; }
+.season-box[open] .sx-close { display: inline; }
+.sx-stores { padding: 0 1.5rem .4rem; }
+.sx-stores .shop-block { padding: 1.1rem 0; border-top: 1px solid color-mix(in srgb, var(--gold) 35%, transparent); }
+.sx-stores .shop-block:first-child { border-top-color: color-mix(in srgb, var(--line) 60%, transparent); }
+@media (max-width: 699px) { .season-box > summary { padding: 1.1rem 1.1rem 0; } .sx-cue { margin: .9rem -1.1rem 0; } .sx-stores { padding: 0 1.1rem .3rem; } }
+/* Phones: the career card fits one screenshot together with the name */
+@media (max-width: 560px) {
+  .ct-head { padding: .9rem 1rem .2rem; }
+  .ct-stats { grid-template-columns: repeat(4, 1fr); padding: .3rem .3rem .6rem; }
+  .ct-stats > div { padding: .45rem .15rem; gap: .15rem; }
+  .ct-stats > div:nth-child(n) { border-top: 0; border-left: 1px dotted color-mix(in srgb, var(--gold) 55%, transparent); }
+  .ct-stats > div:first-child { border-left: 0; }
+  .ct-stats b { font-size: 1.4rem; }
+  .ct-stats span { font-size: .7rem; line-height: 1.2; }
+  .ct-facts { gap: .65rem; margin: 0 1rem .9rem; padding-top: .8rem; }
+  .ct-v b { font-size: .95rem; }
+  .ct-v small { font-size: .8rem; }
+  .ct-more { padding: .6rem; }
+}
+.sx-stores .muted { color: var(--muted); font-size: inherit; font-weight: 400; letter-spacing: 0; }
+.sx-stores a { color: var(--red); }
+@media (min-width: 700px) { .season-box > summary .tk-wrap { top: calc(50% - 1.4rem); } }

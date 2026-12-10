@@ -16,7 +16,7 @@
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=164">
+  <link rel="stylesheet" href="assets/style.css?v=165">
 </head>
 <body>
   <main>
@@ -24,8 +24,8 @@
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, setCrumbs, todayIso, parseIso, reportBlock, getContent, whoAmI, ownBar, editableAvatar, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av, getJson, slugify, loadHistory, loadSeasonList, zoomable, locale, seasonWith } from "./assets/app.js?v=164";
-    import { record, bestTappa, deckStats } from "./assets/league.js?v=164";
+    import { renderChrome, setCrumbs, todayIso, parseIso, reportBlock, getContent, whoAmI, ownBar, editableAvatar, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av, getJson, slugify, loadHistory, loadSeasonList, zoomable, locale, seasonWith } from "./assets/app.js?v=165";
+    import { record, bestTappa, deckStats } from "./assets/league.js?v=165";
     renderChrome();
     const $ = id => document.getElementById(id);
     // Your own profile: settings link, tap the picture to change it.
@@ -40,7 +40,7 @@
     };
     async function showSocials(name) {
       try {
-        const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=164");
+        const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=165");
         const [row] = await fetch(`${SUPABASE_URL}/rest/v1/players?name=eq.${encodeURIComponent(name)}&hidden=eq.false&select=socials`, { headers: { apikey: SUPABASE_KEY } }).then(r => r.json());
         const links = Object.entries(row?.socials ?? {}).filter(([k, u]) => SOCIAL[k] && /^https:\/\//.test(u));
         if (!links.length || document.querySelector(".p-socials")) return;
@@ -106,7 +106,7 @@
       function decksBox(id) {
         const rows = careerRows(id), list = careerDecks(rows);
         if (!list.length) return "";
-        const total = rows.reduce((a, r) => a + r.tappe, 0), known = list.reduce((a, d) => a + d.n, 0), top = list[0].n;
+        const top = list[0].n;
         const row = d => `<li>
             <div class="dk-top"><b>${esc(d.name)}</b><span class="dk-n"><b>${d.n}</b> ${d.n === 1 ? "tappa" : "tappe"}</span></div>
             <span class="dk-bar"><i style="width:${Math.max(4, (100 * d.n) / top).toFixed(1)}%"></i></span>
@@ -115,7 +115,6 @@
         const shown = list.slice(0, 6), more = list.slice(6);
         return `<h2>Mazzi giocati</h2>
           <div class="card decks">
-            <p class="muted dk-intro">${list.length} ${list.length === 1 ? "mazzo diverso" : "mazzi diversi"} in ${known} tappe con il mazzo registrato${total > known ? ` (su ${total} giocate)` : ""}.</p>
             <ol class="dk-list">${shown.map(row).join("")}</ol>
             ${more.length ? `<details class="dk-more"><summary>Mostra gli altri ${more.length}</summary><ol class="dk-list">${more.map(row).join("")}</ol></details>` : ""}
           </div>`;
@@ -223,17 +222,17 @@
         const phone = matchMedia("(max-width: 699px)").matches;
         $("out").innerHTML = `
           ${phone ? careerSummary(id) : ""}
-          <div class="card hero">
-            <div class="muted">Viaggiatore ${esc(d.meta.season.name)}</div>
-            <div class="big">${vIdx + 1}° · ${v.points} pt</div>
-            <div>${plural(v.storesVisited, "negozio visitato", "negozi visitati")} · ${plural(mine.length, "tappa", "tappe")} · winrate ${pct(v.winrate)}</div>
-            ${status ? `<div class="tk-wrap">${status}</div>` : ""}
-          </div>
-          ${phone ? "" : careerSummary(id)}
-          ${decksBox(id)}
-          <h2>Per negozio · ${esc(d.meta.season.name)}</h2>
+          <details class="card hero season-box">
+            <summary>
+              <div class="muted">Viaggiatore ${esc(d.meta.season.name)}</div>
+              <div class="big">${vIdx + 1}° · ${v.points} pt</div>
+              <div>${plural(v.storesVisited, "negozio visitato", "negozi visitati")} · ${plural(mine.length, "tappa", "tappe")} · winrate ${pct(v.winrate)}</div>
+              ${status ? `<div class="tk-wrap">${status}</div>` : ""}
+              <span class="sx-cue"><span class="sx-open">Vedi i dettagli per negozio</span><span class="sx-close">Chiudi i dettagli</span><i aria-hidden="true"></i></span>
+            </summary>
+            <div class="sx-stores">
           ${stores.map(({ s, pos, row, tappe }) => `
-            <div class="card shop-block">
+            <div class="shop-block">
               <div class="sb-head">
                 <a href="negozio.html?s=${s}">${av("s", s, d.storeName[s])}<strong>${esc(d.storeName[s])}</strong></a>
                 <span class="sb-pos"><b>${pos + 1}°</b><span>in classifica</span></span></div>
@@ -243,6 +242,10 @@
                   <div class="sb-mid"><span class="rec">${record(r).join("-")}</span><span class="muted">${r.archetype ? esc(archName[r.archetype]) : "mazzo non registrato"}</span></div>
                   <span class="sb-pts"><b>${r.leaguePoints}</b> pt</span></li>`).join("")}</ol>
             </div>`).join("")}
+            </div>
+          </details>
+          ${phone ? "" : careerSummary(id)}
+          ${decksBox(id)}
           ${careerSeasons(id)}
           <div id="repBox"></div>`;
         reportBlock($("repBox"), d.meta.season.name, [...mine].sort((a, b) => (eventDate[a.event] ?? "").localeCompare(eventDate[b.event] ?? ""))
@@ -254,7 +257,7 @@
       async function newPlayer(id) {
         let n = whoAmI()?.player?.slug === id ? whoAmI().player.name : null;
         if (!n) try {
-          const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=164");
+          const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=165");
           const rows = await fetch(`${SUPABASE_URL}/rest/v1/players?select=name&hidden=eq.false`, { headers: { apikey: SUPABASE_KEY, Range: "0-4999" } }).then(r => r.json());
           n = rows.find(r => slugify(r.name) === id)?.name ?? null;
         } catch { /* offline */ }
