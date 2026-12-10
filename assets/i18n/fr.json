@@ -409,5 +409,8 @@
 "In quanti negozi diversi ha giocato ognuno, dall'Inverno {0} a oggi. A parità, prima chi ha giocato più tappe.": "Dans combien de boutiques différentes chacun a joué, de l'Hiver {0} à aujourd'hui. À égalité, d'abord celui qui a joué le plus d'étapes.",
 "Vedi i dettagli per negozio": "Voir le détail par boutique",
 "Chiudi i dettagli": "Fermer le détail",
-"Tutte le stagioni": "Toutes les saisons"
+"Tutte le stagioni": "Toutes les saisons",
+"Stagioni giocate": "Saisons jouées",
+"In quante stagioni ha giocato ognuno, dall'Inverno {0} a oggi. A parità, prima chi ha iniziato prima e poi chi ha giocato più tappe.": "Combien de saisons chacun a jouées, de l'Hiver {0} à aujourd'hui. À égalité, d'abord celui qui a commencé le plus tôt, puis celui qui a joué le plus d'étapes.",
+"La lega esiste dall'Inverno {0}, ma i risultati delle tappe sono registrati solo dall'Inverno {1}: le stagioni precedenti non sono contate.": "La ligue existe depuis l'Hiver {0}, mais les résultats des étapes ne sont enregistrés que depuis l'Hiver {1} : les saisons précédentes ne sont pas comptées."
 }

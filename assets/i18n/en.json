@@ -409,5 +409,8 @@
 "In quanti negozi diversi ha giocato ognuno, dall'Inverno {0} a oggi. A parità, prima chi ha giocato più tappe.": "How many different stores each player has played in, from Winter {0} to today. Ties: more stages played first.",
 "Vedi i dettagli per negozio": "See details by store",
 "Chiudi i dettagli": "Close details",
-"Tutte le stagioni": "All seasons"
+"Tutte le stagioni": "All seasons",
+"Stagioni giocate": "Seasons played",
+"In quante stagioni ha giocato ognuno, dall'Inverno {0} a oggi. A parità, prima chi ha iniziato prima e poi chi ha giocato più tappe.": "How many seasons each player has played, from Winter {0} to today. Ties: who started earlier, then more stages played.",
+"La lega esiste dall'Inverno {0}, ma i risultati delle tappe sono registrati solo dall'Inverno {1}: le stagioni precedenti non sono contate.": "The league has existed since Winter {0}, but stage results are recorded only since Winter {1}: earlier seasons are not counted."
 }

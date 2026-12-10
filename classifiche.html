@@ -16,7 +16,7 @@
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=167">
+  <link rel="stylesheet" href="assets/style.css?v=168">
 </head>
 <body>
   <main>
@@ -27,8 +27,8 @@
     <div class="card"><ol class="rank" id="list"><li class="muted">Caricamento…</li></ol></div><div id="more"></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, esc, showError, av, seasonPicker, seasonQs, gl, loadHistory, loadSeasonList, slugify, seasonWith } from "./assets/app.js?v=167";
-    import { rankList, podium, posLabel } from "./assets/rank.js?v=167";
+    import { renderChrome, loadSeason, esc, showError, av, seasonPicker, seasonQs, gl, loadHistory, loadSeasonList, slugify, seasonWith, getContent } from "./assets/app.js?v=168";
+    import { rankList, podium, posLabel } from "./assets/rank.js?v=168";
     renderChrome();
     const $ = id => document.getElementById(id);
     const q0 = new URLSearchParams(location.search);
@@ -40,7 +40,7 @@
     // "Ordina per": the league ranking (default) or other numbers, of the season shown or of all seasons
     // (?season=all, "Tutte le stagioni" in the season picker). Internally all-time keys start with "tot-".
     const SORTS = [["punti", "Punti di lega (Viaggiatore)"], ["winrate", "Winrate"], ["vittorie", "Tappe vinte"], ["tappe", "Tappe giocate"],
-      ["partite", "Partite giocate"], ["negozi", "Negozi visitati"], ["stagioni", "Stagioni giocate (anzianità)"]];
+      ["partite", "Partite giocate"], ["negozi", "Negozi visitati"], ["stagioni", "Stagioni giocate"]];
     const allTime = q0.get("season") === "all" || /^tot-/.test(q0.get("by") ?? "");
     const shown = SORTS.filter(([k]) => allTime ? k !== "punti" : k !== "stagioni");
     const raw = (q0.get("by") ?? "").replace(/^tot-/, ""), base = shown.some(([k]) => k === raw) ? raw : shown[0][0];
@@ -137,8 +137,16 @@
             "tot-vittorie": `Le tappe vinte in tutte le stagioni, ${from} a oggi. A parità, prima chi ha giocato meno tappe.`,
             "tot-tappe": `Le tappe giocate in tutte le stagioni, ${from} a oggi. A parità conta la winrate.`,
             "tot-partite": `Le partite giocate nei turni di svizzera in tutte le stagioni, ${from} a oggi. A parità conta la winrate.`,
-            "tot-stagioni": `L'anzianità nella lega: in quante stagioni ha giocato ognuno, ${from} a oggi. A parità, prima chi ha iniziato prima e poi chi ha giocato più tappe.`,
+            "tot-stagioni": `In quante stagioni ha giocato ognuno, ${from} a oggi. A parità, prima chi ha iniziato prima e poi chi ha giocato più tappe.`,
             "tot-negozi": `In quanti negozi diversi ha giocato ognuno, ${from} a oggi. A parità, prima chi ha giocato più tappe.` }[by];
+        }
+        if (allTime) { // the league is older than the recorded results: say so under every all-time ranking
+          const hof = await getContent("hall-of-fame").catch(() => ({ champions: [] }));
+          const years = (hof.champions ?? []).map(([s]) => +(String(s).match(/\d{4}/)?.[0] ?? 9999));
+          const oldest = (hof.champions ?? [])[years.indexOf(Math.min(...years))]?.[0];
+          const firstData = (await loadSeasonList()).at(-1)?.name;
+          if (oldest && firstData && Math.min(...years) < +firstData.match(/\d{4}/)[0])
+            $("explain").insertAdjacentHTML("beforeend", ` <span class="data-note">La lega esiste ${esc(seasonWith("da", oldest))}, ma i risultati delle tappe sono registrati solo ${esc(seasonWith("da", firstData))}: le stagioni precedenti non sono contate.</span>`);
         }
         rows.sort((a, b) => b.value - a.value || b.tie - a.tie || String(names[a.player] ?? a.player).localeCompare(names[b.player] ?? b.player));
         showRanking(rows, names, sub);
