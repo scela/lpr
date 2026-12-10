@@ -1,10 +1,12 @@
-// "Il tuo Wrapped è pronto": once per season, emails every member whose player played that season,
+// End-of-season email ("Il tuo Wrapped è pronto" / "ecco com'è andata"), once per season to every member,
 // the day after the season's last tappa (same day the Wrapped page opens), from 10:00 Rome time.
 // Called by scripts/fetch-data.mjs on every run (GitHub Action); it does nothing until a season is due.
 //   POST                → sends the due season (at most once: flag in site_content "wrapped-mail")
 //   POST ?dry=1         → only says what it would do (no emails, no addresses)
 //   POST ?preview=1     → sends ONE sample email of the latest season to the site owner(s) (max every 10 min)
-// Skipped: unconfirmed accounts, hidden players, accounts with user_metadata.no_mail = true.
+// Every confirmed account gets one: who played the season gets "il tuo Wrapped è pronto"; who did not
+// (or has no player, or a hidden one) gets the season recap with old mates and the next season, to come back.
+// Skipped: unconfirmed accounts and accounts with user_metadata.no_mail = true.
 // Needs the function secret RESEND_API_KEY (set by the owner in Supabase › Edge Functions › Secrets).
 const URL_ = Deno.env.get("SUPABASE_URL")!, KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const RESEND = Deno.env.get("RESEND_API_KEY") ?? "";
@@ -48,9 +50,16 @@ function seasonIt(name: string) {
   return { it: `${it} ${y}`, of: `${it === "Primavera" ? "della " : "dell'"}${it} ${y}` };
 }
 
-function mail(to: string, name: string, slug: string, season: any, stats: { tappe: number; wins: number }) {
-  const s = seasonIt(season.name), link = `${SITE}/wrapped.html?p=${encodeURIComponent(slug)}&season=${encodeURIComponent(season.id)}`;
-  const line = `${stats.tappe} ${stats.tappe === 1 ? "tappa giocata" : "tappe giocate"}${stats.wins ? `, ${stats.wins} ${stats.wins === 1 ? "vinta" : "vinte"}` : ""}`;
+function mail(to: string, name: string | null, slug: string | null, season: any, stats: { tappe: number; wins: number } | null) {
+  const s = seasonIt(season.name), sid = encodeURIComponent(season.id);
+  const link = slug ? `${SITE}/wrapped.html?p=${encodeURIComponent(slug)}&season=${sid}` : `${SITE}/wrapped.html?lega&season=${sid}`;
+  const line = stats ? `${stats.tappe} ${stats.tappe === 1 ? "tappa giocata" : "tappe giocate"}${stats.wins ? `, ${stats.wins} ${stats.wins === 1 ? "vinta" : "vinte"}` : ""}` : "";
+  const title = stats ? "Il tuo Wrapped è pronto" : s.it.startsWith("Primavera") ? `La ${s.it} è finita` : `L'${s.it} è finito`;
+  const body = stats
+    ? `la stagione è finita: ${line}. Nel tuo Wrapped trovi che giocatore sei stato, il tuo compagno di tappa, il tuo rivale, come te la sei cavata contro tutti e una card da condividere.`
+    : !name ? `la stagione è finita. Guarda com'è andata: chi ha vinto, il mazzo più giocato, i numeri della lega e quando si riparte.`
+    : `questa stagione non ti abbiamo visto ai tavoli. Guarda com'è andata: chi ha vinto, il mazzo più giocato, quali dei tuoi compagni c'erano e quando si riparte.`;
+  const button = stats ? "Guarda il tuo Wrapped" : "Guarda com'è andata";
   const html = `<!doctype html><html lang="it"><body style="margin:0;background:#e3d3b8;font-family:Georgia,'Times New Roman',serif;color:#2b1d14">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#e3d3b8;padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#fbf4e8;border:2px solid #b8842e;border-radius:10px;overflow:hidden">
@@ -58,17 +67,17 @@ function mail(to: string, name: string, slug: string, season: any, stats: { tapp
 <div style="color:#f3e3c3;font-size:13px;letter-spacing:3px">LEGA PAUPER ROMA</div></td></tr>
 <tr><td style="padding:28px 28px 8px;text-align:center">
 <div style="color:#a0721f;font-size:13px;letter-spacing:2px">WRAPPED · ${esc(s.it.toUpperCase())}</div>
-<h1 style="font-size:26px;margin:10px 0 14px;color:#77071b">Il tuo Wrapped è pronto</h1>
-<p style="font-size:16px;line-height:1.5;margin:0 0 6px">Ciao ${esc(name)},</p>
-<p style="font-size:16px;line-height:1.5;margin:0 0 18px">la stagione è finita: ${esc(line)}. Nel tuo Wrapped trovi winrate, mazzo, negozio preferito, la tua tappa migliore e una card da condividere.</p>
-<a href="${link}" style="display:inline-block;background:#77071b;color:#fbf4e8;text-decoration:none;font-family:Arial,sans-serif;font-weight:bold;font-size:16px;padding:13px 26px;border-radius:999px;border:2px solid #b8842e">Guarda il tuo Wrapped</a>
+<h1 style="font-size:26px;margin:10px 0 14px;color:#77071b">${esc(title)}</h1>
+<p style="font-size:16px;line-height:1.5;margin:0 0 6px">Ciao${name ? ` ${esc(name)}` : ""},</p>
+<p style="font-size:16px;line-height:1.5;margin:0 0 18px">${esc(body)}</p>
+<a href="${link}" style="display:inline-block;background:#77071b;color:#fbf4e8;text-decoration:none;font-family:Arial,sans-serif;font-weight:bold;font-size:16px;padding:13px 26px;border-radius:999px;border:2px solid #b8842e">${esc(button)}</a>
 </td></tr>
 <tr><td style="padding:22px 28px 26px;text-align:center;font-family:Arial,sans-serif;font-size:12px;line-height:1.5;color:#574536">
-Ricevi questa email perché sei iscritto a legapauperroma.it con il nome ${esc(name)}.<br>
+Ricevi questa email perché sei iscritto a legapauperroma.it${name ? ` con il nome ${esc(name)}` : ""}.<br>
 Non vuoi più queste email? Togli la spunta in <a href="${SITE}/account.html" style="color:#77071b">Impostazioni › Email</a>.
 </td></tr></table></td></tr></table></body></html>`;
-  const text = `Ciao ${name},\n\nil tuo Wrapped ${s.of} è pronto: ${line}.\nGuardalo qui: ${link}\n\nRicevi questa email perché sei iscritto a legapauperroma.it. Per non riceverne più: ${SITE}/account.html (Impostazioni › Email).`;
-  return { from: FROM, to: [to], subject: `Il tuo Wrapped ${s.of} è pronto`, html, text,
+  const text = `Ciao${name ? ` ${name}` : ""},\n\n${body}\n${button}: ${link}\n\nRicevi questa email perché sei iscritto a legapauperroma.it. Per non riceverne più: ${SITE}/account.html (Impostazioni › Email).`;
+  return { from: FROM, to: [to], subject: stats ? `Il tuo Wrapped ${s.of} è pronto` : `${title}: ecco com'è andata`, html, text,
     headers: { "List-Unsubscribe": `<${SITE}/account.html>` } };
 }
 
@@ -116,17 +125,20 @@ Deno.serve(async req => {
       const owners = new Set((await rest("admins?role=eq.owner&select=user_id")).map((a: any) => a.user_id));
       list = users.filter(u => owners.has(u.id) && u.email).map(u => {
         const p = byUser.get(u.id) as any;
-        return mail(u.email, p?.name ?? "Giocatore", p ? slugify(p.name) : "", target, (p && stats.get(p.id)) ?? { tappe: 8, wins: 1 });
+        return mail(u.email, p?.name ?? null, p ? slugify(p.name) : null, target, (p && stats.get(p.id)) ?? null);
       });
+      // Also a sample of the "you missed it" version.
+      if (list[0]) list.push({ ...mail(list[0].to[0], null, null, target, null) });
       list.forEach(m => m.subject = `[Prova] ${m.subject}`);
     } else {
       for (const u of users) {
         const p = byUser.get(u.id) as any;
-        if (!u.email || !u.email_confirmed_at || u.user_metadata?.no_mail || !p || p.hidden || !stats.has(p.id)) continue;
-        list.push(mail(u.email, p.name, slugify(p.name), target, stats.get(p.id)!));
+        if (!u.email || !u.email_confirmed_at || u.user_metadata?.no_mail) continue;
+        const visible = p && !p.hidden;
+        list.push(mail(u.email, visible ? p.name : null, visible ? slugify(p.name) : null, target, visible ? stats.get(p.id) ?? null : null));
       }
     }
-    if (dry) return reply({ ok: true, dry: true, season: target.id, opens: target.opens, recipients: list.length, players: stats.size });
+    if (dry) return reply({ ok: true, dry: true, season: target.id, opens: target.opens, recipients: list.length, played: list.filter(m => m.subject.startsWith("Il tuo")).length, players: stats.size });
     if (!RESEND) return reply({ ok: false, error: "RESEND_API_KEY secret missing" }, 503);
     // Claim the season BEFORE sending, so two runs at the same time cannot email twice.
     const mark = preview ? { ...flag, _previewAt: new Date().toISOString() }

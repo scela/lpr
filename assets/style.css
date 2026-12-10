@@ -1516,11 +1516,25 @@ a.gl:hover { color: var(--red); }
 @keyframes tipIn { from { opacity: 0; transform: translateY(-3px); } }
 /* Wrapped: the season recap, one "slide" per screen, then the picture to share */
 .wr-main { max-width: 560px; }
-.wr-slide { min-height: min(78svh, 46rem); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .9rem; text-align: center;
-  margin: 0 0 1.2rem; padding: 2.2rem 1.4rem; border-radius: var(--radius, 14px); scroll-snap-align: start;
+.wr-slide { min-height: calc(100svh - var(--hdr, 64px) - 1.5rem); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .9rem; text-align: center;
+  margin: 0 0 .75rem; padding: 2rem 1.4rem; border-radius: var(--radius, 14px); scroll-snap-align: start; scroll-snap-stop: always;
   background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--red) 12%, transparent), transparent 65%), var(--card);
   border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); box-shadow: 0 10px 30px rgb(var(--shade) / .12); }
-html:has(.wr-main) { scroll-snap-type: y proximity; }
+/* Each slide fills the screen under the sticky header and stops exactly there (--hdr set by wrapped.html). */
+html:has(.wr-main) { scroll-snap-type: y mandatory; scroll-padding-top: calc(var(--hdr, 64px) + .75rem); }
+.wr-main { padding-top: .75rem; }
+.wr-persona { margin: .2rem 0; font-size: clamp(2.2rem, 10vw, 3rem); color: var(--red-dark); line-height: 1.05; }
+.wr-sub { margin: .8rem 0 -.2rem; font-size: .78rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+a.wr-who { text-decoration: none; color: inherit; }
+.wr-who .wr-n { color: var(--muted); font-weight: 600; }
+.wr-mates { display: flex; justify-content: center; gap: 1.6rem; margin-top: .3rem; }
+.wr-mates a { display: flex; flex-direction: column; align-items: center; gap: .25rem; text-decoration: none; color: var(--text); font-weight: 700; font-size: .9rem; max-width: 8rem; }
+.wr-mates small { color: var(--muted); font-weight: 600; }
+.wr-bars { display: grid; gap: .55rem; width: min(100%, 22rem); margin-top: .4rem; }
+.wr-bars div { display: grid; grid-template-columns: 7.5rem 1fr 3rem; align-items: center; gap: .6rem; font-size: .9rem; text-align: left; }
+.wr-bars i { height: .55rem; border-radius: 99px; background: linear-gradient(90deg, var(--green) var(--w), color-mix(in srgb, var(--gold) 25%, transparent) var(--w)); }
+.wr-bars b { text-align: right; font-variant-numeric: tabular-nums; color: var(--green); }
+.wr-fine { margin: .3rem 0 0; font-size: .75rem; color: var(--muted); }
 .wr-slide h1 { margin: 0; font-size: 2.4rem; }
 .wr-kicker { margin: 0; font-size: .8rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
 .wr-big { display: flex; flex-direction: column; align-items: center; line-height: 1; }
@@ -1566,3 +1580,40 @@ a.h1-sub:hover { border-color: var(--red); background: color-mix(in srgb, #fff 5
 .wr-b-k { grid-column: 1; font-size: .72rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #e9cf91; }
 .wr-banner strong { grid-column: 1; font-family: var(--serif); font-weight: 600; font-size: 1.25rem; }
 .wr-b-go { grid-column: 2; grid-row: 1 / 3; font-weight: 700; white-space: nowrap; }
+.wr-also { display: flex; flex-wrap: wrap; justify-content: center; gap: .45rem; }
+.wr-also span { padding: .3rem .8rem; border: 1px solid color-mix(in srgb, var(--gold) 60%, transparent); border-radius: 99px; font-weight: 700; font-size: .9rem; color: var(--red-dark); background: color-mix(in srgb, var(--gold) 10%, transparent); }
+.wr-shops { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; width: min(100%, 24rem); }
+.wr-shops a { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: .5rem; align-items: center; padding: .45rem .55rem; border-radius: 10px; text-decoration: none; color: var(--text); text-align: left;
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); background: color-mix(in srgb, var(--card) 70%, transparent); }
+.wr-shops .av { grid-row: 1 / 3; }
+.wr-shops span { font-weight: 700; font-size: .85rem; line-height: 1.15; }
+.wr-shops small { color: var(--muted); font-size: .78rem; }
+.wr-who.sm { flex-direction: row; gap: .7rem; text-align: left; }
+.wr-who.sm .av.lg { width: 60px; height: 60px; font-size: 1.2rem; }
+.wr-who.sm strong { font-size: 1.35rem; }
+.wr-end canvas { width: min(100%, 320px, calc((100svh - var(--hdr, 64px) - 14.5rem) * 9 / 16)); }
+/* Short screens: everything a bit smaller, so each slide fits one screen. */
+@media (max-height: 760px) {
+  .wr-slide { gap: .6rem; padding: 1.4rem 1.1rem; }
+  .wr-slide h1 { font-size: 2rem; }
+  .wr-logo { width: 84px; }
+  .wr-big b { font-size: clamp(3.2rem, 17vw, 4.6rem); }
+  .wr-row .wr-big b { font-size: 2.4rem; }
+  .wr-who .av.lg, .wr-store .av.lg { width: 84px; height: 84px; font-size: 1.7rem; }
+  .wr-who strong, .wr-store strong { font-size: 1.55rem; }
+  .wr-sub { margin-top: .4rem; }
+  .wr-deck { font-size: 1.9rem; }
+  .wr-note { font-size: .95rem; }
+}
+@media (max-height: 700px) {
+  .wr-shops li:nth-child(n+5) { display: none; }
+  .wr-logo { width: 64px; }
+  .wr-mates .av { width: 34px; height: 34px; }
+  .wr-hint { margin-top: .4rem; }
+  .wr-people .wr-big b { font-size: 3rem; }
+  .wr-people .wr-sub { margin-top: 0; }
+}
+.wr-note, .wr-fine { text-wrap: pretty; }
+.wr-mates a { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: .45rem; align-items: center; text-align: left; max-width: 11rem; }
+.wr-mates a .av { grid-row: 1 / 3; }
+.wr-mates span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.15; }
