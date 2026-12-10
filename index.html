@@ -22,7 +22,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=202">
+  <link rel="stylesheet" href="assets/style.css?v=203">
 </head>
 <body>
   <main>
@@ -39,18 +39,20 @@
     <div id="qualBox" hidden></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, loadStoreInfo, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av, loadPosts, postCard, loadHistory, loadPlayerNames, getContent, slugify, locale, whoAmI, wrappedOpen, wrappedBanner } from "./assets/app.js?v=202";
-    import { loadRsvps, rsvpOf, rsvpPill, myRsvps, isOpen } from "./assets/rsvp.js?v=202";
+    import { renderChrome, loadSeason, loadStoreInfo, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av, loadPosts, postCard, loadHistory, loadPlayerNames, getContent, slugify, locale, whoAmI, wrappedOpen, wrappedBanner } from "./assets/app.js?v=203";
+    import { loadRsvps, rsvpOf, rsvpPill, myRsvps, isOpen } from "./assets/rsvp.js?v=203";
     // The big wolf breathes fire on hover (on touch screens, on tap).
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
-      import("./assets/wolf-fire.js?v=202").then(m => m.wolfFire(document.getElementById("wolf")));
+      import("./assets/wolf-fire.js?v=203").then(m => m.wolfFire(document.getElementById("wolf")));
     renderChrome();
     const box = document.getElementById("upcoming");
     try {
       const [d, info] = await Promise.all([loadSeason(), loadStoreInfo().catch(() => ({}))]);
-      // League posts live in Annunci (news dot + email): the home shows only the stores' posts.
+      // League posts live in Annunci (news dot + email): the home shows the stores' posts and,
+      // among the league ones, only those of the site owner (his rule).
+      const OWNER_ID = "a9dd41a3-aa98-490d-9f28-7220472e4e9d";
       loadPosts().then(all => {
-        const posts = all.filter(p => p.store_id);
+        const posts = all.filter(p => p.store_id || p.author_id === OWNER_ID);
         if (!posts.length) return;
         document.getElementById("posts").innerHTML = posts.slice(0, 6).map(p => postCard(p, d.storeName)).join("");
         document.getElementById("postsBox").hidden = false;
