@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=197">
+  <link rel="stylesheet" href="assets/style.css?v=198">
 </head>
 <body>
   <main>
@@ -29,8 +29,8 @@
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, setCrumbs, todayIso, parseIso, reportBlock, getContent, whoAmI, ownBar, editableAvatar, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av, getJson, slugify, loadHistory, loadPlayerNames, loadSeasonList, zoomable, locale, seasonWith, wrappedOpen, wrappedBanner } from "./assets/app.js?v=197";
-    import { record, bestTappa, deckStats } from "./assets/league.js?v=197";
+    import { renderChrome, setCrumbs, todayIso, parseIso, reportBlock, getContent, whoAmI, ownBar, editableAvatar, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av, getJson, slugify, loadHistory, loadPlayerNames, loadSeasonList, seasonQs, zoomable, locale, seasonWith, wrappedOpen, wrappedBanner } from "./assets/app.js?v=198";
+    import { record, bestTappa, deckStats } from "./assets/league.js?v=198";
     renderChrome();
     const $ = id => document.getElementById(id);
     // Your own profile: settings link, tap the picture to change it.
@@ -47,7 +47,7 @@
     };
     async function showSocials(name) {
       try {
-        const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=197");
+        const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=198");
         const [row] = await fetch(`${SUPABASE_URL}/rest/v1/players?name=eq.${encodeURIComponent(name)}&hidden=eq.false&select=socials`, { headers: { apikey: SUPABASE_KEY } }).then(r => r.json());
         const links = Object.entries(row?.socials ?? {}).filter(([k, u]) => SOCIAL[k] && /^https:\/\//.test(u));
         if (!links.length || document.querySelector(".p-socials")) return;
@@ -172,7 +172,7 @@
           }
           const top = r.of ? Math.max(1, Math.round((100 * r.pos) / r.of)) : null;
           const isChamp = champ.has(r.name);
-          html += `<a class="ss-tile${r.pos <= 3 ? ` p${r.pos}` : ""}${isChamp ? " champ" : ""}" href="classifiche.html${r.past ? `?season=${encodeURIComponent(r.id)}` : ""}">
+          html += `<a class="ss-tile${r.pos <= 3 ? ` p${r.pos}` : ""}${isChamp ? " champ" : ""}" href="${r.past ? `giocatore.html?p=${encodeURIComponent(id)}&season=${encodeURIComponent(r.id)}` : "classifiche.html"}">
               <div class="ss-head">${seasonTag(r.name)}${r.live ? `<span class="ss-live">in corso</span>` : ""}</div>
               ${isChamp ? `<div class="ss-champ"><span class="wreath">I</span>Campione di Roma</div>` : ""}
               <div class="ss-pos"><b>${r.pos}°</b><span>nel Viaggiatore${r.of ? `<br>su ${r.of} giocatori` : ""}</span></div>
@@ -196,8 +196,19 @@
       const claimCta = n => localStorage.getItem("lpr-session") ? "" :
         `<a class="claim-cta" href="account.html?registrati&nome=${encodeURIComponent(n)}"><span><b>Sei tu?</b> Crea il tuo account e collega questo profilo: ritrovi tutti i tuoi risultati.</span><i aria-hidden="true">→</i></a>`;
 
+      // A past season (?season=): only that season, tappa by tappa, with the way back to the career.
+      const pastView = new URLSearchParams(location.search).has("season") && ["archive", "closed"].includes(d.meta.season.source);
+      const sq = seasonQs(d), back = id => `<a class="past-back" href="giocatore.html?p=${encodeURIComponent(id)}">← Tutta la carriera</a>`;
+
       function show(id) {
         const name = d.playerName[id];
+        if (pastView && !name) {
+          const n = hist.names[id] ?? hofName.get(id) ?? staffName.get(id) ?? id;
+          document.title = `${n} · Lega Pauper Roma`; $("title").innerHTML = esc(n) + staffMark(id, true);
+          $("pic").innerHTML = av("p", id, n, "lg");
+          $("out").innerHTML = `${back(id)}<div class="card"><span class="muted">Nessuna tappa giocata in questa stagione.</span></div>`;
+          return;
+        }
         // Not in this season: past players (archive), champions and staff members.
         if (!name && (titles.has(id) || staffName.has(id) || hist.names[id])) {
           const n = hist.names[id] ?? hofName.get(id) ?? staffName.get(id);
@@ -232,9 +243,8 @@
           }).sort((a, b) => b.row.points - a.row.points);
         // Name and whole-career numbers first (his rule, phone and desktop), then this season with the invite.
         $("out").innerHTML = `
-          ${careerSummary(id)}
-          ${claimCta(name)}
-          <details class="card hero season-box">
+          ${pastView ? back(id) : careerSummary(id) + claimCta(name)}
+          <details class="card hero season-box"${pastView ? " open" : ""}>
             <summary>
               <div class="muted">Viaggiatore ${esc(d.meta.season.name)}</div>
               <div class="big">${vIdx + 1}° · ${v.points} pt</div>
@@ -250,16 +260,16 @@
                 <span class="sb-pos"><b>${pos + 1}°</b><span>in classifica</span></span></div>
               ${tappe.length > 1 ? `<div class="sb-sum"><span><b>${row.points}</b> pt nelle migliori 6</span><span>win rate <b>${pct(row.winrate)}</b></span></div>` : ""}
               <ol class="sb-tappe">${tappe.map(r => `
-                <li><div><a class="tp-a" href="tappa.html?e=${encodeURIComponent(r.event)}"><strong>Tappa ${r.round}</strong></a>${eventDate[r.event] ? `<span class="muted">${esc(fmtDay(eventDate[r.event]))}</span>` : ""}</div>
+                <li><div><a class="tp-a" href="tappa.html?e=${encodeURIComponent(r.event)}${sq ? `&${sq}` : ""}"><strong>Tappa ${r.round}</strong></a>${eventDate[r.event] ? `<span class="muted">${esc(fmtDay(eventDate[r.event]))}</span>` : ""}</div>
                   <div class="sb-mid"><span class="rec">${record(r).join("-")}</span><span class="muted">${r.archetype ? esc(archName[r.archetype]) : "mazzo non registrato"}</span></div>
                   <span class="sb-pts"><b>${r.leaguePoints}</b> pt</span></li>`).join("")}</ol>
             </div>`).join("")}
             </div>
           </details>
           ${wrappedOpen(d) ? wrappedBanner(d, id, whoAmI()?.player?.slug === id) : ""}
-          ${decksBox(id)}
-          ${careerSeasons(id)}
+          ${pastView ? `<p><a href="classifiche.html?${sq}">Classifica Viaggiatore ${esc(d.meta.season.name)} →</a></p>` : decksBox(id) + careerSeasons(id)}
           <div id="repBox"></div>`;
+        if (pastView) return;
         reportBlock($("repBox"), d.meta.season.name, [...mine].sort((a, b) => (eventDate[a.event] ?? "").localeCompare(eventDate[b.event] ?? ""))
           .map(r => ({ store: r.store, storeName: d.storeName[r.store], round: r.round, date: eventDate[r.event] })));
       }

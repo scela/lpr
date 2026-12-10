@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=197">
+  <link rel="stylesheet" href="assets/style.css?v=198">
 </head>
 <body>
   <main>
@@ -30,10 +30,10 @@
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { mainColor, applyTheme } from "./assets/brand.js?v=197";
-    import { podium, posLabel, rankList } from "./assets/rank.js?v=197";
-    import { renderChrome, setCrumbs, seasonQs, seasonPicker, reportBlock, whoAmI, ownBar, loadSeason, getJson, todayIso, fmtDay, parseIso, esc, showError, staffMark, loadImages, av, loadPosts, postCard, sectionTabs, loadStoreInfo, zoomable, gl, locale, seasonWith } from "./assets/app.js?v=197";
-    import { loadRsvps, rsvpOf, rsvpPill, isOpen } from "./assets/rsvp.js?v=197";
+    import { mainColor, applyTheme } from "./assets/brand.js?v=198";
+    import { podium, posLabel, rankList } from "./assets/rank.js?v=198";
+    import { renderChrome, setCrumbs, seasonQs, seasonPicker, reportBlock, whoAmI, ownBar, loadSeason, getJson, todayIso, fmtDay, parseIso, esc, showError, staffMark, loadImages, av, loadPosts, postCard, sectionTabs, loadStoreInfo, zoomable, gl, locale, seasonWith } from "./assets/app.js?v=198";
+    import { loadRsvps, rsvpOf, rsvpPill, isOpen } from "./assets/rsvp.js?v=198";
     renderChrome();
     const $ = id => document.getElementById(id);
     const DAYS = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
@@ -111,7 +111,7 @@
 
       function editStoreImages(s) {
         const upload = (w, h, save) => async f => {
-          const { uploadImage, rpc } = await import("./assets/sb.js?v=197");
+          const { uploadImage, rpc } = await import("./assets/sb.js?v=198");
           const url = await uploadImage(`stores/${s}`, f, w, h);
           await (save === "logo" ? rpc("set_avatar", { p_kind: "stores", p_id: s, p_url: url }) : rpc("set_store_cover", { p_store: s, p_url: url }));
           location.reload();
@@ -157,6 +157,11 @@
           <div class="controls" id="seasonCtl"></div>
           ${r ? `<p class="muted">${r.pos <= 3 ? `<b>${ARENA[r.pos - 1]}</b> · ` : ""}${r.pos}° su ${d.standings.storeRanking.length} negozi per presenze · ${r.participations} presenze in ${r.tappe} tappe</p>` : ""}
           <div class="card"><ol class="rank" id="storeRank"></ol><div id="rankMore"></div></div>
+          ${(evs => evs.length ? `<h2>Tappe</h2>
+          <ol class="tappe past-tappe">${evs.map(e => { const w = d.results.find(x => x.event === e.id && x.rank === 1);
+            return `<li class="tappa done has-link"><a class="tappa-link" href="tappa.html?e=${encodeURIComponent(e.id)}&${qs}" aria-label="Tappa ${e.round}: classifica"></a>
+              <span class="tappa-n">${e.round}</span><span class="tappa-w">${w ? `<small>vincitore</small>${esc(d.playerName[w.player] ?? "")}` : ""}</span>
+              <span class="tappa-s">${e.players ? `<b>${e.players}</b> giocatori` : ""}</span></li>`; }).join("")}</ol>` : "")(d.events.filter(e => e.store === s && e.players).sort((a, b) => a.round - b.round))}
           <p><a href="metagame.html?store=${s}&${qs}">Metagame della stagione →</a></p>
           <p><a href="negozio.html?${qs}">← Tutti i negozi</a></p>`;
         storeRanking(table, invited, elsewhere);
