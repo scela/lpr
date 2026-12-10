@@ -31,7 +31,7 @@ a:hover { color: var(--red-dark); }
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 4px; }
 
 /* Header: dark glass bar with the wolf, gold hairline */
-header.site { position: sticky; top: 0; z-index: 10; color: var(--on-red);
+header.site { position: sticky; top: 0; z-index: 1001; padding-top: env(safe-area-inset-top); color: var(--on-red);
   background: url(img/porphyry.svg) 0 0 / 240px 240px, color-mix(in srgb, var(--red) 96%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid #c9a25b; box-shadow: 0 6px 18px -10px rgb(var(--shade) / .6); }
 /* 1. Greek key band under the bar (and over the footer) */
@@ -898,7 +898,7 @@ h1 .staff-tag.lead { font-size: .3em; }
 
 /* Profile picture zoom (player and store pages) */
 .pic-zoom:has(img) { cursor: zoom-in; }
-.lightbox { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 1.2rem;
+.lightbox { position: fixed; inset: 0; z-index: 1100; display: grid; place-items: center; padding: 1.2rem;
   background: rgb(30 14 8 / .72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
   opacity: 0; transition: opacity .2s; cursor: zoom-out; }
 .lightbox.on { opacity: 1; }

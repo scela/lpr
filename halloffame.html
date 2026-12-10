@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Albo d'oro · Lega Pauper Roma</title>
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Lega Pauper Roma">
@@ -18,10 +18,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="LPR">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=188">
+  <link rel="stylesheet" href="assets/style.css?v=189">
 </head>
 <body>
   <main>
@@ -35,7 +35,7 @@
     <div id="arenas"></div>
   </main>
   <script type="module">
-    import { renderChrome, getJson, getContent, esc, showError, av, slugify, loadStaffMarks, staffOnly } from "./assets/app.js?v=188";
+    import { renderChrome, getJson, getContent, esc, showError, av, slugify, loadStaffMarks, staffOnly } from "./assets/app.js?v=189";
     renderChrome();
     try {
       const [hof] = await Promise.all([getContent("hall-of-fame"), loadStaffMarks()]);
@@ -56,7 +56,7 @@
         $r.hidden = false;
         // The crest is drawn inline and its animation restarts now: first the medallion alone, then wings and swords.
         const showText = (delay = 0) => setTimeout(() => $r.querySelector(".ch-text").classList.remove("wait"), delay);
-        fetch("assets/img/champion-crest.svg?v=188").then(r => r.text()).then(svg => {
+        fetch("assets/img/champion-crest.svg?v=189").then(r => r.text()).then(svg => {
           const box = $r.querySelector(".crest-art"); box.innerHTML = svg; box.classList.add("anim");   // no drop-shadow while animating: it made the opening stutter
           const el = box.querySelector("svg"); el.setAttribute("aria-hidden", "true");
           el.pauseAnimations(); el.setCurrentTime(0);   // held on the first frame (medallion alone)
