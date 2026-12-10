@@ -1643,3 +1643,12 @@ a.h1-sub:hover { border-color: var(--red); background: color-mix(in srgb, #fff 5
 .g-tip { margin: 1rem 0 .4rem; padding: .85rem 1rem; border-left: 3px solid var(--green); border-radius: 0 8px 8px 0;
   background: color-mix(in srgb, var(--green) 9%, transparent); }
 .guide-link { margin-top: 1.6rem; text-align: center; }
+
+/* New league posts: dot on the burger and on "Annunci" in the menu (newsDot in app.js). */
+.burger { position: relative; }
+.news-dot { width: .6rem; height: .6rem; border-radius: 50%; background: #e0b354; box-shadow: 0 0 0 2px var(--red); }
+.burger .news-dot { position: absolute; top: 6px; right: 5px; animation: news-pulse 2.4s ease-in-out infinite; }
+.mnav a .news-dot { box-shadow: none; flex-shrink: 0; margin-left: -.35rem; }
+.news-new { margin-left: auto; font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #ecd08f; }
+@keyframes news-pulse { 50% { box-shadow: 0 0 0 2px var(--red), 0 0 0 6px #e0b35440; } }
+@media (prefers-reduced-motion: reduce) { .burger .news-dot { animation: none; } }
