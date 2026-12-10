@@ -1450,3 +1450,9 @@ a.gl:hover { color: var(--red); }
   .hero .tk-main b { font-size: .98rem; margin: .08rem 0; }
   .hero .tk-main em { font-size: .68rem; }
 }
+/* Classifiche: on phones "Stagione" and "Ordina per" line up, labels in one column and full-width selects. */
+@media (max-width: 699px) {
+  .controls:has(.sort-pick) { display: grid; grid-template-columns: auto 1fr; align-items: center; }
+  .controls:has(.sort-pick) .season-pick { display: contents; }
+  .controls:has(.sort-pick) select { width: 100%; min-width: 0; }
+}

@@ -16,7 +16,7 @@
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=163">
+  <link rel="stylesheet" href="assets/style.css?v=164">
 </head>
 <body>
   <main>
@@ -24,21 +24,126 @@
     <div class="controls"></div>
     <p class="muted" id="explain"></p>
     <div class="legend" id="legend"></div>
-    <div class="card"><ol class="rank" id="list"><li class="muted">Caricamento…</li></ol></div>
+    <div class="card"><ol class="rank" id="list"><li class="muted">Caricamento…</li></ol></div><div id="more"></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, esc, showError, av, seasonPicker, seasonQs, gl } from "./assets/app.js?v=163";
-    import { rankList, podium, posLabel } from "./assets/rank.js?v=163";
+    import { renderChrome, loadSeason, esc, showError, av, seasonPicker, seasonQs, gl, loadHistory, loadSeasonList, slugify, seasonWith } from "./assets/app.js?v=164";
+    import { rankList, podium, posLabel } from "./assets/rank.js?v=164";
     renderChrome();
     const $ = id => document.getElementById(id);
-    { const q = new URLSearchParams(location.search), season = q.get("season");
+    const q0 = new URLSearchParams(location.search);
+    { const q = q0, season = q.get("season");
       if (q.get("tab") === "negozi" && q.get("store")) location.replace(`negozio.html?s=${encodeURIComponent(q.get("store"))}${season ? `&season=${encodeURIComponent(season)}` : ""}`);
       else if (q.get("tab") === "arene") location.replace(`negozio.html${season ? `?season=${encodeURIComponent(season)}` : ""}`); }
     const pct = x => `${Math.round(x * 100)}%`;
+    const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+    // "Ordina per": the league ranking (default) or other numbers, of the season shown or of all seasons.
+    const SORTS = [
+      ["punti", "Punti di lega (Viaggiatore)"], ["winrate", "Winrate"], ["vittorie", "Tappe vinte"],
+      ["tappe", "Tappe giocate"], ["partite", "Partite giocate"], ["negozi", "Negozi visitati"],
+      ["tot-vittorie", "Tappe vinte"], ["tot-winrate", "Winrate"], ["tot-tappe", "Tappe giocate"],
+      ["tot-partite", "Partite giocate"], ["tot-stagioni", "Stagioni giocate (anzianità)"], ["tot-negozi", "Negozi visitati"]];
+    const by = SORTS.some(([k]) => k === q0.get("by")) ? q0.get("by") : "punti", allTime = by.startsWith("tot-");
+    const MIN_SEASON = 3, MIN_ALL = 20; // tappe needed to enter a winrate ranking
+    const opt = ([k, label]) => `<option value="${k}"${k === by ? " selected" : ""}>${label}</option>`;
+    document.querySelector(".controls").insertAdjacentHTML("beforeend", `<label class="season-pick sort-pick"><span class="muted">Ordina per</span>
+      <select aria-label="Ordina per"><optgroup label="Questa stagione">${SORTS.filter(([k]) => !k.startsWith("tot-")).map(opt).join("")}</optgroup>
+      <optgroup label="Di sempre">${SORTS.filter(([k]) => k.startsWith("tot-")).map(opt).join("")}</optgroup></select></label>`);
+    document.querySelector(".sort-pick select").onchange = e => {
+      const u = new URL(location.href), v = e.target.value;
+      if (v === "punti") u.searchParams.delete("by"); else u.searchParams.set("by", v);
+      if (v.startsWith("tot-")) u.searchParams.delete("season"); // all seasons: no season to pick
+      location.href = u.toString();
+    };
+    // Shows a ranking of {player, value, shown, sub}: same value and tie-break = same position, first 50 then "Mostra tutti".
+    function showRanking(rows, names, sub) {
+      rows.forEach((r, i) => (r._pos = i && r.value === rows[i - 1].value && r.tie === rows[i - 1].tie ? rows[i - 1]._pos : i));
+      const draw = all => {
+        rankList($("list"), (all ? rows : rows.slice(0, 50)).map(r => ({ ...r, points: r.value })), names, sub);
+        $("more").innerHTML = !all && rows.length > 50 ? `<button type="button" class="btn-alt more-btn">Mostra tutti (${rows.length})</button>` : "";
+        $("more").querySelector("button")?.addEventListener("click", () => draw(true));
+      };
+      draw(false);
+    }
+    // Per-player totals from a list of tappa results.
+    function totals(results) {
+      const m = new Map();
+      for (const r of results) {
+        const t = m.get(r.player) ?? { player: r.player, tappe: 0, wins: 0, games: 0, sw: 0, max: 0, stores: new Set(), seasons: 0, first: null };
+        t.tappe++; t.wins += r.rank === 1 ? 1 : 0; t.games += r.swissRounds ?? 0;
+        t.sw += r.swissPoints ?? 0; t.max += 3 * (r.swissRounds ?? 0); t.stores.add(r.store); m.set(r.player, t);
+      }
+      return m;
+    }
     try {
       const d = await loadSeason();
       const past = d.meta.season.source === "archive", qs = seasonQs(d);
-      await seasonPicker(document.querySelector(".controls"), d);
+      if (!allTime) await seasonPicker(document.querySelector(".controls"), d);
+      if (by !== "punti") {
+        $("legend").innerHTML = "";
+        let rows, names = d.playerName, sub;
+        const wr = t => t.max ? t.sw / t.max : 0;
+        if (!allTime) {
+          const tot = [...totals(d.results).values()];
+          const pick = { winrate: [t => t.tappe >= MIN_SEASON, t => Math.round(100 * wr(t)), t => pct(wr(t)), t => t.games],
+            vittorie: [t => t.wins, t => t.wins, t => t.wins, t => -t.tappe],
+            tappe: [() => true, t => t.tappe, t => t.tappe, wr], partite: [() => true, t => t.games, t => t.games, wr],
+            negozi: [() => true, t => t.stores.size, t => t.stores.size, t => t.tappe] }[by];
+          rows = tot.filter(pick[0]).map(t => ({ ...t, value: pick[1](t), shown: pick[2](t), tie: pick[3](t) }));
+          sub = r => [by !== "tappe" && plural(r.tappe, "tappa", "tappe"), r.wins && by !== "vittorie" && plural(r.wins, "vinta", "vinte"),
+            by !== "partite" && by !== "tappe" && plural(r.games, "partita", "partite"), by !== "winrate" && `winrate ${pct(wr(r))}`].filter(Boolean).join(" · ");
+          $("explain").innerHTML = {
+            winrate: `${gl("winrate", "Winrate")} di ogni giocatore in questa stagione (punti in svizzera su quelli possibili), con almeno ${MIN_SEASON} tappe giocate. A parità conta chi ha giocato più partite.`,
+            vittorie: "Chi ha vinto più tappe in questa stagione. A parità, prima chi ha giocato meno tappe.",
+            tappe: "Chi ha giocato più tappe in questa stagione. A parità conta la winrate.",
+            partite: "Le partite giocate nei turni di svizzera in questa stagione (la Top non è registrata). A parità conta la winrate.",
+            negozi: "In quanti negozi diversi ha giocato ogni giocatore in questa stagione. A parità, prima chi ha giocato più tappe." }[by];
+        } else {
+          // All seasons: the archive (history.json) plus the season in progress.
+          const [hist, list] = await Promise.all([loadHistory(), loadSeasonList()]);
+          const sName = Object.fromEntries(list.map(x => [x.id, x.name]));
+          const m = new Map(), age = new Map(hist.seasons.map((id, i) => [id, hist.seasons.length - i])); // older = smaller
+          const get = id => m.get(id) ?? m.set(id, { player: id, tappe: 0, wins: 0, games: 0, sw: 0, max: 0, stores: new Set(), seasons: 0, first: null, firstAge: Infinity }).get(id);
+          for (const [id, seasons] of Object.entries(hist.players)) {
+            if (id.startsWith("anonimo")) continue;
+            for (const [si, tappe, , , wins, , , , stores, swiss] of seasons) {
+              const t = get(id), sid = hist.seasons[si];
+              t.tappe += tappe; t.wins += wins; t.seasons++;
+              if (swiss?.[1]) { t.sw += swiss[0]; t.max += swiss[1]; t.games += swiss[1] / 3; }
+              for (const s of Object.keys(stores ?? {})) t.stores.add(slugify(s));
+              if (age.get(sid) < t.firstAge) { t.firstAge = age.get(sid); t.first = sName[sid] ?? sid; }
+            }
+          }
+          if (!hist.seasons.includes(d.meta.season.id)) for (const n of totals(d.results).values()) {
+            if (n.player.startsWith("anonimo")) continue;
+            const t = get(n.player);
+            t.tappe += n.tappe; t.wins += n.wins; t.games += n.games; t.sw += n.sw; t.max += n.max; t.seasons++;
+            n.stores.forEach(s => t.stores.add(slugify(d.storeName[s] ?? s)));
+            if (!t.first) { t.first = d.meta.season.name; t.firstAge = Infinity; }
+          }
+          names = { ...hist.names, ...d.playerName };
+          const tot = [...m.values()];
+          const pick = { "tot-winrate": [t => t.tappe >= MIN_ALL && t.max, t => Math.round(100 * wr(t)), t => pct(wr(t)), t => t.games],
+            "tot-vittorie": [t => t.wins, t => t.wins, t => t.wins, t => -t.tappe],
+            "tot-tappe": [() => true, t => t.tappe, t => t.tappe, wr], "tot-partite": [t => t.games, t => t.games, t => t.games, wr],
+            "tot-stagioni": [() => true, t => t.seasons, t => t.seasons, t => -1e4 * t.firstAge + t.tappe],
+            "tot-negozi": [() => true, t => t.stores.size, t => t.stores.size, t => t.tappe] }[by];
+          rows = tot.filter(pick[0]).map(t => ({ ...t, value: pick[1](t), shown: pick[2](t), tie: pick[3](t) }));
+          sub = r => by === "tot-stagioni" ? `${seasonWith("da", r.first)} · ${plural(r.tappe, "tappa", "tappe")}`
+            : [by !== "tot-tappe" && plural(r.tappe, "tappa", "tappe"), r.wins && by !== "tot-vittorie" && plural(r.wins, "vinta", "vinte"),
+               by !== "tot-winrate" && r.max && `winrate ${pct(wr(r))}`, plural(r.seasons, "stagione", "stagioni")].filter(Boolean).join(" · ");
+          const from = seasonWith("da", sName[hist.seasons.at(-1)] ?? "");
+          $("explain").innerHTML = {
+            "tot-winrate": `${gl("winrate", "Winrate")} di tutta la carriera, ${from} a oggi, per chi ha giocato almeno ${MIN_ALL} tappe. A parità conta chi ha giocato più partite.`,
+            "tot-vittorie": `Le tappe vinte in tutte le stagioni, ${from} a oggi. A parità, prima chi ha giocato meno tappe.`,
+            "tot-tappe": `Le tappe giocate in tutte le stagioni, ${from} a oggi. A parità conta la winrate.`,
+            "tot-partite": `Le partite giocate nei turni di svizzera in tutte le stagioni, ${from} a oggi. A parità conta la winrate.`,
+            "tot-stagioni": `L'anzianità nella lega: in quante stagioni ha giocato ognuno, ${from} a oggi. A parità, prima chi ha iniziato prima e poi chi ha giocato più tappe.`,
+            "tot-negozi": `In quanti negozi diversi ha giocato ognuno, ${from} a oggi. A parità, prima chi ha giocato più tappe.` }[by];
+        }
+        rows.sort((a, b) => b.value - a.value || b.tie - a.tie || String(names[a.player] ?? a.player).localeCompare(names[b.player] ?? b.player));
+        showRanking(rows, names, sub);
+      } else {
       const inv = d.invites ?? { stores: {}, viaggiatore: [], quota: {} };
       const storeOf = {}; // player -> store where he currently holds a store invite
       for (const [store, list] of Object.entries(inv.stores)) list.forEach(p => (storeOf[p] = store));
@@ -54,6 +159,7 @@
           : storeOf[r.player] ? badge("out", `invito ${esc(d.storeName[storeOf[r.player]])}`) : ""));
       const cutAt = rows.findIndex(r => r.player === inv.viaggiatore.at(-1));
       if (cutAt >= 0) $("list").querySelectorAll("li")[cutAt]?.classList.add("cut"); // dashed line under the last invite
+      }
     } catch (err) { showError($("list"), err); }
   </script>
   <script data-goatcounter="https://albafvcens.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>

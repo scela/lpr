@@ -24,7 +24,7 @@ const FLAG = {
 export const flag = code => `<svg class="flag" viewBox="0 0 3 2" aria-hidden="true">${FLAG[code]}</svg>`;
 
 let dict = null;
-const ready = lang === "it" ? Promise.resolve() : fetch(`assets/i18n/${lang}.json?v=163`).then(r => r.json()).then(d => { dict = d; }).catch(() => {});
+const ready = lang === "it" ? Promise.resolve() : fetch(`assets/i18n/${lang}.json?v=164`).then(r => r.json()).then(d => { dict = d; }).catch(() => {});
 const missing = new Set(); // filled for the collection script (localStorage lpr-i18n-collect)
 const collect = !!localStorage.getItem("lpr-i18n-collect");
 if (collect) window.__i18nMissing = missing;
@@ -78,7 +78,7 @@ export function t(text) {
 }
 
 const SKIP = "script, style, textarea, code, [translate=no], .notranslate";
-const ATTRS = ["placeholder", "aria-label", "title", "alt"];
+const ATTRS = ["placeholder", "aria-label", "title", "alt", "label"];
 const done = new WeakMap(); // node -> the text we wrote, so our own changes aren't translated again
 function textNode(n) {
   if (done.get(n) === n.data) return;
