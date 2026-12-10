@@ -15,7 +15,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=177">
+  <link rel="stylesheet" href="assets/style.css?v=178">
 </head>
 <body>
   <main>
@@ -137,8 +137,8 @@
     </section>
   </main>
   <script type="module">
-    import { renderChrome, esc, mediaField, postCard, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=177";
-    import { signIn, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset } from "./assets/sb.js?v=177";
+    import { renderChrome, esc, mediaField, postCard, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=178";
+    import { signIn, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset } from "./assets/sb.js?v=178";
     renderChrome();
     const $ = id => document.getElementById(id);
     const S = { role: null, stores: [], seasons: [], users: [], requests: [], events: [], season: null, players: null, archs: null };
@@ -520,11 +520,11 @@
       ensurePlayers();
       drawClose(isNew ? null : s);
     }
-    // "Chiudi la stagione" (owner): freezes results and standings, fixes the Finale invites, archives the
+    // "Chiudi la stagione" (all staff): freezes results and standings, fixes the Finale invites, archives the
     // season; the site moves to the next season when it starts (scripts/fetch-data.mjs).
     async function drawClose(s) {
       const box = $("seaClose");
-      if (!s || !owner()) { box.innerHTML = ""; return; }
+      if (!s) { box.innerHTML = ""; return; }
       if (s.closed_at) {
         box.innerHTML = `<div class="card form close-box"><h3>Stagione chiusa</h3>
           <p>Chiusa il ${esc(when(s.closed_at))}. Classifiche e inviti sono congelati e i risultati non si possono più modificare.</p>
@@ -554,7 +554,7 @@
       $("calcInv").onclick = async () => {
         $("closeInv").innerHTML = `<p class="muted">Calcolo in corso…</p>`;
         try {
-          const { loadSeasonFromDb } = await import("./assets/season-db.js?v=177");
+          const { loadSeasonFromDb } = await import("./assets/season-db.js?v=178");
           const d = await loadSeasonFromDb(s.id), inv = d.invites ?? { stores: {}, viaggiatore: [] };
           const nm = p => d.playerName?.[p] ?? d.players.find(x => x.id === p)?.name ?? p;
           const all = [...Object.values(inv.stores ?? {}).flat(), ...(inv.viaggiatore ?? []), ...(inv.campione ? [inv.campione] : [])];
