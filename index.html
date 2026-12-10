@@ -17,7 +17,7 @@
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=173">
+  <link rel="stylesheet" href="assets/style.css?v=174">
 </head>
 <body>
   <main>
@@ -34,11 +34,11 @@
     <div id="qualBox" hidden></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, loadStoreInfo, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av, loadPosts, postCard, loadHistory, getContent, slugify, locale } from "./assets/app.js?v=173";
-    import { loadRsvps, rsvpOf, rsvpPill, myRsvps, isOpen } from "./assets/rsvp.js?v=173";
+    import { renderChrome, loadSeason, loadStoreInfo, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av, loadPosts, postCard, loadHistory, getContent, slugify, locale, whoAmI, wrappedOpen, wrappedBanner } from "./assets/app.js?v=174";
+    import { loadRsvps, rsvpOf, rsvpPill, myRsvps, isOpen } from "./assets/rsvp.js?v=174";
     // The big wolf breathes fire on hover (on touch screens, on tap).
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
-      import("./assets/wolf-fire.js?v=173").then(m => m.wolfFire(document.getElementById("wolf")));
+      import("./assets/wolf-fire.js?v=174").then(m => m.wolfFire(document.getElementById("wolf")));
     renderChrome();
     const box = document.getElementById("upcoming");
     try {
@@ -118,6 +118,9 @@
               <span class="up-time">${i.time ? `<b>${esc(i.time)}</b><small>inizio</small>` : `<small>orario<br>da definire</small>`}</span></a></li>`;
           }).join("")}</ol></div>`).join("")
         : `<p class="empty">Nessuna tappa in programma.</p>`);
+      // End of season: your Wrapped at the top, for a signed-in player who played this season.
+      { const me = whoAmI()?.player?.slug;
+        if (me && wrappedOpen(d) && d.results.some(r => r.player === me)) document.getElementById("myRsvp").insertAdjacentHTML("beforebegin", wrappedBanner(d, me, true)); }
       // Bookings: your reminder at the top, and how many come to each upcoming tappa (loaded after the page).
       if (s.source !== "archive") loadRsvps(s.id).then(map => {
         if (!map.ok) return;
