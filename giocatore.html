@@ -16,7 +16,7 @@
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=159">
+  <link rel="stylesheet" href="assets/style.css?v=160">
 </head>
 <body>
   <main>
@@ -24,8 +24,8 @@
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, setCrumbs, todayIso, parseIso, reportBlock, getContent, whoAmI, ownBar, editableAvatar, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av, getJson, slugify, loadHistory, loadSeasonList, zoomable, locale, seasonWith } from "./assets/app.js?v=159";
-    import { record, bestTappa, deckStats } from "./assets/league.js?v=159";
+    import { renderChrome, setCrumbs, todayIso, parseIso, reportBlock, getContent, whoAmI, ownBar, editableAvatar, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av, getJson, slugify, loadHistory, loadSeasonList, zoomable, locale, seasonWith } from "./assets/app.js?v=160";
+    import { record, bestTappa, deckStats } from "./assets/league.js?v=160";
     renderChrome();
     const $ = id => document.getElementById(id);
     // Your own profile: settings link, tap the picture to change it.
@@ -40,7 +40,7 @@
     };
     async function showSocials(name) {
       try {
-        const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=159");
+        const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=160");
         const [row] = await fetch(`${SUPABASE_URL}/rest/v1/players?name=eq.${encodeURIComponent(name)}&hidden=eq.false&select=socials`, { headers: { apikey: SUPABASE_KEY } }).then(r => r.json());
         const links = Object.entries(row?.socials ?? {}).filter(([k, u]) => SOCIAL[k] && /^https:\/\//.test(u));
         if (!links.length || document.querySelector(".p-socials")) return;
@@ -140,7 +140,7 @@
             <div class="ct-head"><span class="ct-title">Carriera in LPR</span><span class="muted">${esc(seasonWith("da", first.name))}</span></div>
             <div class="ct-stats">
               <div class="ct-main"><b>${wins}</b><span>${wins === 1 ? "tappa vinta" : "tappe vinte"}</span></div>
-              ${wr != null ? `<div class="ct-main"><b>${Math.round(wr * 100)}%</b><span>winrate generale</span></div>` : ""}
+              ${wr != null ? `<div class="ct-main"><b>${Math.round(wr * 100)}%</b><span>winrate</span></div>` : ""}
               <div><b>${sum("tappe")}</b><span>tappe giocate</span></div>
               <div><b>${rows.length}</b><span>${rows.length === 1 ? "stagione" : "stagioni"}</span></div>
               <div class="ct-best"><b>${best.pos}°</b><span>miglior Viaggiatore<br><em>${esc(best.name)}</em></span></div>
@@ -253,7 +253,7 @@
       async function newPlayer(id) {
         let n = whoAmI()?.player?.slug === id ? whoAmI().player.name : null;
         if (!n) try {
-          const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=159");
+          const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=160");
           const rows = await fetch(`${SUPABASE_URL}/rest/v1/players?select=name&hidden=eq.false`, { headers: { apikey: SUPABASE_KEY, Range: "0-4999" } }).then(r => r.json());
           n = rows.find(r => slugify(r.name) === id)?.name ?? null;
         } catch { /* offline */ }

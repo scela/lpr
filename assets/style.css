@@ -1438,7 +1438,5 @@ a.gl:hover { color: var(--red); }
 .rank .name .medals { row-gap: .25em; flex-wrap: wrap; }
 /* Player career: tappe won and overall winrate come first and stand out */
 .ct-stats { grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); }
-.ct-stats .ct-main b { font-size: 2.1rem; color: var(--red-dark); }
-.ct-stats .ct-main span { font-weight: 700; color: var(--text); }
 @media (max-width: 560px) { .ct-stats { grid-template-columns: repeat(2, 1fr); } .ct-stats > .ct-best { grid-column: 1 / -1; }
   .ct-stats > div:nth-child(odd) { border-left: 0; } .ct-stats > div:nth-child(n+3) { border-top: 1px dotted color-mix(in srgb, var(--gold) 55%, transparent); } }
