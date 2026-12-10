@@ -17,7 +17,8 @@ const FLAG = "wrapped-mail";
 async function rest(path: string, init: RequestInit = {}) {
   const res = await fetch(`${URL_}/rest/v1/${path}`, { ...init, headers: { ...H, ...(init.headers ?? {}) } });
   if (!res.ok) throw new Error(`${path.split("?")[0]}: HTTP ${res.status} ${await res.text()}`);
-  return res.status === 204 ? null : res.json();
+  const text = await res.text(); // inserts and updates answer with an empty body
+  return text ? JSON.parse(text) : null;
 }
 async function all(path: string) {
   const out: any[] = [];
