@@ -1,5 +1,5 @@
 // Minimal Supabase client (Auth + REST) on plain fetch: no external library.
-import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js?v=185";
+import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js?v=186";
 
 const KEY = "lpr-session";
 let session = JSON.parse(localStorage.getItem(KEY) || "null");
@@ -110,10 +110,26 @@ export async function uploadPostFile(folder, file) {
   let blob = file, ext = "pdf", type = "pdf", ct = "application/pdf";
   if (file.type.startsWith("image/")) {
     const img = await createImageBitmap(file);
-    const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+    // Transparent margins (PNG without background) are cropped away, keeping a thin border.
+    let [sx, sy, sw, sh] = [0, 0, img.width, img.height];
+    try {
+      const q = Math.min(1, 400 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(img.width * q)); c.height = Math.max(1, Math.round(img.height * q));
+      const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(img, 0, 0, c.width, c.height);
+      const a = g.getImageData(0, 0, c.width, c.height).data;
+      let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
+      for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (a[(y * c.width + x) * 4 + 3] > 8) {
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      if (x1 >= 0 && (x0 > 1 || y0 > 1 || x1 < c.width - 2 || y1 < c.height - 2)) {
+        const pad = 0.02 * Math.max(x1 - x0, y1 - y0);
+        sx = Math.max(0, (x0 - pad) / q); sy = Math.max(0, (y0 - pad) / q);
+        sw = Math.min(img.width, (x1 + 1 + pad) / q) - sx; sh = Math.min(img.height, (y1 + 1 + pad) / q) - sy;
+      }
+    } catch { /* keep the whole image */ }
+    const k = Math.min(1, 1600 / Math.max(sw, sh));
     const canvas = document.createElement("canvas");
-    canvas.width = Math.round(img.width * k); canvas.height = Math.round(img.height * k);
-    canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+    canvas.width = Math.round(sw * k); canvas.height = Math.round(sh * k);
+    canvas.getContext("2d").drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
     blob = await new Promise(r => canvas.toBlob(r, "image/webp", 0.85)); ext = "webp"; type = "image"; ct = "image/webp";
   } else if (file.type !== "application/pdf") throw new Error("Solo foto o PDF");
   const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;

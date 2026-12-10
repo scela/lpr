@@ -1056,7 +1056,7 @@ img.cover { display: block; width: 100%; max-width: 100%; height: auto; aspect-r
 .post-body p { margin: .3rem 0; max-width: 68ch; white-space: normal; overflow-wrap: anywhere; }
 .post-body.folded { max-height: 12em; overflow: hidden; -webkit-mask-image: linear-gradient(#000 calc(100% - 2.2em), transparent); mask-image: linear-gradient(#000 calc(100% - 2.2em), transparent); }
 .post-more { margin: .1rem 0 .2rem; font-size: .88rem; }
-.post-gallery { display: grid; gap: 3px; margin: .6rem 0 .8rem; max-width: 560px; border-radius: var(--radius-sm); overflow: hidden; }
+.post-gallery { display: grid; gap: 3px; margin: .5rem 0 .4rem; max-width: 480px; border-radius: var(--radius-sm); overflow: hidden; }
 .post-gallery.n2 { grid-template-columns: 1fr 1fr; }
 .post-gallery.n3 { grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; }
 .post-gallery.n3 .post-img:first-child { grid-row: span 2; }
@@ -1065,7 +1065,7 @@ img.cover { display: block; width: 100%; max-width: 100%; height: auto; aspect-r
 .post-img img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .3s; }
 .post-gallery.n1 { display: flex; justify-content: center; max-width: 100%; border-radius: 0; overflow: visible; }
 .post-gallery.n1 .post-img { background: none; overflow: visible; max-width: 100%; }
-.post-gallery.n1 .post-img img { width: auto; height: auto; max-width: 100%; max-height: min(60vh, 420px); object-fit: contain; border-radius: var(--radius-sm); }
+.post-gallery.n1 .post-img img { width: auto; height: auto; max-width: 100%; max-height: min(45vh, 300px); max-width: min(100%, 520px); object-fit: contain; border-radius: var(--radius-sm); }
 .post-gallery.n1 .post-img:hover img { transform: none; }
 .post-gallery:not(.n1) .post-img { aspect-ratio: 1; }
 .post-gallery.n3 .post-img:first-child { aspect-ratio: auto; }
