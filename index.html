@@ -22,7 +22,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=194">
+  <link rel="stylesheet" href="assets/style.css?v=195">
 </head>
 <body>
   <main>
@@ -39,11 +39,11 @@
     <div id="qualBox" hidden></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, loadStoreInfo, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av, loadPosts, postCard, loadHistory, getContent, slugify, locale, whoAmI, wrappedOpen, wrappedBanner } from "./assets/app.js?v=194";
-    import { loadRsvps, rsvpOf, rsvpPill, myRsvps, isOpen } from "./assets/rsvp.js?v=194";
+    import { renderChrome, loadSeason, loadStoreInfo, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av, loadPosts, postCard, loadHistory, loadPlayerNames, getContent, slugify, locale, whoAmI, wrappedOpen, wrappedBanner } from "./assets/app.js?v=195";
+    import { loadRsvps, rsvpOf, rsvpPill, myRsvps, isOpen } from "./assets/rsvp.js?v=195";
     // The big wolf breathes fire on hover (on touch screens, on tap).
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
-      import("./assets/wolf-fire.js?v=194").then(m => m.wolfFire(document.getElementById("wolf")));
+      import("./assets/wolf-fire.js?v=195").then(m => m.wolfFire(document.getElementById("wolf")));
     renderChrome();
     const box = document.getElementById("upcoming");
     try {
@@ -60,9 +60,12 @@
         ...d.players.map(x => ({ name: x.name, href: `giocatore.html?p=${encodeURIComponent(x.id)}`, tag: staffMark(x.id), av: av("p", x.id, x.name) })),
       ];
       suggest(document.getElementById("find"), items);
-      loadHistory().then(hist => {
+      Promise.all([loadHistory(), loadPlayerNames()]).then(([hist, dbNames]) => {
         const inSeason = new Set(d.players.map(p => p.id));
-        for (const [id, name] of Object.entries(hist.names)) if (!inSeason.has(id) && !id.startsWith("anonimo"))
+        // Registered players with no tappa yet: their profile welcomes them.
+        for (const { name } of dbNames) { const id = slugify(name); if (inSeason.has(id) || hist.names?.[id]) continue; inSeason.add(id);
+          items.push({ name, href: `giocatore.html?p=${encodeURIComponent(id)}`, av: av("p", id, name) }); }
+        for (const [id, name] of Object.entries(hist.names ?? {})) if (!inSeason.has(id) && !id.startsWith("anonimo"))
           items.push({ name, href: `giocatore.html?p=${encodeURIComponent(id)}`, tag: ` <span class="muted">· stagioni passate</span>`, av: av("p", id, name) });
       });
       const today = todayIso(), end = addDays(today, 2);
