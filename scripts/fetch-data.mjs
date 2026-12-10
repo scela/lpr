@@ -47,6 +47,14 @@ async function backupDb() {
   } catch (e) { console.log("db-backup: failed:", e.message); }
 }
 
+// "Il tuo Wrapped è pronto" email (wrapped-mail function): sent once per season, the day after its
+// last tappa from 10:00 Rome; on every other run the function only answers "no season due".
+try {
+  const sbUrl = /SUPABASE_URL = "([^"]+)"/.exec(await readFile("assets/supabase-config.js", "utf8"))[1];
+  const r = await fetch(`${sbUrl}/functions/v1/wrapped-mail`, { method: "POST" }).then(x => x.json());
+  console.log("wrapped-mail:", JSON.stringify(r));
+} catch (e) { console.log("wrapped-mail: failed:", e.message); }
+
 // Seasons run in the gestionale are computed live by the site (assets/season-db.js):
 // here we only tell the site which season is current.
 if (cfg.season.source === "gestionale") {

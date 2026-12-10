@@ -1,5 +1,5 @@
 // Minimal Supabase client (Auth + REST) on plain fetch: no external library.
-import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js?v=174";
+import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js?v=175";
 
 const KEY = "lpr-session";
 let session = JSON.parse(localStorage.getItem(KEY) || "null");
@@ -147,4 +147,14 @@ export async function updatePassword(password) {
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(/different/i.test(data.msg || "") ? "Scegli una password diversa da quella vecchia" : (data.msg || "Salvataggio non riuscito"));
+}
+// Saves preferences in the account's user_metadata (e.g. { no_mail: true }).
+export async function setUserMeta(data) {
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+    method: "PUT", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${await token()}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ data }),
+  });
+  const user = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(user.msg || "Salvataggio non riuscito");
+  if (session) save({ ...session, user });
 }

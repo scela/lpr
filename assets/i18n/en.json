@@ -466,5 +466,12 @@
 "Il tuo riepilogo della stagione è pronto": "Your season recap is ready",
 "Il riepilogo della stagione": "The season recap",
 "Guarda →": "See it →",
-"Wrapped {s}": "Wrapped {s}"
+"Wrapped {s}": "Wrapped {s}",
+"Email": "Email",
+"Preferenza salvata.": "Preference saved.",
+"Avvisami per email quando il riepilogo della stagione (Wrapped) è pronto.": "Email me when my season recap (Wrapped) is ready.",
+"Le email sul tuo account (conferma, password) arrivano comunque.": "Emails about your account (confirmation, password) are always sent.",
+"Email della lega": "League emails",
+"A fine stagione, se hai giocato almeno una tappa, ti mandiamo un'email per dirti che il tuo riepilogo (Wrapped) è pronto. Puoi disattivarla quando vuoi da Impostazioni › Email. Base giuridica: legittimo interesse a informarti su un servizio legato al tuo account (art. 6.1.f GDPR).": "At the end of the season, if you played at least one stage, we send you an email to tell you that your recap (Wrapped) is ready. You can turn it off at any time in Settings › Email. Legal basis: legitimate interest in informing you about a service linked to your account (Art. 6.1.f GDPR).",
+"Tutte le email del sito (conferma dell'account, recupero password e avvisi della lega) partono tramite Resend (Resend Inc., USA, aderente all'EU-US Data Privacy Framework), che riceve solo l'indirizzo e il testo del messaggio.": "All emails from the site (account confirmation, password recovery and league notices) are sent through Resend (Resend Inc., USA, certified under the EU-US Data Privacy Framework), which only receives the address and the text of the message."
 }

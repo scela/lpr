@@ -16,7 +16,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=174">
+  <link rel="stylesheet" href="assets/style.css?v=175">
 </head>
 <body>
   <main>
@@ -91,8 +91,8 @@
     <datalist id="playerList"></datalist>
   </main>
   <script type="module">
-    import { renderChrome, esc, refreshAccountIcon } from "./assets/app.js?v=174";
-    import { signIn, signUp, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, sessionFromLink, updatePassword, apiAll } from "./assets/sb.js?v=174";
+    import { renderChrome, esc, refreshAccountIcon } from "./assets/app.js?v=175";
+    import { signIn, signUp, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, sessionFromLink, updatePassword, apiAll, setUserMeta } from "./assets/sb.js?v=175";
     renderChrome();
     const $ = id => document.getElementById(id);
     // Social profiles: the user types a username or pastes a link; we keep a clean https link.
@@ -337,6 +337,13 @@
           <p class="muted">I tuoi risultati restano validi per classifiche e inviti.</p>
           <p class="ok" id="privOk"></p>
         </div>
+        <h2>Email</h2>
+        <div class="card form">
+          <label class="consent"><span><input type="checkbox" id="mailOk"${user.user_metadata?.no_mail ? "" : " checked"}>
+            Avvisami per email quando il riepilogo della stagione (Wrapped) è pronto.</span></label>
+          <p class="muted">Le email sul tuo account (conferma, password) arrivano comunque.</p>
+          <p class="ok" id="mailMsg"></p>
+        </div>
         <h2>I tuoi social</h2>
         <form class="card form soc-form" id="socForm">
           <p class="muted">Compaiono come icone accanto al tuo nome nel profilo pubblico. Incolla il link del tuo profilo (aprilo nell'app o nel browser e copia l'indirizzo); lascia vuoto quello che non vuoi mostrare.</p>
@@ -369,6 +376,10 @@
       $("hidden").onchange = async e => {
         try { await rpc("set_my_privacy", { p_hidden: e.target.checked }); $("privOk").textContent = "Preferenza salvata."; }
         catch (err) { $("privOk").textContent = err.message; }
+      };
+      $("mailOk").onchange = async e => {
+        try { await setUserMeta({ no_mail: !e.target.checked }); $("mailMsg").textContent = "Preferenza salvata."; }
+        catch (err) { $("mailMsg").textContent = err.message; }
       };
     }
     // Ask the owner for store or staff access (first access, or later from the settings).

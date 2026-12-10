@@ -466,5 +466,12 @@
 "Il tuo riepilogo della stagione è pronto": "O teu resumo da temporada está pronto",
 "Il riepilogo della stagione": "O resumo da temporada",
 "Guarda →": "Ver →",
-"Wrapped {s}": "Wrapped {s}"
+"Wrapped {s}": "Wrapped {s}",
+"Email": "E-mail",
+"Preferenza salvata.": "Preferência guardada.",
+"Avvisami per email quando il riepilogo della stagione (Wrapped) è pronto.": "Avisa-me por e-mail quando o resumo da temporada (Wrapped) estiver pronto.",
+"Le email sul tuo account (conferma, password) arrivano comunque.": "Os e-mails sobre a tua conta (confirmação, palavra-passe) chegam sempre.",
+"Email della lega": "E-mails da liga",
+"A fine stagione, se hai giocato almeno una tappa, ti mandiamo un'email per dirti che il tuo riepilogo (Wrapped) è pronto. Puoi disattivarla quando vuoi da Impostazioni › Email. Base giuridica: legittimo interesse a informarti su un servizio legato al tuo account (art. 6.1.f GDPR).": "No fim da temporada, se jogaste pelo menos uma etapa, enviamos-te um e-mail a dizer que o teu resumo (Wrapped) está pronto. Podes desativá-lo quando quiseres em Definições › E-mail. Base jurídica: interesse legítimo em informar-te sobre um serviço ligado à tua conta (art. 6.1.f RGPD).",
+"Tutte le email del sito (conferma dell'account, recupero password e avvisi della lega) partono tramite Resend (Resend Inc., USA, aderente all'EU-US Data Privacy Framework), che riceve solo l'indirizzo e il testo del messaggio.": "Todos os e-mails do site (confirmação da conta, recuperação da palavra-passe e avisos da liga) são enviados através da Resend (Resend Inc., EUA, aderente ao EU-US Data Privacy Framework), que só recebe o endereço e o texto da mensagem."
 }
