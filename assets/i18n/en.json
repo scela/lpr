@@ -619,5 +619,10 @@
 "Nessuna tappa giocata in questa stagione.": "No stage played this season.",
 "← Tutta la carriera": "← Whole career",
 "vincitore": "winner",
-"Tappa {0}: classifica": "Stage {0}: ranking"
+"Tappa {0}: classifica": "Stage {0}: ranking",
+"Hai EndStep?": "Do you use EndStep?",
+"Collega il tuo profilo: compare accanto al tuo nome.": "Link your profile: it shows next to your name.",
+"Link del tuo profilo EndStep": "Your EndStep profile link",
+"Collega": "Link",
+"Incolla il link completo del tuo profilo, che inizia con endstep.cc/": "Paste the full link of your profile, starting with endstep.cc/"
 }

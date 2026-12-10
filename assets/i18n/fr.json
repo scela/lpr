@@ -619,5 +619,10 @@
 "Nessuna tappa giocata in questa stagione.": "Aucune étape jouée cette saison.",
 "← Tutta la carriera": "← Toute la carrière",
 "vincitore": "vainqueur",
-"Tappa {0}: classifica": "Étape {0} : classement"
+"Tappa {0}: classifica": "Étape {0} : classement",
+"Hai EndStep?": "Tu as EndStep ?",
+"Collega il tuo profilo: compare accanto al tuo nome.": "Relie ton profil : il apparaît à côté de ton nom.",
+"Link del tuo profilo EndStep": "Lien de ton profil EndStep",
+"Collega": "Relier",
+"Incolla il link completo del tuo profilo, che inizia con endstep.cc/": "Colle le lien complet de ton profil, qui commence par endstep.cc/"
 }

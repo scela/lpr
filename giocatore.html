@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=200">
+  <link rel="stylesheet" href="assets/style.css?v=201">
 </head>
 <body>
   <main>
@@ -29,8 +29,8 @@
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, setCrumbs, todayIso, parseIso, reportBlock, getContent, whoAmI, ownBar, editableAvatar, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av, getJson, slugify, loadHistory, loadPlayerNames, loadSeasonList, seasonQs, zoomable, locale, seasonWith, wrappedOpen, wrappedBanner } from "./assets/app.js?v=200";
-    import { record, bestTappa, deckStats } from "./assets/league.js?v=200";
+    import { renderChrome, setCrumbs, todayIso, parseIso, reportBlock, getContent, whoAmI, ownBar, editableAvatar, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av, getJson, slugify, loadHistory, loadPlayerNames, loadSeasonList, seasonQs, zoomable, locale, seasonWith, wrappedOpen, wrappedBanner } from "./assets/app.js?v=201";
+    import { record, bestTappa, deckStats } from "./assets/league.js?v=201";
     renderChrome();
     const $ = id => document.getElementById(id);
     // Your own profile: settings link, tap the picture to change it.
@@ -47,13 +47,38 @@
     };
     async function showSocials(name) {
       try {
-        const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=200");
+        const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=201");
         const [row] = await fetch(`${SUPABASE_URL}/rest/v1/players?name=eq.${encodeURIComponent(name)}&hidden=eq.false&select=socials`, { headers: { apikey: SUPABASE_KEY } }).then(r => r.json());
         const links = Object.entries(row?.socials ?? {}).filter(([k, u]) => SOCIAL[k] && /^https:\/\//.test(u));
+        if (whoAmI()?.player?.name === name && !row?.socials?.endstep) endstepTip(row?.socials ?? {});
         if (!links.length || document.querySelector(".p-socials")) return;
         $("title").insertAdjacentHTML("afterend", `<span class="p-socials">${links.map(([k, u]) =>
           `<a class="soc-btn soc-${k}" href="${esc(u)}" target="_blank" rel="noopener me" aria-label="${SOCIAL[k][0]}" title="${SOCIAL[k][0]}"><svg viewBox="0 0 24 24" aria-hidden="true">${SOCIAL[k][1]}</svg></a>`).join("")}</span>`);
       } catch { /* socials are optional */ }
+    }
+    // Own profile without EndStep: a small invite to link it right here (X = never again, per browser).
+    const ES_TIP = "lpr-endstep-tip";
+    function endstepTip(socials) {
+      if (localStorage.getItem(ES_TIP) || document.querySelector(".es-tip") || !$("out")) return;
+      $("out").insertAdjacentHTML("afterbegin", `<div class="card es-tip">
+        <button type="button" class="ib-x" aria-label="Chiudi">×</button>
+        <span class="soc-btn soc-endstep" aria-hidden="true"><svg viewBox="0 0 24 24">${SOCIAL.endstep[1]}</svg></span>
+        <div class="es-body"><b>Hai EndStep?</b> Collega il tuo profilo: compare accanto al tuo nome.
+          <form class="es-form"><input name="u" inputmode="url" autocomplete="off" spellcheck="false" placeholder="endstep.cc/…" aria-label="Link del tuo profilo EndStep" required>
+            <button class="btn-main" type="submit">Collega</button></form><p class="error es-err"></p></div></div>`);
+      const box = document.querySelector(".es-tip");
+      box.querySelector(".ib-x").onclick = () => { localStorage.setItem(ES_TIP, "1"); box.remove(); };
+      box.querySelector("form").onsubmit = async e => {
+        e.preventDefault();
+        const v = e.target.u.value.trim(), err = box.querySelector(".es-err"); let url = null;
+        try { const u = new URL(/^https?:/i.test(v) ? v : `https://${v}`); u.protocol = "https:"; if (/(^|\.)endstep\.cc$/.test(u.hostname) && u.pathname.length > 1) url = u.toString().slice(0, 200); } catch { /* invalid */ }
+        if (!url) { err.textContent = "Incolla il link completo del tuo profilo, che inizia con endstep.cc/"; return; }
+        try {
+          const { rpc } = await import("./assets/sb.js?v=201");
+          await rpc("set_my_socials", { p_socials: { ...socials, endstep: url } });
+          localStorage.setItem(ES_TIP, "1"); box.remove(); location.reload();
+        } catch (x) { err.textContent = x.message; }
+      };
     }
     function markOwnProfile(id) {
       const me = whoAmI();

@@ -619,5 +619,10 @@
 "Nessuna tappa giocata in questa stagione.": "Ninguna etapa jugada esta temporada.",
 "← Tutta la carriera": "← Toda la carrera",
 "vincitore": "ganador",
-"Tappa {0}: classifica": "Etapa {0}: clasificación"
+"Tappa {0}: classifica": "Etapa {0}: clasificación",
+"Hai EndStep?": "¿Tienes EndStep?",
+"Collega il tuo profilo: compare accanto al tuo nome.": "Vincula tu perfil: aparece junto a tu nombre.",
+"Link del tuo profilo EndStep": "Enlace de tu perfil de EndStep",
+"Collega": "Vincular",
+"Incolla il link completo del tuo profilo, che inizia con endstep.cc/": "Pega el enlace completo de tu perfil, que empieza por endstep.cc/"
 }
