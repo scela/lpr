@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wrapped · Lega Pauper Roma</title>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Lega Pauper Roma">
+  <meta property="og:title" content="Wrapped · Lega Pauper Roma">
+  <meta property="og:description" content="Il riepilogo della tua stagione nella Lega Pauper Roma.">
+  <meta property="og:image" content="https://legapauperroma.it/assets/img/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <meta name="theme-color" content="#7d0f23">
+  <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
+  <link rel="stylesheet" href="assets/style.css?v=172">
+</head>
+<body>
+  <main class="wr-main">
+    <div id="wr"><p class="muted">Caricamento…</p></div>
+  </main>
+  <script type="module">
+    import { renderChrome, loadSeason, esc, showError, av, whoAmI, slugify, seasonWith, seasonIt, loadImages, todayIso, addDays, parseIso, locale, lang, t, fmtDay } from "./assets/app.js?v=172";
+    import { record, bestTappa, deckStats, NOT_A_DECK } from "./assets/league.js?v=172";
+    renderChrome();
+    const $ = id => document.getElementById(id);
+    const q = new URLSearchParams(location.search);
+    const pct = x => `${Math.round(x * 100)}%`;
+    const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+    try {
+      const d = await loadSeason();
+      const id = q.get("p") ?? whoAmI()?.player?.slug;
+      const season = d.meta.season, sName = seasonIt(season.name);
+      // The Wrapped opens the day after the season's last tappa (results are in by then); archive seasons are closed.
+      const lastDay = [d.events.map(e => e.date).filter(Boolean).sort().at(-1), season.end].filter(Boolean).sort()[0];
+      const opensOn = season.source === "archive" || !lastDay ? null : addDays(lastDay, 1);
+      if (!id) {
+        $("wr").innerHTML = `<div class="card wr-wait"><h1>Wrapped</h1><p>Accedi con il tuo account per vedere il riepilogo della tua stagione.</p>
+          <p><a class="btn-main" href="account.html?back=wrapped.html">Accedi</a></p></div>`;
+      } else if (opensOn && todayIso() < opensOn && !q.has("anteprima")) {
+        $("wr").innerHTML = `<div class="card wr-wait"><h1>Il tuo Wrapped arriva a fine stagione</h1>
+          <p>Il riepilogo ${esc(seasonWith("di", season.name))} sarà pronto il ${esc(fmtDay(opensOn))}, il giorno dopo l'ultima tappa. Ti arriverà anche un'email.</p>
+          <p><a href="giocatore.html?p=${encodeURIComponent(id)}">Torna al profilo →</a></p></div>`;
+      } else render(d, id);
+    } catch (err) { showError($("wr"), err); }
+
+    function render(d, id) {
+      const season = d.meta.season, name = d.playerName[id];
+      const mine = d.results.filter(r => r.player === id);
+      if (!name || !mine.length) {
+        $("wr").innerHTML = `<div class="card wr-wait"><h1>Nessun Wrapped per questa stagione</h1>
+          <p>Non risultano tappe giocate ${esc(seasonWith("in", season.name))}.</p></div>`;
+        return;
+      }
+      document.title = `Wrapped ${seasonIt(season.name)} · ${name} · Lega Pauper Roma`;
+      const archName = Object.fromEntries(d.archetypes.map(a => [a.id, a.name]));
+      const eventDate = Object.fromEntries(d.events.map(e => [e.id, e.date]));
+      // Numbers of the season.
+      const tappe = mine.length, wins = mine.filter(r => r.rank === 1).length;
+      const games = mine.reduce((a, r) => a + (r.swissRounds ?? 0), 0);
+      const sw = mine.reduce((a, r) => a + (r.swissPoints ?? 0), 0), wr = games ? sw / (3 * games) : null;
+      const rec = mine.reduce((a, r) => (record(r).forEach((v, i) => (a[i] += v)), a), [0, 0, 0]);
+      const tops = mine.filter(r => r.leaguePoints - 2 - (r.swissPoints ?? 0) >= 1).length;
+      // Compared with everyone: share of players who played fewer tappe.
+      const per = new Map(); d.results.forEach(r => per.set(r.player, (per.get(r.player) ?? 0) + 1));
+      const n = per.size, fewer = [...per.values()].filter(x => x < tappe).length, beat = n > 1 ? Math.round((100 * fewer) / (n - 1)) : 0;
+      const vIdx = d.standings.viaggiatore.findIndex(r => r.player === id), v = d.standings.viaggiatore[vIdx];
+      const inv = d.invites ?? { stores: {}, viaggiatore: [] };
+      const invStore = Object.entries(inv.stores ?? {}).find(([, l]) => l.includes(id))?.[0];
+      const invite = invStore ? d.storeName[invStore] : (inv.viaggiatore ?? []).includes(id) ? "Viaggiatore" : null;
+      // Stores: the one played most, and the best placing in a store ranking.
+      const byStore = {}; mine.forEach(r => (byStore[r.store] = (byStore[r.store] ?? 0) + 1));
+      const favStore = Object.entries(byStore).sort((a, b) => b[1] - a[1])[0];
+      const bestStore = Object.keys(byStore).map(s => ({ s, pos: (d.standings.stores[s] ?? []).findIndex(r => r.player === id) }))
+        .filter(x => x.pos >= 0).sort((a, b) => a.pos - b.pos)[0];
+      // Decks.
+      const decks = Object.entries(deckStats(mine, archName)).sort((a, b) => b[1][0] - a[1][0] || b[1][1] / (b[1][2] || 1) - a[1][1] / (a[1][2] || 1));
+      const deck = decks[0];
+      const best = bestTappa(mine), bestRec = best && record(best);
+      // Tappa mate: the player met at the most tappe.
+      const mates = new Map(), myEvents = new Set(mine.map(r => r.event));
+      d.results.forEach(r => { if (r.player !== id && myEvents.has(r.event) && !r.player.startsWith("anonimo")) mates.set(r.player, (mates.get(r.player) ?? 0) + 1); });
+      const mate = [...mates].sort((a, b) => b[1] - a[1] || (d.playerName[a[0]] ?? "").localeCompare(d.playerName[b[0]] ?? ""))[0];
+      const sName = seasonIt(season.name);
+
+      const slide = (cls, inner) => `<section class="wr-slide ${cls}">${inner}</section>`;
+      const big = (num, label) => `<div class="wr-big"><b>${num}</b><span>${label}</span></div>`;
+      const slides = [
+        slide("wr-intro", `<img class="wr-logo" src="assets/img/logo.png" alt="Lega Pauper Roma">
+          <p class="wr-kicker">Wrapped</p><h1>${/^Primavera/.test(seasonIt(season.name)) ? "La tua" : "Il tuo"} ${esc(seasonIt(season.name))}</h1>
+          <div class="wr-who">${av("p", id, name, "lg")}<strong>${esc(name)}</strong></div>
+          <p class="wr-hint">Scorri per rivivere la tua stagione ↓</p>`),
+        slide("", `<p class="wr-kicker">Quanto hai giocato</p>${big(tappe, tappe === 1 ? "tappa giocata" : "tappe giocate")}
+          <div class="wr-row">${big(games, games === 1 ? "partita" : "partite")}${big(Object.keys(byStore).length, Object.keys(byStore).length === 1 ? "negozio" : "negozi")}</div>
+          ${n > 1 && beat >= 100 ? `<p class="wr-note">Nessuno ha giocato più tappe di te in questa stagione.</p>` : n > 1 && beat > 0 ? `<p class="wr-note">Hai giocato più tappe del ${beat}% dei giocatori della stagione.</p>` : ""}`),
+        slide("", `<p class="wr-kicker">Come è andata</p>${wr != null ? big(pct(wr), "winrate") : ""}
+          <p class="wr-rec">${rec[0]} vinte · ${rec[1]} perse${rec[2] ? ` · ${rec[2]} pareggiate` : ""}</p>
+          <div class="wr-row">${big(wins, wins === 1 ? "tappa vinta" : "tappe vinte")}${big(tops, tops === 1 ? "volta in Top" : "volte in Top")}</div>`),
+        v ? slide("", `<p class="wr-kicker">Classifica Viaggiatore</p>${big(`${vIdx + 1}°`, `su ${d.standings.viaggiatore.length} giocatori`)}
+          <p class="wr-note">${v.points} punti di lega</p>
+          ${invite ? `<p class="wr-invite">Invito alla Finale<br><b>${esc(invite)}</b></p>` : ""}`) : "",
+        favStore ? slide("", `<p class="wr-kicker">Il tuo negozio</p><div class="wr-store">${av("s", favStore[0], d.storeName[favStore[0]], "lg")}<strong>${esc(d.storeName[favStore[0]])}</strong></div>
+          <p class="wr-note">${plural(favStore[1], "tappa giocata qui", "tappe giocate qui")}</p>
+          ${bestStore ? `<p class="wr-note">Miglior piazzamento: <b>${bestStore.pos + 1}°</b> nella classifica di ${esc(d.storeName[bestStore.s])}</p>` : ""}`) : "",
+        deck ? slide("", `<p class="wr-kicker">Il tuo mazzo</p><h2 class="wr-deck">${esc(deck[0])}</h2>
+          <p class="wr-note">${plural(deck[1][0], "tappa", "tappe")} · winrate ${pct(deck[1][1] / (deck[1][2] || 1))}${deck[1][3] ? ` · ${plural(deck[1][3], "vinta", "vinte")}` : ""}</p>
+          ${decks.length > 1 ? `<p class="wr-note">${decks.length} mazzi diversi in stagione</p>` : ""}`) : "",
+        best ? slide("", `<p class="wr-kicker">La tua tappa migliore</p>${big(bestRec.join("-"), best.rank === 1 ? "tappa vinta" : `${best.rank}° posto`)}
+          <p class="wr-note">${esc(d.storeName[best.store])}, tappa ${best.round}${eventDate[best.event] ? ` · ${esc(fmtDay(eventDate[best.event]))}` : ""}</p>
+          ${best.archetype && archName[best.archetype] && !NOT_A_DECK.test(archName[best.archetype]) ? `<p class="wr-note">con ${esc(archName[best.archetype])}</p>` : ""}`) : "",
+        mate ? slide("", `<p class="wr-kicker">Il tuo compagno di tappa</p><div class="wr-who">${av("p", mate[0], d.playerName[mate[0]], "lg")}<strong>${esc(d.playerName[mate[0]])}</strong></div>
+          <p class="wr-note">${plural(mate[1], "tappa insieme", "tappe insieme")}</p>`) : "",
+        slide("wr-end", `<p class="wr-kicker">La tua stagione in una foto</p>
+          <canvas id="card" width="1080" height="1920" aria-label="Riepilogo da condividere"></canvas>
+          <div class="wr-actions"><button type="button" class="btn-main" id="share">Condividi</button><button type="button" class="btn-alt" id="save">Scarica l'immagine</button></div>
+          <p><a href="giocatore.html?p=${encodeURIComponent(id)}">Vai al tuo profilo →</a></p>`),
+      ];
+      $("wr").innerHTML = slides.join("");
+      const facts = { name, season: lang === "it" ? sName : season.name, tappe, games, wr, wins, tops, pos: v ? vIdx + 1 : null, of: d.standings.viaggiatore.length,
+        points: v?.points, invite, store: favStore && d.storeName[favStore[0]], storeN: favStore?.[1], deck: deck?.[0], best: best && bestRec.join("-") };
+      drawCard(facts, id).then(canvas => bindActions(canvas, facts));
+    }
+
+    // The shareable picture (1080x1920, story format), drawn on a canvas with the site's fonts and palette.
+    async function drawCard(f, id) {
+      const c = $("card"), x = c.getContext("2d"), W = 1080, H = 1920;
+      await Promise.all(["600 80px Fraunces", "700 40px Manrope", "500 40px Manrope"].map(s => document.fonts.load(s).catch(() => {})));
+      const L = s => t(s); // translated labels (Italian = as is)
+      const load = src => new Promise(ok => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+      const [logo, photo] = await Promise.all([load("assets/img/mark-light.png"), loadImages().then(im => im.player[id] ? load(im.player[id]) : null)]);
+      // Parchment with a soft vignette, burgundy band on top, gold frame.
+      const g = x.createRadialGradient(W / 2, H * .45, 200, W / 2, H * .45, 1200); g.addColorStop(0, "#efe3cd"); g.addColorStop(1, "#cdb48c");
+      x.fillStyle = g; x.fillRect(0, 0, W, H);
+      x.fillStyle = "#7d0f23"; x.fillRect(0, 0, W, 300);
+      x.strokeStyle = "#a0721f"; x.lineWidth = 6; x.strokeRect(36, 36, W - 72, H - 72); x.lineWidth = 2; x.strokeRect(52, 52, W - 104, H - 104);
+      if (logo) { const lh = 150, lw = lh * logo.width / logo.height; x.drawImage(logo, W / 2 - lw / 2, 64, lw, lh); }
+      x.textAlign = "center"; x.fillStyle = "#e9cf91"; x.font = "800 30px Manrope"; x.fillText("LEGA PAUPER ROMA", W / 2, 262);
+      x.textAlign = "center"; x.fillStyle = "#f6ead6"; x.font = "700 34px Manrope";
+      // Photo (or initials) in a gold ring, name and season.
+      const cy = 450, r = 115;
+      x.save(); x.beginPath(); x.arc(W / 2, cy, r, 0, Math.PI * 2); x.closePath(); x.fillStyle = "#e2d3b8"; x.fill(); x.clip();
+      if (photo) x.drawImage(photo, W / 2 - r, cy - r, 2 * r, 2 * r);
+      else { x.fillStyle = "#7d0f23"; x.font = "700 90px Manrope"; x.textBaseline = "middle"; x.fillText(f.name.split(/\s+/).map(w => w[0]).slice(0, 2).join("").toUpperCase(), W / 2, cy + 4); x.textBaseline = "alphabetic"; }
+      x.restore(); x.beginPath(); x.arc(W / 2, cy, r, 0, Math.PI * 2); x.strokeStyle = "#a0721f"; x.lineWidth = 8; x.stroke();
+      const fit = (text, font, size, max) => { let s = size; do { x.font = `${font} ${s}px ${font.includes("600") ? "Fraunces" : "Manrope"}`; s -= 4; } while (x.measureText(text).width > max && s > 30); };
+      x.fillStyle = "#52081a"; fit(f.name, "600", 92, W - 160); x.fillText(f.name, W / 2, cy + r + 110);
+      x.fillStyle = "#a0721f"; x.font = "700 40px Manrope"; x.fillText(`WRAPPED · ${L(f.season).toUpperCase()}`, W / 2, cy + r + 175);
+      // Six numbers in a 3x2 grid.
+      const cells = [[f.tappe, L(f.tappe === 1 ? "tappa" : "tappe")], [f.wr != null ? `${Math.round(f.wr * 100)}%` : "–", "winrate"], [f.wins, L(f.wins === 1 ? "vinta" : "vinte")],
+        [f.games, L(f.games === 1 ? "partita" : "partite")], [f.pos ? `${f.pos}°` : "–", L("Viaggiatore")], [f.tops, "Top"]];
+      const gx = 120, gy = 810, cw = (W - 240) / 3, ch = 195;
+      cells.forEach(([num, lab], i) => {
+        const cx = gx + cw * (i % 3) + cw / 2, top = gy + ch * Math.floor(i / 3);
+        x.fillStyle = "#2f5d55"; x.font = "600 104px Fraunces"; x.fillText(String(num), cx, top + 110);
+        x.fillStyle = "#574536"; x.font = "500 36px Manrope"; x.fillText(lab, cx, top + 165);
+      });
+      x.strokeStyle = "rgba(160,114,31,.55)"; x.lineWidth = 2; x.setLineDash([4, 8]);
+      [1, 2].forEach(k => { x.beginPath(); x.moveTo(gx + cw * k, gy + 20); x.lineTo(gx + cw * k, gy + 2 * ch - 20); x.stroke(); });
+      x.beginPath(); x.moveTo(gx + 20, gy + ch); x.lineTo(W - gx - 20, gy + ch); x.stroke(); x.setLineDash([]);
+      // Store, deck, best tappa, invite.
+      let y = gy + 2 * ch + 95;
+      const line = (k, val) => { if (!val) return; x.fillStyle = "#574536"; x.font = "700 30px Manrope"; x.fillText(L(k).toUpperCase(), W / 2, y);
+        x.fillStyle = "#2a1912"; fit(String(val), "700", 52, W - 200); x.fillText(String(val), W / 2, y + 60); y += 138; };
+      line("Negozio preferito", f.store); line("Mazzo preferito", f.deck); line("Miglior tappa", f.best);
+      if (f.invite) { x.fillStyle = "#7d0f23"; x.font = "700 40px Manrope"; x.fillText(`${L("Invito alla Finale")} · ${L(f.invite)}`, W / 2, y + 20); }
+      x.fillStyle = "#7d0f23"; x.font = "700 36px Manrope"; x.fillText("legapauperroma.it", W / 2, H - 84);
+      return c;
+    }
+    function bindActions(canvas, f) {
+      const file = () => new Promise(ok => canvas.toBlob(b => ok(new File([b], `wrapped-lpr-${slugify(f.season)}.png`, { type: "image/png" })), "image/png"));
+      $("save").onclick = async () => { const a = document.createElement("a"); a.href = URL.createObjectURL(await file()); a.download = (await file()).name; a.click(); };
+      const shareBtn = $("share");
+      shareBtn.onclick = async () => {
+        const fl = await file();
+        if (navigator.canShare?.({ files: [fl] })) { try { await navigator.share({ files: [fl], title: "Il mio Wrapped LPR" }); } catch { /* cancelled */ } }
+        else $("save").click();
+      };
+      if (!navigator.canShare) shareBtn.hidden = true;
+    }
+  </script>
+  <script data-goatcounter="https://albafvcens.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
