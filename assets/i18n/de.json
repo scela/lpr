@@ -412,5 +412,7 @@
 "Tutte le stagioni": "Alle Saisons",
 "Stagioni giocate": "Gespielte Saisons",
 "In quante stagioni ha giocato ognuno, dall'Inverno {0} a oggi. A parità, prima chi ha iniziato prima e poi chi ha giocato più tappe.": "In wie vielen Saisons jeder gespielt hat, vom Winter {0} bis heute. Bei Gleichstand zuerst, wer früher angefangen hat, dann wer mehr Etappen gespielt hat.",
-"La lega esiste dall'Inverno {0}, ma i risultati delle tappe sono registrati solo dall'Inverno {1}: le stagioni precedenti non sono contate.": "Die Liga gibt es seit dem Winter {0}, aber die Etappenergebnisse sind erst seit dem Winter {1} erfasst: frühere Saisons werden nicht gezählt."
+"Sviluppatore del sito della Lega Pauper Roma": "Entwickler der Website der Lega Pauper Roma",
+"Admin LPR": "Admin LPR",
+"La lega esiste dall'Inverno {0}; queste classifiche contano i risultati delle tappe dall'Inverno {1} in poi.": "Die Liga gibt es seit dem Winter {0}; diese Wertungen zählen die Etappenergebnisse ab dem Winter {1}."
 }

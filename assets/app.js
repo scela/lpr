@@ -1,6 +1,6 @@
 // Shared helpers for every page: data loading, header/footer, date formatting.
-import { langPicker, bindLangPicker, startTranslation, locale, lang } from "./i18n.js?v=168";
-export { t, locale, lang } from "./i18n.js?v=168";
+import { langPicker, bindLangPicker, startTranslation, locale, lang } from "./i18n.js?v=169";
+export { t, locale, lang } from "./i18n.js?v=169";
 const NAV = [
   ["index.html", "Bacheca"],
   ["annunci.html", "Annunci"],
@@ -79,7 +79,7 @@ export async function refreshAccountIcon() {
   const user = JSON.parse(localStorage.getItem("lpr-session") || "null")?.user;
   if (!user) { localStorage.removeItem("lpr-home"); localStorage.removeItem("lpr-me"); return null; }
   try {
-    const { api } = await import("./sb.js?v=168");
+    const { api } = await import("./sb.js?v=169");
     const [[c], admin, stores] = await Promise.all([
       api(`player_claims?user_id=eq.${user.id}&status=eq.approved&select=players(id,name,avatar_url,hidden)`),
       api(`admins?user_id=eq.${user.id}&select=role`), api(`store_members?user_id=eq.${user.id}&select=store_id,stores(name,logo_url)`)]);
@@ -125,7 +125,7 @@ async function menuSearch() {
   const items = [];
   suggest(input, items);
   try {
-    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=168");
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=169");
     const [stores, players, hist] = await Promise.all([
       loadStoreInfo().catch(() => ({})),
       fetch(`${SUPABASE_URL}/rest/v1/players?select=name&hidden=eq.false&order=name`, { headers: { apikey: SUPABASE_KEY, Range: "0-9999" } }).then(r => r.json()).catch(() => []),
@@ -141,6 +141,29 @@ async function menuSearch() {
 const SEASON_IT = { Winter: "Inverno", Spring: "Primavera", Autumn: "Autunno" };
 const SEASON_RE = /\b(Winter|Spring|Autumn)(?= (?:\d{4}|[MDCLXVI]+)\b)/g;
 export const seasonIt = t => String(t).replace(SEASON_RE, m => SEASON_IT[m]);
+// Badges (champion titles, STAFF, ADMIN): a tap or click shows a small note with what they mean.
+// Badges often sit inside a link to the profile: the tap shows the note instead of opening it.
+let tipEl = null;
+const closeTip = () => { tipEl?.remove(); tipEl = null; };
+function badgeTips() {
+  document.addEventListener("click", e => {
+    const b = e.target.closest?.("[data-tip]");
+    if (!b) { if (!e.target.closest?.(".badge-tip")) closeTip(); return; }
+    e.preventDefault(); e.stopPropagation();
+    if (tipEl?._for === b) return closeTip();
+    closeTip();
+    tipEl = document.createElement("div"); tipEl.className = "badge-tip"; tipEl.setAttribute("role", "tooltip"); tipEl._for = b;
+    tipEl.textContent = lang === "it" ? seasonIt(b.dataset.tip) : b.dataset.tip;
+    document.body.append(tipEl);
+    const r = b.getBoundingClientRect(), w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+    const left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), innerWidth - w - 8);
+    const below = r.bottom + h + 10 < innerHeight;
+    tipEl.style.left = `${left + scrollX}px`; tipEl.style.top = `${(below ? r.bottom + 8 : r.top - h - 8) + scrollY}px`;
+    tipEl.style.setProperty("--ax", `${r.left + r.width / 2 - left}px`); tipEl.classList.add(below ? "below" : "above");
+  }, true);
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeTip(); });
+  addEventListener("resize", closeTip);
+}
 function italianSeasons(root) {
   if (root.nodeType === 3) { if (SEASON_RE.test(root.data)) root.data = seasonIt(root.data); SEASON_RE.lastIndex = 0; return; }
   if (root.nodeType !== 1 || root.closest?.("textarea, script, style, [contenteditable]")) return;
@@ -219,6 +242,7 @@ export function renderChrome() {
   if (matchMedia("(hover: hover)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches) wolfFire(header.querySelector(".brand"));
   new MutationObserver(queueAvatars).observe(document.body, { childList: true, subtree: true });
   // Other languages translate the season names themselves (see i18n.js).
+  badgeTips();
   if (lang === "it") { italianSeasons(document.body); document.title = seasonIt(document.title);
   new MutationObserver(ms => { for (const m of ms) m.type === "characterData" ? italianSeasons(m.target) : m.addedNodes.forEach(italianSeasons); })
     .observe(document.body, { childList: true, subtree: true, characterData: true });
@@ -239,7 +263,7 @@ export function renderChrome() {
 let imagesPromise;
 export function loadImages() {
   imagesPromise ??= (async () => {
-    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=168");
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=169");
     const get = async q => (await fetch(`${SUPABASE_URL}/rest/v1/${q}`, { headers: { apikey: SUPABASE_KEY } })).json();
     const [players, stores] = await Promise.all([
       get("players?avatar_url=not.is.null&hidden=eq.false&select=name,avatar_url"), get("stores?select=id,logo_url,cover_url")]);
@@ -260,18 +284,18 @@ export async function loadSeason() {
   const id = wanted || current.id;
   // Seasons run in the gestionale are computed live; Sheets seasons are static files.
   // A season with no static file (e.g. ?season=2027-spring) is looked up in the gestionale too.
-  const fromDb = async () => (await import("./season-db.js?v=168")).loadSeasonFromDb(id);
+  const fromDb = async () => (await import("./season-db.js?v=169")).loadSeasonFromDb(id);
   const data = !wanted && current.source === "gestionale" ? await fromDb()
     : await getJson(`data/${encodeURIComponent(id)}/season.json`).catch(e => fromDb().catch(() => { throw e; }));
   if (!wanted && data.meta?.season && current.finalTime) data.meta.season.finalTime ??= current.finalTime;
   // Sheets seasons: invite quotas and Campione are edited by the staff on the site (seasons table),
   // so recompute the invites with them; the file keeps the values of config/sources.json.
   if (data.results && data.meta?.season?.name && data.meta.season.source !== "archive") try {
-    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=168");
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=169");
     const res = await fetch(`${SUPABASE_URL}/rest/v1/seasons?name=eq.${encodeURIComponent(data.meta.season.name)}&select=invites,final_on`, { headers: { apikey: SUPABASE_KEY } });
     const inv = res.ok ? (await res.json())[0]?.invites : null;
     if (inv?.stores && Object.keys(inv.stores).length) {
-      const { computeAll } = await import("./league.js?v=168");
+      const { computeAll } = await import("./league.js?v=169");
       const conf = { stores: inv.stores, viaggiatore: inv.viaggiatore ?? 0, campione: inv.campione ? slugify(inv.campione) : null };
       data.invites = computeAll({ results: data.results, storeIds: data.stores.map(x => x.id), inviteConf: conf }).invites;
     }
@@ -325,8 +349,8 @@ const seasonShort = name => {
 export const champMark = id => {
   const t = CHAMPS.get(id); if (!t) return "";
   const now = t.find(x => x.reigning), past = t.filter(x => !x.reigning);
-  return (now ? ` <span class="champ-tag" title="Campione Pauper di Roma in carica · ${esc(now.season)}">CAMPIONE DI ROMA</span>` : "")
-    + (past.length ? ` <span class="medals">${past.map(x => `<span class="champ-tag past" title="Campione Pauper di Roma · ${esc(x.season)}">${esc(seasonShort(x.season))}</span>`).join("")}</span>` : "");
+  return (now ? ` <span class="champ-tag" data-tip="Campione Pauper di Roma in carica · ${esc(now.season)}">CAMPIONE DI ROMA</span>` : "")
+    + (past.length ? ` <span class="medals">${past.map(x => `<span class="champ-tag past" data-tip="Campione Pauper di Roma · ${esc(x.season)}">${esc(seasonShort(x.season))}</span>`).join("")}</span>` : "");
 };
 // Staff mark alone (no champion marks): for pages that already show the titles, like the Hall of Fame.
 // Champion titles from the Hall of Fame (pages that don't load a season call this directly).
@@ -343,7 +367,7 @@ export async function loadStaffMarks() {
 }
 export const staffOnly = id => staffMark(id).replace(champMark(id), "");
 export const staffMark = (id, withRole = false) => champMark(id) + (!STAFF.has(id) ? ""
-  : (({ role, tag }) => ` <span class="staff-tag${tag ? " lead" : ""}" title="${esc(tag ? `${tag} · Lega Pauper Roma` : "Staff LPR")} · ${esc(role)}">${tag ? `${esc(tag)}<i></i>` : "STAFF"}${withRole && !tag ? ` · ${esc(role)}` : ""}</span>`)(STAFF.get(id)));
+  : (({ role, tag }) => ` <span class="staff-tag${tag ? " lead" : ""}" data-tip="${esc(tag ? `${tag[0]}${tag.slice(1).toLowerCase()} LPR` : "Staff LPR")} · ${esc(role)}">${tag ? `${esc(tag)}<i></i>` : "STAFF"}${withRole && !tag ? ` · ${esc(role)}` : ""}</span>`)(STAFF.get(id)));
 
 // Editable content (staff list, Hall of Fame): the version saved from the site wins,
 // the JSON file in content/ is the starting point until someone saves.
@@ -351,7 +375,7 @@ const contentCache = {};
 export function getContent(key) {
   return contentCache[key] ??= (async () => {
     try {
-      const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=168");
+      const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=169");
       const res = await fetch(`${SUPABASE_URL}/rest/v1/site_content?key=eq.${key}&select=data`, { headers: { apikey: SUPABASE_KEY } });
       const rows = res.ok ? await res.json() : [];
       if (rows[0]?.data) return rows[0].data;
@@ -438,7 +462,7 @@ const queueAvatars = () => { if (!avQueued) { avQueued = true; requestAnimationF
 // undated posts for a week. Everything stays in the archive on annunci.html (loadAllPosts).
 export async function loadAllPosts() {
   try {
-    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=168");
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=169");
     const res = await fetch(`${SUPABASE_URL}/rest/v1/posts?published=eq.true&select=*&order=created_at.desc&limit=500`, { headers: { apikey: SUPABASE_KEY } });
     return res.ok ? await res.json() : [];
   } catch { return []; }
@@ -446,7 +470,7 @@ export async function loadAllPosts() {
 export const isCurrentPost = p => p.starts_at ? new Date(p.starts_at) >= new Date(Date.now() - 6 * 36e5) : new Date(p.created_at) >= new Date(Date.now() - 7 * 864e5);
 export async function loadPosts(store) {
   try {
-    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=168");
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=169");
     const since = new Date(Date.now() - 7 * 864e5).toISOString(), now = new Date(Date.now() - 6 * 36e5).toISOString();
     const q = `posts?published=eq.true${store ? `&store_id=eq.${encodeURIComponent(store)}` : ""}`
       + `&or=(starts_at.gte."${now}",and(starts_at.is.null,created_at.gte."${since}"))&select=*&order=created_at.desc&limit=30`;
@@ -525,7 +549,7 @@ export function mediaField(el, folder) {
     set(media) { items = (media ?? []).map(m => ({ ...m })); draw(); },
     clear() { items = []; draw(); },
     async collect() {
-      const { uploadPostFile } = await import("./sb.js?v=168");
+      const { uploadPostFile } = await import("./sb.js?v=169");
       const out = [];
       for (const m of items) out.push(m.file ? await uploadPostFile(folder(), m.file) : { url: m.url, type: m.type, name: m.name });
       return out;
@@ -544,7 +568,7 @@ const WEEKDAYS = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "
 export async function loadStoreInfo() {
   const base = await getJson("content/stores.json").catch(() => ({}));
   try {
-    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=168");
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=169");
     const res = await fetch(`${SUPABASE_URL}/rest/v1/stores?select=id,name,address,area,tappa_weekday,tappa_time,fee,links`, { headers: { apikey: SUPABASE_KEY } });
     if (res.ok) for (const r of await res.json()) {
       const live = { address: r.address, area: r.area, fee: r.fee,
@@ -608,7 +632,7 @@ export function editableAvatar(el, playerId) {
     const f = input.files[0]; if (!f) return;
     el.classList.add("busy");
     try {
-      const { uploadImage, rpc } = await import("./sb.js?v=168");
+      const { uploadImage, rpc } = await import("./sb.js?v=169");
       const url = await uploadImage(`players/${playerId}`, f);
       await rpc("set_avatar", { p_kind: "players", p_id: playerId, p_url: url });
       localStorage.setItem("lpr-avatar", url); location.reload();
@@ -637,7 +661,7 @@ export function reportBlock(el, season, tappe) {
     e.preventDefault();
     const t = tappe[form.querySelector("#repT").value], btn = form.querySelector(".primary"); btn.disabled = true;
     try {
-      const { api } = await import("./sb.js?v=168");
+      const { api } = await import("./sb.js?v=169");
       await api("reports", { method: "POST", prefer: "return=minimal", body: { season_id: season, store_id: t.store, round: t.round,
         message: form.querySelector("#repMsg").value.trim(), page: location.pathname.split("/").pop() + location.search } });
       form.outerHTML = `<p class="ok">Grazie, segnalazione inviata. La vedono lo staff e il negozio, che correggeranno la tappa se serve.</p>`;
