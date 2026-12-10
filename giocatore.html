@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=192">
+  <link rel="stylesheet" href="assets/style.css?v=193">
 </head>
 <body>
   <main>
@@ -29,8 +29,8 @@
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, setCrumbs, todayIso, parseIso, reportBlock, getContent, whoAmI, ownBar, editableAvatar, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av, getJson, slugify, loadHistory, loadSeasonList, zoomable, locale, seasonWith, wrappedOpen, wrappedBanner } from "./assets/app.js?v=192";
-    import { record, bestTappa, deckStats } from "./assets/league.js?v=192";
+    import { renderChrome, setCrumbs, todayIso, parseIso, reportBlock, getContent, whoAmI, ownBar, editableAvatar, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av, getJson, slugify, loadHistory, loadSeasonList, zoomable, locale, seasonWith, wrappedOpen, wrappedBanner } from "./assets/app.js?v=193";
+    import { record, bestTappa, deckStats } from "./assets/league.js?v=193";
     renderChrome();
     const $ = id => document.getElementById(id);
     // Your own profile: settings link, tap the picture to change it.
@@ -43,16 +43,16 @@
       twitch: ["Twitch", '<path d="M4.5 3.5h15v10l-4 4h-4l-3 3v-3h-4z M10.5 8v4 M15 8v4"/>'],
       x: ["X", '<path d="M4.5 4h4l11 16h-4z M19 4l-6.2 7.1 M5 20l6.2-7.1"/>'],
       // EndStep sigil: a diamond resting on a threshold.
-      endstep: ["EndStep", '<path d="M12 3.5 17 10l-5 6.5L7 10z M3.5 19.5h17"/>'],
+      endstep: ["EndStep", '<path d="M12 4.5 17.95 10.5 12 16.45 6.05 10.5z" stroke-width="1.45" stroke-linejoin="round"/><path d="M12 7.9 14.2 10.5 12 13.1 9.8 10.5z" fill="currentColor" stroke="none"/><path d="M5.6 19.1h12.8" stroke-width="1.45" stroke-linecap="round"/>'],
     };
     async function showSocials(name) {
       try {
-        const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=192");
+        const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=193");
         const [row] = await fetch(`${SUPABASE_URL}/rest/v1/players?name=eq.${encodeURIComponent(name)}&hidden=eq.false&select=socials`, { headers: { apikey: SUPABASE_KEY } }).then(r => r.json());
         const links = Object.entries(row?.socials ?? {}).filter(([k, u]) => SOCIAL[k] && /^https:\/\//.test(u));
         if (!links.length || document.querySelector(".p-socials")) return;
         $("title").insertAdjacentHTML("afterend", `<span class="p-socials">${links.map(([k, u]) =>
-          `<a class="soc-btn" href="${esc(u)}" target="_blank" rel="noopener me" aria-label="${SOCIAL[k][0]}" title="${SOCIAL[k][0]}"><svg viewBox="0 0 24 24" aria-hidden="true">${SOCIAL[k][1]}</svg></a>`).join("")}</span>`);
+          `<a class="soc-btn soc-${k}" href="${esc(u)}" target="_blank" rel="noopener me" aria-label="${SOCIAL[k][0]}" title="${SOCIAL[k][0]}"><svg viewBox="0 0 24 24" aria-hidden="true">${SOCIAL[k][1]}</svg></a>`).join("")}</span>`);
       } catch { /* socials are optional */ }
     }
     function markOwnProfile(id) {
@@ -264,7 +264,7 @@
       async function newPlayer(id) {
         let n = whoAmI()?.player?.slug === id ? whoAmI().player.name : null;
         if (!n) try {
-          const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=192");
+          const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=193");
           const rows = await fetch(`${SUPABASE_URL}/rest/v1/players?select=name&hidden=eq.false`, { headers: { apikey: SUPABASE_KEY, Range: "0-4999" } }).then(r => r.json());
           n = rows.find(r => slugify(r.name) === id)?.name ?? null;
         } catch { /* offline */ }
