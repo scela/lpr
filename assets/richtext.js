@@ -97,7 +97,7 @@ export function richEditor(ta, { max = 3000 } = {}) {
       : `<button type="button" data-c="${c}" title="${t}" aria-label="${t}">${h}</button>`).join("")}
       <span class="rt-sep"></span>${RT_COLORS.map(([n, c]) => `<button type="button" class="rt-col" data-col="${c}" title="Colore ${n}" aria-label="Colore ${n}" style="--c:${c}"></button>`).join("")}
       ${RT_MARKS.map(([n, c]) => `<button type="button" class="rt-mark" data-mark="${c}" title="${n}" aria-label="${n}" style="--c:${c}">ab</button>`).join("")}</div>
-    <div class="rt-area" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Testo"></div>
+    <div class="rt-area" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Testo" data-ph="Scrivi qui il testo: seleziona una parola e usa la barra sopra per grassetto, colori ed elenchi."></div>
     <div class="rt-foot"><span class="rt-count"></span></div>`;
   ta.hidden = true; ta.removeAttribute("maxlength"); (ta.closest("label") ?? ta).after(wrap);
   const area = wrap.querySelector(".rt-area"), count = wrap.querySelector(".rt-count");

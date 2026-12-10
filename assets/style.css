@@ -1674,3 +1674,5 @@ a.h1-sub:hover { border-color: var(--red); background: color-mix(in srgb, #fff 5
 .rt-foot { display: flex; justify-content: flex-end; padding: .2rem .6rem .35rem; font-size: .75rem; color: var(--muted); }
 .rt-count.over { color: #b3261e; font-weight: 700; }
 .post-body { max-width: 68ch; overflow-wrap: anywhere; }
+.rt-area:empty::before, .rt-area:has(> p:only-child > br:only-child)::before { content: attr(data-ph); color: var(--muted); opacity: .7; pointer-events: none; position: absolute; }
+.rt-area { position: relative; }
