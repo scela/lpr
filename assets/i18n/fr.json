@@ -473,7 +473,7 @@
 "Le email sul tuo account (conferma, password) arrivano comunque.": "Les e-mails liés à ton compte (confirmation, mot de passe) arrivent quand même.",
 "Email della lega": "E-mails de la ligue",
 "Tutte le email del sito (conferma dell'account, recupero password e avvisi della lega) partono tramite Resend (Resend Inc., USA, aderente all'EU-US Data Privacy Framework), che riceve solo l'indirizzo e il testo del messaggio.": "Tous les e-mails du site (confirmation du compte, récupération du mot de passe et avis de la ligue) sont envoyés via Resend (Resend Inc., États-Unis, adhérent à l'EU-US Data Privacy Framework), qui ne reçoit que l'adresse et le texte du message.",
-"A fine stagione ti mandiamo un'email con il riepilogo: il tuo Wrapped se hai giocato, altrimenti com'è andata la stagione. Puoi disattivarla quando vuoi da Impostazioni › Email. Base giuridica: legittimo interesse a informarti su un servizio legato al tuo account (art. 6.1.f GDPR).": "En fin de saison nous t'envoyons un e-mail avec le récapitulatif : ton Wrapped si tu as joué, sinon comment s'est passée la saison. Tu peux le désactiver à tout moment dans Paramètres › E-mail. Base juridique : intérêt légitime à t'informer d'un service lié à ton compte (art. 6.1.f RGPD).",
+"A fine stagione ti mandiamo un'email con il riepilogo: il tuo Wrapped se hai giocato, altrimenti com'è andata la stagione. Quando lo staff pubblica un avviso della lega ti arriva anche per email. Puoi disattivare queste email quando vuoi da Impostazioni › Email. Base giuridica: legittimo interesse a informarti su un servizio legato al tuo account (art. 6.1.f GDPR).": "En fin de saison nous t'envoyons un e-mail avec le récapitulatif : ton Wrapped si tu as joué, sinon comment s'est passée la saison. Quand le staff publie un avis de la ligue, tu le reçois aussi par email. Tu peux désactiver ces emails quand tu veux dans Réglages › Email. Base juridique : intérêt légitime à t'informer d'un service lié à ton compte (art. 6.1.f RGPD).",
 "Che giocatore sei stato": "Quel joueur tu as été",
 "Ma anche": "Mais aussi",
 "Lo Squalo": "Le Requin",
@@ -624,5 +624,6 @@
 "Collega il tuo profilo: compare accanto al tuo nome.": "Relie ton profil : il apparaît à côté de ton nom.",
 "Link del tuo profilo EndStep": "Lien de ton profil EndStep",
 "Collega": "Relier",
-"Incolla il link completo del tuo profilo, che inizia con endstep.cc/": "Colle le lien complet de ton profil, qui commence par endstep.cc/"
+"Incolla il link completo del tuo profilo, che inizia con endstep.cc/": "Colle le lien complet de ton profil, qui commence par endstep.cc/",
+"Mandami per email gli avvisi della lega.": "Envoie-moi par email les avis de la ligue."
 }

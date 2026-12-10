@@ -473,7 +473,7 @@
 "Le email sul tuo account (conferma, password) arrivano comunque.": "Emails about your account (confirmation, password) are always sent.",
 "Email della lega": "League emails",
 "Tutte le email del sito (conferma dell'account, recupero password e avvisi della lega) partono tramite Resend (Resend Inc., USA, aderente all'EU-US Data Privacy Framework), che riceve solo l'indirizzo e il testo del messaggio.": "All emails from the site (account confirmation, password recovery and league notices) are sent through Resend (Resend Inc., USA, certified under the EU-US Data Privacy Framework), which only receives the address and the text of the message.",
-"A fine stagione ti mandiamo un'email con il riepilogo: il tuo Wrapped se hai giocato, altrimenti com'è andata la stagione. Puoi disattivarla quando vuoi da Impostazioni › Email. Base giuridica: legittimo interesse a informarti su un servizio legato al tuo account (art. 6.1.f GDPR).": "At the end of the season we send you an email with the recap: your Wrapped if you played, otherwise how the season went. You can turn it off at any time in Settings › Email. Legal basis: legitimate interest in informing you about a service linked to your account (Art. 6.1.f GDPR).",
+"A fine stagione ti mandiamo un'email con il riepilogo: il tuo Wrapped se hai giocato, altrimenti com'è andata la stagione. Quando lo staff pubblica un avviso della lega ti arriva anche per email. Puoi disattivare queste email quando vuoi da Impostazioni › Email. Base giuridica: legittimo interesse a informarti su un servizio legato al tuo account (art. 6.1.f GDPR).": "At the end of the season we send you an email with the recap: your Wrapped if you played, otherwise how the season went. When the staff publish a league notice, you also get it by email. You can turn these emails off at any time in Settings › Email. Legal basis: legitimate interest in informing you about a service linked to your account (Art. 6.1.f GDPR).",
 "Che giocatore sei stato": "What kind of player you were",
 "Ma anche": "But also",
 "Lo Squalo": "The Shark",
@@ -624,5 +624,6 @@
 "Collega il tuo profilo: compare accanto al tuo nome.": "Link your profile: it shows next to your name.",
 "Link del tuo profilo EndStep": "Your EndStep profile link",
 "Collega": "Link",
-"Incolla il link completo del tuo profilo, che inizia con endstep.cc/": "Paste the full link of your profile, starting with endstep.cc/"
+"Incolla il link completo del tuo profilo, che inizia con endstep.cc/": "Paste the full link of your profile, starting with endstep.cc/",
+"Mandami per email gli avvisi della lega.": "Email me the league notices."
 }

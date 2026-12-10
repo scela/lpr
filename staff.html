@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=201">
+  <link rel="stylesheet" href="assets/style.css?v=202">
 </head>
 <body>
   <main>
@@ -33,7 +33,7 @@
     <p class="muted" style="margin-top:1.5rem"><em>Stay Hungry, Stay Pauper.</em></p>
   </main>
   <script type="module">
-    import { renderChrome, getJson, getContent, esc, showError, loadImages, slugify, loadChampMarks, champMark } from "./assets/app.js?v=201";
+    import { renderChrome, getJson, getContent, esc, showError, loadImages, slugify, loadChampMarks, champMark } from "./assets/app.js?v=202";
     renderChrome();
     const box = document.getElementById("staff");
     const initials = n => n.split(/\s+/).filter(w => /^[A-Z]/.test(w)).slice(0, 2).map(w => w[0]).join("");

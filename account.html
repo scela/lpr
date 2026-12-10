@@ -22,7 +22,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=201">
+  <link rel="stylesheet" href="assets/style.css?v=202">
 </head>
 <body>
   <main>
@@ -100,8 +100,8 @@
     <datalist id="playerList"></datalist>
   </main>
   <script type="module">
-    import { renderChrome, esc, refreshAccountIcon, isInstalled, installButton } from "./assets/app.js?v=201";
-    import { signIn, signUp, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, sessionFromLink, updatePassword, apiAll, setUserMeta } from "./assets/sb.js?v=201";
+    import { renderChrome, esc, refreshAccountIcon, isInstalled, installButton } from "./assets/app.js?v=202";
+    import { signIn, signUp, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, sessionFromLink, updatePassword, apiAll, setUserMeta } from "./assets/sb.js?v=202";
     renderChrome();
     const $ = id => document.getElementById(id);
     // Social profiles: the user types a username or pastes a link; we keep a clean https link.
@@ -362,6 +362,8 @@
         <div class="card form">
           <label class="consent"><span><input type="checkbox" id="mailOk"${user.user_metadata?.no_mail ? "" : " checked"}>
             Avvisami per email quando il riepilogo della stagione (Wrapped) è pronto.</span></label>
+          <label class="consent"><span><input type="checkbox" id="newsOk"${user.user_metadata?.no_news ? "" : " checked"}>
+            Mandami per email gli avvisi della lega.</span></label>
           <p class="muted">Le email sul tuo account (conferma, password) arrivano comunque.</p>
           <p class="ok" id="mailMsg"></p>
         </div>
@@ -406,6 +408,10 @@
       if ($("appGo")) installButton($("appGo"), $("appHelp"), () => { $("appGo").outerHTML = "<p>Fatto: trovi la lupa tra le tue app.</p>"; });
       $("mailOk").onchange = async e => {
         try { await setUserMeta({ no_mail: !e.target.checked }); $("mailMsg").textContent = "Preferenza salvata."; }
+        catch (err) { $("mailMsg").textContent = err.message; }
+      };
+      $("newsOk").onchange = async e => {
+        try { await setUserMeta({ no_news: !e.target.checked }); $("mailMsg").textContent = "Preferenza salvata."; }
         catch (err) { $("mailMsg").textContent = err.message; }
       };
     }

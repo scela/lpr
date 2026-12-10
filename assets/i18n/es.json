@@ -473,7 +473,7 @@
 "Le email sul tuo account (conferma, password) arrivano comunque.": "Los correos sobre tu cuenta (confirmación, contraseña) llegan igualmente.",
 "Email della lega": "Correos de la liga",
 "Tutte le email del sito (conferma dell'account, recupero password e avvisi della lega) partono tramite Resend (Resend Inc., USA, aderente all'EU-US Data Privacy Framework), che riceve solo l'indirizzo e il testo del messaggio.": "Todos los correos del sitio (confirmación de la cuenta, recuperación de contraseña y avisos de la liga) se envían a través de Resend (Resend Inc., EE. UU., adherida al EU-US Data Privacy Framework), que solo recibe la dirección y el texto del mensaje.",
-"A fine stagione ti mandiamo un'email con il riepilogo: il tuo Wrapped se hai giocato, altrimenti com'è andata la stagione. Puoi disattivarla quando vuoi da Impostazioni › Email. Base giuridica: legittimo interesse a informarti su un servizio legato al tuo account (art. 6.1.f GDPR).": "Al final de la temporada te enviamos un correo con el resumen: tu Wrapped si jugaste, si no cómo fue la temporada. Puedes desactivarlo cuando quieras en Ajustes › Correo. Base jurídica: interés legítimo en informarte sobre un servicio vinculado a tu cuenta (art. 6.1.f RGPD).",
+"A fine stagione ti mandiamo un'email con il riepilogo: il tuo Wrapped se hai giocato, altrimenti com'è andata la stagione. Quando lo staff pubblica un avviso della lega ti arriva anche per email. Puoi disattivare queste email quando vuoi da Impostazioni › Email. Base giuridica: legittimo interesse a informarti su un servizio legato al tuo account (art. 6.1.f GDPR).": "Al final de la temporada te enviamos un correo con el resumen: tu Wrapped si jugaste, si no cómo fue la temporada. Cuando el staff publica un aviso de la liga, también te llega por email. Puedes desactivar estos emails cuando quieras en Ajustes › Email. Base jurídica: interés legítimo en informarte sobre un servicio vinculado a tu cuenta (art. 6.1.f RGPD).",
 "Che giocatore sei stato": "Qué tipo de jugador has sido",
 "Ma anche": "Pero también",
 "Lo Squalo": "El Tiburón",
@@ -624,5 +624,6 @@
 "Collega il tuo profilo: compare accanto al tuo nome.": "Vincula tu perfil: aparece junto a tu nombre.",
 "Link del tuo profilo EndStep": "Enlace de tu perfil de EndStep",
 "Collega": "Vincular",
-"Incolla il link completo del tuo profilo, che inizia con endstep.cc/": "Pega el enlace completo de tu perfil, que empieza por endstep.cc/"
+"Incolla il link completo del tuo profilo, che inizia con endstep.cc/": "Pega el enlace completo de tu perfil, que empieza por endstep.cc/",
+"Mandami per email gli avvisi della lega.": "Envíame por email los avisos de la liga."
 }

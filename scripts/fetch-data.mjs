@@ -102,6 +102,13 @@ try {
   const r = await fetch(`${sbUrl}/functions/v1/wrapped-mail`, { method: "POST" }).then(x => x.json());
   console.log("wrapped-mail:", JSON.stringify(r));
 } catch (e) { console.log("wrapped-mail: failed:", e.message); }
+// League posts by email (post-mail function): normally sent at once by the admin panel; this run
+// catches any post whose email did not leave (each post is mailed only once).
+try {
+  const sbUrl = /SUPABASE_URL = "([^"]+)"/.exec(await readFile("assets/supabase-config.js", "utf8"))[1];
+  const r = await fetch(`${sbUrl}/functions/v1/post-mail`, { method: "POST" }).then(x => x.json());
+  console.log("post-mail:", JSON.stringify(r));
+} catch (e) { console.log("post-mail: failed:", e.message); }
 
 // Seasons run in the gestionale are computed live by the site (assets/season-db.js):
 // here we only tell the site which season is current.
