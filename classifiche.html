@@ -16,7 +16,7 @@
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=165">
+  <link rel="stylesheet" href="assets/style.css?v=166">
 </head>
 <body>
   <main>
@@ -27,8 +27,8 @@
     <div class="card"><ol class="rank" id="list"><li class="muted">Caricamento…</li></ol></div><div id="more"></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, esc, showError, av, seasonPicker, seasonQs, gl, loadHistory, loadSeasonList, slugify, seasonWith } from "./assets/app.js?v=165";
-    import { rankList, podium, posLabel } from "./assets/rank.js?v=165";
+    import { renderChrome, loadSeason, esc, showError, av, seasonPicker, seasonQs, gl, loadHistory, loadSeasonList, slugify, seasonWith } from "./assets/app.js?v=166";
+    import { rankList, podium, posLabel } from "./assets/rank.js?v=166";
     renderChrome();
     const $ = id => document.getElementById(id);
     const q0 = new URLSearchParams(location.search);
@@ -37,22 +37,21 @@
       else if (q.get("tab") === "arene") location.replace(`negozio.html${season ? `?season=${encodeURIComponent(season)}` : ""}`); }
     const pct = x => `${Math.round(x * 100)}%`;
     const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-    // "Ordina per": the league ranking (default) or other numbers, of the season shown or of all seasons.
-    const SORTS = [
-      ["punti", "Punti di lega (Viaggiatore)"], ["winrate", "Winrate"], ["vittorie", "Tappe vinte"],
-      ["tappe", "Tappe giocate"], ["partite", "Partite giocate"], ["negozi", "Negozi visitati"],
-      ["tot-vittorie", "Tappe vinte"], ["tot-winrate", "Winrate"], ["tot-tappe", "Tappe giocate"],
-      ["tot-partite", "Partite giocate"], ["tot-stagioni", "Stagioni giocate (anzianità)"], ["tot-negozi", "Negozi visitati"]];
-    const by = SORTS.some(([k]) => k === q0.get("by")) ? q0.get("by") : "punti", allTime = by.startsWith("tot-");
+    // "Ordina per": the league ranking (default) or other numbers, of the season shown or of all seasons
+    // (?season=all, "Tutte le stagioni" in the season picker). Internally all-time keys start with "tot-".
+    const SORTS = [["punti", "Punti di lega (Viaggiatore)"], ["winrate", "Winrate"], ["vittorie", "Tappe vinte"], ["tappe", "Tappe giocate"],
+      ["partite", "Partite giocate"], ["negozi", "Negozi visitati"], ["stagioni", "Stagioni giocate (anzianità)"]];
+    const allTime = q0.get("season") === "all" || /^tot-/.test(q0.get("by") ?? "");
+    const shown = SORTS.filter(([k]) => allTime ? k !== "punti" : k !== "stagioni");
+    const raw = (q0.get("by") ?? "").replace(/^tot-/, ""), base = shown.some(([k]) => k === raw) ? raw : shown[0][0];
+    const by = allTime ? `tot-${base}` : base;
     const MIN_SEASON = 3, MIN_ALL = 20; // tappe needed to enter a winrate ranking
-    const opt = ([k, label]) => `<option value="${k}"${k === by ? " selected" : ""}>${label}</option>`;
     document.querySelector(".controls").insertAdjacentHTML("beforeend", `<label class="season-pick sort-pick"><span class="muted">Ordina per</span>
-      <select aria-label="Ordina per"><optgroup label="Questa stagione">${SORTS.filter(([k]) => !k.startsWith("tot-")).map(opt).join("")}</optgroup>
-      <optgroup label="Di sempre">${SORTS.filter(([k]) => k.startsWith("tot-")).map(opt).join("")}</optgroup></select></label>`);
+      <select aria-label="Ordina per">${shown.map(([k, label]) => `<option value="${k}"${k === base ? " selected" : ""}>${label}</option>`).join("")}</select></label>`);
     document.querySelector(".sort-pick select").onchange = e => {
       const u = new URL(location.href), v = e.target.value;
-      if (v === "punti") u.searchParams.delete("by"); else u.searchParams.set("by", v);
-      if (v.startsWith("tot-")) u.searchParams.delete("season"); // all seasons: no season to pick
+      if (v === shown[0][0]) u.searchParams.delete("by"); else u.searchParams.set("by", v);
+      if (allTime) u.searchParams.set("season", "all");
       location.href = u.toString();
     };
     // Shows a ranking of {player, value, shown, sub}: same value and tie-break = same position, first 50 then "Mostra tutti".
@@ -78,7 +77,7 @@
     try {
       const d = await loadSeason();
       const past = d.meta.season.source === "archive", qs = seasonQs(d);
-      if (!allTime) await seasonPicker(document.querySelector(".controls"), d);
+      await seasonPicker(document.querySelector(".controls"), d, { all: allTime });
       if (by !== "punti") {
         $("legend").innerHTML = "";
         let rows, names = d.playerName, sub;
