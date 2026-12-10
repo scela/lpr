@@ -13,20 +13,25 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
-  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png?v=2">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="LPR">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=186">
+  <link rel="stylesheet" href="assets/style.css?v=187">
 </head>
 <body>
   <main>
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, setCrumbs, loadSeason, loadStoreInfo, esc, showError, av, staffMark, parseIso, seasonQs, todayIso, gl, locale } from "./assets/app.js?v=186";
-    import { loadRsvps, rsvpOf, rsvpCard, bindRsvpCard, isOpen } from "./assets/rsvp.js?v=186";
-    import { podium, posLabel } from "./assets/rank.js?v=186";
-    import { record } from "./assets/league.js?v=186";
+    import { renderChrome, setCrumbs, loadSeason, loadStoreInfo, esc, showError, av, staffMark, parseIso, seasonQs, todayIso, gl, locale } from "./assets/app.js?v=187";
+    import { loadRsvps, rsvpOf, rsvpCard, bindRsvpCard, isOpen } from "./assets/rsvp.js?v=187";
+    import { podium, posLabel } from "./assets/rank.js?v=187";
+    import { record } from "./assets/league.js?v=187";
     renderChrome();
     const out = document.getElementById("out");
     try {

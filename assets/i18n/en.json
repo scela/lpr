@@ -586,5 +586,12 @@
 "{0} tappe vinte": "{0} stages won",
 "stagioni giocate": "seasons played",
 "Menu, ci sono nuovi annunci": "Menu, there are new announcements",
-"nuovo": "new"
+"nuovo": "new",
+"Installa l'app della lega": "Install the league app",
+"Tocca il pulsante Condividi (il quadrato con la freccia in su), poi «Aggiungi alla schermata Home».": "Tap the Share button (the square with the up arrow), then “Add to Home Screen”.",
+"Apri il sito in Safari, tocca Condividi (il quadrato con la freccia in su), poi «Aggiungi alla schermata Home».": "Open the site in Safari, tap Share (the square with the up arrow), then “Add to Home Screen”.",
+"Apri il menu del browser (i tre puntini in alto a destra) e tocca «Installa app» o «Aggiungi a schermata Home».": "Open the browser menu (the three dots at the top right) and tap “Install app” or “Add to Home screen”.",
+"In Safari apri il menu File e scegli «Aggiungi al Dock».": "In Safari, open the File menu and choose “Add to Dock”.",
+"Firefox non permette di installare i siti: apri legapauperroma.it con Chrome, Edge o Safari.": "Firefox can't install websites: open legapauperroma.it in Chrome, Edge or Safari.",
+"Clicca l'icona di installazione a destra nella barra dell'indirizzo, oppure apri il menu del browser e scegli «Installa Lega Pauper Roma».": "Click the install icon at the right of the address bar, or open the browser menu and choose “Install Lega Pauper Roma”."
 }

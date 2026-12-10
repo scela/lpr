@@ -586,5 +586,12 @@
 "{0} tappe vinte": "{0} étapes gagnées",
 "stagioni giocate": "saisons jouées",
 "Menu, ci sono nuovi annunci": "Menu, il y a de nouvelles annonces",
-"nuovo": "nouveau"
+"nuovo": "nouveau",
+"Installa l'app della lega": "Installer l'app de la ligue",
+"Tocca il pulsante Condividi (il quadrato con la freccia in su), poi «Aggiungi alla schermata Home».": "Touchez le bouton Partager (le carré avec la flèche vers le haut), puis « Sur l'écran d'accueil ».",
+"Apri il sito in Safari, tocca Condividi (il quadrato con la freccia in su), poi «Aggiungi alla schermata Home».": "Ouvrez le site dans Safari, touchez Partager (le carré avec la flèche vers le haut), puis « Sur l'écran d'accueil ».",
+"Apri il menu del browser (i tre puntini in alto a destra) e tocca «Installa app» o «Aggiungi a schermata Home».": "Ouvrez le menu du navigateur (les trois points en haut à droite) et touchez « Installer l'application » ou « Ajouter à l'écran d'accueil ».",
+"In Safari apri il menu File e scegli «Aggiungi al Dock».": "Dans Safari, ouvrez le menu Fichier et choisissez « Ajouter au Dock ».",
+"Firefox non permette di installare i siti: apri legapauperroma.it con Chrome, Edge o Safari.": "Firefox ne permet pas d'installer des sites : ouvrez legapauperroma.it avec Chrome, Edge ou Safari.",
+"Clicca l'icona di installazione a destra nella barra dell'indirizzo, oppure apri il menu del browser e scegli «Installa Lega Pauper Roma».": "Cliquez sur l'icône d'installation à droite de la barre d'adresse, ou ouvrez le menu du navigateur et choisissez « Installer Lega Pauper Roma »."
 }
