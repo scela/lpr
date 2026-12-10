@@ -45,7 +45,7 @@ function seasonOf(label) {
 
 // closed: seasons closed in the gestionale (season.json objects, newest first), already written to data/;
 // current: the season in progress for the picker (default: config/sources.json).
-export async function buildArchive({ hiddenNames = [], dbAliases = {}, log = console.log, closed = [], current: cur = null } = {}) {
+export async function buildArchive({ hiddenNames = [], dbAliases = {}, dbArch = {}, log = console.log, closed = [], current: cur = null } = {}) {
   const cfg = JSON.parse(await readFile("config/sources.json", "utf8"));
   const archAliases = JSON.parse(await readFile("config/archetype-aliases.json", "utf8"));
   const playerAliases = JSON.parse(await readFile("config/player-aliases.json", "utf8"));
@@ -57,7 +57,9 @@ export async function buildArchive({ hiddenNames = [], dbAliases = {}, log = con
     let n = clean(raw); n = nameFixes[n] ?? n; n = playerAliases[n] ?? n;
     return dbAliases[slug(n)] ?? n;
   };
-  const canonArch = raw => { const r = clean(raw); return r ? (archAliases[r] ?? r) : null; };
+  // Deck names: file alias, then the staff's renames and merges in the gestionale (Archetipi tab):
+  // dbArch maps the slug of every DB name and alias to the DB name.
+  const canonArch = raw => { const r = clean(raw); if (!r) return null; const a = archAliases[r] ?? r; return dbArch[slug(a)] ?? a; };
   const hidden = new Set(hiddenNames.map(slug));
 
   // Display name of a player: the most frequent spelling (accents differ between stores).
@@ -158,6 +160,10 @@ export async function buildArchive({ hiddenNames = [], dbAliases = {}, log = con
   const list = [{ id: current.id, name: current.name, current: true },
     ...closed.filter(d => d.meta.season.id !== current.id).map(d => ({ id: d.meta.season.id, name: d.meta.season.name, archive: true })),
     ...seasons.map(({ season }) => ({ id: season.id, name: season.name, archive: true }))];
+  // How many archive results each deck name has (the staff's Archetipi tab shows it next to the DB count).
+  const deckCount = {};
+  for (const { rows: rs } of bySeason.values()) for (const r of rs) if (r.deck) deckCount[r.deck] = (deckCount[r.deck] ?? 0) + 1;
+  await writeFile("data/archive-decks.json", JSON.stringify(deckCount));
   await writeFile("data/seasons.json", JSON.stringify(list));
   await writeFile("data/history.json", JSON.stringify({
     seasons: [...closed.map(d => d.meta.season.id), ...seasons.map(({ season }) => season.id)], counts, names, players: history }));

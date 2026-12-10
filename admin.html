@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-title" content="LPR">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=199">
+  <link rel="stylesheet" href="assets/style.css?v=200">
 </head>
 <body>
   <main>
@@ -119,6 +119,12 @@
           <select id="aSort" aria-label="Ordina"><option value="name">A–Z</option><option value="n">Più giocati</option><option value="few">Meno giocati</option></select></div>
         <p class="muted" id="aCount"></p>
         <ol class="card users edit-list" id="archs"></ol>
+        <div id="archOldBox" hidden>
+          <h3>Nomi delle stagioni passate</h3>
+          <p class="muted">Mazzi scritti così nell'archivio (dall'Inverno 2023 all'Autunno 2026) e che non corrispondono a nessun archetipo qui sopra. Unisci quelli scritti male al nome giusto: le stagioni passate si aggiornano al prossimo aggiornamento dei dati (entro un'ora).</p>
+          <p class="muted" id="aOldCount"></p>
+          <ol class="card users edit-list" id="archOld"></ol>
+        </div>
         <details class="card"><summary>Aggiungi un archetipo</summary>
           <form id="aNew" class="form"><label>Nome <input id="aNewName" required minlength="3"></label>
             <button class="primary" type="submit">Aggiungi</button></form>
@@ -143,9 +149,9 @@
     </section>
   </main>
   <script type="module">
-    import { renderChrome, esc, mediaField, postCard, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=199";
-    import { richEditor } from "./assets/richtext.js?v=199";
-    import { signIn, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset } from "./assets/sb.js?v=199";
+    import { renderChrome, esc, mediaField, postCard, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=200";
+    import { richEditor } from "./assets/richtext.js?v=200";
+    import { signIn, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset } from "./assets/sb.js?v=200";
     renderChrome();
     const $ = id => document.getElementById(id);
     const S = { role: null, stores: [], seasons: [], users: [], requests: [], events: [], season: null, players: null, archs: null };
@@ -561,7 +567,7 @@
       $("calcInv").onclick = async () => {
         $("closeInv").innerHTML = `<p class="muted">Calcolo in corso…</p>`;
         try {
-          const { loadSeasonFromDb } = await import("./assets/season-db.js?v=199");
+          const { loadSeasonFromDb } = await import("./assets/season-db.js?v=200");
           const d = await loadSeasonFromDb(s.id), inv = d.invites ?? { stores: {}, viaggiatore: [] };
           const nm = p => d.playerName?.[p] ?? d.players.find(x => x.id === p)?.name ?? p;
           const all = [...Object.values(inv.stores ?? {}).flat(), ...(inv.viaggiatore ?? []), ...(inv.campione ? [inv.campione] : [])];
@@ -665,8 +671,16 @@
     async function loadArchs(force) {
       if (S.archs && !force) return drawArchs();
       try {
-        S.archs = await all("archetypes?select=id,name,aliases,results(count)&order=name");
+        const [archs, past] = await Promise.all([all("archetypes?select=id,name,aliases,results(count)&order=name"),
+          fetch(`data/archive-decks.json?t=${Date.now()}`).then(r => r.ok ? r.json() : {}).catch(() => ({}))]);
+        S.archs = archs;
         S.archs.forEach(a => a.n = a.results?.[0]?.count ?? 0);
+        // Past seasons (static archive): results per deck name, matched to the DB names and aliases.
+        const bySlug = new Map();
+        S.archs.forEach(a => [a.name, ...(a.aliases ?? [])].forEach(n => bySlug.set(slug(n), a)));
+        S.archOld = [];
+        S.archs.forEach(a => a.na = 0);
+        for (const [name, n] of Object.entries(past)) { const a = bySlug.get(slug(name)); if (a) a.na += n; else S.archOld.push({ id: "old:" + slug(name), name, n }); }
         $("archNames").innerHTML = S.archs.map(a => `<option value="${esc(a.name)}">`).join("");
         drawArchs();
       } catch (err) { fail(err); }
@@ -675,11 +689,48 @@
       const q = norm($("aFind").value.trim()), sort = $("aSort").value;
       const list = S.archs.filter(a => !q || norm(a.name).includes(q) || (a.aliases ?? []).some(x => norm(x).includes(q)))
         .sort((a, b) => sort === "n" ? b.n - a.n : sort === "few" ? a.n - b.n || a.name.localeCompare(b.name) : a.name.localeCompare(b.name));
-      $("aCount").textContent = `${list.length} archetipi${q ? ` su ${S.archs.length}` : ""} · ${S.archs.filter(a => !a.n).length} mai usati`;
-      $("archs").innerHTML = list.map(a => editRow(a, `<strong>${esc(a.name)}</strong> ${nRes(a.n)}${alsoKnown(a)}`)).join("") || `<li class="muted">Nessun archetipo trovato.</li>`;
+      $("aCount").textContent = `${list.length} archetipi${q ? ` su ${S.archs.length}` : ""} · ${S.archs.filter(a => !a.n && !a.na).length} mai usati`;
+      const pastN = a => a.na ? ` <span class="muted">· ${a.na} nelle stagioni passate</span>` : "";
+      $("archs").innerHTML = list.map(a => editRow(a, `<strong>${esc(a.name)}</strong> ${nRes(a.n)}${pastN(a)}${alsoKnown(a)}`)).join("") || `<li class="muted">Nessun archetipo trovato.</li>`;
+      const old = S.archOld.filter(a => !q || norm(a.name).includes(q)).sort((a, b) => sort === "n" ? b.n - a.n : sort === "few" ? a.n - b.n || a.name.localeCompare(b.name) : a.name.localeCompare(b.name));
+      $("archOldBox").hidden = !S.archOld.length;
+      $("aOldCount").textContent = `${old.length} nomi${q ? ` su ${S.archOld.length}` : ""}`;
+      $("archOld").innerHTML = old.map(a => `<li data-id="${esc(a.id)}"><div class="u-main"><strong>${esc(a.name)}</strong> <span class="muted">· ${a.n} ${a.n === 1 ? "risultato" : "risultati"} nelle stagioni passate</span></div>
+        <div class="u-acts"><button type="button" data-act="merge">Unisci a…</button><button type="button" data-act="add">Rendi archetipo</button></div>
+        <div class="inline-ed" hidden></div></li>`).join("") || `<li class="muted">Nessun nome trovato.</li>`;
     }
     $("aFind").oninput = drawArchs; $("aSort").onchange = drawArchs;
     bindEdits($("archs"), "arch");
+    // Past-season names: "Unisci a…" adds the name as an alias of a DB archetype (the archive follows
+    // DB names and aliases); "Rendi archetipo" makes it a new archetype as it is.
+    $("archOld").addEventListener("click", async e => {
+      const b = e.target.closest("[data-act]"); if (!b) return;
+      const li = b.closest("li"), it = S.archOld.find(x => x.id === li.dataset.id);
+      if (b.dataset.act === "close") { li.querySelector(".inline-ed").hidden = true; return; }
+      if (b.dataset.act === "merge") inlineEd(li, `<form class="form inline-form">
+          <label>Unisci «${esc(it.name)}» a <input name="v" required list="archNames" autocomplete="off" placeholder="Scegli l'archetipo giusto…"></label>
+          <p class="muted small">Nelle stagioni passate ${it.n === 1 ? "il suo risultato passa" : `i suoi ${it.n} risultati passano`} all'archetipo scelto; «${esc(it.name)}» resta come alias.</p>
+          <div class="btn-row two"><button class="primary" type="submit">Unisci</button><button type="button" data-act="close">Annulla</button></div></form>`);
+      if (b.dataset.act === "add") {
+        if (!sure(b)) return;
+        b.disabled = true;
+        try { await api("archetypes", { method: "POST", body: { id: slug(it.name), name: it.name, aliases: [] }, prefer: "return=minimal" });
+          say(`«${it.name}» ora è un archetipo.`); await loadArchs(true); } catch (err) { fail(err); b.disabled = false; }
+      }
+    });
+    $("archOld").addEventListener("submit", async e => {
+      e.preventDefault();
+      const f = e.target, li = f.closest("li"), it = S.archOld.find(x => x.id === li.dataset.id), btn = f.querySelector(".primary");
+      const v = f.v.value.replace(/\s+/g, " ").trim(), into = S.archs.find(x => x.name.toLowerCase() === v.toLowerCase());
+      try {
+        if (!into) throw new Error("Nome non trovato: sceglilo dall'elenco che compare mentre scrivi.");
+        btn.disabled = true;
+        const aliases = [...new Set([...(into.aliases ?? []), it.name])];
+        const rows = await api(`archetypes?id=eq.${encodeURIComponent(into.id)}`, { method: "PATCH", body: { aliases }, prefer: "return=representation" });
+        if (!rows?.length) throw new Error("Non hai il permesso di modificare gli archetipi.");
+        say(`«${it.name}» unito a «${into.name}». Le stagioni passate si aggiornano entro un'ora.`); await loadArchs(true);
+      } catch (err) { fail(err); btn.disabled = false; }
+    });
     $("aNew").onsubmit = async e => {
       e.preventDefault();
       const name = $("aNewName").value.replace(/\s+/g, " ").trim(), id = slug(name);

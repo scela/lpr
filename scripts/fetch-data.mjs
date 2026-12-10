@@ -19,6 +19,13 @@ async function dbPlayers() {
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
 }
+async function dbArchetypes() {
+  const sbConf = await readFile("assets/supabase-config.js", "utf8");
+  const sbUrl = /SUPABASE_URL = "([^"]+)"/.exec(sbConf)[1], sbKey = /SUPABASE_KEY = "([^"]+)"/.exec(sbConf)[1];
+  const res = await fetch(`${sbUrl}/rest/v1/archetypes?select=name,aliases&limit=10000`, { headers: { apikey: sbKey } });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
 const dbList = await dbPlayers().catch(e => { console.warn("WARN gestionale players not loaded:", e.message); return null; });
 
 // Seasons closed from the admin panel ("Chiudi la stagione"): frozen into static files (source "closed",
@@ -63,7 +70,11 @@ if (dbList) {
   const hiddenNames = dbList.filter(p => p.hidden).flatMap(p => [p.name, ...(p.aliases ?? [])]);
   const dbAliases = {};
   for (const p of dbList) for (const a of p.aliases ?? []) dbAliases[a.replace(/\s+/g, " ").trim().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")] = p.name;
-  await buildArchive({ hiddenNames, dbAliases, closed: closedInfo?.files ?? [], current: cfg.season });
+  const dbArch = {};
+  const archSlug = a => a.replace(/\s+/g, " ").trim().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  for (const a of await dbArchetypes().catch(e => { console.warn("WARN gestionale archetypes not loaded:", e.message); return []; }))
+    for (const n of [a.name, ...(a.aliases ?? [])]) dbArch[archSlug(n)] ??= a.name;
+  await buildArchive({ hiddenNames, dbAliases, dbArch, closed: closedInfo?.files ?? [], current: cfg.season });
 }
 
 // Weekly encrypted backup of the gestionale (db-backup function): saved in data/backup/ and committed
