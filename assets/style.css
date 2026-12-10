@@ -1440,3 +1440,13 @@ a.gl:hover { color: var(--red); }
 .ct-stats { grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); }
 @media (max-width: 560px) { .ct-stats { grid-template-columns: repeat(2, 1fr); } .ct-stats > .ct-best { grid-column: 1 / -1; }
   .ct-stats > div:nth-child(odd) { border-left: 0; } .ct-stats > div:nth-child(n+3) { border-top: 1px dotted color-mix(in srgb, var(--gold) 55%, transparent); } }
+/* Phones: a smaller, quieter invite ticket under the season numbers */
+@media (max-width: 699px) {
+  .hero .tk-wrap { margin-top: .7rem; }
+  .hero .ticket { transform: rotate(-2deg); }
+  .hero .tk-stub { font-size: .6rem; padding: 0 .4rem 0 .8rem; }
+  .hero .tk-main { padding: .3rem 1.1rem .35rem .7rem; margin: .22rem; }
+  .hero .tk-main small { font-size: .52rem; letter-spacing: .1em; }
+  .hero .tk-main b { font-size: .98rem; margin: .08rem 0; }
+  .hero .tk-main em { font-size: .68rem; }
+}
