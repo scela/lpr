@@ -22,7 +22,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=191">
+  <link rel="stylesheet" href="assets/style.css?v=192">
 </head>
 <body>
   <main>
@@ -97,15 +97,15 @@
     <datalist id="playerList"></datalist>
   </main>
   <script type="module">
-    import { renderChrome, esc, refreshAccountIcon, isInstalled, installButton } from "./assets/app.js?v=191";
-    import { signIn, signUp, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, sessionFromLink, updatePassword, apiAll, setUserMeta } from "./assets/sb.js?v=191";
+    import { renderChrome, esc, refreshAccountIcon, isInstalled, installButton } from "./assets/app.js?v=192";
+    import { signIn, signUp, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, sessionFromLink, updatePassword, apiAll, setUserMeta } from "./assets/sb.js?v=192";
     renderChrome();
     const $ = id => document.getElementById(id);
     // Social profiles: the user types a username or pastes a link; we keep a clean https link.
     const SOCIALS = [["instagram", "Instagram", "https://www.instagram.com/…"], ["facebook", "Facebook", "https://www.facebook.com/…"], ["tiktok", "TikTok", "https://www.tiktok.com/@…"],
-      ["youtube", "YouTube", "https://www.youtube.com/@…"], ["twitch", "Twitch", "https://www.twitch.tv/…"], ["x", "X", "https://x.com/…"]];
+      ["youtube", "YouTube", "https://www.youtube.com/@…"], ["twitch", "Twitch", "https://www.twitch.tv/…"], ["x", "X", "https://x.com/…"], ["endstep", "EndStep", "https://endstep.cc/…"]];
     const SOC_HOST = { instagram: /(^|\.)instagram\.com$/, facebook: /(^|\.)facebook\.com$/, tiktok: /(^|\.)tiktok\.com$/,
-      youtube: /(^|\.)(youtube\.com|youtu\.be)$/, twitch: /(^|\.)twitch\.tv$/, x: /(^|\.)(x\.com|twitter\.com)$/ };
+      youtube: /(^|\.)(youtube\.com|youtu\.be)$/, twitch: /(^|\.)twitch\.tv$/, x: /(^|\.)(x\.com|twitter\.com)$/, endstep: /(^|\.)endstep\.cc$/ };
     // Only full links to the profile are accepted (www. without https is fine).
     function socialUrl(k, v) {
       try { const u = new URL(/^https?:/i.test(v) ? v : `https://${v}`); u.protocol = "https:";

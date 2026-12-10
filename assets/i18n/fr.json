@@ -602,5 +602,6 @@
 "Aggiungi l'icona di LPR al telefono o al computer: il sito si apre come un'app.": "Ajoutez l'icône LPR au téléphone ou à l'ordinateur : le site s'ouvre comme une app.",
 "Aggiungi": "Ajouter",
 "Installa l'app": "Installer l'app",
-"Chiudi": "Fermer"
+"Chiudi": "Fermer",
+"Se crei un account: email, password (conservata cifrata dal fornitore, nessuno di noi può leggerla), il nome in classifica a cui colleghi l'account e, se li aggiungi, una foto profilo e i link ai tuoi profili social (Instagram, Facebook, TikTok, YouTube, Twitch, X, EndStep), che compaiono pubblicamente sul tuo profilo giocatore. Servono a farti accedere e a gestire il tuo profilo (art. {0}.b GDPR). Per creare un account devi avere almeno {1} anni.": "Si tu crées un compte : e-mail, mot de passe (conservé chiffré par le fournisseur, aucun de nous ne peut le lire), le nom au classement auquel tu lies le compte et, si tu les ajoutes, une photo de profil et les liens vers tes profils sociaux (Instagram, Facebook, TikTok, YouTube, Twitch, X, EndStep), qui apparaissent publiquement sur ton profil de joueur. Ils servent à te connecter et à gérer ton profil (art. {0}.b RGPD). Pour créer un compte, tu dois avoir au moins {1} ans."
 }
