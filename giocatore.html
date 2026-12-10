@@ -16,7 +16,7 @@
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=170">
+  <link rel="stylesheet" href="assets/style.css?v=171">
 </head>
 <body>
   <main>
@@ -24,8 +24,8 @@
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, setCrumbs, todayIso, parseIso, reportBlock, getContent, whoAmI, ownBar, editableAvatar, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av, getJson, slugify, loadHistory, loadSeasonList, zoomable, locale, seasonWith } from "./assets/app.js?v=170";
-    import { record, bestTappa, deckStats } from "./assets/league.js?v=170";
+    import { renderChrome, setCrumbs, todayIso, parseIso, reportBlock, getContent, whoAmI, ownBar, editableAvatar, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av, getJson, slugify, loadHistory, loadSeasonList, zoomable, locale, seasonWith } from "./assets/app.js?v=171";
+    import { record, bestTappa, deckStats } from "./assets/league.js?v=171";
     renderChrome();
     const $ = id => document.getElementById(id);
     // Your own profile: settings link, tap the picture to change it.
@@ -40,7 +40,7 @@
     };
     async function showSocials(name) {
       try {
-        const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=170");
+        const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=171");
         const [row] = await fetch(`${SUPABASE_URL}/rest/v1/players?name=eq.${encodeURIComponent(name)}&hidden=eq.false&select=socials`, { headers: { apikey: SUPABASE_KEY } }).then(r => r.json());
         const links = Object.entries(row?.socials ?? {}).filter(([k, u]) => SOCIAL[k] && /^https:\/\//.test(u));
         if (!links.length || document.querySelector(".p-socials")) return;
@@ -132,8 +132,9 @@
         const bestAll = rows.filter(r => r.best).sort((a, b) => b.best.w - a.best.w || a.best.l - b.best.l || b.best.won - a.best.won)[0];
         const fav = (d0 => d0 && [d0.name, d0.n])(careerDecks(rows)[0]);
         // Favourite store: where the most tappe were played (ties: the most recent season counts first).
-        const st = new Map(); for (const r of rows) for (const [k, n] of Object.entries(r.stores ?? {})) st.set(k, (st.get(k) ?? 0) + n);
-        const favStore = [...st].sort((a, b) => b[1] - a[1])[0];
+        // Counted by slug: the archive and the gestionale may spell a store differently ("Torre Del/del Minotauro").
+        const st = new Map(); for (const r of rows) for (const [k, n] of Object.entries(r.stores ?? {})) { const e = st.get(slugify(k)) ?? [k, 0]; e[1] += n; st.set(slugify(k), e); }
+        const favStore = [...st.values()].sort((a, b) => b[1] - a[1])[0];
         return `<div class="card career-top">
             <div class="ct-head"><span class="ct-title">Carriera in LPR</span><span class="muted">${esc(seasonWith("da", first.name))}</span></div>
             <div class="ct-stats">
@@ -144,7 +145,7 @@
             </div>
             ${bestAll || fav || favStore ? `<div class="ct-facts">
               ${bestAll ? `<div><span class="ct-k">Miglior risultato</span><span class="ct-v"><b class="rec">${rec(bestAll.best)}</b>${bestAll.best.won ? `<span class="ct-won">tappa vinta</span>` : ""}<small>${esc(bestAll.best.store)}, tappa ${bestAll.best.round} · ${esc(bestAll.name)}</small></span></div>` : ""}
-              ${favStore ? `<div><span class="ct-k">Negozio preferito</span><span class="ct-v">${Object.values(d.storeName).includes(favStore[0]) ? `<a href="negozio.html?s=${encodeURIComponent(slugify(favStore[0]))}"><b>${esc(favStore[0])}</b></a>` : `<b>${esc(favStore[0])}</b>`}<small>${favStore[1]} ${favStore[1] === 1 ? "tappa" : "tappe"} su ${sum("tappe")}${st.size > 1 ? ` · ${st.size} negozi visitati` : ""}</small></span></div>` : ""}
+              ${favStore ? `<div><span class="ct-k">Negozio preferito</span><span class="ct-v">${(sid => sid ? `<a href="negozio.html?s=${encodeURIComponent(sid)}"><b>${esc(d.storeName[sid])}</b></a>` : `<b>${esc(favStore[0])}</b>`)(Object.keys(d.storeName).find(k => slugify(d.storeName[k]) === slugify(favStore[0]) || k === slugify(favStore[0])))}<small>${favStore[1]} ${favStore[1] === 1 ? "tappa" : "tappe"} su ${sum("tappe")}${st.size > 1 ? ` · ${st.size} negozi visitati` : ""}</small></span></div>` : ""}
               ${fav ? `<div><span class="ct-k">Mazzo preferito</span><span class="ct-v"><b>${esc(fav[0])}</b><small>giocato ${fav[1]} ${fav[1] === 1 ? "volta" : "volte"}</small></span></div>` : ""}
             </div>` : ""}
             <a class="ct-more" href="#stagioni">Tutte le stagioni ↓</a>
@@ -257,7 +258,7 @@
       async function newPlayer(id) {
         let n = whoAmI()?.player?.slug === id ? whoAmI().player.name : null;
         if (!n) try {
-          const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=170");
+          const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=171");
           const rows = await fetch(`${SUPABASE_URL}/rest/v1/players?select=name&hidden=eq.false`, { headers: { apikey: SUPABASE_KEY, Range: "0-4999" } }).then(r => r.json());
           n = rows.find(r => slugify(r.name) === id)?.name ?? null;
         } catch { /* offline */ }
