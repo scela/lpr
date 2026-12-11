@@ -1,6 +1,6 @@
 // Decklists: parse a pasted list, look the cards up on Scryfall, draw the list in stacked columns by type.
-import { esc, slugify } from "./app.js?v=208";
-import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js?v=208";
+import { esc, slugify } from "./app.js?v=209";
+import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js?v=209";
 
 // Type groups, in display order (a card goes in the first group its front face matches).
 export const GROUPS = [["land", "Terre", /\bLand\b/], ["creature", "Creature", /\bCreature\b/], ["instant", "Istantanei", /\bInstant\b/],
@@ -9,36 +9,43 @@ export const GROUPS = [["land", "Terre", /\bLand\b/], ["creature", "Creature", /
 const ORDER = ["creature", "instant", "sorcery", "artifact", "enchantment", "other", "land"];
 
 // "4 Lightning Bolt", "4x Lightning Bolt (M10) 146", "Lightning Bolt x4", "SB: 2 Pyroblast".
-// "Sideboard" starts the sideboard; without it (MTGO files) a last block after a blank line of up to 15 cards is the sideboard.
-const SECTION = /^(deck|main ?(deck|board)?|companion|creatures?|instants?|sorcer(y|ies)|artifacts?|enchantments?|lands?|planeswalkers?|spells|other|altro|terre|creature|istantanei|stregonerie|artefatti|incantesimi)\b[^\d]*(\(\d+\))?\s*:?$/i;
-const SIDE = /^(side ?board|sb)\s*:?\s*(\(\d+\))?$/i;
+// A line without a quantity is a heading: one that says "side" starts the sideboard, any other ("Deck", "Mainboard",
+// "Creatures (12)", "// Main deck 60") goes back to / stays in the main deck. Headings are never errors.
+// Without any sideboard heading (MTGO files), a last block after a blank line of up to 15 cards is the sideboard.
+const QTY = /^(\d{1,2})\s*x?\s+(.+)$/i, QTY_END = /^(.+?)\s+x(\d{1,2})$/i;
+const isSide = l => /^[\s\/#*=-]*(side ?board|sb\b|panchina)/i.test(l), isMain = l => /^[\s\/#*=-]*(main|deck|mazzo)/i.test(l);
 export function parseList(text) {
-  const lines = String(text ?? "").split(/\r?\n/).map(l => l.trim());
-  const explicit = lines.some(l => SIDE.test(l) || /^SB:/i.test(l)), typed = lines.some(l => SECTION.test(l));
+  const lines = String(text ?? "").split(/\r?\n/).map(l => l.replace(/\t/g, " ").trim());
+  const card = l => QTY.test(l.replace(/^SB:\s*/i, "")) || QTY_END.test(l);
+  const explicit = lines.some(l => (!card(l) && isSide(l)) || /^SB:/i.test(l));
   const blocks = [[]];
   for (const l of lines) l ? blocks.at(-1).push(l) : blocks.at(-1).length && blocks.push([]);
   if (!blocks.at(-1).length) blocks.pop();
-  const main = [], side = [], bad = [];
+  const main = [], side = [];
   const add = (list, q, name) => {
-    name = name.replace(/\s+\([A-Z0-9]{2,6}\)(\s+[\w-]+)?\s*$/, "").replace(/\s+\*[A-Z]+\*$/, "").replace(/\s*\/{1,2}\s*/g, " // ").trim();
+    name = name.replace(/\s+\*[A-Za-z]+\*\s*$/, "").replace(/\s+\([A-Za-z0-9]{2,8}\)(\s+\S+)?\s*$/, "").replace(/\s+\[[^\]]*\]\s*$/, "")
+      .replace(/\s*\/{1,2}\s*/g, " // ").trim();
+    if (!name) return;
     const hit = list.find(c => c.name.toLowerCase() === name.toLowerCase());
     hit ? (hit.q += q) : list.push({ q, name });
   };
   let cur = main;
   blocks.forEach((block, bi) => {
-    if (!explicit && !typed && bi > 0 && bi === blocks.length - 1) cur = side;
+    if (!explicit && bi > 0 && bi === blocks.length - 1) cur = side;
     for (let line of block) {
-      if (SIDE.test(line)) { cur = side; continue; }
-      if (SECTION.test(line)) { if (/^(deck|main)/i.test(line)) cur = main; continue; }
       let to = cur;
       const sb = line.match(/^SB:\s*(.*)$/i); if (sb) { line = sb[1]; to = side; }
-      const k = line.match(/^(\d{1,2})\s*x?\s+(.+)$/i), j = !k && line.match(/^(.+?)\s+x(\d{1,2})$/i);
-      if (k) add(to, +k[1], k[2]); else if (j) add(to, +j[2], j[1]); else bad.push(line);
+      const k = line.match(QTY), j = !k && line.match(QTY_END);
+      if (k) add(to, +k[1], k[2]);
+      else if (j) add(to, +j[2], j[1]);
+      else if (isSide(line)) cur = side;            // heading: sideboard
+      else if (isMain(line)) cur = main;            // heading: main deck
+      // any other line (type headings, comments, deck name) is ignored
     }
   });
   // The last block was a sideboard guess: more than 15 cards means it was not.
   if (!explicit && side.reduce((s, c) => s + c.q, 0) > 15) { side.forEach(c => add(main, c.q, c.name)); side.length = 0; }
-  return { main, side, bad };
+  return { main, side, bad: [] };
 }
 
 const norm = s => s.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
@@ -154,7 +161,7 @@ export function listEditor(el, { eventId, playerId, raw = "", done }) {
       <p class="error" role="alert"></p><p class="ok" aria-live="polite"></p></form>`;
   const f = el.querySelector("form"), err = f.querySelector(".error"), ok = f.querySelector(".ok"), btn = f.querySelector(".primary");
   const save = async (text, main = [], side = []) => {
-    const { rpc } = await import("./sb.js?v=208");
+    const { rpc } = await import("./sb.js?v=209");
     await rpc("set_decklist", { p_event: eventId, p_player: playerId, p_raw: text, p_main: main, p_side: side });
   };
   f.onsubmit = async e => {
