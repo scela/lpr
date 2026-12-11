@@ -1773,7 +1773,13 @@ a.h1-sub:hover { border-color: var(--red); background: color-mix(in srgb, #fff 5
 .dl-acts { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: .6rem; }
 .dl-acts .btn-alt { width: auto; display: inline-block; padding: .55rem 1rem; }
 .dl-zoom img { width: min(86vw, 400px); border-radius: 4.8% / 3.5%; }
-.dl-link { font-weight: 600; color: var(--red); white-space: nowrap; }
+a.dl-link, .hero a.dl-link { display: inline-flex; align-items: center; gap: .3rem; margin-left: .35rem; padding: .12rem .6rem .12rem .45rem; vertical-align: middle;
+  border: 1px solid var(--gold); border-radius: 999px; background: var(--red); color: var(--on-red); font-size: .8rem; font-weight: 700;
+  text-decoration: none; white-space: nowrap; line-height: 1.4; box-shadow: 0 1px 3px -1px rgb(var(--shade) / .5); transition: background .2s; }
+a.dl-link:hover, .hero a.dl-link:hover { background: var(--red-dark); color: var(--on-red); }
+a.dl-link.add, .hero a.dl-link.add { background: transparent; color: var(--red); border-style: dashed; padding-left: .6rem; }
+.dl-link.add:hover { background: color-mix(in srgb, var(--gold) 18%, transparent); color: var(--red); }
+.dl-ico { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; }
 .tp-list { margin: -.4rem 0 1rem; text-align: center; }
 
 /* Player page: past seasons folded by year (the Greek-key band is the toggle) */

@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=207">
+  <link rel="stylesheet" href="assets/style.css?v=208">
 </head>
 <body>
 <header class="site"></header>
@@ -29,11 +29,11 @@
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, setCrumbs, loadSeason, loadStoreInfo, esc, showError, av, staffMark, parseIso, seasonQs, todayIso, gl, locale, whoAmI } from "./assets/app.js?v=207";
-    import { loadRsvps, rsvpOf, rsvpCard, bindRsvpCard, isOpen } from "./assets/rsvp.js?v=207";
-    import { podium, posLabel } from "./assets/rank.js?v=207";
-    import { record } from "./assets/league.js?v=207";
-    import { dbEvent, tappaLists } from "./assets/decklist.js?v=207";
+    import { renderChrome, setCrumbs, loadSeason, loadStoreInfo, esc, showError, av, staffMark, parseIso, seasonQs, todayIso, gl, locale, whoAmI } from "./assets/app.js?v=208";
+    import { loadRsvps, rsvpOf, rsvpCard, bindRsvpCard, isOpen } from "./assets/rsvp.js?v=208";
+    import { podium, posLabel } from "./assets/rank.js?v=208";
+    import { record } from "./assets/league.js?v=208";
+    import { dbEvent, tappaLists } from "./assets/decklist.js?v=208";
     renderChrome();
     const out = document.getElementById("out");
     try {
@@ -95,8 +95,8 @@
       const href = p => `lista.html?e=${encodeURIComponent(ev.id)}&p=${encodeURIComponent(p)}${q}`;
       out.querySelectorAll(".tp-rank li[data-p]").forEach(li => {
         const p = li.dataset.p, own = me?.player?.slug === p;
-        if (lists.has(p)) li.querySelector(".sub").insertAdjacentHTML("beforeend", ` · <a class="dl-link" href="${href(p)}">vedi la lista</a>`);
-        else if (own) li.querySelector(".sub").insertAdjacentHTML("beforeend", ` · <a class="dl-link" href="${href(p)}">+ pubblica la tua lista</a>`);
+        if (lists.has(p)) li.querySelector(".sub").insertAdjacentHTML("beforeend", ` <a class="dl-link" href="${href(p)}"><svg class="dl-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="12" height="16" rx="2"/><path d="M5 7v12a2 2 0 0 0 2 2h9"/></svg><span>Lista</span></a>`);
+        else if (own) li.querySelector(".sub").insertAdjacentHTML("beforeend", ` <a class="dl-link add" href="${href(p)}"><span>+ pubblica la tua lista</span></a>`);
       });
       const win = rows[0].player;
       if (lists.has(win)) out.querySelector(".tp-win").insertAdjacentHTML("afterend", `<a class="btn-alt tp-list" href="${href(win)}">Vedi la lista del vincitore</a>`);
