@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=205">
+  <link rel="stylesheet" href="assets/style.css?v=206">
 </head>
 <body>
 <header class="site"></header>
@@ -30,8 +30,8 @@
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, setCrumbs, todayIso, parseIso, reportBlock, getContent, whoAmI, ownBar, editableAvatar, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av, getJson, slugify, loadHistory, loadPlayerNames, loadSeasonList, seasonQs, zoomable, locale, seasonWith, wrappedOpen, wrappedBanner } from "./assets/app.js?v=205";
-    import { record, bestTappa, deckStats } from "./assets/league.js?v=205";
+    import { renderChrome, setCrumbs, todayIso, parseIso, reportBlock, getContent, whoAmI, ownBar, editableAvatar, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av, getJson, slugify, loadHistory, loadPlayerNames, loadSeasonList, seasonQs, zoomable, locale, seasonWith, wrappedOpen, wrappedBanner } from "./assets/app.js?v=206";
+    import { record, bestTappa, deckStats } from "./assets/league.js?v=206";
     renderChrome();
     const $ = id => document.getElementById(id);
     // Your own profile: settings link, tap the picture to change it.
@@ -48,7 +48,7 @@
     };
     async function showSocials(name) {
       try {
-        const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=205");
+        const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=206");
         const [row] = await fetch(`${SUPABASE_URL}/rest/v1/players?name=eq.${encodeURIComponent(name)}&hidden=eq.false&select=socials`, { headers: { apikey: SUPABASE_KEY } }).then(r => r.json());
         const links = Object.entries(row?.socials ?? {}).filter(([k, u]) => SOCIAL[k] && /^https:\/\//.test(u));
         if (whoAmI()?.player?.name === name && !row?.socials?.endstep) endstepTip(row?.socials ?? {});
@@ -75,7 +75,7 @@
         try { const u = new URL(/^https?:/i.test(v) ? v : `https://${v}`); u.protocol = "https:"; if (/(^|\.)endstep\.cc$/.test(u.hostname) && u.pathname.length > 1) url = u.toString().slice(0, 200); } catch { /* invalid */ }
         if (!url) { err.textContent = "Incolla il link completo del tuo profilo, che inizia con endstep.cc/"; return; }
         try {
-          const { rpc } = await import("./assets/sb.js?v=205");
+          const { rpc } = await import("./assets/sb.js?v=206");
           await rpc("set_my_socials", { p_socials: { ...socials, endstep: url } });
           localStorage.setItem(ES_TIP, "1"); box.remove(); location.reload();
         } catch (x) { err.textContent = x.message; }
@@ -286,7 +286,7 @@
                 <span class="sb-pos"><b>${pos + 1}°</b><span>in classifica</span></span></div>
               ${tappe.length > 1 ? `<div class="sb-sum"><span><b>${row.points}</b> pt nelle migliori 6</span><span>win rate <b>${pct(row.winrate)}</b></span></div>` : ""}
               <ol class="sb-tappe">${tappe.map(r => `
-                <li><div><a class="tp-a" href="tappa.html?e=${encodeURIComponent(r.event)}${sq ? `&${sq}` : ""}"><strong>Tappa ${r.round}</strong></a>${eventDate[r.event] ? `<span class="muted">${esc(fmtDay(eventDate[r.event]))}</span>` : ""}</div>
+                <li data-e="${esc(r.event)}"><div><a class="tp-a" href="tappa.html?e=${encodeURIComponent(r.event)}${sq ? `&${sq}` : ""}"><strong>Tappa ${r.round}</strong></a>${eventDate[r.event] ? `<span class="muted">${esc(fmtDay(eventDate[r.event]))}</span>` : ""}</div>
                   <div class="sb-mid"><span class="rec">${record(r).join("-")}</span><span class="muted">${r.archetype ? esc(archName[r.archetype]) : "mazzo non registrato"}</span></div>
                   <span class="sb-pts"><b>${r.leaguePoints}</b> pt</span></li>`).join("")}</ol>
             </div>`).join("")}
@@ -295,6 +295,7 @@
           ${wrappedOpen(d) ? wrappedBanner(d, id, whoAmI()?.player?.slug === id) : ""}
           ${pastView ? `<p><a href="classifiche.html?${sq}">Classifica Viaggiatore ${esc(d.meta.season.name)} →</a></p>` : decksBox(id) + careerSeasons(id)}
           <div id="repBox"></div>`;
+        if (d.meta.season.source !== "archive" && !id.startsWith("anonimo-")) markLists(d, id, sq).catch(() => {});
         if (pastView) return;
         reportBlock($("repBox"), d.meta.season.name, [...mine].sort((a, b) => (eventDate[a.event] ?? "").localeCompare(eventDate[b.event] ?? ""))
           .map(r => ({ store: r.store, storeName: d.storeName[r.store], round: r.round, date: eventDate[r.event] })));
@@ -330,6 +331,16 @@
       const start = new URLSearchParams(location.search).get("p");
       show(start);
     } catch (err) { showError($("out"), err); }
+    // Decklists published for the tappe of this season: a link on each tappa; on your own profile, an offer to add the missing ones.
+    async function markLists(d, id, sq) {
+      const { playerLists } = await import("./assets/decklist.js?v=206");
+      const lists = await playerLists(d.playerName[id], d.meta.season.name);
+      const own = !!localStorage.getItem("lpr-session") && whoAmI()?.player?.slug === id;
+      document.querySelectorAll(".sb-tappe li[data-e]").forEach(li => {
+        const e = li.dataset.e, has = lists.has(e); if (!has && !own) return;
+        li.querySelector(".sb-mid").insertAdjacentHTML("beforeend", `<a class="dl-link" href="lista.html?e=${encodeURIComponent(e)}&p=${encodeURIComponent(id)}${sq ? `&${sq}` : ""}">${has ? "vedi la lista" : "+ pubblica la lista"}</a>`);
+      });
+    }
   </script>
   <script data-goatcounter="https://albafvcens.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>

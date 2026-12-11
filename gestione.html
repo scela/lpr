@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-title" content="LPR">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=205">
+  <link rel="stylesheet" href="assets/style.css?v=206">
 </head>
 <body>
 <header class="site"></header>
@@ -89,7 +89,10 @@
           <div id="rows"></div>
           <button type="button" id="addRow">+ Aggiungi giocatore</button>
           <h3 class="step"><span>3</span> La lista del vincitore <span class="muted">(facoltativa)</span></h3>
-          <textarea id="decklist" rows="6" placeholder="4 Lightning Bolt&#10;…" aria-label="Lista del vincitore"></textarea>
+          <p class="muted">Incolla la lista: una carta per riga con la quantità davanti, poi la riga <b>Sideboard</b> e le carte di sideboard
+            (va bene anche l'esportazione di Melee o Arena). Il sito controlla le carte e la mostra sulla pagina della tappa.
+            Ogni giocatore può comunque pubblicare la sua lista dal proprio profilo.</p>
+          <textarea id="decklist" rows="6" placeholder="4 Lightning Bolt&#10;…&#10;&#10;Sideboard&#10;3 Pyroblast" aria-label="Lista del vincitore"></textarea>
           <button class="primary" type="submit">Salva risultati</button>
           <p class="error" id="resErr"></p>
         </form>
@@ -145,10 +148,11 @@
     </section>
   </main>
   <script type="module">
-    import { renderChrome, esc, mediaField, postCard, av, ownBar, refreshAccountIcon } from "./assets/app.js?v=205";
-    import { richEditor } from "./assets/richtext.js?v=205";
-    import { signIn, signOut, currentUser, api, rpc, uploadImage, apiAll } from "./assets/sb.js?v=205";
-    import { loadRsvps, rsvpOf } from "./assets/rsvp.js?v=205";
+    import { renderChrome, esc, mediaField, postCard, av, ownBar, refreshAccountIcon } from "./assets/app.js?v=206";
+    import { richEditor } from "./assets/richtext.js?v=206";
+    import { signIn, signOut, currentUser, api, rpc, uploadImage, apiAll } from "./assets/sb.js?v=206";
+    import { loadRsvps, rsvpOf } from "./assets/rsvp.js?v=206";
+    import { parseList, resolveCards } from "./assets/decklist.js?v=206";
     renderChrome();
     const $ = id => document.getElementById(id);
     // Store channels: key (as saved in stores.links), label, placeholder. Hosts accepted for each.
@@ -544,7 +548,9 @@
       const res = await api(`results?event_id=eq.${ev.id}&select=*,players(name),archetypes(name)&order=standing.asc.nullslast`);
       $("rounds").value = ev.rounds ?? 4;
       $("top").value = ev.top_size ?? 0;
-      $("decklist").value = res.find(r => r.standing === 1)?.decklist ?? "";
+      const win = res.find(r => r.standing === 1);
+      $("decklist").value = win ? (await api(`decklists?event_id=eq.${ev.id}&player_id=eq.${win.player_id}&select=raw`))[0]?.raw ?? "" : "";
+      $("decklist").dataset.had = $("decklist").value ? "1" : "";
       $("rows").innerHTML = (res.length ? res.map(r => rowHtml({ name: r.players?.name, swiss: r.swiss_points, top: r.made_top, arch: r.archetypes?.name }))
         : Array.from({ length: 8 }, () => rowHtml())).join("");
       $("resErr").textContent = ""; $("resForm").hidden = false; refreshPoints();
@@ -564,14 +570,27 @@
         if (swiss === "" || Number(swiss) > 3 * rounds) problems.push(`${name}: punti di svizzera mancanti o più di ${3 * rounds}.`);
         if (archTxt && !archByName.has(archTxt.toLowerCase())) problems.push(`${name}: archetipo "${archTxt}" non in elenco (sceglilo dai suggerimenti o lascialo vuoto).`);
         rows.push({ name, swiss_points: Number(swiss), made_top: row.querySelector(".r-top").checked, standing: rows.length + 1,
-          archetype_id: archByName.get(archTxt.toLowerCase()) ?? "", decklist: rows.length === 0 ? $("decklist").value.trim() : "" });
+          archetype_id: archByName.get(archTxt.toLowerCase()) ?? "", decklist: "" });
       });
       if (rows.length < 2) problems.push("Inserisci almeno due giocatori.");
       const newNames = rows.filter(r => !state.players.some(p => p.name.toLowerCase() === r.name.toLowerCase())).map(r => r.name);
       if (problems.length) { $("resErr").innerHTML = problems.map(esc).join("<br>"); return; }
+      // The winner's list: checked on Scryfall before anything is saved.
+      const listTxt = $("decklist").value.trim();
+      let deck = null;
+      if (listTxt) {
+        $("resErr").textContent = "Controllo le carte della lista…";
+        try { deck = await resolveCards(parseList(listTxt)); } catch (err) { $("resErr").textContent = err.message; return; }
+        if (deck.problems.length) { $("resErr").innerHTML = ["Lista del vincitore:", ...deck.problems].map(esc).join("<br>"); return; }
+        $("resErr").textContent = "";
+      }
       if (newNames.length && !confirm(`Questi giocatori non sono ancora registrati e verranno creati:\n\n${newNames.join("\n")}\n\nControlla che i nomi siano scritti bene. Confermi?`)) return;
       try {
         const n = await rpc("save_tappa", { p_event: $("event").value, p_rounds: rounds, p_top_size: Number($("top").value), p_rows: rows });
+        if (deck || $("decklist").dataset.had) {
+          const [w] = await api(`results?event_id=eq.${$("event").value}&standing=eq.1&select=player_id`);
+          if (w) await rpc("set_decklist", { p_event: $("event").value, p_player: w.player_id, p_raw: deck ? listTxt : "", p_main: deck?.main ?? [], p_side: deck?.side ?? [] });
+        }
         say(`Salvati ${n} risultati.`); await loadLists();
         await loadEvents(); drawHome(); drawTappe();
         const keep = $("event").value; drawEventSelect(); $("event").value = keep; $("event").onchange();

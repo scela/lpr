@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=205">
+  <link rel="stylesheet" href="assets/style.css?v=206">
 </head>
 <body>
 <header class="site"></header>
@@ -29,10 +29,11 @@
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, setCrumbs, loadSeason, loadStoreInfo, esc, showError, av, staffMark, parseIso, seasonQs, todayIso, gl, locale } from "./assets/app.js?v=205";
-    import { loadRsvps, rsvpOf, rsvpCard, bindRsvpCard, isOpen } from "./assets/rsvp.js?v=205";
-    import { podium, posLabel } from "./assets/rank.js?v=205";
-    import { record } from "./assets/league.js?v=205";
+    import { renderChrome, setCrumbs, loadSeason, loadStoreInfo, esc, showError, av, staffMark, parseIso, seasonQs, todayIso, gl, locale, whoAmI } from "./assets/app.js?v=206";
+    import { loadRsvps, rsvpOf, rsvpCard, bindRsvpCard, isOpen } from "./assets/rsvp.js?v=206";
+    import { podium, posLabel } from "./assets/rank.js?v=206";
+    import { record } from "./assets/league.js?v=206";
+    import { dbEvent, tappaLists } from "./assets/decklist.js?v=206";
     renderChrome();
     const out = document.getElementById("out");
     try {
@@ -69,7 +70,7 @@
         <div class="tp-cols">
           <section><h2>Classifica</h2>
             <div class="card"><ol class="rank tp-rank">${rows.map((r, i) => `
-              <li${podium(i)}${i === topN - 1 ? ' data-cut="1"' : ""}><span class="pos">${posLabel(i)}</span>
+              <li${podium(i)}${i === topN - 1 ? ' data-cut="1"' : ""} data-p="${esc(r.player)}"><span class="pos">${posLabel(i)}</span>
                 <a class="name" href="giocatore.html?p=${encodeURIComponent(r.player)}${q}">${av("p", r.player, d.playerName[r.player])}${name(r)}${staffMark(r.player)}</a>
                 <span class="pts">${r.leaguePoints}<small> pt</small></span>
                 <span class="sub muted">${deck(r)} · ${record(r).join("-")}</span></li>`).join("")}</ol>
@@ -83,8 +84,23 @@
               ${known < n ? `<p class="muted tp-note">${n - known} ${n - known === 1 ? "mazzo non registrato" : "mazzi non registrati"}.</p>` : ""}`
               : `<p class="muted">Il negozio non ha registrato i mazzi di questa tappa.</p>`}</div></section>
         </div>`;
+        if (d.meta.season.source !== "archive") markLists(d, ev, rows, q).catch(() => {});
       }
     } catch (err) { showError(out, err); }
+
+    // Published decklists: a "lista" link on each row that has one; your own row offers to add yours.
+    async function markLists(d, ev, rows, q) {
+      const lists = await tappaLists(await dbEvent(d.meta.season.name, ev.store, ev.round));
+      const me = localStorage.getItem("lpr-session") ? whoAmI() : null;
+      const href = p => `lista.html?e=${encodeURIComponent(ev.id)}&p=${encodeURIComponent(p)}${q}`;
+      out.querySelectorAll(".tp-rank li[data-p]").forEach(li => {
+        const p = li.dataset.p, own = me?.player?.slug === p;
+        if (lists.has(p)) li.querySelector(".sub").insertAdjacentHTML("beforeend", ` · <a class="dl-link" href="${href(p)}">vedi la lista</a>`);
+        else if (own) li.querySelector(".sub").insertAdjacentHTML("beforeend", ` · <a class="dl-link" href="${href(p)}">+ pubblica la tua lista</a>`);
+      });
+      const win = rows[0].player;
+      if (lists.has(win)) out.querySelector(".tp-win").insertAdjacentHTML("afterend", `<a class="btn-alt tp-list" href="${href(win)}">Vedi la lista del vincitore</a>`);
+    }
 
     // A tappa not played yet: when and where, and the bookings ("Ci sarò").
     async function upcoming(d, ev) {
