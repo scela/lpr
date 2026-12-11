@@ -1,6 +1,6 @@
 // Decklists: parse a pasted list, look the cards up on Scryfall, draw the list in stacked columns by type.
-import { esc, slugify } from "./app.js?v=210";
-import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js?v=210";
+import { esc, slugify } from "./app.js?v=211";
+import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js?v=211";
 
 // Type groups, in display order (a card goes in the first group its front face matches).
 export const GROUPS = [["land", "Terre", /\bLand\b/], ["creature", "Creature", /\bCreature\b/], ["instant", "Istantanei", /\bInstant\b/],
@@ -213,21 +213,25 @@ export async function playerLists(name, d) {
 }
 // The list of one player at one tappa, and the database id of the player (null in the archive).
 export async function loadList(k, name) {
-  if (k.arch) { const [l] = await get(`archive_decklists?${archQ(k)}&player_name=eq.${enc(name)}&select=raw,main,side,updated_at`); return { playerId: null, list: l ?? null }; }
+  if (k.arch) { const [l] = await get(`archive_decklists?${archQ(k)}&player_name=eq.${enc(name)}&select=raw,main,side,deck_name,updated_at`); return { playerId: null, list: l ?? null }; }
   const [p] = await get(`players?name=eq.${enc(name)}&select=id,hidden`);
   if (!p || !k.eventId) return { playerId: p?.id ?? null, list: null };
   const [l] = await get(`decklists?event_id=eq.${k.eventId}&player_id=eq.${p.id}&select=raw,main,side,updated_at`);
   return { playerId: p.id, list: l ?? null };
 }
-async function saveList(k, playerId, name, raw, main = [], side = []) {
-  const { rpc } = await import("./sb.js?v=210");
-  if (k.arch) return rpc("set_archive_decklist", { p_season: k.season, p_store: k.store, p_round: k.round, p_name: name, p_raw: raw, p_main: main, p_side: side });
-  return rpc("set_decklist", { p_event: k.eventId, p_player: playerId, p_raw: raw, p_main: main, p_side: side });
+async function saveList(k, playerId, name, raw, main = [], side = [], deck = null) {
+  const { rpc } = await import("./sb.js?v=211");
+  if (k.arch) return rpc("set_archive_decklist", { p_season: k.season, p_store: k.store, p_round: k.round, p_name: name, p_raw: raw, p_main: main, p_side: side, p_deck: deck });
+  return rpc("set_decklist", { p_event: k.eventId, p_player: playerId, p_raw: raw, p_main: main, p_side: side, p_deck: deck });
 }
 
 // Paste box to publish or change a list. done() runs after a save or a removal.
-export function listEditor(el, { key, playerId, name, raw = "", done }) {
+export function listEditor(el, { key, playerId, name, raw = "", deck = "", done }) {
   el.innerHTML = `<form class="dl-edit">
+      <label for="dlDeck">Nome del mazzo</label>
+      <input id="dlDeck" list="dlDecks" maxlength="60" autocomplete="off" placeholder="es. Dimir Faeries" value="${esc(deck)}">
+      <datalist id="dlDecks"></datalist>
+      <p class="muted">Scegli un nome dall'elenco quando c'è: così il mazzo viene contato insieme agli altri uguali nel metagame.</p>
       <label for="dlRaw">Incolla la lista o il link del mazzo</label>
       <p class="muted">Va bene qualsiasi formato: il testo esportato da Melee, Arena, MTGO, ManaBox o Moxfield, oppure il link del mazzo (ManaBox, Moxfield, Archidekt, MTGGoldfish), oppure un file.</p>
       <textarea id="dlRaw" rows="14" placeholder="4 Lightning Bolt&#10;4 Kiln Fiend&#10;…&#10;&#10;Sideboard&#10;3 Pyroblast&#10;…">${esc(raw)}</textarea>
@@ -236,7 +240,10 @@ export function listEditor(el, { key, playerId, name, raw = "", done }) {
         ${raw ? `<button type="button" class="btn-alt dl-del">Togli la lista</button>` : ""}</div>
       <p class="error" role="alert"></p><p class="ok" aria-live="polite"></p></form>`;
   const f = el.querySelector("form"), err = f.querySelector(".error"), ok = f.querySelector(".ok"), btn = f.querySelector(".primary");
-  const save = (text, main, side) => saveList(key, playerId, name, text, main, side);
+  const deckName = () => f.dlDeck.value.trim().replace(/\s+/g, " ") || null;
+  const save = (text, main, side) => saveList(key, playerId, name, text, main, side, deckName());
+  get("archetypes?select=name&order=name&limit=2000").then(rows =>
+    (f.querySelector("#dlDecks").innerHTML = rows.map(r => `<option value="${esc(r.name)}">`).join(""))).catch(() => {});
   f.querySelector(".dl-file input").onchange = async e => {
     const file = e.target.files[0]; if (!file) return;
     err.textContent = "";
@@ -251,7 +258,7 @@ export function listEditor(el, { key, playerId, name, raw = "", done }) {
       // A deck link: the list is read from the site, then checked like a pasted one.
       if (/^https?:\/\/\S+$/i.test(text)) {
         ok.textContent = "Leggo il mazzo dal link…";
-        const { callFunction } = await import("./sb.js?v=210");
+        const { callFunction } = await import("./sb.js?v=211");
         text = (await callFunction("deck-import", { url: text })).text.trim();
         f.dlRaw.value = text;
       }

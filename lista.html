@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=210">
+  <link rel="stylesheet" href="assets/style.css?v=211">
 </head>
 <body>
 <header class="site"></header>
@@ -29,9 +29,9 @@
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, setCrumbs, loadSeason, esc, showError, av, staffMark, parseIso, seasonQs, whoAmI, locale } from "./assets/app.js?v=210";
-    import { record } from "./assets/league.js?v=210";
-    import { listKey, loadList, drawList, bindZoom, listEditor, listText } from "./assets/decklist.js?v=210";
+    import { renderChrome, setCrumbs, loadSeason, esc, showError, av, staffMark, parseIso, seasonQs, whoAmI, locale } from "./assets/app.js?v=211";
+    import { record } from "./assets/league.js?v=211";
+    import { listKey, loadList, drawList, bindZoom, listEditor, listText } from "./assets/decklist.js?v=211";
     renderChrome();
     const out = document.getElementById("out");
     try {
@@ -40,16 +40,16 @@
       const ev = d.events.find(e => e.id === eid), r = d.results.find(x => x.event === eid && x.player === pid);
       if (!ev || !r) throw new Error("Lista non trovata.");
       const qs = seasonQs(d), sq = qs ? `&${qs}` : "", store = d.storeName[ev.store], name = d.playerName[pid] ?? pid;
-      const arch = r.archetype ? d.archetypes.find(a => a.id === r.archetype)?.name ?? r.archetypeRaw : r.archetypeRaw;
+      let arch = r.archetype ? d.archetypes.find(a => a.id === r.archetype)?.name ?? r.archetypeRaw : r.archetypeRaw;
       const date = ev.date ? parseIso(ev.date).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" }) : "";
       const tappaHref = `tappa.html?e=${encodeURIComponent(eid)}${sq}`;
       document.title = `${name} · ${arch ?? "Lista"} · Lega Pauper Roma`;
       setCrumbs([["Negozi", "negozio.html"], [store, `negozio.html?s=${encodeURIComponent(ev.store)}${sq}`], [`Tappa ${ev.round}`, tappaHref], [name]]);
-      const head = `<h1 class="dl-h1"><a href="giocatore.html?p=${encodeURIComponent(pid)}${sq}">${av("p", pid, name, "md")}<span>${esc(name)}</span></a>${staffMark(pid)}</h1>
+      const headOf = arch => `<h1 class="dl-h1"><a href="giocatore.html?p=${encodeURIComponent(pid)}${sq}">${av("p", pid, name, "md")}<span>${esc(name)}</span></a>${staffMark(pid)}</h1>
         <p class="dl-facts"><strong>${arch ? esc(arch) : "Mazzo non registrato"}</strong> · ${r.rank}° posto · ${record(r).join("-")}</p>
         <p class="muted dl-where"><a class="h1-sub" href="${tappaHref}">${av("s", ev.store, store)} <span>${esc(store)} · Tappa ${ev.round}</span> <span aria-hidden="true">›</span></a> ${esc(date)}</p>`;
       if (pid.startsWith("anonimo-")) {
-        out.innerHTML = head + `<p class="muted">Per questa tappa non ci sono liste.</p>`;
+        out.innerHTML = headOf(arch) + `<p class="muted">Per questa tappa non ci sono liste.</p>`;
       } else {
         const key = await listKey(d, ev);
         const me = localStorage.getItem("lpr-session") ? whoAmI() : null;
@@ -58,7 +58,7 @@
           const own = !!me?.player && (key.arch ? me.player.slug === pid : me.player.id === playerId);
           const can = own || !!me?.role || !!me?.stores?.includes(ev.store);
           const n = l => l.reduce((s, c) => s + c.q, 0);
-          out.innerHTML = head + (list && !edit ? `
+          out.innerHTML = headOf(list?.deck_name ?? arch) + (list && !edit ? `
             <div class="dl-bar"><span class="muted">${n(list.main)} carte · sideboard ${n(list.side)}</span>
               <button type="button" class="dl-copy">Copia la lista</button>${can ? `<button type="button" class="dl-mod">Modifica</button>` : ""}</div>
             ${drawList(list)}
@@ -72,7 +72,7 @@
               setTimeout(() => (e.target.textContent = "Copia la lista"), 2000);
             };
             out.querySelector(".dl-mod")?.addEventListener("click", () => draw(true));
-          } else if (out.querySelector("#dlEd")) listEditor(out.querySelector("#dlEd"), { key, playerId, name, raw: list?.raw ?? "", done: () => draw() });
+          } else if (out.querySelector("#dlEd")) listEditor(out.querySelector("#dlEd"), { key, playerId, name, raw: list?.raw ?? "", deck: list?.deck_name ?? arch ?? "", done: () => location.reload() });
         }
         await draw();
       }

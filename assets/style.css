@@ -1814,3 +1814,7 @@ a.dl-link.add, .hero a.dl-link.add { background: transparent; color: var(--red);
 .sr-grid a:hover { border-color: var(--red); color: var(--red); }
 @media (max-width: 520px) { .store-ranks > summary { display: flex; justify-content: center; } .sr-grid { grid-template-columns: 1fr 1fr; } .sr-grid a { font-size: .9rem; padding: .5rem .6rem; } }
 .dl-file { display: inline-block; width: auto; margin-top: .5rem; padding: .5rem 1rem; cursor: pointer; font-size: .92rem; }
+.dl-edit input#dlDeck { width: 100%; margin-bottom: .2rem; }
+.dl-edit label { display: block; font-weight: 700; margin-top: .6rem; }
+.dl-edit label:first-child { margin-top: 0; }
+.dl-edit label.dl-file { display: inline-block; margin-top: .5rem; }

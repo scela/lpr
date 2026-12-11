@@ -45,7 +45,7 @@ function seasonOf(label) {
 
 // closed: seasons closed in the gestionale (season.json objects, newest first), already written to data/;
 // current: the season in progress for the picker (default: config/sources.json).
-export async function buildArchive({ hiddenNames = [], dbAliases = {}, dbArch = {}, log = console.log, closed = [], current: cur = null } = {}) {
+export async function buildArchive({ hiddenNames = [], dbAliases = {}, dbArch = {}, deckNames = {}, log = console.log, closed = [], current: cur = null } = {}) {
   const cfg = JSON.parse(await readFile("config/sources.json", "utf8"));
   const archAliases = JSON.parse(await readFile("config/archetype-aliases.json", "utf8"));
   const playerAliases = JSON.parse(await readFile("config/player-aliases.json", "utf8"));
@@ -111,6 +111,9 @@ export async function buildArchive({ hiddenNames = [], dbAliases = {}, dbArch = 
     const stores = new Map(), players = new Map(), archetypes = new Map(), results = [], warnings = [], pos = new Map();
     for (const r of sr) {
       const store = slug(r.storeName), player = pid(r.id);
+      // Deck name set by the player (or staff) when publishing the list on the site wins over the spreadsheet.
+      const own = deckNames[`${season.id}|${store}|${r.round}|${player}`];
+      if (own) r.deck = canonArch(own);
       stores.set(store, { id: store, name: r.storeName });
       players.set(player, { id: player, name: player.startsWith("anonimo-") ? "Giocatore anonimo" : displayName(r.id) });
       if (r.deck) archetypes.set(slug(r.deck), { id: slug(r.deck), name: r.deck });

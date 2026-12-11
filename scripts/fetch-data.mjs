@@ -26,6 +26,15 @@ async function dbArchetypes() {
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
 }
+// Deck names given with the lists of archive tappe (archive_decklists.deck_name).
+async function archiveDeckNames() {
+  const sbConf = await readFile("assets/supabase-config.js", "utf8");
+  const sbUrl = /SUPABASE_URL = "([^"]+)"/.exec(sbConf)[1], sbKey = /SUPABASE_KEY = "([^"]+)"/.exec(sbConf)[1];
+  const res = await fetch(`${sbUrl}/rest/v1/archive_decklists?select=season_id,store_id,round,player_name,deck_name&deck_name=not.is.null&limit=10000`, { headers: { apikey: sbKey } });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const slugName = s => String(s).replace(/\s+/g, " ").trim().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return Object.fromEntries((await res.json()).map(r => [`${r.season_id}|${r.store_id}|${r.round}|${slugName(r.player_name)}`, r.deck_name]));
+}
 const dbList = await dbPlayers().catch(e => { console.warn("WARN gestionale players not loaded:", e.message); return null; });
 
 // Seasons closed from the admin panel ("Chiudi la stagione"): frozen into static files (source "closed",
@@ -74,7 +83,8 @@ if (dbList) {
   const archSlug = a => a.replace(/\s+/g, " ").trim().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   for (const a of await dbArchetypes().catch(e => { console.warn("WARN gestionale archetypes not loaded:", e.message); return []; }))
     for (const n of [a.name, ...(a.aliases ?? [])]) dbArch[archSlug(n)] ??= a.name;
-  await buildArchive({ hiddenNames, dbAliases, dbArch, closed: closedInfo?.files ?? [], current: cfg.season });
+  const deckNames = await archiveDeckNames().catch(e => { console.warn("WARN archive deck names not loaded:", e.message); return {}; });
+  await buildArchive({ hiddenNames, dbAliases, dbArch, deckNames, closed: closedInfo?.files ?? [], current: cfg.season });
 }
 
 // Weekly encrypted backup of the gestionale (db-backup function): saved in data/backup/ and committed
