@@ -18,19 +18,20 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="LPR">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=204">
+  <link rel="stylesheet" href="assets/style.css?v=205">
 </head>
 <body>
+<header class="site"></header>
   <main>
     <div class="title-row"><span id="pic"></span><h1 id="title"></h1></div>
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, setCrumbs, todayIso, parseIso, reportBlock, getContent, whoAmI, ownBar, editableAvatar, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av, getJson, slugify, loadHistory, loadPlayerNames, loadSeasonList, seasonQs, zoomable, locale, seasonWith, wrappedOpen, wrappedBanner } from "./assets/app.js?v=204";
-    import { record, bestTappa, deckStats } from "./assets/league.js?v=204";
+    import { renderChrome, setCrumbs, todayIso, parseIso, reportBlock, getContent, whoAmI, ownBar, editableAvatar, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av, getJson, slugify, loadHistory, loadPlayerNames, loadSeasonList, seasonQs, zoomable, locale, seasonWith, wrappedOpen, wrappedBanner } from "./assets/app.js?v=205";
+    import { record, bestTappa, deckStats } from "./assets/league.js?v=205";
     renderChrome();
     const $ = id => document.getElementById(id);
     // Your own profile: settings link, tap the picture to change it.
@@ -47,7 +48,7 @@
     };
     async function showSocials(name) {
       try {
-        const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=204");
+        const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=205");
         const [row] = await fetch(`${SUPABASE_URL}/rest/v1/players?name=eq.${encodeURIComponent(name)}&hidden=eq.false&select=socials`, { headers: { apikey: SUPABASE_KEY } }).then(r => r.json());
         const links = Object.entries(row?.socials ?? {}).filter(([k, u]) => SOCIAL[k] && /^https:\/\//.test(u));
         if (whoAmI()?.player?.name === name && !row?.socials?.endstep) endstepTip(row?.socials ?? {});
@@ -74,7 +75,7 @@
         try { const u = new URL(/^https?:/i.test(v) ? v : `https://${v}`); u.protocol = "https:"; if (/(^|\.)endstep\.cc$/.test(u.hostname) && u.pathname.length > 1) url = u.toString().slice(0, 200); } catch { /* invalid */ }
         if (!url) { err.textContent = "Incolla il link completo del tuo profilo, che inizia con endstep.cc/"; return; }
         try {
-          const { rpc } = await import("./assets/sb.js?v=204");
+          const { rpc } = await import("./assets/sb.js?v=205");
           await rpc("set_my_socials", { p_socials: { ...socials, endstep: url } });
           localStorage.setItem(ES_TIP, "1"); box.remove(); location.reload();
         } catch (x) { err.textContent = x.message; }

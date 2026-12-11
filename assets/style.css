@@ -39,6 +39,7 @@ a:hover { color: var(--red-dark); }
 header.site { position: sticky; top: 0; z-index: 1001; padding-top: env(safe-area-inset-top); color: var(--on-red);
   background: url(img/porphyry.svg) 0 0 / 240px 240px, var(--red);
   border-bottom: 1px solid #c9a25b; box-shadow: 0 6px 18px -10px rgb(var(--shade) / .6); }
+header.site:empty { min-height: calc(56px + env(safe-area-inset-top)); }
 /* 1. Greek key band under the bar (and over the footer) */
 header.site::after, footer.site::before { content: ""; position: absolute; left: 0; right: 0; height: 15px; pointer-events: none;
   background: url(img/meander.svg) 0 1px / 14px 14px repeat-x, #5e0814; border-bottom: 1px solid #c9a25b; }

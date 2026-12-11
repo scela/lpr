@@ -19,11 +19,12 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="LPR">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=204">
+  <link rel="stylesheet" href="assets/style.css?v=205">
 </head>
 <body>
+<header class="site"></header>
   <main>
     <div class="shop-head"><span id="shopLogo"></span><div><h1 id="shopName">Area negozi</h1></div></div>
 
@@ -144,10 +145,10 @@
     </section>
   </main>
   <script type="module">
-    import { renderChrome, esc, mediaField, postCard, av, ownBar, refreshAccountIcon } from "./assets/app.js?v=204";
-    import { richEditor } from "./assets/richtext.js?v=204";
-    import { signIn, signOut, currentUser, api, rpc, uploadImage, apiAll } from "./assets/sb.js?v=204";
-    import { loadRsvps, rsvpOf } from "./assets/rsvp.js?v=204";
+    import { renderChrome, esc, mediaField, postCard, av, ownBar, refreshAccountIcon } from "./assets/app.js?v=205";
+    import { richEditor } from "./assets/richtext.js?v=205";
+    import { signIn, signOut, currentUser, api, rpc, uploadImage, apiAll } from "./assets/sb.js?v=205";
+    import { loadRsvps, rsvpOf } from "./assets/rsvp.js?v=205";
     renderChrome();
     const $ = id => document.getElementById(id);
     // Store channels: key (as saved in stores.links), label, placeholder. Hosts accepted for each.
