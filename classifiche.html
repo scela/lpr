@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=206">
+  <link rel="stylesheet" href="assets/style.css?v=207">
 </head>
 <body>
 <header class="site"></header>
@@ -29,12 +29,13 @@
     <h1>Classifiche</h1>
     <div class="controls"></div>
     <p class="muted" id="explain"></p>
+    <details class="store-ranks" id="storeRanks" hidden><summary><span>Classifiche dei negozi</span><i aria-hidden="true"></i></summary><div class="sr-grid"></div></details>
     <div class="legend" id="legend"></div>
     <div class="card"><ol class="rank" id="list"><li class="muted">Caricamento…</li></ol></div><div id="more"></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, esc, showError, av, seasonPicker, seasonQs, gl, loadHistory, loadSeasonList, slugify, seasonWith, getContent } from "./assets/app.js?v=206";
-    import { rankList, podium, posLabel } from "./assets/rank.js?v=206";
+    import { renderChrome, loadSeason, esc, showError, av, seasonPicker, seasonQs, gl, loadHistory, loadSeasonList, slugify, seasonWith, getContent } from "./assets/app.js?v=207";
+    import { rankList, podium, posLabel } from "./assets/rank.js?v=207";
     renderChrome();
     const $ = id => document.getElementById(id);
     const q0 = new URLSearchParams(location.search);
@@ -154,6 +155,7 @@
           if (oldest && firstData && Math.min(...years) < +firstData.match(/\d{4}/)[0])
             $("explain").insertAdjacentHTML("beforeend", ` <span class="data-note">La lega esiste ${esc(seasonWith("da", oldest))}; queste classifiche contano i risultati delle tappe ${esc(seasonWith("da", firstData))} in poi.</span>`);
         }
+        $("storeRanks").hidden = true;
         rows.sort((a, b) => b.value - a.value || b.tie - a.tie || String(names[a.player] ?? a.player).localeCompare(names[b.player] ?? b.player));
         showRanking(rows, names, sub);
       } else {
@@ -164,8 +166,11 @@
       const badge = (cls, txt) => `<span class="badge ${cls}">${txt}</span>`;
       // One league ranking (the Viaggiatore): each store's own ranking lives on the store page.
       const rows = d.standings.viaggiatore;
-      $("explain").innerHTML = `La classifica ${gl("viaggiatore", "Viaggiatore")}: somma del miglior risultato di ogni giocatore in ciascun negozio della lega (in ${gl("punti", "punti di lega")}; a parità conta la ${gl("winrate", "winrate")}).
-        La classifica di ogni negozio la trovi nella <a href="negozio.html${past ? `?${qs}` : ""}">pagina del negozio</a>.`;
+      $("explain").innerHTML = `La classifica ${gl("viaggiatore", "Viaggiatore")}: somma del miglior risultato di ogni giocatore in ciascun negozio della lega (in ${gl("punti", "punti di lega")}; a parità conta la ${gl("winrate", "winrate")}).`;
+      // Each store's own ranking lives on the store page: one big button opens the list of stores.
+      $("storeRanks").hidden = false;
+      $("storeRanks").querySelector(".sr-grid").innerHTML = [...d.stores].filter(x => d.standings.stores[x.id]?.length).sort((a, b) => a.name.localeCompare(b.name))
+        .map(x => `<a href="negozio.html?s=${encodeURIComponent(x.id)}${past ? `&${qs}` : ""}#classifica">${av("s", x.id, x.name)}<span>${esc(x.name)}</span></a>`).join("");
       $("legend").innerHTML = ""; // his rule: the badges on the rows already say it
       rankList($("list"), rows, d.playerName, r => `${r.storesVisited} ${r.storesVisited === 1 ? "negozio" : "negozi"} · winrate ${pct(r.winrate)}` +
         (viagg.has(r.player) ? badge("inv-v", "Invito Viaggiatore")

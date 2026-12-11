@@ -1,6 +1,6 @@
 // Decklists: parse a pasted list, look the cards up on Scryfall, draw the list in stacked columns by type.
-import { esc, slugify } from "./app.js?v=206";
-import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js?v=206";
+import { esc, slugify } from "./app.js?v=207";
+import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js?v=207";
 
 // Type groups, in display order (a card goes in the first group its front face matches).
 export const GROUPS = [["land", "Terre", /\bLand\b/], ["creature", "Creature", /\bCreature\b/], ["instant", "Istantanei", /\bInstant\b/],
@@ -154,7 +154,7 @@ export function listEditor(el, { eventId, playerId, raw = "", done }) {
       <p class="error" role="alert"></p><p class="ok" aria-live="polite"></p></form>`;
   const f = el.querySelector("form"), err = f.querySelector(".error"), ok = f.querySelector(".ok"), btn = f.querySelector(".primary");
   const save = async (text, main = [], side = []) => {
-    const { rpc } = await import("./sb.js?v=206");
+    const { rpc } = await import("./sb.js?v=207");
     await rpc("set_decklist", { p_event: eventId, p_player: playerId, p_raw: text, p_main: main, p_side: side });
   };
   f.onsubmit = async e => {
