@@ -113,7 +113,7 @@ export async function buildArchive({ hiddenNames = [], dbAliases = {}, dbArch = 
       const store = slug(r.storeName), player = pid(r.id);
       // Deck name set by the player (or staff) when publishing the list on the site wins over the spreadsheet.
       const own = deckNames[`${season.id}|${store}|${r.round}|${player}`];
-      if (own) r.deck = canonArch(own);
+      if (own) { r.deck = canonArch(own); r.deckRaw = r.deck; }
       stores.set(store, { id: store, name: r.storeName });
       players.set(player, { id: player, name: player.startsWith("anonimo-") ? "Giocatore anonimo" : displayName(r.id) });
       if (r.deck) archetypes.set(slug(r.deck), { id: slug(r.deck), name: r.deck });
