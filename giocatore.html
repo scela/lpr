@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=212">
+  <link rel="stylesheet" href="assets/style.css?v=213">
 </head>
 <body>
 <header class="site"></header>
@@ -30,8 +30,8 @@
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, setCrumbs, todayIso, parseIso, reportBlock, getContent, whoAmI, ownBar, editableAvatar, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av, getJson, slugify, loadHistory, loadPlayerNames, loadSeasonList, seasonQs, zoomable, locale, seasonWith, wrappedOpen, wrappedBanner } from "./assets/app.js?v=212";
-    import { record, bestTappa, deckStats } from "./assets/league.js?v=212";
+    import { renderChrome, setCrumbs, todayIso, parseIso, reportBlock, getContent, whoAmI, ownBar, editableAvatar, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av, getJson, slugify, loadHistory, loadPlayerNames, loadSeasonList, seasonQs, zoomable, locale, seasonWith, wrappedOpen, wrappedBanner } from "./assets/app.js?v=213";
+    import { record, bestTappa, deckStats } from "./assets/league.js?v=213";
     renderChrome();
     const $ = id => document.getElementById(id);
     // Your own profile: settings link, tap the picture to change it.
@@ -48,7 +48,7 @@
     };
     async function showSocials(name) {
       try {
-        const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=212");
+        const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=213");
         const [row] = await fetch(`${SUPABASE_URL}/rest/v1/players?name=eq.${encodeURIComponent(name)}&hidden=eq.false&select=socials`, { headers: { apikey: SUPABASE_KEY } }).then(r => r.json());
         const links = Object.entries(row?.socials ?? {}).filter(([k, u]) => SOCIAL[k] && /^https:\/\//.test(u));
         if (whoAmI()?.player?.name === name && !row?.socials?.endstep) endstepTip(row?.socials ?? {});
@@ -75,7 +75,7 @@
         try { const u = new URL(/^https?:/i.test(v) ? v : `https://${v}`); u.protocol = "https:"; if (/(^|\.)endstep\.cc$/.test(u.hostname) && u.pathname.length > 1) url = u.toString().slice(0, 200); } catch { /* invalid */ }
         if (!url) { err.textContent = "Incolla il link completo del tuo profilo, che inizia con endstep.cc/"; return; }
         try {
-          const { rpc } = await import("./assets/sb.js?v=212");
+          const { rpc } = await import("./assets/sb.js?v=213");
           await rpc("set_my_socials", { p_socials: { ...socials, endstep: url } });
           localStorage.setItem(ES_TIP, "1"); box.remove(); location.reload();
         } catch (x) { err.textContent = x.message; }
@@ -332,11 +332,32 @@
       }
 
       const start = new URLSearchParams(location.search).get("p");
+      await liveDecks(hist, start).catch(() => {});
       show(start);
     } catch (err) { showError($("out"), err); }
+    // Deck names given with lists of archive tappe apply to the career at once (history.json catches up at the next data update).
+    async function liveDecks(hist, id) {
+      const name = hist.names?.[id], rows = hist.players?.[id]; if (!name || !rows) return;
+      const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=213");
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/archive_decklists?player_name=eq.${encodeURIComponent(name)}&deck_name=not.is.null&select=season_id,store_id,round,deck_name`, { headers: { apikey: SUPABASE_KEY } });
+      const ovs = res.ok ? await res.json() : []; if (!ovs.length) return;
+      for (const season of new Set(ovs.map(o => o.season_id))) {
+        const si = hist.seasons.indexOf(season), row = rows.find(r => r[0] === si); if (!row) continue;
+        const sd = await getJson(`data/${encodeURIComponent(season)}/season.json`).catch(() => null); if (!sd) continue;
+        const an = Object.fromEntries(sd.archetypes.map(a => [a.id, a.name]));
+        const decks = row[7] ?? (row[7] = {});
+        for (const o of ovs.filter(x => x.season_id === season)) {
+          const r = sd.results.find(x => x.player === id && x.store === o.store_id && x.round === o.round); if (!r) continue;
+          const old = r.archetype ? an[r.archetype] : null; if (old === o.deck_name) continue; // file already up to date
+          const add = (n, k) => { if (!n) return; const v = (decks[n] ??= [0, 0, 0, 0]); v[0] += k; v[1] += k * (r.swissPoints ?? 0); v[2] += k * 3 * (r.swissRounds ?? 0); v[3] += k * (r.rank === 1 ? 1 : 0); if (v[0] <= 0) delete decks[n]; };
+          add(old, -1); add(o.deck_name, 1);
+          if (row[6] && row[6][3] === (sd.stores.find(x => x.id === r.store)?.name) && row[6][4] === r.round) row[6][6] = o.deck_name;
+        }
+      }
+    }
     // Decklists published for the tappe of this season: a link on each tappa; on your own profile, an offer to add the missing ones.
     async function markLists(d, id, sq) {
-      const { playerLists } = await import("./assets/decklist.js?v=212");
+      const { playerLists } = await import("./assets/decklist.js?v=213");
       const lists = await playerLists(d.playerName[id], d);
       const own = !!localStorage.getItem("lpr-session") && whoAmI()?.player?.slug === id;
       document.querySelectorAll(".sb-tappe li[data-e]").forEach(li => {

@@ -1,6 +1,6 @@
 // Decklists: parse a pasted list, look the cards up on Scryfall, draw the list in stacked columns by type.
-import { esc, slugify } from "./app.js?v=212";
-import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js?v=212";
+import { esc, slugify } from "./app.js?v=213";
+import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js?v=213";
 
 // Type groups, in display order (a card goes in the first group its front face matches).
 export const GROUPS = [["land", "Terre", /\bLand\b/], ["creature", "Creature", /\bCreature\b/], ["instant", "Istantanei", /\bInstant\b/],
@@ -220,7 +220,7 @@ export async function loadList(k, name) {
   return { playerId: p.id, list: l ?? null };
 }
 async function saveList(k, playerId, name, raw, main = [], side = [], deck = null) {
-  const { rpc } = await import("./sb.js?v=212");
+  const { rpc } = await import("./sb.js?v=213");
   if (k.arch) return rpc("set_archive_decklist", { p_season: k.season, p_store: k.store, p_round: k.round, p_name: name, p_raw: raw, p_main: main, p_side: side, p_deck: deck });
   return rpc("set_decklist", { p_event: k.eventId, p_player: playerId, p_raw: raw, p_main: main, p_side: side, p_deck: deck });
 }
@@ -258,7 +258,7 @@ export function listEditor(el, { key, playerId, name, raw = "", deck = "", done 
       // A deck link: the list is read from the site, then checked like a pasted one.
       if (/^https?:\/\/\S+$/i.test(text)) {
         ok.textContent = "Leggo il mazzo dal link…";
-        const { callFunction } = await import("./sb.js?v=212");
+        const { callFunction } = await import("./sb.js?v=213");
         text = (await callFunction("deck-import", { url: text })).text.trim();
         f.dlRaw.value = text;
       }
