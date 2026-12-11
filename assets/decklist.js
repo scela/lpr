@@ -1,12 +1,73 @@
 // Decklists: parse a pasted list, look the cards up on Scryfall, draw the list in stacked columns by type.
-import { esc, slugify } from "./app.js?v=209";
-import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js?v=209";
+import { esc, slugify } from "./app.js?v=210";
+import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js?v=210";
 
 // Type groups, in display order (a card goes in the first group its front face matches).
 export const GROUPS = [["land", "Terre", /\bLand\b/], ["creature", "Creature", /\bCreature\b/], ["instant", "Istantanei", /\bInstant\b/],
   ["sorcery", "Stregonerie", /\bSorcery\b/], ["artifact", "Artefatti", /\bArtifact\b/], ["enchantment", "Incantesimi", /\bEnchantment\b/],
   ["other", "Altro", /./]];
 const ORDER = ["creature", "instant", "sorcery", "artifact", "enchantment", "other", "land"];
+
+// Any export turned into plain lines: MTGO .dek (XML), CSV with a header (ManaBox, Moxfield, Deckbox, Archidekt…),
+// JSON, "4,Lightning Bolt" lines. Anything else is returned as it is.
+const splitCsv = (line, sep) => {
+  const out = []; let cur = "", q = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (q) { if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; } else if (ch === '"') q = false; else cur += ch; }
+    else if (ch === '"') q = true; else if (ch === sep) { out.push(cur.trim()); cur = ""; } else cur += ch;
+  }
+  out.push(cur.trim()); return out;
+};
+export function toPlain(text) {
+  text = String(text ?? "").replace(/^\uFEFF/, "");
+  // MTGO .dek
+  if (/<Deck[\s>]/i.test(text) && /<Cards\b/i.test(text)) {
+    const main = [], side = [];
+    for (const m of text.matchAll(/<Cards\b([^>]*)\/?>/gi)) {
+      const at = k => m[1].match(new RegExp(`${k}="([^"]*)"`, "i"))?.[1];
+      const q = at("Quantity"), n = at("Name"); if (!q || !n) continue;
+      (/true/i.test(at("Sideboard") ?? "") ? side : main).push(`${q} ${n.replace(/&amp;/g, "&").replace(/&apos;|&#39;/g, "'")}`);
+    }
+    return [...main, "", "Sideboard", ...side].join("\n");
+  }
+  // JSON (a saved export): any { quantity, name } objects
+  if (/^\s*[[{]/.test(text)) try {
+    const main = [], side = [];
+    const walk = (o, path) => {
+      if (!o || typeof o !== "object") return;
+      const q = +(o.quantity ?? o.qty ?? o.count ?? o.amount), n = o.name ?? o.card?.name ?? o.cardName;
+      if (Number.isInteger(q) && q > 0 && q < 100 && typeof n === "string") { (/side/i.test(path + (o.board ?? "") + (o.section ?? "")) ? side : main).push(`${q} ${n}`); return; }
+      for (const [k, v] of Object.entries(o)) if (!/maybe|token|consider/i.test(k)) walk(v, `${path}/${k}`);
+    };
+    walk(JSON.parse(text), "");
+    if (main.length) return [...main, "", "Sideboard", ...side].join("\n");
+  } catch { /* not JSON */ }
+  const lines = text.split(/\r?\n/);
+  // CSV with a header row
+  const head = lines.findIndex(l => l.trim());
+  if (head >= 0) {
+    const h = lines[head], sep = [",", ";", "\t"].sort((a, b) => h.split(b).length - h.split(a).length)[0];
+    const cols = splitCsv(h, sep).map(c => c.toLowerCase().replace(/["']/g, "").trim());
+    const iName = cols.findIndex(c => ["name", "card name", "card", "nome", "card_name", "cardname"].includes(c));
+    const iQty = cols.findIndex(c => ["quantity", "qty", "count", "amount", "quantità", "quantita", "copies", "number"].includes(c));
+    const iBoard = cols.findIndex(c => ["board", "section", "category", "categories", "zone", "deck", "sideboard", "type", "location"].includes(c));
+    if (iName >= 0 && iQty >= 0 && cols.length > 1) {
+      const main = [], side = [];
+      for (const l of lines.slice(head + 1)) {
+        if (!l.trim()) continue;
+        const f = splitCsv(l, sep), q = parseInt(f[iQty], 10), n = f[iName];
+        if (!q || !n) continue;
+        const b = iBoard >= 0 ? String(f[iBoard] ?? "") : "";
+        if (/maybe|token|consider|commander/i.test(b)) continue;
+        (/side|^(true|yes|1|si|sì)$/i.test(b) ? side : main).push(`${q} ${n}`);
+      }
+      if (main.length) return [...main, ...(side.length ? ["", "Sideboard", ...side] : [])].join("\n");
+    }
+  }
+  // "4,Lightning Bolt" or "4;Lightning Bolt" lines
+  return lines.map(l => l.replace(/^\s*(\d{1,2})\s*[,;\t]\s*"?([^"]+?)"?\s*([,;\t].*)?$/, "$1 $2")).join("\n");
+}
 
 // "4 Lightning Bolt", "4x Lightning Bolt (M10) 146", "Lightning Bolt x4", "SB: 2 Pyroblast".
 // A line without a quantity is a heading: one that says "side" starts the sideboard, any other ("Deck", "Mainboard",
@@ -15,7 +76,7 @@ const ORDER = ["creature", "instant", "sorcery", "artifact", "enchantment", "oth
 const QTY = /^(\d{1,2})\s*x?\s+(.+)$/i, QTY_END = /^(.+?)\s+x(\d{1,2})$/i;
 const isSide = l => /^[\s\/#*=-]*(side ?board|sb\b|panchina)/i.test(l), isMain = l => /^[\s\/#*=-]*(main|deck|mazzo)/i.test(l);
 export function parseList(text) {
-  const lines = String(text ?? "").split(/\r?\n/).map(l => l.replace(/\t/g, " ").trim());
+  const lines = toPlain(text).split(/\r?\n/).map(l => l.replace(/\t/g, " ").trim());
   const card = l => QTY.test(l.replace(/^SB:\s*/i, "")) || QTY_END.test(l);
   const explicit = lines.some(l => (!card(l) && isSide(l)) || /^SB:/i.test(l));
   const blocks = [[]];
@@ -125,50 +186,76 @@ const get = async q => {
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
 };
-// Site ids (event "store-round", player name slug) -> database ids.
-export async function dbEvent(seasonName, store, round) {
-  const [e] = await get(`events?select=id,seasons!inner(name)&seasons.name=eq.${encodeURIComponent(seasonName)}&store_id=eq.${encodeURIComponent(store)}&round=eq.${round}`);
-  return e?.id ?? null;
+const enc = encodeURIComponent;
+// Where the lists of a tappa live: seasons in the database by event id; archive seasons (static files) by
+// season, store and round, with the player's name as shown in the archive.
+export async function listKey(d, ev) {
+  if (d.meta.season.source === "archive") return { arch: true, season: d.meta.season.id, store: ev.store, round: ev.round };
+  const [e] = await get(`events?select=id,seasons!inner(name)&seasons.name=eq.${enc(d.meta.season.name)}&store_id=eq.${enc(ev.store)}&round=eq.${ev.round}`);
+  return { eventId: e?.id ?? null, store: ev.store, round: ev.round };
 }
+const archQ = k => `season_id=eq.${enc(k.season)}&store_id=eq.${enc(k.store)}&round=eq.${k.round}`;
 // Lists of one tappa: Set of player slugs (hidden players are left out: their name is not shown).
-export async function tappaLists(eventId) {
-  if (!eventId) return new Set();
-  const rows = await get(`decklists?event_id=eq.${eventId}&select=player_id,players(name,hidden)`);
+export async function tappaLists(k) {
+  if (k.arch) return new Set((await get(`archive_decklists?${archQ(k)}&select=player_name`)).map(r => slugify(r.player_name)));
+  if (!k.eventId) return new Set();
+  const rows = await get(`decklists?event_id=eq.${k.eventId}&select=player_id,players(name,hidden)`);
   return new Set(rows.filter(r => r.players && !r.players.hidden).map(r => slugify(r.players.name)));
 }
-// Lists of one player (by name): Set of site event ids "store-round" of the season.
-export async function playerLists(name, seasonName) {
-  const [p] = await get(`players?name=eq.${encodeURIComponent(name)}&select=id`);
+// Lists of one player in a season: Set of site event ids "store-round".
+export async function playerLists(name, d) {
+  if (d.meta.season.source === "archive")
+    return new Set((await get(`archive_decklists?season_id=eq.${enc(d.meta.season.id)}&player_name=eq.${enc(name)}&select=store_id,round`)).map(r => `${r.store_id}-${r.round}`));
+  const [p] = await get(`players?name=eq.${enc(name)}&select=id`);
   if (!p) return new Set();
-  const rows = await get(`decklists?player_id=eq.${p.id}&select=events!inner(store_id,round,seasons!inner(name))&events.seasons.name=eq.${encodeURIComponent(seasonName)}`);
+  const rows = await get(`decklists?player_id=eq.${p.id}&select=events!inner(store_id,round,seasons!inner(name))&events.seasons.name=eq.${enc(d.meta.season.name)}`);
   return new Set(rows.map(r => `${r.events.store_id}-${r.events.round}`));
 }
-export async function loadList(eventId, playerName) {
-  const [p] = await get(`players?name=eq.${encodeURIComponent(playerName)}&select=id,hidden`);
-  if (!p || !eventId) return { playerId: p?.id ?? null, list: null };
-  const [l] = await get(`decklists?event_id=eq.${eventId}&player_id=eq.${p.id}&select=raw,main,side,updated_at`);
+// The list of one player at one tappa, and the database id of the player (null in the archive).
+export async function loadList(k, name) {
+  if (k.arch) { const [l] = await get(`archive_decklists?${archQ(k)}&player_name=eq.${enc(name)}&select=raw,main,side,updated_at`); return { playerId: null, list: l ?? null }; }
+  const [p] = await get(`players?name=eq.${enc(name)}&select=id,hidden`);
+  if (!p || !k.eventId) return { playerId: p?.id ?? null, list: null };
+  const [l] = await get(`decklists?event_id=eq.${k.eventId}&player_id=eq.${p.id}&select=raw,main,side,updated_at`);
   return { playerId: p.id, list: l ?? null };
+}
+async function saveList(k, playerId, name, raw, main = [], side = []) {
+  const { rpc } = await import("./sb.js?v=210");
+  if (k.arch) return rpc("set_archive_decklist", { p_season: k.season, p_store: k.store, p_round: k.round, p_name: name, p_raw: raw, p_main: main, p_side: side });
+  return rpc("set_decklist", { p_event: k.eventId, p_player: playerId, p_raw: raw, p_main: main, p_side: side });
 }
 
 // Paste box to publish or change a list. done() runs after a save or a removal.
-export function listEditor(el, { eventId, playerId, raw = "", done }) {
+export function listEditor(el, { key, playerId, name, raw = "", done }) {
   el.innerHTML = `<form class="dl-edit">
-      <label for="dlRaw">Incolla la lista</label>
-      <p class="muted">Una carta per riga con la quantità davanti, poi la riga Sideboard e le carte di sideboard. Va bene anche l'esportazione di Melee, Arena, MTGO o Moxfield. Nomi delle carte in inglese.</p>
+      <label for="dlRaw">Incolla la lista o il link del mazzo</label>
+      <p class="muted">Va bene qualsiasi formato: il testo esportato da Melee, Arena, MTGO, ManaBox o Moxfield, oppure il link del mazzo (ManaBox, Moxfield, Archidekt, MTGGoldfish), oppure un file.</p>
       <textarea id="dlRaw" rows="14" placeholder="4 Lightning Bolt&#10;4 Kiln Fiend&#10;…&#10;&#10;Sideboard&#10;3 Pyroblast&#10;…">${esc(raw)}</textarea>
+      <label class="dl-file btn-alt"><input type="file" accept=".txt,.csv,.dek,.dec,.json,.cod,.mwdeck,text/*" hidden>Carica un file</label>
       <div class="dl-acts"><button class="primary" type="submit">Salva la lista</button>
         ${raw ? `<button type="button" class="btn-alt dl-del">Togli la lista</button>` : ""}</div>
       <p class="error" role="alert"></p><p class="ok" aria-live="polite"></p></form>`;
   const f = el.querySelector("form"), err = f.querySelector(".error"), ok = f.querySelector(".ok"), btn = f.querySelector(".primary");
-  const save = async (text, main = [], side = []) => {
-    const { rpc } = await import("./sb.js?v=209");
-    await rpc("set_decklist", { p_event: eventId, p_player: playerId, p_raw: text, p_main: main, p_side: side });
+  const save = (text, main, side) => saveList(key, playerId, name, text, main, side);
+  f.querySelector(".dl-file input").onchange = async e => {
+    const file = e.target.files[0]; if (!file) return;
+    err.textContent = "";
+    if (file.size > 500000) { err.textContent = "File troppo grande."; return; }
+    f.dlRaw.value = toPlain(await file.text()).trim(); ok.textContent = "Lista letta dal file: controllala e salva.";
   };
   f.onsubmit = async e => {
     e.preventDefault(); err.textContent = ""; ok.textContent = "";
-    const text = f.dlRaw.value.trim(); if (!text) { err.textContent = "Incolla prima la lista."; return; }
-    btn.disabled = true; ok.textContent = "Controllo le carte…";
+    let text = f.dlRaw.value.trim(); if (!text) { err.textContent = "Incolla prima la lista."; return; }
+    btn.disabled = true;
     try {
+      // A deck link: the list is read from the site, then checked like a pasted one.
+      if (/^https?:\/\/\S+$/i.test(text)) {
+        ok.textContent = "Leggo il mazzo dal link…";
+        const { callFunction } = await import("./sb.js?v=210");
+        text = (await callFunction("deck-import", { url: text })).text.trim();
+        f.dlRaw.value = text;
+      }
+      ok.textContent = "Controllo le carte…";
       const r = await resolveCards(parseList(text));
       if (r.problems.length) { ok.textContent = ""; err.innerHTML = r.problems.map(esc).join("<br>"); return; }
       await save(text, r.main, r.side); ok.textContent = "Lista salvata."; done?.();

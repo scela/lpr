@@ -1813,3 +1813,4 @@ a.dl-link.add, .hero a.dl-link.add { background: transparent; color: var(--red);
   border: 1px solid color-mix(in srgb, var(--gold) 45%, var(--line)); color: var(--text); text-decoration: none; font-weight: 600; }
 .sr-grid a:hover { border-color: var(--red); color: var(--red); }
 @media (max-width: 520px) { .store-ranks > summary { display: flex; justify-content: center; } .sr-grid { grid-template-columns: 1fr 1fr; } .sr-grid a { font-size: .9rem; padding: .5rem .6rem; } }
+.dl-file { display: inline-block; width: auto; margin-top: .5rem; padding: .5rem 1rem; cursor: pointer; font-size: .92rem; }

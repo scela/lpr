@@ -1,6 +1,6 @@
 // Renders a ranking as horizontal bars. The leader always fills 100%,
 // everyone else is scaled relative to the leader.
-import { esc, staffMark, av } from "./app.js?v=209";
+import { esc, staffMark, av } from "./app.js?v=210";
 
 // Podium (first three): a tinted row with the position as a Roman numeral in a laurel wreath.
 export const podium = i => i < 3 ? ` class="p${i + 1}"` : "";

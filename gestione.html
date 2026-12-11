@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-title" content="LPR">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=209">
+  <link rel="stylesheet" href="assets/style.css?v=210">
 </head>
 <body>
 <header class="site"></header>
@@ -90,7 +90,7 @@
           <button type="button" id="addRow">+ Aggiungi giocatore</button>
           <h3 class="step"><span>3</span> La lista del vincitore <span class="muted">(facoltativa)</span></h3>
           <p class="muted">Incolla la lista: una carta per riga con la quantità davanti, poi la riga <b>Sideboard</b> e le carte di sideboard
-            (va bene anche l'esportazione di Melee o Arena). Il sito controlla le carte e la mostra sulla pagina della tappa.
+            (va bene qualsiasi esportazione: Melee, Arena, MTGO, ManaBox, Moxfield, anche CSV) oppure il link del mazzo. Il sito controlla le carte e la mostra sulla pagina della tappa.
             Ogni giocatore può comunque pubblicare la sua lista dal proprio profilo.</p>
           <textarea id="decklist" rows="6" placeholder="4 Lightning Bolt&#10;…&#10;&#10;Sideboard&#10;3 Pyroblast" aria-label="Lista del vincitore"></textarea>
           <button class="primary" type="submit">Salva risultati</button>
@@ -148,11 +148,11 @@
     </section>
   </main>
   <script type="module">
-    import { renderChrome, esc, mediaField, postCard, av, ownBar, refreshAccountIcon } from "./assets/app.js?v=209";
-    import { richEditor } from "./assets/richtext.js?v=209";
-    import { signIn, signOut, currentUser, api, rpc, uploadImage, apiAll } from "./assets/sb.js?v=209";
-    import { loadRsvps, rsvpOf } from "./assets/rsvp.js?v=209";
-    import { parseList, resolveCards } from "./assets/decklist.js?v=209";
+    import { renderChrome, esc, mediaField, postCard, av, ownBar, refreshAccountIcon } from "./assets/app.js?v=210";
+    import { richEditor } from "./assets/richtext.js?v=210";
+    import { signIn, signOut, currentUser, api, rpc, uploadImage, apiAll, callFunction } from "./assets/sb.js?v=210";
+    import { loadRsvps, rsvpOf } from "./assets/rsvp.js?v=210";
+    import { parseList, resolveCards } from "./assets/decklist.js?v=210";
     renderChrome();
     const $ = id => document.getElementById(id);
     // Store channels: key (as saved in stores.links), label, placeholder. Hosts accepted for each.
@@ -576,11 +576,14 @@
       const newNames = rows.filter(r => !state.players.some(p => p.name.toLowerCase() === r.name.toLowerCase())).map(r => r.name);
       if (problems.length) { $("resErr").innerHTML = problems.map(esc).join("<br>"); return; }
       // The winner's list: checked on Scryfall before anything is saved.
-      const listTxt = $("decklist").value.trim();
+      let listTxt = $("decklist").value.trim();
       let deck = null;
       if (listTxt) {
         $("resErr").textContent = "Controllo le carte della lista…";
-        try { deck = await resolveCards(parseList(listTxt)); } catch (err) { $("resErr").textContent = err.message; return; }
+        try {
+          if (/^https?:\/\/\S+$/i.test(listTxt)) { listTxt = (await callFunction("deck-import", { url: listTxt })).text.trim(); $("decklist").value = listTxt; }
+          deck = await resolveCards(parseList(listTxt));
+        } catch (err) { $("resErr").textContent = err.message; return; }
         if (deck.problems.length) { $("resErr").innerHTML = ["Lista del vincitore:", ...deck.problems].map(esc).join("<br>"); return; }
         $("resErr").textContent = "";
       }

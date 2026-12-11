@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=209">
+  <link rel="stylesheet" href="assets/style.css?v=210">
 </head>
 <body>
 <header class="site"></header>
@@ -29,11 +29,11 @@
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, setCrumbs, loadSeason, loadStoreInfo, esc, showError, av, staffMark, parseIso, seasonQs, todayIso, gl, locale, whoAmI } from "./assets/app.js?v=209";
-    import { loadRsvps, rsvpOf, rsvpCard, bindRsvpCard, isOpen } from "./assets/rsvp.js?v=209";
-    import { podium, posLabel } from "./assets/rank.js?v=209";
-    import { record } from "./assets/league.js?v=209";
-    import { dbEvent, tappaLists } from "./assets/decklist.js?v=209";
+    import { renderChrome, setCrumbs, loadSeason, loadStoreInfo, esc, showError, av, staffMark, parseIso, seasonQs, todayIso, gl, locale, whoAmI } from "./assets/app.js?v=210";
+    import { loadRsvps, rsvpOf, rsvpCard, bindRsvpCard, isOpen } from "./assets/rsvp.js?v=210";
+    import { podium, posLabel } from "./assets/rank.js?v=210";
+    import { record } from "./assets/league.js?v=210";
+    import { listKey, tappaLists } from "./assets/decklist.js?v=210";
     renderChrome();
     const out = document.getElementById("out");
     try {
@@ -84,13 +84,13 @@
               ${known < n ? `<p class="muted tp-note">${n - known} ${n - known === 1 ? "mazzo non registrato" : "mazzi non registrati"}.</p>` : ""}`
               : `<p class="muted">Il negozio non ha registrato i mazzi di questa tappa.</p>`}</div></section>
         </div>`;
-        if (d.meta.season.source !== "archive") markLists(d, ev, rows, q).catch(() => {});
+        markLists(d, ev, rows, q).catch(() => {});
       }
     } catch (err) { showError(out, err); }
 
     // Published decklists: a "lista" link on each row that has one; your own row offers to add yours.
     async function markLists(d, ev, rows, q) {
-      const lists = await tappaLists(await dbEvent(d.meta.season.name, ev.store, ev.round));
+      const lists = await tappaLists(await listKey(d, ev));
       const me = localStorage.getItem("lpr-session") ? whoAmI() : null;
       const href = p => `lista.html?e=${encodeURIComponent(ev.id)}&p=${encodeURIComponent(p)}${q}`;
       out.querySelectorAll(".tp-rank li[data-p]").forEach(li => {

@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=209">
+  <link rel="stylesheet" href="assets/style.css?v=210">
 </head>
 <body>
 <header class="site"></header>
@@ -29,9 +29,9 @@
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, setCrumbs, loadSeason, esc, showError, av, staffMark, parseIso, seasonQs, whoAmI, locale } from "./assets/app.js?v=209";
-    import { record } from "./assets/league.js?v=209";
-    import { dbEvent, loadList, drawList, bindZoom, listEditor, listText } from "./assets/decklist.js?v=209";
+    import { renderChrome, setCrumbs, loadSeason, esc, showError, av, staffMark, parseIso, seasonQs, whoAmI, locale } from "./assets/app.js?v=210";
+    import { record } from "./assets/league.js?v=210";
+    import { listKey, loadList, drawList, bindZoom, listEditor, listText } from "./assets/decklist.js?v=210";
     renderChrome();
     const out = document.getElementById("out");
     try {
@@ -48,14 +48,14 @@
       const head = `<h1 class="dl-h1"><a href="giocatore.html?p=${encodeURIComponent(pid)}${sq}">${av("p", pid, name, "md")}<span>${esc(name)}</span></a>${staffMark(pid)}</h1>
         <p class="dl-facts"><strong>${arch ? esc(arch) : "Mazzo non registrato"}</strong> · ${r.rank}° posto · ${record(r).join("-")}</p>
         <p class="muted dl-where"><a class="h1-sub" href="${tappaHref}">${av("s", ev.store, store)} <span>${esc(store)} · Tappa ${ev.round}</span> <span aria-hidden="true">›</span></a> ${esc(date)}</p>`;
-      if (["archive"].includes(d.meta.season.source) || pid.startsWith("anonimo-")) {
+      if (pid.startsWith("anonimo-")) {
         out.innerHTML = head + `<p class="muted">Per questa tappa non ci sono liste.</p>`;
       } else {
-        const eventId = await dbEvent(d.meta.season.name, ev.store, ev.round);
+        const key = await listKey(d, ev);
         const me = localStorage.getItem("lpr-session") ? whoAmI() : null;
         async function draw(edit = false) {
-          const { playerId, list } = await loadList(eventId, name);
-          const own = !!me?.player && me.player.id === playerId;
+          const { playerId, list } = await loadList(key, name);
+          const own = !!me?.player && (key.arch ? me.player.slug === pid : me.player.id === playerId);
           const can = own || !!me?.role || !!me?.stores?.includes(ev.store);
           const n = l => l.reduce((s, c) => s + c.q, 0);
           out.innerHTML = head + (list && !edit ? `
@@ -64,7 +64,7 @@
             ${drawList(list)}
             <p class="muted dl-note">Tocca una carta per vederla grande. Immagini delle carte da Scryfall.</p>`
             : `${list ? "" : `<p class="muted">${own ? "Non hai ancora pubblicato la lista di questa tappa." : "Per questa tappa la lista non è stata pubblicata."}</p>`}
-               ${can && eventId && playerId ? `<div class="card" id="dlEd"></div>` : ""}`);
+               ${can && (key.arch || (key.eventId && playerId)) ? `<div class="card" id="dlEd"></div>` : ""}`);
           if (list && !edit) {
             bindZoom(out.querySelector(".dl-board"));
             out.querySelector(".dl-copy").onclick = async e => {
@@ -72,7 +72,7 @@
               setTimeout(() => (e.target.textContent = "Copia la lista"), 2000);
             };
             out.querySelector(".dl-mod")?.addEventListener("click", () => draw(true));
-          } else if (out.querySelector("#dlEd")) listEditor(out.querySelector("#dlEd"), { eventId, playerId, raw: list?.raw ?? "", done: () => draw() });
+          } else if (out.querySelector("#dlEd")) listEditor(out.querySelector("#dlEd"), { key, playerId, name, raw: list?.raw ?? "", done: () => draw() });
         }
         await draw();
       }

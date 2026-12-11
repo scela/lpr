@@ -1,5 +1,5 @@
 // Minimal Supabase client (Auth + REST) on plain fetch: no external library.
-import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js?v=209";
+import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js?v=210";
 
 const KEY = "lpr-session";
 let session = JSON.parse(localStorage.getItem(KEY) || "null");
@@ -187,4 +187,13 @@ export async function setUserMeta(data) {
   const user = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(user.msg || "Salvataggio non riuscito");
   if (session) save({ ...session, user });
+}
+
+// Calls an Edge Function as the signed-in user.
+export async function callFunction(name, body) {
+  const res = await fetch(`${SUPABASE_URL}/functions/v1/${name}`, { method: "POST",
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${await userToken()}`, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || data.error) throw new Error(data.error || `Errore ${res.status}`);
+  return data;
 }
