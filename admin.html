@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-title" content="LPR">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=235">
+  <link rel="stylesheet" href="assets/style.css?v=236">
 </head>
 <body>
 <header class="site"></header>
@@ -51,10 +51,18 @@
         <button role="tab" data-tab="arch" aria-selected="false">Archetipi</button>
         <button role="tab" data-tab="players" aria-selected="false">Nomi in classifica</button>
         <button role="tab" data-tab="content" aria-selected="false">Staff e Albo d'oro</button>
+        <button role="tab" data-tab="log" data-owner aria-selected="false">Registro</button>
       </nav>
       <p class="ok" id="msg" role="status"></p>
 
       <div id="tab-home"><p class="muted">Caricamento…</p></div>
+
+      <div id="tab-log" hidden>
+        <p class="muted">Tutto quello che viene fatto sul sito, dal più recente. Lo vedi solo tu. Le voci più vecchie di 12 mesi si cancellano da sole.</p>
+        <div class="controls"><input type="search" id="logFind" placeholder="Filtra per nome, azione, negozio…" aria-label="Filtra il registro" autocomplete="off"></div>
+        <div id="logList"><p class="muted">Caricamento…</p></div>
+        <p><button type="button" class="btn-alt" id="logMore" hidden>Carica altre voci</button></p>
+      </div>
 
       <div id="tab-req" hidden>
         <p class="muted">Negozi e staff si registrano dal sito e chiedono l'accesso: approvando, l'account entra subito nella sua area.</p>
@@ -150,9 +158,9 @@
     </section>
   </main>
   <script type="module">
-    import { renderChrome, esc, mediaField, postCard, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=235";
-    import { richEditor } from "./assets/richtext.js?v=235";
-    import { signIn, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset } from "./assets/sb.js?v=235";
+    import { renderChrome, esc, mediaField, postCard, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=236";
+    import { richEditor } from "./assets/richtext.js?v=236";
+    import { signIn, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset } from "./assets/sb.js?v=236";
     renderChrome();
     const $ = id => document.getElementById(id);
     const S = { role: null, stores: [], seasons: [], users: [], requests: [], events: [], season: null, players: null, archs: null };
@@ -183,14 +191,54 @@
       try { await signIn($("email").value.trim(), $("password").value); start(); }
       catch { $("loginErr").textContent = "Email o password non corretti."; }
     };
-    const loaders = { players: () => loadPlayers(), arch: () => loadArchs(), content: () => loadContent(), reports: () => loadReports(), posts: () => drawPosts() };
+    const loaders = { log: () => loadLog(true), players: () => loadPlayers(), arch: () => loadArchs(), content: () => loadContent(), reports: () => loadReports(), posts: () => drawPosts() };
     document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
       document.querySelectorAll("[data-tab]").forEach(x => x.setAttribute("aria-selected", x === b));
-      for (const t of ["home", "req", "users", "shops", "reports", "posts", "seasons", "arch", "players", "content"]) $(`tab-${t}`).hidden = t !== b.dataset.tab;
+      for (const t of ["home", "req", "users", "shops", "reports", "posts", "seasons", "arch", "players", "content", "log"]) $(`tab-${t}`).hidden = t !== b.dataset.tab;
       history.replaceState(null, "", `#${b.dataset.tab}`); say("");
       loaders[b.dataset.tab]?.();
     });
     document.addEventListener("click", e => { const g = e.target.closest("[data-goto]"); if (g) tab(g.dataset.goto); });
+
+    // Registro (owner only): activity log filled by database triggers (migration 029).
+    const LOG = { rows: [] };
+    async function loadLog(reset) {
+      if (reset) LOG.rows = [];
+      const before = LOG.rows.at(-1)?.at ?? null;
+      try {
+        const rows = await rpc("owner_activity", { p_before: before, p_limit: 200 });
+        LOG.rows.push(...rows); $("logMore").hidden = rows.length < 200;
+        drawLog();
+      } catch (err) { $("logList").innerHTML = `<p class="err">Il registro non è ancora attivo: manca la migrazione 029 nel database. (${esc(String(err.message ?? err))})</p>`; }
+    }
+    function drawLog() {
+      const q = slug($("logFind").value);
+      const rows = LOG.rows.filter(r => !q || slug(`${r.actor_name} ${r.action} ${r.target ?? ""} ${r.details?.player ?? ""} ${r.details?.cards ?? ""}`).includes(q));
+      if (!rows.length) { $("logList").innerHTML = `<p class="muted">${LOG.rows.length ? "Nessuna voce con questo filtro." : "Ancora nessuna attività registrata."}</p>`; return; }
+      const day = iso => new Date(iso).toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Rome" });
+      const time = iso => new Date(iso).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Rome" });
+      const link = r => {
+        const d = r.details ?? {};
+        if (d.event) return `tappa.html?e=${encodeURIComponent(d.event)}`;
+        if (d.store && !d.player) return `negozio.html?s=${encodeURIComponent(d.store)}`;
+        if (d.player) return `giocatore.html?p=${encodeURIComponent(slug(d.player))}${d.season ? `&season=${encodeURIComponent(d.season)}` : ""}`;
+        return null;
+      };
+      let out = "", cur = "";
+      for (const r of rows) {
+        const dd = day(r.at);
+        if (dd !== cur) { if (cur) out += "</ol>"; out += `<h3 class="log-day">${esc(dd)}</h3><ol class="log">`; cur = dd; }
+        const href = link(r), d = r.details ?? {};
+        // "Mario ha cambiato la foto profilo" (own) / "Francesco ha cambiato la foto profilo · Mario" (someone else's)
+        const tgt = r.target && r.target !== r.actor_name ? ` <span class="log-t">· ${href ? `<a href="${esc(href)}">${esc(r.target)}</a>` : esc(r.target)}</span>` : "";
+        const extra = d.cards ? `<span class="log-x">${esc(d.cards)}</span>` : "";
+        const img = d.img ? `<img class="log-img" src="${esc(d.img)}" alt="" loading="lazy" onerror="this.remove()">` : "";
+        out += `<li><time>${time(r.at)}</time><span class="log-w"><b>${esc(r.actor_name ?? "?")}</b> ${esc(r.action)}${tgt}${extra}</span>${img}</li>`;
+      }
+      $("logList").innerHTML = out + "</ol>";
+    }
+    $("logFind").oninput = drawLog;
+    $("logMore").onclick = () => loadLog(false);
 
     async function start() {
       const user = currentUser();
@@ -568,7 +616,7 @@
       $("calcInv").onclick = async () => {
         $("closeInv").innerHTML = `<p class="muted">Calcolo in corso…</p>`;
         try {
-          const { loadSeasonFromDb } = await import("./assets/season-db.js?v=235");
+          const { loadSeasonFromDb } = await import("./assets/season-db.js?v=236");
           const d = await loadSeasonFromDb(s.id), inv = d.invites ?? { stores: {}, viaggiatore: [] };
           const nm = p => d.playerName?.[p] ?? d.players.find(x => x.id === p)?.name ?? p;
           const all = [...Object.values(inv.stores ?? {}).flat(), ...(inv.viaggiatore ?? []), ...(inv.campione ? [inv.campione] : [])];
@@ -1010,7 +1058,7 @@
           await api("posts", { method: "POST", prefer: "return=minimal", body: { store_id: null, ...(await postBody()) } });
           e.target.reset(); mediaBox.clear(); say("Avviso pubblicato in Annunci. Invio l'email agli iscritti…");
           // Email to all members (post-mail function: each post only once).
-          const { SUPABASE_URL } = await import("./assets/supabase-config.js?v=235");
+          const { SUPABASE_URL } = await import("./assets/supabase-config.js?v=236");
           const r = await fetch(`${SUPABASE_URL}/functions/v1/post-mail`, { method: "POST" }).then(x => x.json()).catch(() => null);
           say(r?.ok ? `Avviso pubblicato in Annunci${r.sent ? ` e inviato per email a ${r.sent} iscritti` : ""}.` : "Avviso pubblicato in Annunci. L'email partirà entro un'ora.");
         }
