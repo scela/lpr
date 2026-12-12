@@ -741,5 +741,8 @@
   "nella classifica Viaggiatore": "in the Traveller ranking",
   "nella classifica Viaggiatore · {0} punti": "in the Traveller ranking · {0} points",
   "VINCITORE GEDDON {s}": "GEDDON WINNER {s}",
-  "FINALISTA GEDDON {s}": "GEDDON FINALIST {s}"
+  "FINALISTA GEDDON {s}": "GEDDON FINALIST {s}",
+  "Pubblica le liste dei tuoi mazzi": "Publish your decklists",
+  "{0} tappa senza lista": "{0} stage without a list",
+  "{0} tappe senza lista": "{0} stages without a list"
 }

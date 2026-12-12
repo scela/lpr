@@ -1991,3 +1991,13 @@ h1 .geddon-tag { font-size: .3em; }
 .gd-meta i { font-style: normal; color: var(--text); }
 .gd-probable { font-size: .72rem; font-weight: 700; color: var(--muted); border: 1px dashed var(--line); border-radius: 4px; padding: .05rem .35rem; margin-left: .4rem; }
 .gd-note { font-size: .85rem; margin-top: 1rem; }
+
+/* Own profile: button that leads to the tappe without a published decklist */
+.dl-cta { display: flex; align-items: center; gap: .55rem; width: 100%; margin: 0 0 1rem; padding: .7rem 1rem; cursor: pointer; text-align: left;
+  font: inherit; font-weight: 700; color: var(--red); background: color-mix(in srgb, var(--gold) 10%, transparent);
+  border: 1.5px dashed color-mix(in srgb, var(--red) 55%, transparent); border-radius: var(--radius); transition: background .2s; line-height: 1.25; }
+.dl-cta:hover { background: color-mix(in srgb, var(--gold) 22%, transparent); }
+.dl-cta .dl-ico { width: 22px; height: 22px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.dl-cta small { margin-left: auto; font-weight: 500; font-size: .8rem; color: var(--muted); white-space: nowrap; }
+@keyframes dl-pulse { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--gold) 55%, transparent); } }
+a.dl-link.dl-pulse { animation: dl-pulse .8s ease-in-out 3; }
