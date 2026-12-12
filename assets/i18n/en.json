@@ -714,5 +714,8 @@
   "Salva": "Save",
   "Ricerca non riuscita: controlla la connessione.": "Search failed: check your connection.",
   "Non riesco a caricare le versioni: riprova.": "Couldn't load the printings: try again.",
-  "Carta {0} di {1}: cerca il nome, poi scegli la versione.": "Card {0} of {1}: search the name, then pick the printing."
+  "Carta {0} di {1}: cerca il nome, poi scegli la versione.": "Card {0} of {1}: search the name, then pick the printing.",
+  "✎ Modifica": "✎ Edit",
+  "Scegli le tue carte preferite": "Choose your favourite cards",
+  "Togli": "Remove"
 }

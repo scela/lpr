@@ -1842,31 +1842,75 @@ a.dl-link.add, .hero a.dl-link.add { background: transparent; color: var(--red);
 .season-box .big { margin-bottom: .2rem; }
 .season-box .sx-rank { margin-bottom: .55rem; }
 
-/* Favourite cards on the player page (assets/favcards.js) */
-.favs .fav-head { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: .8rem; }
-.favs .fav-edit { width: auto; padding: .45rem .9rem; font-size: .88rem; }
-.fav-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.5rem, 2.5vw, 1.1rem); max-width: 460px; margin: 0 auto; }
+/* Favourite cards: a small hand next to the player's name (assets/favcards.js) */
+.p-hand { flex: none; display: inline-flex; align-self: center; margin-left: .2rem; }
+.p-hand .hand { position: relative; width: calc(var(--cw) * 2.1); height: calc(var(--cw) * 1.55); padding: 0; border: 0; background: none;
+  --cw: 40px; perspective: 600px; -webkit-tap-highlight-color: transparent; }
+@media (min-width: 700px) { .p-hand .hand { --cw: 50px; } .p-hand { margin-left: 1.4rem; } }
+.p-hand .h-card { position: absolute; left: 50%; bottom: 0; width: var(--cw); aspect-ratio: 488 / 680; margin-left: calc(var(--cw) / -2);
+  border-radius: 4.8% / 3.5%; overflow: hidden; background: var(--card-2); transform-origin: 50% 120%;
+  box-shadow: 0 3px 8px rgb(40 18 8 / .35); transition: transform .35s cubic-bezier(.2,.8,.3,1.15), box-shadow .3s;
+  transform: translateX(calc(var(--i) * var(--cw) * .32)) rotate(calc(var(--i) * 11deg)); }
+.p-hand .h-card img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.p-hand .hand.empty .h-card { background: transparent; box-shadow: none; border: 1.5px dashed color-mix(in srgb, var(--gold) 70%, transparent); display: grid; place-items: center; }
+.p-hand .hand.empty .h-card i { font-style: normal; color: var(--gold); font-size: 1.1rem; }
+.p-hand .hand.empty .h-card:not(:nth-child(2)) i { display: none; }
+@media (hover: hover) {
+  .p-hand .hand:hover .h-card { transform: translateX(calc(var(--i) * var(--cw) * .78)) translateY(-4px) rotate(calc(var(--i) * 16deg)); }
+  .p-hand .hand:hover .h-card:hover { z-index: 2; box-shadow: 0 10px 20px rgb(40 18 8 / .4);
+    transform: translateX(calc(var(--i) * var(--cw) * .78)) translateY(-12px) rotate(calc(var(--i) * 8deg)) scale(1.18) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition-duration: .2s; }
+}
+.p-hand .hand:focus-visible { outline: 2px solid var(--red); outline-offset: 6px; border-radius: 6px; }
+/* Phones: the hand sits on the name line, at the right */
+@media (max-width: 699px) {
+  .title-row:has(.p-socials, .own-bar):has(.p-hand:not([hidden])) h1 { grid-column: 1 / 3; }
+  .title-row:has(.p-socials, .own-bar) .p-hand { grid-row: 2; grid-column: 3; justify-self: center; }
+  .title-row:not(:has(.p-socials, .own-bar)) .p-hand { margin-left: auto; }
+}
+
+/* Tap / click: the cards float big in front of the page */
+.fav-float { flex-direction: column; gap: 1.4rem; cursor: default; }
+.fav-float .ff-hand { --w: min(38vw, 250px); position: relative; width: min(92vw, 760px); height: calc(var(--w) * 1.4 * 1.3); }
+.ff-card { position: absolute; left: 50%; top: 50%; width: var(--w); aspect-ratio: 488 / 680; padding: 0; border: 0; background: none;
+  translate: -50% -50%; transform: translateX(calc(var(--i) * 62%)) translateY(calc(var(--i) * var(--i) * 6%)) rotate(calc(var(--i) * 9deg)) scale(.6);
+  opacity: 0; transition: transform .45s cubic-bezier(.2,.8,.3,1.2), opacity .3s; }
+.fav-float.on .ff-card { opacity: 1; transform: translateX(calc(var(--i) * 62%)) translateY(calc(var(--i) * var(--i) * 6%)) rotate(calc(var(--i) * 9deg)); }
+.ff-in { display: block; width: 100%; height: 100%; border-radius: 4.8% / 3.5%; overflow: hidden; box-shadow: 0 18px 40px rgb(0 0 0 / .5);
+  animation: ff-float 4.2s ease-in-out infinite; animation-delay: calc(var(--d) * -1); transition: box-shadow .3s; }
+.ff-in img { display: block; width: 100%; height: 100%; object-fit: cover; }
+@keyframes ff-float { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-9px) rotate(.8deg); } }
+.fav-float.on .ff-card.front { z-index: 3; transform: translateX(0) translateY(0) rotate(0) scale(1.45); }
+.fav-float.on .ff-card.front .ff-in { box-shadow: 0 28px 60px rgb(0 0 0 / .6); }
+@media (max-width: 699px) { .fav-float.on .ff-card.front { transform: translateX(0) rotate(0) scale(1.75); } }
+.fav-float .ff-edit { width: auto; padding: .55rem 1.1rem; background: var(--card); }
+@media (prefers-reduced-motion: reduce) { .ff-in { animation: none; } }
+
+/* Editor */
+.fav-ed-box { cursor: default; }
+.fav-ed { position: relative; background: var(--card); border: 1px solid var(--gold); border-radius: var(--radius); box-shadow: 0 18px 50px rgb(0 0 0 / .45);
+  width: min(92vw, 460px); max-height: 88vh; overflow-y: auto; padding: 1.2rem 1rem 1rem; display: grid; gap: .65rem; }
+.fav-ed .lb-x { position: sticky; top: 0; justify-self: end; margin: -.6rem -.4rem -2.2rem 0; z-index: 2; width: 2.2rem; height: 2.2rem; border-radius: 50%; padding: 0;
+  background: var(--card); color: var(--text); border: 1px solid var(--gold); }
+.fav-row { display: grid; grid-template-columns: repeat(3, 84px); justify-content: center; gap: .7rem; padding-top: .3rem; }
 .fav-slot { position: relative; }
 .fav-card, .fav-empty { display: block; width: 100%; aspect-ratio: 488 / 680; padding: 0; border: 0; border-radius: 4.8% / 3.5%; overflow: hidden;
-  background: var(--card-2); box-shadow: 0 6px 16px rgb(40 18 8 / .28); transition: transform .2s, box-shadow .2s; }
+  background: var(--card-2); box-shadow: 0 4px 10px rgb(40 18 8 / .28); }
 .fav-card img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.fav-card:hover { transform: translateY(-3px) rotate(-.6deg); box-shadow: 0 10px 22px rgb(40 18 8 / .34); }
-.fav-empty { box-shadow: none; border: 2px dashed color-mix(in srgb, var(--gold) 60%, transparent); color: var(--gold); font-size: 2rem; font-weight: 300; background: transparent; }
+.fav-empty { box-shadow: none; border: 2px dashed color-mix(in srgb, var(--gold) 60%, transparent); color: var(--gold); font-size: 1.6rem; font-weight: 300; background: transparent; }
 .fav-slot.sel .fav-card, .fav-slot.sel .fav-empty { outline: 3px solid var(--red); outline-offset: 3px; }
-.fav-x { position: absolute; top: -.5rem; right: -.5rem; width: 1.9rem; height: 1.9rem; border-radius: 50%; padding: 0; font-size: .8rem;
+.fav-x { position: absolute; top: -.5rem; right: -.5rem; width: 1.7rem; height: 1.7rem; border-radius: 50%; padding: 0; font-size: .75rem;
   background: var(--card); color: var(--text); border: 1px solid var(--gold); box-shadow: 0 2px 8px rgb(0 0 0 / .25); }
-.fav-pick { margin-top: 1.1rem; display: grid; gap: .6rem; }
-.fav-pick .fav-which { margin: 0; }
 .fav-q { width: 100%; }
 .fav-names { list-style: none; margin: 0; padding: 0; display: grid; gap: .2rem; }
 .fav-names:empty { display: none; }
 .fav-names button { width: 100%; text-align: left; padding: .55rem .7rem; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--card-2); color: var(--text); font-weight: 600; }
 .fav-names button:hover { border-color: var(--gold); }
-.fav-prints > p { margin: 0 0 .5rem; }
-.fav-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: .55rem; max-height: 420px; overflow-y: auto; padding: .2rem; }
+.fav-prints:empty { display: none; }
+.fav-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: .55rem; max-height: 46vh; overflow-y: auto; padding: .2rem; }
 .fav-grid button { padding: 0; border: 0; background: none; display: grid; gap: .2rem; justify-items: center; color: var(--muted); font-size: .72rem; font-weight: 600; }
 .fav-grid img { width: 100%; aspect-ratio: 488 / 680; object-fit: cover; border-radius: 4.8% / 3.5%; background: var(--card-2); box-shadow: 0 3px 8px rgb(40 18 8 / .22); transition: transform .15s; }
 .fav-grid button:hover img { transform: scale(1.04); }
 .fav-actions { display: grid; grid-template-columns: 1fr 1.4fr; gap: .6rem; }
 .fav-actions button { padding: .7rem .8rem; }
 .fav-err:empty { display: none; }
+.fav-float img, .fav-ed img { width: 100%; height: 100%; max-height: none; border: 0; box-shadow: none; border-radius: inherit; background: none; }

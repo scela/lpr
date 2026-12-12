@@ -23,7 +23,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=217">
+  <link rel="stylesheet" href="assets/style.css?v=218">
 </head>
 <body>
 <header class="site"></header>
@@ -38,7 +38,7 @@
     <div id="arenas"></div>
   </main>
   <script type="module">
-    import { renderChrome, getJson, getContent, esc, showError, av, slugify, loadStaffMarks, staffOnly } from "./assets/app.js?v=217";
+    import { renderChrome, getJson, getContent, esc, showError, av, slugify, loadStaffMarks, staffOnly } from "./assets/app.js?v=218";
     renderChrome();
     try {
       const [hof] = await Promise.all([getContent("hall-of-fame"), loadStaffMarks()]);
@@ -59,7 +59,7 @@
         $r.hidden = false;
         // The crest is drawn inline and its animation restarts now: first the medallion alone, then wings and swords.
         const showText = (delay = 0) => setTimeout(() => $r.querySelector(".ch-text").classList.remove("wait"), delay);
-        fetch("assets/img/champion-crest.svg?v=217").then(r => r.text()).then(svg => {
+        fetch("assets/img/champion-crest.svg?v=218").then(r => r.text()).then(svg => {
           const box = $r.querySelector(".crest-art"); box.innerHTML = svg; box.classList.add("anim");   // no drop-shadow while animating: it made the opening stutter
           const el = box.querySelector("svg"); el.setAttribute("aria-hidden", "true");
           el.pauseAnimations(); el.setCurrentTime(0);   // held on the first frame (medallion alone)

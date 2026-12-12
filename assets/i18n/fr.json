@@ -714,5 +714,8 @@
   "Salva": "Enregistrer",
   "Ricerca non riuscita: controlla la connessione.": "Recherche échouée : vérifie ta connexion.",
   "Non riesco a caricare le versioni: riprova.": "Impossible de charger les versions : réessaie.",
-  "Carta {0} di {1}: cerca il nome, poi scegli la versione.": "Carte {0} sur {1} : cherche le nom, puis choisis la version."
+  "Carta {0} di {1}: cerca il nome, poi scegli la versione.": "Carte {0} sur {1} : cherche le nom, puis choisis la version.",
+  "✎ Modifica": "✎ Modifier",
+  "Scegli le tue carte preferite": "Choisis tes cartes préférées",
+  "Togli": "Retirer"
 }

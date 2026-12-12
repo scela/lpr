@@ -22,7 +22,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=217">
+  <link rel="stylesheet" href="assets/style.css?v=218">
 </head>
 <body>
 <header class="site"></header>
@@ -32,10 +32,10 @@
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { mainColor, applyTheme } from "./assets/brand.js?v=217";
-    import { podium, posLabel, rankList } from "./assets/rank.js?v=217";
-    import { renderChrome, setCrumbs, seasonQs, seasonPicker, reportBlock, whoAmI, ownBar, loadSeason, getJson, todayIso, fmtDay, parseIso, esc, showError, staffMark, loadImages, av, loadPosts, postCard, sectionTabs, loadStoreInfo, zoomable, gl, locale, seasonWith } from "./assets/app.js?v=217";
-    import { loadRsvps, rsvpOf, rsvpPill, isOpen } from "./assets/rsvp.js?v=217";
+    import { mainColor, applyTheme } from "./assets/brand.js?v=218";
+    import { podium, posLabel, rankList } from "./assets/rank.js?v=218";
+    import { renderChrome, setCrumbs, seasonQs, seasonPicker, reportBlock, whoAmI, ownBar, loadSeason, getJson, todayIso, fmtDay, parseIso, esc, showError, staffMark, loadImages, av, loadPosts, postCard, sectionTabs, loadStoreInfo, zoomable, gl, locale, seasonWith } from "./assets/app.js?v=218";
+    import { loadRsvps, rsvpOf, rsvpPill, isOpen } from "./assets/rsvp.js?v=218";
     renderChrome();
     const $ = id => document.getElementById(id);
     const DAYS = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
@@ -113,7 +113,7 @@
 
       function editStoreImages(s) {
         const upload = (w, h, save) => async f => {
-          const { uploadImage, rpc } = await import("./assets/sb.js?v=217");
+          const { uploadImage, rpc } = await import("./assets/sb.js?v=218");
           const url = await uploadImage(`stores/${s}`, f, w, h);
           await (save === "logo" ? rpc("set_avatar", { p_kind: "stores", p_id: s, p_url: url }) : rpc("set_store_cover", { p_store: s, p_url: url }));
           location.reload();

@@ -714,5 +714,8 @@
   "Salva": "Speichern",
   "Ricerca non riuscita: controlla la connessione.": "Suche fehlgeschlagen: Verbindung prüfen.",
   "Non riesco a caricare le versioni: riprova.": "Versionen konnten nicht geladen werden: erneut versuchen.",
-  "Carta {0} di {1}: cerca il nome, poi scegli la versione.": "Karte {0} von {1}: Namen suchen, dann die Version wählen."
+  "Carta {0} di {1}: cerca il nome, poi scegli la versione.": "Karte {0} von {1}: Namen suchen, dann die Version wählen.",
+  "✎ Modifica": "✎ Bearbeiten",
+  "Scegli le tue carte preferite": "Wähle deine Lieblingskarten",
+  "Togli": "Entfernen"
 }
