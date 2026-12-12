@@ -1125,7 +1125,7 @@ img.cover { display: block; width: 100%; max-width: 100%; height: auto; aspect-r
 .countdown:has(.cd-side) { display: flex; justify-content: center; text-align: center; padding: .9rem 1rem; }
 .countdown.with-champ { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 4.4rem; padding-block: 1.9rem; }
 /* Floating on the page: no light card behind (his request 12/12) */
-.card.countdown { background: none; border: 0; box-shadow: none; overflow: visible; }
+.card.countdown { background: none; border: 0; box-shadow: none; overflow: visible; filter: drop-shadow(0 3px 3px rgb(var(--shade) / .5)) drop-shadow(0 8px 14px rgb(var(--shade) / .3)); }
 .card.countdown::after { display: none; }
 .cd-side { display: flex; flex-direction: column; gap: .1rem; line-height: 1.25; min-width: 0; }
 .with-champ .cd-l { align-items: flex-end; text-align: right; }
