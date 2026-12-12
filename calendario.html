@@ -23,7 +23,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=239">
+  <link rel="stylesheet" href="assets/style.css?v=240">
 </head>
 <body>
 <header class="site"></header>
@@ -35,17 +35,52 @@
       <button id="next" aria-label="Settimana successiva">→</button>
       <button id="now">Oggi</button>
     </div>
+    <div id="special"></div>
     <div id="week"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, todayIso, addDays, parseIso, fmtDay, esc, storeLink, av, getJson, showError, sectionTabs, loadStoreInfo, locale } from "./assets/app.js?v=239";
-    import { loadRsvps, rsvpOf, rsvpPill, isOpen } from "./assets/rsvp.js?v=239";
+    import { renderChrome, loadSeason, todayIso, addDays, parseIso, fmtDay, esc, storeLink, av, getJson, showError, sectionTabs, loadStoreInfo, locale } from "./assets/app.js?v=240";
+    import { loadRsvps, rsvpOf, rsvpPill, isOpen } from "./assets/rsvp.js?v=240";
     renderChrome();
     const $ = id => document.getElementById(id);
     const monday = iso => addDays(iso, -((parseIso(iso).getDay() + 6) % 7));
     try {
-      const [d, info] = await Promise.all([loadSeason(), loadStoreInfo().catch(() => ({}))]);
+      const [d, info, sp] = await Promise.all([loadSeason(), loadStoreInfo().catch(() => ({})), getJson("content/special-events.json").catch(() => ({ events: [] }))]);
       const today = todayIso();
+      // Special events (PTE, IPT, Finale…): a strip of the upcoming ones on top, and gold rows in their week.
+      const SP = (sp.events ?? []).sort((a, b) => a.date.localeCompare(b.date));
+      const spWhere = e => [e.store ? (info[e.store]?.name ?? d.storeName[e.store] ?? e.store) : "", e.time ? `ore ${e.time}` : "", e.fee ?? ""].filter(Boolean).join(" · ");
+      const spRow = e => `<li class="ev sp-ev"><button type="button" class="sp-open" data-sp="${esc(e.id)}"${e.details ? "" : " disabled"}>
+          <span class="sp-kind">${esc(e.kind)}</span><span><span class="ev-name">${esc(e.name)}</span><span class="ev-meta">${esc(spWhere(e) || "Luogo e orario da annunciare")}</span></span>
+          ${e.details ? `<span class="sp-more">Dettagli</span>` : ""}</button></li>`;
+      const upcoming = SP.filter(e => e.date >= today);
+      if (upcoming.length) $("special").innerHTML = `<h2>Eventi speciali</h2><ol class="sp-strip">${upcoming.map(e => `<li><button type="button" class="sp-chip" data-sp="${esc(e.id)}" data-week="${esc(e.date)}">
+          <span class="sp-date"><b>${parseIso(e.date).getDate()}</b>${esc(parseIso(e.date).toLocaleDateString(locale, { month: "short" }))}</span>
+          <span><span class="sp-kind">${esc(e.kind)}</span><span class="sp-name">${esc(e.name)}</span></span></button></li>`).join("")}</ol>`;
+      function spDialog(e) {
+        const x = e.details; if (!x) return;
+        const box = document.createElement("div");
+        box.className = "lightbox sp-box"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", e.name);
+        box.innerHTML = `<div class="card sp-card">
+          <button type="button" class="sp-x" aria-label="Chiudi">✕</button>
+          <span class="sp-kind">${esc(e.kind)}</span><h2>${esc(e.name)}</h2>
+          ${x.lead ? `<p>${esc(x.lead)}</p>` : ""}
+          ${x.facts?.length ? `<dl class="sp-facts">${x.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}
+          ${(x.sections ?? []).map(([h, lines]) => `<h3>${esc(h)}</h3><ul>${lines.map(l => `<li>${esc(l)}</li>`).join("")}</ul>`).join("")}
+          ${x.links?.length ? `<p class="sp-links">${x.links.map(([l, u]) => `<a class="btn-alt" href="${esc(u)}"${/^https?:/.test(u) ? ' target="_blank" rel="noopener"' : ""}>${esc(l)}</a>`).join("")}</p>` : ""}
+        </div>`;
+        const close = () => { box.remove(); document.removeEventListener("keydown", key); };
+        const key = ev => { if (ev.key === "Escape") close(); };
+        box.onclick = ev => { if (ev.target === box || ev.target.closest(".sp-x")) close(); };
+        document.addEventListener("keydown", key);
+        document.body.append(box); requestAnimationFrame(() => box.classList.add("on")); box.querySelector(".sp-x").focus();
+      }
+      document.addEventListener("click", ev => {
+        const b = ev.target.closest("[data-sp]"); if (!b) return;
+        const e = SP.find(x => x.id === b.dataset.sp); if (!e) return;
+        if (b.dataset.week) { start = monday(e.date); draw(); }
+        spDialog(e);
+      });
       let start = monday(today);
       function draw() {
         const end = addDays(start, 6);
@@ -55,6 +90,7 @@
         for (let i = 0; i < 7; i++) {
           const day = addDays(start, i);
           const evs = d.events.filter(e => e.date === day).sort((a, b) => d.storeName[a.store].localeCompare(d.storeName[b.store]));
+          const sps = SP.filter(e => e.date === day);
           const pin = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>`;
           const row = e => {
             const i = info[e.store] ?? {};
@@ -68,9 +104,10 @@
               ${i.address ? `<a class="ev-map" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(i.address)}" target="_blank" rel="noopener" title="${esc(i.address)}" aria-label="Indicazioni per ${esc(d.storeName[e.store])}: ${esc(i.address)}">${pin}</a>` :`<span></span>`}
             </li>`;
           };
-          html += `<section class="day${day === today ? " is-today" : ""}${evs.length ? "" : " empty-day"}"><h2 class="day-h">${esc(fmtDay(day))}</h2>${
+          html += `<section class="day${day === today ? " is-today" : ""}${evs.length || sps.length ? "" : " empty-day"}"><h2 class="day-h">${esc(fmtDay(day))}</h2>${
+            sps.length ? `<ol class="card evs sp-evs">${sps.map(spRow).join("")}</ol>` : ""}${
             evs.length ? `<ol class="card evs">${evs.sort((a, b) => (info[a.store]?.time ?? "").localeCompare(info[b.store]?.time ?? "")).map(row).join("")}</ol>`
-            : `<p class="muted">Nessuna tappa</p>`}</section>`;
+            : sps.length ? "" : `<p class="muted">Nessuna tappa</p>`}</section>`;
         }
         $("week").innerHTML = html;
       }
