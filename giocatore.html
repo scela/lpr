@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=218">
+  <link rel="stylesheet" href="assets/style.css?v=219">
 </head>
 <body>
 <header class="site"></header>
@@ -30,8 +30,8 @@
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, setCrumbs, todayIso, parseIso, reportBlock, getContent, whoAmI, ownBar, editableAvatar, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av, getJson, slugify, loadHistory, loadPlayerNames, loadSeasonList, seasonQs, zoomable, locale, seasonWith, wrappedOpen, wrappedBanner } from "./assets/app.js?v=218";
-    import { record, bestTappa, deckStats } from "./assets/league.js?v=218";
+    import { renderChrome, setCrumbs, todayIso, parseIso, reportBlock, getContent, whoAmI, ownBar, editableAvatar, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av, getJson, slugify, loadHistory, loadPlayerNames, loadSeasonList, seasonQs, zoomable, locale, seasonWith, wrappedOpen, wrappedBanner } from "./assets/app.js?v=219";
+    import { record, bestTappa, deckStats } from "./assets/league.js?v=219";
     renderChrome();
     const $ = id => document.getElementById(id);
     // Your own profile: settings link, tap the picture to change it.
@@ -48,7 +48,7 @@
     };
     async function showSocials(name) {
       try {
-        const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=218");
+        const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=219");
         const [row] = await fetch(`${SUPABASE_URL}/rest/v1/players?name=eq.${encodeURIComponent(name)}&hidden=eq.false&select=socials`, { headers: { apikey: SUPABASE_KEY } }).then(r => r.json());
         const links = Object.entries(row?.socials ?? {}).filter(([k, u]) => SOCIAL[k] && /^https:\/\//.test(u));
         if (whoAmI()?.player?.name === name && !row?.socials?.endstep) endstepTip(row?.socials ?? {});
@@ -61,13 +61,13 @@
     async function showFavs(name) {
       if (document.querySelector(".p-hand")) return;
       try {
-        const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=218");
+        const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=219");
         const [row] = await fetch(`${SUPABASE_URL}/rest/v1/players?name=eq.${encodeURIComponent(name)}&hidden=eq.false&select=fav_cards`, { headers: { apikey: SUPABASE_KEY } }).then(r => r.ok ? r.json() : []);
         const own = whoAmI()?.player?.name === name;
         if (!row || (!row.fav_cards?.length && !own) || document.querySelector(".p-hand")) return;
         const el = document.createElement("span"); $("title").after(el);
-        const { favHand } = await import("./assets/favcards.js?v=218");
-        favHand(el, row.fav_cards, own ? async list => { const { rpc } = await import("./assets/sb.js?v=218"); await rpc("set_my_fav_cards", { p_cards: list }); } : null);
+        const { favHand } = await import("./assets/favcards.js?v=219");
+        favHand(el, row.fav_cards, own ? async list => { const { rpc } = await import("./assets/sb.js?v=219"); await rpc("set_my_fav_cards", { p_cards: list }); } : null);
       } catch { /* optional */ }
     }
     // Own profile without EndStep: a small invite to link it right here (X = never again, per browser).
@@ -88,7 +88,7 @@
         try { const u = new URL(/^https?:/i.test(v) ? v : `https://${v}`); u.protocol = "https:"; if (/(^|\.)endstep\.cc$/.test(u.hostname) && u.pathname.length > 1) url = u.toString().slice(0, 200); } catch { /* invalid */ }
         if (!url) { err.textContent = "Incolla il link completo del tuo profilo, che inizia con endstep.cc/"; return; }
         try {
-          const { rpc } = await import("./assets/sb.js?v=218");
+          const { rpc } = await import("./assets/sb.js?v=219");
           await rpc("set_my_socials", { p_socials: { ...socials, endstep: url } });
           localStorage.setItem(ES_TIP, "1"); box.remove(); location.reload();
         } catch (x) { err.textContent = x.message; }
@@ -340,7 +340,7 @@
           </div>
           ${own ? "" : claimCta(n)}
           ${next.length ? `<h2>Prossime tappe</h2><div class="card"><ol class="fs-next">${next.map(e => `<li><a href="negozio.html?s=${encodeURIComponent(e.store)}">${av("s", e.store, d.storeName[e.store])}<span><strong>${esc(d.storeName[e.store])}</strong><span class="muted">Tappa ${e.round} · ${esc(fmtDay(e.date))}</span></span></a></li>`).join("")}</ol>
-            ${own ? `<p class="muted fs-tip">Apri un negozio e premi «Ci sarò» per prenotarti. Puoi portare anche amici che non hanno mai giocato.</p>` : ""}</div>` : ""}
+            ${own ? `<p class="muted fs-tip">Apri un negozio e premi «Prenotati». Puoi portare anche amici che non hanno mai giocato.</p>` : ""}</div>` : ""}
           <p class="muted">Come funziona la lega: <a href="regolamento.html">regolamento</a> · <a href="calendario.html">calendario completo</a></p>`;
       }
 
@@ -351,7 +351,7 @@
     // Deck names given with lists of archive tappe apply to the career at once (history.json catches up at the next data update).
     async function liveDecks(hist, id) {
       const name = hist.names?.[id], rows = hist.players?.[id]; if (!name || !rows) return;
-      const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=218");
+      const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=219");
       const res = await fetch(`${SUPABASE_URL}/rest/v1/archive_decklists?player_name=eq.${encodeURIComponent(name)}&deck_name=not.is.null&select=season_id,store_id,round,deck_name`, { headers: { apikey: SUPABASE_KEY } });
       const ovs = res.ok ? await res.json() : []; if (!ovs.length) return;
       for (const season of new Set(ovs.map(o => o.season_id))) {
@@ -370,7 +370,7 @@
     }
     // Decklists published for the tappe of this season: a link on each tappa; on your own profile, an offer to add the missing ones.
     async function markLists(d, id, sq) {
-      const { playerLists } = await import("./assets/decklist.js?v=218");
+      const { playerLists } = await import("./assets/decklist.js?v=219");
       const lists = await playerLists(d.playerName[id], d);
       const own = !!localStorage.getItem("lpr-session") && whoAmI()?.player?.slug === id;
       document.querySelectorAll(".sb-tappe li[data-e]").forEach(li => {

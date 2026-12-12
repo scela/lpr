@@ -717,5 +717,12 @@
   "✎ Modifica": "✎ Edit",
   "Scegli le tue carte preferite": "Choose your favourite cards",
   "Togli": "Remove",
-  "Ideatore e sviluppatore del sito della Lega Pauper Roma": "Creator and developer of the Lega Pauper Roma website"
+  "Ideatore e sviluppatore del sito della Lega Pauper Roma": "Creator and developer of the Lega Pauper Roma website",
+  "Prenotati": "Book",
+  "Chiudi l'avviso": "Close the warning",
+  "Attenzione: le prenotazioni non sono ancora ufficiali": "Warning: bookings are not official yet",
+  "Il negozio non riceve ancora le prenotazioni fatte sul sito e non ti tiene il posto. Per essere sicuro di giocare, contatta direttamente {s}.": "The store does not receive bookings made on the site yet and won't hold your seat. To be sure you can play, contact {s} directly.",
+  "Contatti del negozio →": "Store contacts →",
+  "Chiudi questo avviso con la ✕ se vuoi prenotarti comunque sul sito.": "Close this warning with the ✕ if you still want to book on the site.",
+  "Apri un negozio e premi «Prenotati». Puoi portare anche amici che non hanno mai giocato.": "Open a store and tap «Book». You can bring friends who have never played too."
 }

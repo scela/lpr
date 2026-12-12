@@ -1914,3 +1914,20 @@ a.dl-link.add, .hero a.dl-link.add { background: transparent; color: var(--red);
 .fav-actions button { padding: .7rem .8rem; }
 .fav-err:empty { display: none; }
 .fav-float img, .fav-ed img { width: 100%; height: 100%; max-height: none; border: 0; box-shadow: none; border-radius: inherit; background: none; }
+
+/* Warning before booking: bookings are not official yet (assets/rsvp.js) */
+.rsvp-warn { position: relative; margin: 0 0 .9rem; padding: .95rem 2.6rem .9rem 1rem; border-radius: var(--radius-sm);
+  background: repeating-linear-gradient(-45deg, var(--red) 0 14px, color-mix(in srgb, var(--red) 88%, #000) 14px 28px);
+  color: var(--on-red); border: 2px solid #c9a25b; box-shadow: 0 8px 22px rgb(82 8 26 / .35);
+  animation: rsvp-warn-in .5s cubic-bezier(.3,1.4,.5,1), rsvp-warn-pulse 1.6s ease-in-out .5s 3; }
+.rsvp-warn strong { display: block; font-size: 1.05rem; line-height: 1.3; }
+.rsvp-warn strong span { color: #f0c46a; margin-right: .2rem; }
+.rsvp-warn p { margin: .45rem 0 0; line-height: 1.45; }
+.rsvp-warn a { display: inline-block; margin-top: .45rem; color: #f0c46a; font-weight: 700; }
+.rsvp-warn .rsvp-warn-after { font-size: .85rem; opacity: .85; }
+.rsvp-warn-x { position: absolute; top: .5rem; right: .5rem; width: 2rem; height: 2rem; border-radius: 50%; padding: 0;
+  background: rgb(255 255 255 / .12); color: var(--on-red); border: 1px solid rgb(255 255 255 / .45); font-size: .9rem; }
+.rsvp-warn-x:hover { background: rgb(255 255 255 / .22); }
+@keyframes rsvp-warn-in { 0% { transform: scale(.9); opacity: 0; } 60% { transform: scale(1.02); opacity: 1; } 100% { transform: none; } }
+@keyframes rsvp-warn-pulse { 50% { box-shadow: 0 0 0 5px rgb(201 162 91 / .45), 0 8px 22px rgb(82 8 26 / .35); } }
+@media (prefers-reduced-motion: reduce) { .rsvp-warn { animation: none; } }
