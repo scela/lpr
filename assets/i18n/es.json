@@ -412,7 +412,6 @@
   "Tutte le stagioni": "Todas las temporadas",
   "Stagioni giocate": "Temporadas jugadas",
   "In quante stagioni ha giocato ognuno, dall'Inverno {0} a oggi. A parità, prima chi ha iniziato prima e poi chi ha giocato più tappe.": "En cuántas temporadas jugó cada uno, desde el Invierno {0} hasta hoy. En caso de empate, primero quien empezó antes y luego quien jugó más etapas.",
-  "Sviluppatore del sito della Lega Pauper Roma": "Desarrollador del sitio de la Lega Pauper Roma",
   "Admin LPR": "Admin LPR",
   "La lega esiste dall'Inverno {0}; queste classifiche contano i risultati delle tappe dall'Inverno {1} in poi.": "La liga existe desde el Invierno {0}; estas clasificaciones cuentan los resultados de las etapas desde el Invierno {1} en adelante.",
   "Una volta a settimana una copia di sicurezza del database, account compresi, viene salvata su GitHub cifrata (AES-256): senza la chiave, che ha solo il titolare, è illeggibile. Serve solo a ripristinare il sito in caso di guasto.": "Una vez a la semana se guarda en GitHub una copia de seguridad de la base de datos, cuentas incluidas, cifrada (AES-256): sin la clave, que solo tiene el responsable, es ilegible. Solo sirve para restaurar el sitio en caso de avería.",
@@ -717,5 +716,6 @@
   "Carta {0} di {1}: cerca il nome, poi scegli la versione.": "Carta {0} de {1}: busca el nombre y luego elige la versión.",
   "✎ Modifica": "✎ Editar",
   "Scegli le tue carte preferite": "Elige tus cartas favoritas",
-  "Togli": "Quitar"
+  "Togli": "Quitar",
+  "Ideatore, creatore e sviluppatore del sito della Lega Pauper Roma": "Ideador, creador y desarrollador del sitio de la Lega Pauper Roma"
 }

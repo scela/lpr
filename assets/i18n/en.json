@@ -412,7 +412,6 @@
   "Tutte le stagioni": "All seasons",
   "Stagioni giocate": "Seasons played",
   "In quante stagioni ha giocato ognuno, dall'Inverno {0} a oggi. A parità, prima chi ha iniziato prima e poi chi ha giocato più tappe.": "How many seasons each player has played, from Winter {0} to today. Ties: who started earlier, then more stages played.",
-  "Sviluppatore del sito della Lega Pauper Roma": "Developer of the Lega Pauper Roma website",
   "Admin LPR": "Admin LPR",
   "La lega esiste dall'Inverno {0}; queste classifiche contano i risultati delle tappe dall'Inverno {1} in poi.": "The league has existed since Winter {0}; these rankings count stage results from Winter {1} onwards.",
   "Una volta a settimana una copia di sicurezza del database, account compresi, viene salvata su GitHub cifrata (AES-256): senza la chiave, che ha solo il titolare, è illeggibile. Serve solo a ripristinare il sito in caso di guasto.": "Once a week a backup of the database, accounts included, is saved on GitHub encrypted (AES-256): without the key, which only the data controller has, it is unreadable. It is used only to restore the site after a failure.",
@@ -717,5 +716,6 @@
   "Carta {0} di {1}: cerca il nome, poi scegli la versione.": "Card {0} of {1}: search the name, then pick the printing.",
   "✎ Modifica": "✎ Edit",
   "Scegli le tue carte preferite": "Choose your favourite cards",
-  "Togli": "Remove"
+  "Togli": "Remove",
+  "Ideatore, creatore e sviluppatore del sito della Lega Pauper Roma": "Creator, founder and developer of the Lega Pauper Roma website"
 }
