@@ -1,7 +1,7 @@
 // Shared helpers for every page: data loading, header/footer, date formatting.
-import { langPicker, bindLangPicker, startTranslation, locale, lang } from "./i18n.js?v=215";
-export { t, locale, lang } from "./i18n.js?v=215";
-import { bodyHtml, bodyText } from "./richtext.js?v=215";
+import { langPicker, bindLangPicker, startTranslation, locale, lang } from "./i18n.js?v=216";
+export { t, locale, lang } from "./i18n.js?v=216";
+import { bodyHtml, bodyText } from "./richtext.js?v=216";
 const NAV = [
   ["index.html", "Bacheca"],
   ["annunci.html", "Annunci"],
@@ -81,7 +81,7 @@ export async function refreshAccountIcon() {
   const user = JSON.parse(localStorage.getItem("lpr-session") || "null")?.user;
   if (!user) { localStorage.removeItem("lpr-home"); localStorage.removeItem("lpr-me"); return null; }
   try {
-    const { api } = await import("./sb.js?v=215");
+    const { api } = await import("./sb.js?v=216");
     const [[c], admin, stores] = await Promise.all([
       api(`player_claims?user_id=eq.${user.id}&status=eq.approved&select=players(id,name,avatar_url,hidden)`),
       api(`admins?user_id=eq.${user.id}&select=role`), api(`store_members?user_id=eq.${user.id}&select=store_id,stores(name,logo_url)`)]);
@@ -126,7 +126,7 @@ let menuSearchReady = false;
 let playerNames = null;
 export function loadPlayerNames() {
   return playerNames ??= (async () => {
-    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=215");
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=216");
     const out = [];
     for (let off = 0; off < 20000; off += 1000) {
       const page = await fetch(`${SUPABASE_URL}/rest/v1/players?select=name&hidden=eq.false&order=name&limit=1000&offset=${off}`, { headers: { apikey: SUPABASE_KEY } }).then(r => r.ok ? r.json() : []);
@@ -216,7 +216,7 @@ async function newsDot(header, burger, here) {
   try {
     if (here === "annunci.html") { localStorage.setItem(SEEN_KEY, new Date().toISOString()); return; }
     const seen = localStorage.getItem(SEEN_KEY) ?? new Date(Date.now() - 14 * 864e5).toISOString();
-    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=215");
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=216");
     const res = await fetch(`${SUPABASE_URL}/rest/v1/posts?published=eq.true&store_id=is.null&created_at=gt.${encodeURIComponent(seen)}&select=id&limit=1`, { headers: { apikey: SUPABASE_KEY } });
     if (!res.ok || !(await res.json()).length) return;
     burger.insertAdjacentHTML("beforeend", '<span class="news-dot" aria-hidden="true"></span>');
@@ -334,7 +334,7 @@ export function renderChrome() {
 let imagesPromise;
 export function loadImages() {
   imagesPromise ??= (async () => {
-    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=215");
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=216");
     const get = async q => (await fetch(`${SUPABASE_URL}/rest/v1/${q}`, { headers: { apikey: SUPABASE_KEY } })).json();
     const [players, stores] = await Promise.all([
       get("players?avatar_url=not.is.null&hidden=eq.false&select=name,avatar_url"), get("stores?select=id,logo_url,cover_url")]);
@@ -355,7 +355,7 @@ export async function loadSeason() {
   const id = wanted || current.id;
   // Seasons run in the gestionale are computed live; Sheets seasons are static files.
   // A season with no static file (e.g. ?season=2027-spring) is looked up in the gestionale too.
-  const fromDb = async () => (await import("./season-db.js?v=215")).loadSeasonFromDb(id);
+  const fromDb = async () => (await import("./season-db.js?v=216")).loadSeasonFromDb(id);
   const data = !wanted && current.source === "gestionale" ? await fromDb()
     : await getJson(`data/${encodeURIComponent(id)}/season.json`).catch(e => fromDb().catch(() => { throw e; }));
   if (!wanted && data.meta?.season && current.finalTime) data.meta.season.finalTime ??= current.finalTime;
@@ -365,18 +365,18 @@ export async function loadSeason() {
   // Sheets seasons: invite quotas and Campione are edited by the staff on the site (seasons table),
   // so recompute the invites with them; the file keeps the values of config/sources.json.
   if (data.results && data.meta?.season?.name && !["archive", "closed"].includes(data.meta.season.source)) try {
-    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=215");
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=216");
     const res = await fetch(`${SUPABASE_URL}/rest/v1/seasons?name=eq.${encodeURIComponent(data.meta.season.name)}&select=invites,final_on`, { headers: { apikey: SUPABASE_KEY } });
     const inv = res.ok ? (await res.json())[0]?.invites : null;
     if (inv?.stores && Object.keys(inv.stores).length) {
-      const { computeAll } = await import("./league.js?v=215");
+      const { computeAll } = await import("./league.js?v=216");
       const conf = { stores: inv.stores, viaggiatore: inv.viaggiatore ?? 0, campione: inv.campione ? slugify(inv.campione) : null };
       data.invites = computeAll({ results: data.results, storeIds: data.stores.map(x => x.id), inviteConf: conf }).invites;
     }
   } catch { /* keep the invites in the file */ }
   // Archive seasons: deck names given with a published list win at once (the static file catches up at the next data update).
   if (data.meta?.season?.source === "archive" && data.results) try {
-    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=215");
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=216");
     const res = await fetch(`${SUPABASE_URL}/rest/v1/archive_decklists?season_id=eq.${encodeURIComponent(data.meta.season.id)}&deck_name=not.is.null&select=store_id,round,player_name,deck_name`, { headers: { apikey: SUPABASE_KEY } });
     for (const o of res.ok ? await res.json() : []) {
       const r = data.results.find(x => x.store === o.store_id && x.round === o.round && x.player === slugify(o.player_name)); if (!r) continue;
@@ -466,7 +466,7 @@ const contentCache = {};
 export function getContent(key) {
   return contentCache[key] ??= (async () => {
     try {
-      const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=215");
+      const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=216");
       const res = await fetch(`${SUPABASE_URL}/rest/v1/site_content?key=eq.${key}&select=data`, { headers: { apikey: SUPABASE_KEY } });
       const rows = res.ok ? await res.json() : [];
       if (rows[0]?.data) return rows[0].data;
@@ -553,7 +553,7 @@ const queueAvatars = () => { if (!avQueued) { avQueued = true; requestAnimationF
 // undated posts for a week. Everything stays in the archive on annunci.html (loadAllPosts).
 export async function loadAllPosts() {
   try {
-    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=215");
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=216");
     const res = await fetch(`${SUPABASE_URL}/rest/v1/posts?published=eq.true&select=*&order=created_at.desc&limit=500`, { headers: { apikey: SUPABASE_KEY } });
     return res.ok ? await res.json() : [];
   } catch { return []; }
@@ -561,7 +561,7 @@ export async function loadAllPosts() {
 export const isCurrentPost = p => p.starts_at ? new Date(p.starts_at) >= new Date(Date.now() - 6 * 36e5) : new Date(p.created_at) >= new Date(Date.now() - 7 * 864e5);
 export async function loadPosts(store) {
   try {
-    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=215");
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=216");
     const since = new Date(Date.now() - 7 * 864e5).toISOString(), now = new Date(Date.now() - 6 * 36e5).toISOString();
     const q = `posts?published=eq.true${store ? `&store_id=eq.${encodeURIComponent(store)}` : ""}`
       + `&or=(starts_at.gte."${now}",and(starts_at.is.null,created_at.gte."${since}"))&select=*&order=created_at.desc&limit=30`;
@@ -640,7 +640,7 @@ export function mediaField(el, folder) {
     set(media) { items = (media ?? []).map(m => ({ ...m })); draw(); },
     clear() { items = []; draw(); },
     async collect() {
-      const { uploadPostFile } = await import("./sb.js?v=215");
+      const { uploadPostFile } = await import("./sb.js?v=216");
       const out = [];
       for (const m of items) out.push(m.file ? await uploadPostFile(folder(), m.file) : { url: m.url, type: m.type, name: m.name });
       return out;
@@ -659,7 +659,7 @@ const WEEKDAYS = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "
 export async function loadStoreInfo() {
   const base = await getJson("content/stores.json").catch(() => ({}));
   try {
-    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=215");
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=216");
     const res = await fetch(`${SUPABASE_URL}/rest/v1/stores?select=id,name,address,area,tappa_weekday,tappa_time,fee,links`, { headers: { apikey: SUPABASE_KEY } });
     if (res.ok) for (const r of await res.json()) {
       const live = { address: r.address, area: r.area, fee: r.fee,
@@ -723,7 +723,7 @@ export function editableAvatar(el, playerId) {
     const f = input.files[0]; input.value = ""; if (!f) return;
     el.classList.add("busy");
     try {
-      const { uploadImage, rpc } = await import("./sb.js?v=215");
+      const { uploadImage, rpc } = await import("./sb.js?v=216");
       const url = await uploadImage(`players/${playerId}`, f);
       await rpc("set_avatar", { p_kind: "players", p_id: playerId, p_url: url });
       localStorage.setItem("lpr-avatar", url); location.reload();
@@ -752,7 +752,7 @@ export function reportBlock(el, season, tappe) {
     e.preventDefault();
     const t = tappe[form.querySelector("#repT").value], btn = form.querySelector(".primary"); btn.disabled = true;
     try {
-      const { api } = await import("./sb.js?v=215");
+      const { api } = await import("./sb.js?v=216");
       await api("reports", { method: "POST", prefer: "return=minimal", body: { season_id: season, store_id: t.store, round: t.round,
         message: form.querySelector("#repMsg").value.trim(), page: location.pathname.split("/").pop() + location.search } });
       form.outerHTML = `<p class="ok">Grazie, segnalazione inviata. La vedono lo staff e il negozio, che correggeranno la tappa se serve.</p>`;
