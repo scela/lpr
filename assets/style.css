@@ -228,7 +228,7 @@ input::placeholder, textarea::placeholder { color: color-mix(in srgb, var(--mute
 .home-logo { position: relative; display: block; width: 150px; margin: .4rem auto .8rem; }
 .home-logo > img:first-child { display: block; width: 100%; height: auto; }
 /* 3. A tier of Colosseum arches, faint like a watermark, behind the home wolf */
-#wolf::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 52%; width: min(680px, 94vw); aspect-ratio: 640 / 230;
+.home-logo::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 52%; width: min(680px, 94vw); aspect-ratio: 640 / 230;
   transform: translate(-50%, -50%); background: url(img/arches.svg) center / contain no-repeat; opacity: .1; pointer-events: none;
   -webkit-mask: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); mask: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); }
 /* The wolf breathes fire: a canvas of flame tongues next to its mouth (assets/wolf-fire.js). */
@@ -984,6 +984,8 @@ p { margin: .7rem 0; }
 .cd-gladius { margin-left: auto; height: 30px; width: auto; filter: saturate(.75) drop-shadow(0 2px 3px rgb(var(--shade) / .25)); flex-shrink: 0; }
 @media (max-width: 420px) { .cd-gladius { display: none; } }
 .title-gladius { display: block; height: 34px; width: auto; margin: -.6rem 0 1.4rem; filter: saturate(.75) drop-shadow(0 2px 3px rgb(var(--shade) / .25)); }
+/* The fire wolf lives on Annunci (moved from the home, his request 12/12); the home shows no logo */
+.an-wolf { width: 120px; margin-top: .2rem; }
 /* Official wordmark under the wolf (replaces the old "Lega Pauper Roma" lettering of the logo) */
 .home-wordmark { position: absolute; left: 50%; top: 72.5%; width: 80%; height: auto; transform: translateX(-50%); pointer-events: none; z-index: 2; }
 /* Iscritti: per-account management panel */

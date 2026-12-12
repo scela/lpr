@@ -24,13 +24,12 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=225">
+  <link rel="stylesheet" href="assets/style.css?v=226">
 </head>
 <body>
 <header class="site"></header>
   <main>
     <h1 class="visually-hidden">Lega Pauper Roma</h1>
-    <div class="home-logo" id="wolf"><img src="assets/img/logo.png" alt="Lega Pauper Roma" width="150" height="150"><img class="home-wordmark" src="assets/img/wordmark-wolf.png" alt="" width="369" height="96"></div>
     <div class="controls home-search">
       <input type="search" id="find" list="findlist" placeholder="Cerca un giocatore o un negozio…" aria-label="Cerca un giocatore o un negozio" autocomplete="off">
     </div>
@@ -42,11 +41,8 @@
     <div id="qualBox" hidden></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, loadStoreInfo, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av, loadPosts, postCard, loadHistory, loadPlayerNames, getContent, slugify, locale, whoAmI, wrappedOpen, wrappedBanner } from "./assets/app.js?v=225";
-    import { loadRsvps, rsvpOf, rsvpPill, myRsvps, isOpen } from "./assets/rsvp.js?v=225";
-    // The big wolf breathes fire on hover (on touch screens, on tap).
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
-      import("./assets/wolf-fire.js?v=225").then(m => m.wolfFire(document.getElementById("wolf")));
+    import { renderChrome, loadSeason, loadStoreInfo, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av, loadPosts, postCard, loadHistory, loadPlayerNames, getContent, slugify, locale, whoAmI, wrappedOpen, wrappedBanner } from "./assets/app.js?v=226";
+    import { loadRsvps, rsvpOf, rsvpPill, myRsvps, isOpen } from "./assets/rsvp.js?v=226";
     renderChrome();
     const box = document.getElementById("upcoming");
     try {
