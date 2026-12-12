@@ -44,7 +44,7 @@ function mail(to: string, post: any) {
   const html = `<!doctype html><html lang="it"><body style="margin:0;background:#e3d3b8;font-family:Georgia,'Times New Roman',serif;color:#2b1d14">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#e3d3b8;padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#fbf4e8;border:2px solid #b8842e;border-radius:10px;overflow:hidden">
-<tr><td align="center" style="background:#77071b;padding:22px 16px"><img src="${SITE}/assets/img/mark-light.png" width="64" height="64" alt="" style="display:block;margin:0 auto 8px">
+<tr><td align="center" style="background:#77071b;padding:22px 16px"><img src="${SITE}/assets/img/gladius-mark.png" width="76" height="64" alt="" style="display:block;margin:0 auto 8px">
 <div style="color:#f3e3c3;font-size:13px;letter-spacing:3px">LEGA PAUPER ROMA</div></td></tr>
 <tr><td style="padding:26px 28px 8px;text-align:center">
 <div style="color:#a0721f;font-size:13px;letter-spacing:2px">AVVISO DELLA LEGA</div>
