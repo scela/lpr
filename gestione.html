@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-title" content="LPR">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=214">
+  <link rel="stylesheet" href="assets/style.css?v=215">
 </head>
 <body>
 <header class="site"></header>
@@ -106,10 +106,10 @@
           <h3>Logo e copertina</h3>
           <p class="muted">Puoi cambiarli anche toccandoli direttamente sulla pagina del negozio.</p>
           <h3>Logo</h3>
-          <div class="upload"><img id="logoImg" class="pic" alt="" hidden><input type="file" id="logoFile" accept="image/*"></div>
+          <div class="upload"><img id="logoImg" class="pic" alt="" hidden><input type="file" id="logoFile" accept="image/*,.heic,.heif"></div>
           <p class="muted">Viene ritagliato quadrato e mostrato rotondo.</p>
           <h3>Immagine di copertina</h3>
-          <img id="coverImg" class="cover" alt="" hidden><input type="file" id="coverFile" accept="image/*">
+          <img id="coverImg" class="cover" alt="" hidden><input type="file" id="coverFile" accept="image/*,.heic,.heif">
           <p class="muted">Formato largo (3:1), per esempio una foto del negozio o dei tavoli da gioco.</p>
           <div class="btn-row" style="grid-template-columns:1fr 1fr"><button type="button" id="logoDel">Rimuovi logo</button><button type="button" id="coverDel">Rimuovi copertina</button></div>
         </div>
@@ -148,11 +148,11 @@
     </section>
   </main>
   <script type="module">
-    import { renderChrome, esc, mediaField, postCard, av, ownBar, refreshAccountIcon } from "./assets/app.js?v=214";
-    import { richEditor } from "./assets/richtext.js?v=214";
-    import { signIn, signOut, currentUser, api, rpc, uploadImage, apiAll, callFunction } from "./assets/sb.js?v=214";
-    import { loadRsvps, rsvpOf } from "./assets/rsvp.js?v=214";
-    import { parseList, resolveCards } from "./assets/decklist.js?v=214";
+    import { renderChrome, esc, mediaField, postCard, av, ownBar, refreshAccountIcon } from "./assets/app.js?v=215";
+    import { richEditor } from "./assets/richtext.js?v=215";
+    import { signIn, signOut, currentUser, api, rpc, uploadImage, apiAll, callFunction } from "./assets/sb.js?v=215";
+    import { loadRsvps, rsvpOf } from "./assets/rsvp.js?v=215";
+    import { parseList, resolveCards } from "./assets/decklist.js?v=215";
     renderChrome();
     const $ = id => document.getElementById(id);
     // Store channels: key (as saved in stores.links), label, placeholder. Hosts accepted for each.

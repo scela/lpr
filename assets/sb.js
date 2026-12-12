@@ -1,5 +1,5 @@
 // Minimal Supabase client (Auth + REST) on plain fetch: no external library.
-import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js?v=214";
+import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js?v=215";
 
 const KEY = "lpr-session";
 let session = JSON.parse(localStorage.getItem(KEY) || "null");
@@ -100,13 +100,32 @@ export async function signUp(email, password, meta = {}) {
   return { needsConfirmation: !data.access_token };
 }
 
+// Reads a picture into a bitmap. HEIC/HEIF (iPhone photos) open natively only in Safari: elsewhere
+// they are converted with assets/vendor/heic2any.min.js (MIT), loaded only when needed (~1.3 MB).
+const isHeic = f => /image\/hei[cf]/i.test(f.type) || /\.hei[cf]$/i.test(f.name || "");
+export const isImageFile = f => f.type.startsWith("image/") || isHeic(f);
+let heicLib = null;
+export async function readImage(file) {
+  if (!isImageFile(file)) throw new Error("Scegli un'immagine");
+  try { return await createImageBitmap(file); }
+  catch { if (!isHeic(file)) throw new Error("Non riesco a leggere questa immagine: prova con una foto JPG o PNG."); }
+  heicLib ??= new Promise((ok, ko) => {
+    const s = document.createElement("script"); s.src = new URL("./vendor/heic2any.min.js", import.meta.url).href;
+    s.onload = () => ok(window.heic2any); s.onerror = () => { heicLib = null; ko(new Error("Conversione HEIC non disponibile: riprova.")); };
+    document.head.append(s);
+  });
+  try {
+    const out = await (await heicLib)({ blob: file, toType: "image/jpeg", quality: 0.92 });
+    return await createImageBitmap(Array.isArray(out) ? out[0] : out);
+  } catch (err) { throw new Error(err.message?.startsWith("Conversione") ? err.message : "Non riesco a leggere questa foto HEIC: prova a esportarla in JPG."); }
+}
+
 // Profile pictures: the person crops them in a dialog, then they are resized in the browser to WebP, uploads to the public
 // "avatars" bucket and returns the public URL. folder: "players/<uuid>" or "stores/<id>".
 export async function uploadImage(folder, file, width = 400, height = 400) {
-  if (!file.type.startsWith("image/")) throw new Error("Scegli un'immagine");
-  const img = await createImageBitmap(file);
+  const img = await readImage(file);
   // The person chooses the crop (square pictures get a round guide: photos and logos are shown in circles).
-  const { chooseCrop } = await import("./cropper.js?v=214");
+  const { chooseCrop } = await import("./cropper.js?v=215");
   const c = await chooseCrop(img, width, height, { round: width === height });
   const canvas = document.createElement("canvas");
   canvas.width = width; canvas.height = height;
@@ -124,8 +143,8 @@ export async function uploadImage(folder, file, width = 400, height = 400) {
 // Photo or PDF for a post (bucket "posts"). Photos are shrunk to at most 1600 px and saved as webp.
 export async function uploadPostFile(folder, file) {
   let blob = file, ext = "pdf", type = "pdf", ct = "application/pdf";
-  if (file.type.startsWith("image/")) {
-    const img = await createImageBitmap(file);
+  if (isImageFile(file)) {
+    const img = await readImage(file);
     // Transparent margins (PNG without background) are cropped away, keeping a thin border.
     let [sx, sy, sw, sh] = [0, 0, img.width, img.height];
     try {

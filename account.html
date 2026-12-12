@@ -22,7 +22,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=214">
+  <link rel="stylesheet" href="assets/style.css?v=215">
 </head>
 <body>
 <header class="site"></header>
@@ -86,7 +86,7 @@
       <div class="card me-head">
         <label class="me-pic" id="mePic" title="Cambia foto"><span id="mePicImg"></span><span class="me-cam" id="meCam" hidden aria-hidden="true">
           <svg viewBox="0 0 24 24" width="14" height="14"><path d="M9 4h6l1.5 2H20a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3.5z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12.5" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
-          <input type="file" id="photo" accept="image/*" hidden disabled></label>
+          <input type="file" id="photo" accept="image/*,.heic,.heif" hidden disabled></label>
         <div class="me-id"><strong id="meName"></strong><span class="muted" id="who"></span><span id="meLinks"></span></div>
       </div>
       <p class="ok" id="photoMsg"></p>
@@ -101,8 +101,8 @@
     <datalist id="playerList"></datalist>
   </main>
   <script type="module">
-    import { renderChrome, esc, refreshAccountIcon, isInstalled, installButton } from "./assets/app.js?v=214";
-    import { signIn, signUp, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, sessionFromLink, updatePassword, apiAll, setUserMeta } from "./assets/sb.js?v=214";
+    import { renderChrome, esc, refreshAccountIcon, isInstalled, installButton } from "./assets/app.js?v=215";
+    import { signIn, signUp, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, sessionFromLink, updatePassword, apiAll, setUserMeta } from "./assets/sb.js?v=215";
     renderChrome();
     const $ = id => document.getElementById(id);
     // Social profiles: the user types a username or pastes a link; we keep a clean https link.

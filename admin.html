@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-title" content="LPR">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=214">
+  <link rel="stylesheet" href="assets/style.css?v=215">
 </head>
 <body>
 <header class="site"></header>
@@ -150,9 +150,9 @@
     </section>
   </main>
   <script type="module">
-    import { renderChrome, esc, mediaField, postCard, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=214";
-    import { richEditor } from "./assets/richtext.js?v=214";
-    import { signIn, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset } from "./assets/sb.js?v=214";
+    import { renderChrome, esc, mediaField, postCard, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=215";
+    import { richEditor } from "./assets/richtext.js?v=215";
+    import { signIn, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset } from "./assets/sb.js?v=215";
     renderChrome();
     const $ = id => document.getElementById(id);
     const S = { role: null, stores: [], seasons: [], users: [], requests: [], events: [], season: null, players: null, archs: null };
@@ -364,7 +364,7 @@
                 <button type="button" data-a="hide"></button>
                 ${self ? "" : `<button type="button" data-a="unclaim">Scollega il nome</button>`}` : ""}
             </div>
-            <input type="file" accept="image/*" hidden data-file>
+            <input type="file" accept="image/*,.heic,.heif" hidden data-file>
           </section>
           ${self ? "" : `<section><h4>Ruolo</h4>
             <p class="muted">${isStaff ? "Fa parte dello staff: può correggere tappe, archetipi, stagioni e Albo d'oro." : "Non fa parte dello staff."}
@@ -568,7 +568,7 @@
       $("calcInv").onclick = async () => {
         $("closeInv").innerHTML = `<p class="muted">Calcolo in corso…</p>`;
         try {
-          const { loadSeasonFromDb } = await import("./assets/season-db.js?v=214");
+          const { loadSeasonFromDb } = await import("./assets/season-db.js?v=215");
           const d = await loadSeasonFromDb(s.id), inv = d.invites ?? { stores: {}, viaggiatore: [] };
           const nm = p => d.playerName?.[p] ?? d.players.find(x => x.id === p)?.name ?? p;
           const all = [...Object.values(inv.stores ?? {}).flat(), ...(inv.viaggiatore ?? []), ...(inv.campione ? [inv.campione] : [])];
@@ -767,7 +767,7 @@
     $("pFind").oninput = drawPlayers;
     // Owner can set the picture of any player, registered or not (DB: private.can_upload_avatar allows the owner).
     const pAv = p => `<span class="av md">${p.avatar_url ? `<img src="${esc(p.avatar_url)}" alt="">` : esc(p.name.split(/\s+/).slice(0, 2).map(w => w[0]?.toUpperCase() ?? "").join(""))}</span>`;
-    const pFile = Object.assign(document.createElement("input"), { type: "file", accept: "image/*", hidden: true });
+    const pFile = Object.assign(document.createElement("input"), { type: "file", accept: "image/*,.heic,.heif", hidden: true });
     document.body.append(pFile);
     let pTarget = null;
     $("plist").addEventListener("click", async e => {
@@ -1009,7 +1009,7 @@
           await api("posts", { method: "POST", prefer: "return=minimal", body: { store_id: null, ...(await postBody()) } });
           e.target.reset(); mediaBox.clear(); say("Avviso pubblicato in Annunci. Invio l'email agli iscritti…");
           // Email to all members (post-mail function: each post only once).
-          const { SUPABASE_URL } = await import("./assets/supabase-config.js?v=214");
+          const { SUPABASE_URL } = await import("./assets/supabase-config.js?v=215");
           const r = await fetch(`${SUPABASE_URL}/functions/v1/post-mail`, { method: "POST" }).then(x => x.json()).catch(() => null);
           say(r?.ok ? `Avviso pubblicato in Annunci${r.sent ? ` e inviato per email a ${r.sent} iscritti` : ""}.` : "Avviso pubblicato in Annunci. L'email partirà entro un'ora.");
         }
