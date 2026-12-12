@@ -24,7 +24,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=226">
+  <link rel="stylesheet" href="assets/style.css?v=227">
 </head>
 <body>
 <header class="site"></header>
@@ -41,8 +41,8 @@
     <div id="qualBox" hidden></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, loadStoreInfo, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av, loadPosts, postCard, loadHistory, loadPlayerNames, getContent, slugify, locale, whoAmI, wrappedOpen, wrappedBanner } from "./assets/app.js?v=226";
-    import { loadRsvps, rsvpOf, rsvpPill, myRsvps, isOpen } from "./assets/rsvp.js?v=226";
+    import { renderChrome, loadSeason, loadStoreInfo, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av, loadPosts, postCard, loadHistory, loadPlayerNames, getContent, slugify, locale, whoAmI, wrappedOpen, wrappedBanner } from "./assets/app.js?v=227";
+    import { loadRsvps, rsvpOf, rsvpPill, myRsvps, isOpen } from "./assets/rsvp.js?v=227";
     renderChrome();
     const box = document.getElementById("upcoming");
     try {
@@ -97,15 +97,6 @@
           };
           tick();
         }
-        // What is at stake: the reigning champion (last Hall of Fame entry) in a laurel wreath, mirrored around it.
-        if (days >= 0) getContent("hall-of-fame").then(hof => {
-          const [season, name] = hof.champions?.at(-1) ?? [];
-          if (!name) return;
-          const id = slugify(name), href = `giocatore.html?p=${encodeURIComponent(id)}`;
-          cd.classList.add("with-champ");
-          cd.insertAdjacentHTML("beforeend", `<a class="cd-wreath" href="${href}" aria-label="${esc(name)}"><img class="cd-sword l" src="assets/img/gladius-long.png" alt=""><img class="cd-sword r" src="assets/img/gladius-long-r.png" alt=""><img class="cd-laurel" src="assets/img/laurel-wreath.svg" alt="" width="200" height="200">${av("p", id, name)}</a>
-            <div class="cd-side cd-r"><a class="cd-champ" href="${href}">${esc(name)}</a><span>Campione in carica · ${esc(season)}</span><em>Chi gli toglierà il titolo?</em></div>`);
-        }).catch(() => {});
       }
       let list = d.events.filter(e => e.date >= today && e.date <= end);
       let note = "";
