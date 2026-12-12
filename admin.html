@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-title" content="LPR">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=236">
+  <link rel="stylesheet" href="assets/style.css?v=237">
 </head>
 <body>
 <header class="site"></header>
@@ -158,9 +158,9 @@
     </section>
   </main>
   <script type="module">
-    import { renderChrome, esc, mediaField, postCard, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=236";
-    import { richEditor } from "./assets/richtext.js?v=236";
-    import { signIn, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset } from "./assets/sb.js?v=236";
+    import { renderChrome, esc, mediaField, postCard, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=237";
+    import { richEditor } from "./assets/richtext.js?v=237";
+    import { signIn, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset } from "./assets/sb.js?v=237";
     renderChrome();
     const $ = id => document.getElementById(id);
     const S = { role: null, stores: [], seasons: [], users: [], requests: [], events: [], season: null, players: null, archs: null };
@@ -231,7 +231,7 @@
         const href = link(r), d = r.details ?? {};
         // "Mario ha cambiato la foto profilo" (own) / "Francesco ha cambiato la foto profilo · Mario" (someone else's)
         const tgt = r.target && r.target !== r.actor_name ? ` <span class="log-t">· ${href ? `<a href="${esc(href)}">${esc(r.target)}</a>` : esc(r.target)}</span>` : "";
-        const extra = d.cards ? `<span class="log-x">${esc(d.cards)}</span>` : "";
+        const extra = (d.cards ? `<span class="log-x">${esc(d.cards)}</span>` : "") + (d.ricostruita ? `<span class="log-x">ricostruita dai dati già salvati</span>` : "");
         const img = d.img ? `<img class="log-img" src="${esc(d.img)}" alt="" loading="lazy" onerror="this.remove()">` : "";
         out += `<li><time>${time(r.at)}</time><span class="log-w"><b>${esc(r.actor_name ?? "?")}</b> ${esc(r.action)}${tgt}${extra}</span>${img}</li>`;
       }
@@ -616,7 +616,7 @@
       $("calcInv").onclick = async () => {
         $("closeInv").innerHTML = `<p class="muted">Calcolo in corso…</p>`;
         try {
-          const { loadSeasonFromDb } = await import("./assets/season-db.js?v=236");
+          const { loadSeasonFromDb } = await import("./assets/season-db.js?v=237");
           const d = await loadSeasonFromDb(s.id), inv = d.invites ?? { stores: {}, viaggiatore: [] };
           const nm = p => d.playerName?.[p] ?? d.players.find(x => x.id === p)?.name ?? p;
           const all = [...Object.values(inv.stores ?? {}).flat(), ...(inv.viaggiatore ?? []), ...(inv.campione ? [inv.campione] : [])];
@@ -1058,7 +1058,7 @@
           await api("posts", { method: "POST", prefer: "return=minimal", body: { store_id: null, ...(await postBody()) } });
           e.target.reset(); mediaBox.clear(); say("Avviso pubblicato in Annunci. Invio l'email agli iscritti…");
           // Email to all members (post-mail function: each post only once).
-          const { SUPABASE_URL } = await import("./assets/supabase-config.js?v=236");
+          const { SUPABASE_URL } = await import("./assets/supabase-config.js?v=237");
           const r = await fetch(`${SUPABASE_URL}/functions/v1/post-mail`, { method: "POST" }).then(x => x.json()).catch(() => null);
           say(r?.ok ? `Avviso pubblicato in Annunci${r.sent ? ` e inviato per email a ${r.sent} iscritti` : ""}.` : "Avviso pubblicato in Annunci. L'email partirà entro un'ora.");
         }
