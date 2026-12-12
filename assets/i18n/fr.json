@@ -739,5 +739,7 @@
   "solo i giocatori romani": "uniquement les joueurs romains",
   "arrivati nella sua Top 8.": "arrivés dans son Top 8.",
   "nella classifica Viaggiatore": "au classement Voyageur",
-  "nella classifica Viaggiatore · {0} punti": "au classement Voyageur · {0} points"
+  "nella classifica Viaggiatore · {0} punti": "au classement Voyageur · {0} points",
+  "VINCITORE GEDDON {s}": "VAINQUEUR GEDDON {s}",
+  "FINALISTA GEDDON {s}": "FINALISTE GEDDON {s}"
 }
