@@ -1923,6 +1923,7 @@ a.dl-link.add, .hero a.dl-link.add { background: transparent; color: var(--red);
 .rsvp-warn strong { display: block; font-size: 1.05rem; line-height: 1.3; }
 .rsvp-warn strong span { color: #f0c46a; margin-right: .2rem; }
 .rsvp-warn p { margin: .45rem 0 0; line-height: 1.45; }
+.rsvp-warn p b { color: #f6dba0; }
 .rsvp-warn a { display: inline-block; margin-top: .45rem; color: #f0c46a; font-weight: 700; }
 .rsvp-warn .rsvp-warn-after { font-size: .85rem; opacity: .85; }
 .rsvp-warn-x { position: absolute; top: .5rem; right: .5rem; width: 2rem; height: 2rem; border-radius: 50%; padding: 0;

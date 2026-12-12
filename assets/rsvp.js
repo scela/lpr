@@ -2,7 +2,7 @@
 // +1/+2 for friends who have no account (often people who never played), the list of who comes,
 // "add to calendar", and a reminder on the home page. Not binding: a first idea for the store.
 // DB: table rsvps + rpc rsvp_set / rsvp_cancel / rsvp_list (supabase/migrations/017_rsvps.sql).
-import { esc, av, slugify, whoAmI, parseIso, locale } from "./app.js?v=219";
+import { esc, av, slugify, whoAmI, parseIso, locale } from "./app.js?v=220";
 
 export const MAX_GUESTS = 5;
 const key = (store, round) => `${store}-${round}`;
@@ -13,7 +13,7 @@ const signedIn = () => !!localStorage.getItem("lpr-session");
 export async function loadRsvps(season, store = null) {
   const map = new Map();
   try {
-    const { rpc } = await import("./sb.js?v=219");
+    const { rpc } = await import("./sb.js?v=220");
     const rows = await rpc("rsvp_list", { p_season: season, p_store: store });
     for (const r of rows) {
       const k = key(r.store_id, r.round), s = map.get(k) ?? { people: [], guests: 0, total: 0, mine: null };
@@ -99,7 +99,7 @@ export function bindRsvpCard(root, ctx, s, redraw) {
   const say = msg => { card.querySelector(".rsvp-err")?.remove(); card.querySelector(".rsvp-act").insertAdjacentHTML("beforeend", `<p class="rsvp-err" role="alert">${esc(msg)}</p>`); };
   const call = async (fn, args) => {
     card.querySelectorAll("button").forEach(b => (b.disabled = true));
-    try { const { rpc } = await import("./sb.js?v=219"); await rpc(fn, { p_season: ctx.season, p_store: ctx.store, p_round: ctx.round, ...args }); await redraw(); }
+    try { const { rpc } = await import("./sb.js?v=220"); await rpc(fn, { p_season: ctx.season, p_store: ctx.store, p_round: ctx.round, ...args }); await redraw(); }
     catch (e) { card.querySelectorAll("button").forEach(b => (b.disabled = false)); say(e.message); }
   };
   // Bookings are not official yet (stores don't see them): the first tap shows a warning; once it is closed
@@ -110,7 +110,8 @@ export function bindRsvpCard(root, ctx, s, redraw) {
     card.querySelector(".rsvp-act").insertAdjacentHTML("afterbegin", `<div class="rsvp-warn" role="alert">
       <button type="button" class="rsvp-warn-x" aria-label="Chiudi l'avviso">✕</button>
       <strong><span aria-hidden="true">⚠</span> Attenzione: le prenotazioni non sono ancora ufficiali</strong>
-      <p>Il negozio non riceve ancora le prenotazioni fatte sul sito e non ti tiene il posto. Per essere sicuro di giocare, contatta direttamente ${esc(ctx.storeName ?? "il negozio")}.</p>
+      <p><b>In futuro le prenotazioni sul sito saranno valide in tutti i negozi della lega.</b></p>
+      <p>Per ora però il negozio non le riceve e non ti tiene il posto: per essere sicuro di giocare, contatta direttamente ${esc(ctx.storeName ?? "il negozio")}.</p>
       ${ctx.store ? `<a href="negozio.html?s=${encodeURIComponent(ctx.store)}">Contatti del negozio →</a>` : ""}
       <p class="rsvp-warn-after">Chiudi questo avviso con la ✕ se vuoi prenotarti comunque sul sito.</p></div>`);
     card.querySelector(".rsvp-warn-x").onclick = () => { warned = true; card.querySelector(".rsvp-warn").remove(); card.querySelector("[data-join]")?.focus(); };

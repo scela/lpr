@@ -721,8 +721,9 @@
   "Prenotati": "Book",
   "Chiudi l'avviso": "Close the warning",
   "Attenzione: le prenotazioni non sono ancora ufficiali": "Warning: bookings are not official yet",
-  "Il negozio non riceve ancora le prenotazioni fatte sul sito e non ti tiene il posto. Per essere sicuro di giocare, contatta direttamente {s}.": "The store does not receive bookings made on the site yet and won't hold your seat. To be sure you can play, contact {s} directly.",
   "Contatti del negozio →": "Store contacts →",
   "Chiudi questo avviso con la ✕ se vuoi prenotarti comunque sul sito.": "Close this warning with the ✕ if you still want to book on the site.",
-  "Apri un negozio e premi «Prenotati». Puoi portare anche amici che non hanno mai giocato.": "Open a store and tap «Book». You can bring friends who have never played too."
+  "Apri un negozio e premi «Prenotati». Puoi portare anche amici che non hanno mai giocato.": "Open a store and tap «Book». You can bring friends who have never played too.",
+  "In futuro le prenotazioni sul sito saranno valide in tutti i negozi della lega.": "In the future, bookings on the site will be valid in all the league's stores.",
+  "Per ora però il negozio non le riceve e non ti tiene il posto: per essere sicuro di giocare, contatta direttamente {s}.": "For now, though, the store doesn't receive them and won't hold your seat: to be sure you can play, contact {s} directly."
 }

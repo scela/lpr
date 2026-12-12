@@ -24,7 +24,7 @@ const FLAG = {
 export const flag = code => `<svg class="flag" viewBox="0 0 3 2" aria-hidden="true">${FLAG[code]}</svg>`;
 
 let dict = null;
-const ready = lang === "it" ? Promise.resolve() : fetch(`assets/i18n/${lang}.json?v=219`).then(r => r.json()).then(d => { dict = d; }).catch(() => {});
+const ready = lang === "it" ? Promise.resolve() : fetch(`assets/i18n/${lang}.json?v=220`).then(r => r.json()).then(d => { dict = d; }).catch(() => {});
 const missing = new Set(); // filled for the collection script (localStorage lpr-i18n-collect)
 const collect = !!localStorage.getItem("lpr-i18n-collect");
 if (collect) window.__i18nMissing = missing;

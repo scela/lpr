@@ -721,8 +721,9 @@
   "Prenotati": "Anmelden",
   "Chiudi l'avviso": "Hinweis schließen",
   "Attenzione: le prenotazioni non sono ancora ufficiali": "Achtung: Die Anmeldungen sind noch nicht offiziell",
-  "Il negozio non riceve ancora le prenotazioni fatte sul sito e non ti tiene il posto. Per essere sicuro di giocare, contatta direttamente {s}.": "Der Laden erhält die Anmeldungen auf der Website noch nicht und hält dir keinen Platz frei. Um sicher spielen zu können, kontaktiere {s} direkt.",
   "Contatti del negozio →": "Kontakt zum Laden →",
   "Chiudi questo avviso con la ✕ se vuoi prenotarti comunque sul sito.": "Schließe diesen Hinweis mit dem ✕, wenn du dich trotzdem auf der Website anmelden willst.",
-  "Apri un negozio e premi «Prenotati». Puoi portare anche amici che non hanno mai giocato.": "Öffne einen Laden und tippe auf «Anmelden». Du kannst auch Freunde mitbringen, die noch nie gespielt haben."
+  "Apri un negozio e premi «Prenotati». Puoi portare anche amici che non hanno mai giocato.": "Öffne einen Laden und tippe auf «Anmelden». Du kannst auch Freunde mitbringen, die noch nie gespielt haben.",
+  "In futuro le prenotazioni sul sito saranno valide in tutti i negozi della lega.": "Künftig gelten die Anmeldungen auf der Website in allen Läden der Liga.",
+  "Per ora però il negozio non le riceve e non ti tiene il posto: per essere sicuro di giocare, contatta direttamente {s}.": "Vorerst erhält der Laden sie aber nicht und hält dir keinen Platz frei: Um sicher spielen zu können, kontaktiere {s} direkt."
 }

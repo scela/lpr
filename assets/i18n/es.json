@@ -721,8 +721,9 @@
   "Prenotati": "Reservar",
   "Chiudi l'avviso": "Cerrar el aviso",
   "Attenzione: le prenotazioni non sono ancora ufficiali": "Atención: las reservas aún no son oficiales",
-  "Il negozio non riceve ancora le prenotazioni fatte sul sito e non ti tiene il posto. Per essere sicuro di giocare, contatta direttamente {s}.": "La tienda aún no recibe las reservas hechas en el sitio y no te guarda el sitio. Para asegurarte de jugar, contacta directamente con {s}.",
   "Contatti del negozio →": "Contactos de la tienda →",
   "Chiudi questo avviso con la ✕ se vuoi prenotarti comunque sul sito.": "Cierra este aviso con la ✕ si quieres reservar igualmente en el sitio.",
-  "Apri un negozio e premi «Prenotati». Puoi portare anche amici che non hanno mai giocato.": "Abre una tienda y pulsa «Reservar». También puedes traer amigos que nunca han jugado."
+  "Apri un negozio e premi «Prenotati». Puoi portare anche amici che non hanno mai giocato.": "Abre una tienda y pulsa «Reservar». También puedes traer amigos que nunca han jugado.",
+  "In futuro le prenotazioni sul sito saranno valide in tutti i negozi della lega.": "En el futuro, las reservas en el sitio serán válidas en todas las tiendas de la liga.",
+  "Per ora però il negozio non le riceve e non ti tiene il posto: per essere sicuro di giocare, contatta direttamente {s}.": "Por ahora, sin embargo, la tienda no las recibe y no te guarda el sitio: para asegurarte de jugar, contacta directamente con {s}."
 }
