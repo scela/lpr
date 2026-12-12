@@ -23,12 +23,23 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=220">
+  <link rel="stylesheet" href="assets/style.css?v=221">
 </head>
 <body>
 <header class="site"></header>
   <main>
     <h1>Albo d'oro</h1>
+    <nav class="tabs hof-tabs" aria-label="Albo d'oro">
+      <a href="halloffame.html" data-tab="campioni" aria-current="page">Campioni di Roma</a>
+      <a href="halloffame.html?tab=geddon" data-tab="geddon">Top 8 al Paupergeddon</a>
+    </nav>
+    <section id="tab-geddon" hidden>
+      <p class="muted">I giocatori romani arrivati nella Top 8 del Paupergeddon, il più grande torneo Pauper d'Italia.</p>
+      <div class="gd-sum" id="gdSum"></div>
+      <div class="card"><ol class="timeline" id="geddon"></ol></div>
+      <p class="muted gd-note">Ricostruzione dalle fonti pubbliche (Pauperwave, Metagame, MTGTop8, Galactus, Lega Pauper Italia). Dove le fonti dicono solo Top 4 o Top 8 non c'è una posizione precisa. Manca qualcuno o c'è un errore? Scrivi allo staff.</p>
+    </section>
+    <div id="tab-campioni">
     <section class="champion-hero" id="reigning" hidden></section>
     <h2>Campioni Pauper di Roma</h2>
     <p class="muted">I vincitori della Finale LPR, la Sfida dei Campioni, stagione per stagione.</p>
@@ -36,9 +47,10 @@
     <h2>Arene LPR</h2>
     <p class="muted">I tre negozi con più presenze di ogni stagione: Arena d'Oro, d'Argento e di Bronzo.</p>
     <div id="arenas"></div>
+    </div>
   </main>
   <script type="module">
-    import { renderChrome, getJson, getContent, esc, showError, av, slugify, loadStaffMarks, staffOnly } from "./assets/app.js?v=220";
+    import { renderChrome, getJson, getContent, esc, showError, av, slugify, loadStaffMarks, staffOnly } from "./assets/app.js?v=221";
     renderChrome();
     try {
       const [hof] = await Promise.all([getContent("hall-of-fame"), loadStaffMarks()]);
@@ -59,7 +71,7 @@
         $r.hidden = false;
         // The crest is drawn inline and its animation restarts now: first the medallion alone, then wings and swords.
         const showText = (delay = 0) => setTimeout(() => $r.querySelector(".ch-text").classList.remove("wait"), delay);
-        fetch("assets/img/champion-crest.svg?v=220").then(r => r.text()).then(svg => {
+        fetch("assets/img/champion-crest.svg?v=221").then(r => r.text()).then(svg => {
           const box = $r.querySelector(".crest-art"); box.innerHTML = svg; box.classList.add("anim");   // no drop-shadow while animating: it made the opening stutter
           const el = box.querySelector("svg"); el.setAttribute("aria-hidden", "true");
           el.pauseAnimations(); el.setCurrentTime(0);   // held on the first frame (medallion alone)
@@ -77,6 +89,26 @@
             .then(() => setTimeout(go, 350));
         }).catch(() => showText());
       }
+      // Paupergeddon top 8: newest first, grouped by year; probable ones only if the staff turned them on.
+      const gd = (hof.geddon ?? []).filter(r => r[2] && (r[5] || hof.geddonShowProbable)).sort((a, b) => b[0].localeCompare(a[0]));
+      const gdDate = iso => iso.split("-").reverse().join("/");
+      const gdCls = r => r === "1°" ? "r1" : r === "2°" ? "r2" : /4/.test(r) ? "r4" : "r8";
+      document.getElementById("geddon").innerHTML = gd.map(([date, ed, name, res, deck, sure], i) => `${i === 0 || date.slice(0, 4) !== gd[i - 1][0].slice(0, 4) ? yearSep(date.slice(0, 4)) : ""}
+        <li class="gd-row"><span class="gd-res ${gdCls(res)}">${esc(res)}</span>
+          <a class="who" href="giocatore.html?p=${encodeURIComponent(slugify(name))}">${av("p", slugify(name), name)}<span>${esc(name)}</span></a>
+          <span class="gd-meta">Paupergeddon ${esc(ed)} · ${esc(gdDate(date))}${deck ? ` · <i>${esc(deck)}</i>` : ""}${sure ? "" : `<span class="gd-probable">da confermare</span>`}</span></li>`).join("");
+      const gdPlayers = new Set(gd.map(r => slugify(r[2]))).size, gdWins = gd.filter(r => r[3] === "1°").length;
+      document.getElementById("gdSum").innerHTML = `<span><b>${gdPlayers}</b>${gdPlayers === 1 ? "giocatore" : "giocatori"}</span><span><b>${gd.length}</b>${gd.length === 1 ? "piazzamento" : "piazzamenti"} in Top 8</span><span><b>${gdWins}</b>${gdWins === 1 ? "vittoria" : "vittorie"}</span>`;
+      // Tabs: the champions (with the reigning one) open by default; ?tab=geddon opens the Paupergeddon list.
+      const show = tab => {
+        document.querySelectorAll(".hof-tabs a").forEach(a => a.dataset.tab === tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+        document.getElementById("tab-geddon").hidden = tab !== "geddon"; document.getElementById("tab-campioni").hidden = tab === "geddon";
+      };
+      document.querySelector(".hof-tabs").addEventListener("click", e => {
+        const a = e.target.closest("a[data-tab]"); if (!a) return; e.preventDefault();
+        show(a.dataset.tab); history.replaceState(null, "", a.getAttribute("href"));
+      });
+      show(new URLSearchParams(location.search).get("tab") === "geddon" ? "geddon" : "campioni");
       const medal = (cls, n, label, [store, tappe, pres]) =>
         `<div class="${cls}"><span class="wreath">${n}</span><b>${label}</b><a class="pod-name" href="negozio.html?s=${encodeURIComponent(slugify(store))}">${av("s", slugify(store), store)}${esc(store)}</a><div class="muted">${pres} presenze · ${tappe} tappe</div></div>`;
       const arenas = [...hof.arenas].reverse();

@@ -1932,3 +1932,33 @@ a.dl-link.add, .hero a.dl-link.add { background: transparent; color: var(--red);
 @keyframes rsvp-warn-in { 0% { transform: scale(.9); opacity: 0; } 60% { transform: scale(1.02); opacity: 1; } 100% { transform: none; } }
 @keyframes rsvp-warn-pulse { 50% { box-shadow: 0 0 0 5px rgb(201 162 91 / .45), 0 8px 22px rgb(82 8 26 / .35); } }
 @media (prefers-reduced-motion: reduce) { .rsvp-warn { animation: none; } }
+
+/* Paupergeddon top 8 mark (romani): dark bronze, gold for a win (app.js geddonMark) */
+.geddon-tag { position: relative; overflow: hidden; display: inline-flex; align-items: center; vertical-align: middle; margin-left: .45em;
+  padding: .18em .55em; border-radius: 4px; white-space: nowrap; cursor: default;
+  background: linear-gradient(180deg, #4a3b2c, #241c14); color: #e0b37a; border: 1px solid #8c6239;
+  box-shadow: inset 0 1px 0 rgb(255 210 160 / .22), 0 1px 3px rgb(30 18 8 / .35);
+  font-family: var(--serif); font-size: .66rem; font-weight: 700; letter-spacing: .12em; line-height: 1.3; text-shadow: 0 1px 1px rgb(0 0 0 / .6);
+  transition: box-shadow .3s, transform .3s; }
+.geddon-tag.win { color: #f4dc97; border-color: #c99a3e; }
+.geddon-tag::after { content: ""; position: absolute; inset: -2px; pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgb(255 226 180 / .55) 45%, #fff0d6 50%, rgb(255 226 180 / .55) 55%, transparent 70%); transform: translateX(-130%); }
+.geddon-tag:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgb(255 210 160 / .35), 0 2px 12px rgb(140 98 57 / .55); }
+.geddon-tag.shine::after { animation: metal-sweep 1.2s cubic-bezier(.35,.1,.35,1) forwards; }
+h1 .geddon-tag { font-size: .3em; }
+
+/* Albo d'oro: Campioni di Roma | Top 8 al Paupergeddon */
+.hof-tabs { margin: -.4rem 0 1.4rem; }
+.gd-sum { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin: 0 0 1rem; color: var(--muted); }
+.gd-sum b { font-family: var(--serif); font-size: 1.35rem; color: var(--red); margin-right: .2rem; }
+.timeline .gd-row { display: grid; grid-template-columns: auto 1fr; gap: .15rem .8rem; align-items: center; }
+.gd-res { grid-row: span 2; min-width: 3.4rem; text-align: center; padding: .3rem .4rem; border-radius: 6px; font-family: var(--serif); font-weight: 700; font-size: .9rem;
+  background: var(--card-2); border: 1px solid var(--line); color: var(--text); }
+.gd-res.r1 { background: linear-gradient(180deg, #f3dc9a, #c99a3e); border-color: #a77a2a; color: #3b2a08; }
+.gd-res.r2 { background: linear-gradient(180deg, #ece8e0, #b9b3a8); border-color: #9a948a; color: #2e2b26; }
+.gd-res.r4 { border-color: color-mix(in srgb, var(--gold) 60%, transparent); }
+.timeline .gd-row .who { min-width: 0; text-align: left; white-space: normal; }
+.gd-meta { color: var(--muted); font-size: .88rem; }
+.gd-meta i { font-style: normal; color: var(--text); }
+.gd-probable { font-size: .72rem; font-weight: 700; color: var(--muted); border: 1px dashed var(--line); border-radius: 4px; padding: .05rem .35rem; margin-left: .4rem; }
+.gd-note { font-size: .85rem; margin-top: 1rem; }

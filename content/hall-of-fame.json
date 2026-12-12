@@ -1,28 +1,485 @@
 {
-  "champions": [
-    ["Winter 2019", "Riccardo De Caria"], ["Autumn 2021", "Pietro Carocci"], ["Winter 2022", "Davide Caracciolo"],
-    ["Spring 2022", "Giorgio Venditti"], ["Autumn 2022", "Francesco Brugnami"], ["Winter 2023", "Riccardo Ceridono"],
-    ["Spring 2023", "Leonardo Tozzi"], ["Autumn 2023", "Francesco Brugnami"], ["Winter 2024", "Mattia Stifanelli"],
-    ["Spring 2024", "Matteo Bassetto"], ["Autumn 2024", "Gianluca Croce"], ["Winter 2025", "Diego Zaccagnini"],
-    ["Spring 2025", "Dario Fiorenza"], ["Autumn 2025", "Jacopo Tumiati"], ["Winter 2026", "Simone Antonelli"],
-    ["Spring 2026", "Diego De Angelis"], ["Autumn 2026", "Daniele Calanna"]
+ "champions": [
+  [
+   "Winter 2019",
+   "Riccardo De Caria"
   ],
-  "arenas": [
-    ["Autumn 2021", ["Fireball Ostia", 10, 150], ["Torre del Minotauro", 10, 125], ["Victorian Monkey", 10, 75]],
-    ["Winter 2022", ["Wildfire", 10, 151], ["Fireball Ostia", 10, 150], ["Victorian Monkey", 10, 99]],
-    ["Spring 2022", ["Torre del Minotauro", 10, 173], ["Fireball Ostia", 10, 170], ["Galactus Tuscolana", 10, 95]],
-    ["Autumn 2022", ["Fireball Ostia", 10, 196], ["Torre del Minotauro", 10, 169], ["Victorian Monkey", 10, 114]],
-    ["Winter 2023", ["Torre del Minotauro", 10, 188], ["Fireball Ostia", 10, 157], ["Victorian Monkey", 10, 153]],
-    ["Spring 2023", ["Torre del Minotauro", 8, 210], ["Galactus Tiburtina", 8, 126], ["Galactus Tuscolana", 8, 124]],
-    ["Autumn 2023", ["Torre del Minotauro", 9, 160], ["Nerd Paradise", 9, 145], ["Golden Store", 9, 138]],
-    ["Winter 2024", ["Torre del Minotauro", 9, 180], ["Nerd Paradise", 9, 170], ["Golden Store", 9, 159]],
-    ["Spring 2024", ["Torre del Minotauro", 9, 213], ["Covo del Nerd", 9, 191], ["Nerd Paradise", 8, 180]],
-    ["Autumn 2024", ["Covo del Nerd", 8, 224], ["Torre del Minotauro", 8, 180], ["Golden Store", 8, 148]],
-    ["Winter 2025", ["Mana Rock", 8, 162], ["Covo del Nerd", 8, 139], ["Golden Store", 8, 120]],
-    ["Spring 2025", ["Covo del Nerd", 8, 168], ["Torre del Minotauro", 8, 165], ["Mana Rock", 8, 122]],
-    ["Autumn 2025", ["Covo del Nerd", 8, 192], ["Torre del Minotauro", 8, 147], ["Power Nine", 8, 129]],
-    ["Winter 2026", ["Covo del Nerd", 8, 193], ["Torre del Minotauro", 8, 186], ["Nerd Paradise", 8, 109]],
-    ["Spring 2026", ["Covo del Nerd", 8, 299], ["Torre del Minotauro", 8, 181], ["Wildfire", 8, 133]],
-    ["Autumn 2026", ["Covo del Nerd", 8, 232], ["Torre del Minotauro", 8, 183], ["Nerd Paradise", 8, 114]]
+  [
+   "Autumn 2021",
+   "Pietro Carocci"
+  ],
+  [
+   "Winter 2022",
+   "Davide Caracciolo"
+  ],
+  [
+   "Spring 2022",
+   "Giorgio Venditti"
+  ],
+  [
+   "Autumn 2022",
+   "Francesco Brugnami"
+  ],
+  [
+   "Winter 2023",
+   "Riccardo Ceridono"
+  ],
+  [
+   "Spring 2023",
+   "Leonardo Tozzi"
+  ],
+  [
+   "Autumn 2023",
+   "Francesco Brugnami"
+  ],
+  [
+   "Winter 2024",
+   "Mattia Stifanelli"
+  ],
+  [
+   "Spring 2024",
+   "Matteo Bassetto"
+  ],
+  [
+   "Autumn 2024",
+   "Gianluca Croce"
+  ],
+  [
+   "Winter 2025",
+   "Diego Zaccagnini"
+  ],
+  [
+   "Spring 2025",
+   "Dario Fiorenza"
+  ],
+  [
+   "Autumn 2025",
+   "Jacopo Tumiati"
+  ],
+  [
+   "Winter 2026",
+   "Simone Antonelli"
+  ],
+  [
+   "Spring 2026",
+   "Diego De Angelis"
+  ],
+  [
+   "Autumn 2026",
+   "Daniele Calanna"
   ]
+ ],
+ "arenas": [
+  [
+   "Autumn 2021",
+   [
+    "Fireball Ostia",
+    10,
+    150
+   ],
+   [
+    "Torre del Minotauro",
+    10,
+    125
+   ],
+   [
+    "Victorian Monkey",
+    10,
+    75
+   ]
+  ],
+  [
+   "Winter 2022",
+   [
+    "Wildfire",
+    10,
+    151
+   ],
+   [
+    "Fireball Ostia",
+    10,
+    150
+   ],
+   [
+    "Victorian Monkey",
+    10,
+    99
+   ]
+  ],
+  [
+   "Spring 2022",
+   [
+    "Torre del Minotauro",
+    10,
+    173
+   ],
+   [
+    "Fireball Ostia",
+    10,
+    170
+   ],
+   [
+    "Galactus Tuscolana",
+    10,
+    95
+   ]
+  ],
+  [
+   "Autumn 2022",
+   [
+    "Fireball Ostia",
+    10,
+    196
+   ],
+   [
+    "Torre del Minotauro",
+    10,
+    169
+   ],
+   [
+    "Victorian Monkey",
+    10,
+    114
+   ]
+  ],
+  [
+   "Winter 2023",
+   [
+    "Torre del Minotauro",
+    10,
+    188
+   ],
+   [
+    "Fireball Ostia",
+    10,
+    157
+   ],
+   [
+    "Victorian Monkey",
+    10,
+    153
+   ]
+  ],
+  [
+   "Spring 2023",
+   [
+    "Torre del Minotauro",
+    8,
+    210
+   ],
+   [
+    "Galactus Tiburtina",
+    8,
+    126
+   ],
+   [
+    "Galactus Tuscolana",
+    8,
+    124
+   ]
+  ],
+  [
+   "Autumn 2023",
+   [
+    "Torre del Minotauro",
+    9,
+    160
+   ],
+   [
+    "Nerd Paradise",
+    9,
+    145
+   ],
+   [
+    "Golden Store",
+    9,
+    138
+   ]
+  ],
+  [
+   "Winter 2024",
+   [
+    "Torre del Minotauro",
+    9,
+    180
+   ],
+   [
+    "Nerd Paradise",
+    9,
+    170
+   ],
+   [
+    "Golden Store",
+    9,
+    159
+   ]
+  ],
+  [
+   "Spring 2024",
+   [
+    "Torre del Minotauro",
+    9,
+    213
+   ],
+   [
+    "Covo del Nerd",
+    9,
+    191
+   ],
+   [
+    "Nerd Paradise",
+    8,
+    180
+   ]
+  ],
+  [
+   "Autumn 2024",
+   [
+    "Covo del Nerd",
+    8,
+    224
+   ],
+   [
+    "Torre del Minotauro",
+    8,
+    180
+   ],
+   [
+    "Golden Store",
+    8,
+    148
+   ]
+  ],
+  [
+   "Winter 2025",
+   [
+    "Mana Rock",
+    8,
+    162
+   ],
+   [
+    "Covo del Nerd",
+    8,
+    139
+   ],
+   [
+    "Golden Store",
+    8,
+    120
+   ]
+  ],
+  [
+   "Spring 2025",
+   [
+    "Covo del Nerd",
+    8,
+    168
+   ],
+   [
+    "Torre del Minotauro",
+    8,
+    165
+   ],
+   [
+    "Mana Rock",
+    8,
+    122
+   ]
+  ],
+  [
+   "Autumn 2025",
+   [
+    "Covo del Nerd",
+    8,
+    192
+   ],
+   [
+    "Torre del Minotauro",
+    8,
+    147
+   ],
+   [
+    "Power Nine",
+    8,
+    129
+   ]
+  ],
+  [
+   "Winter 2026",
+   [
+    "Covo del Nerd",
+    8,
+    193
+   ],
+   [
+    "Torre del Minotauro",
+    8,
+    186
+   ],
+   [
+    "Nerd Paradise",
+    8,
+    109
+   ]
+  ],
+  [
+   "Spring 2026",
+   [
+    "Covo del Nerd",
+    8,
+    299
+   ],
+   [
+    "Torre del Minotauro",
+    8,
+    181
+   ],
+   [
+    "Wildfire",
+    8,
+    133
+   ]
+  ],
+  [
+   "Autumn 2026",
+   [
+    "Covo del Nerd",
+    8,
+    232
+   ],
+   [
+    "Torre del Minotauro",
+    8,
+    183
+   ],
+   [
+    "Nerd Paradise",
+    8,
+    114
+   ]
+  ]
+ ],
+ "geddon": [
+  [
+   "2017-06-18",
+   "Firenze",
+   "Francesco Tarricone",
+   "Top 8",
+   "Mono G Stompy",
+   true
+  ],
+  [
+   "2017-09-17",
+   "Roma",
+   "Pietro Francesco Ianniello",
+   "1°",
+   "Affinity",
+   false
+  ],
+  [
+   "2018-06-24",
+   "Firenze",
+   "Luca Rinaldi",
+   "Top 8",
+   "UB Alchemy",
+   true
+  ],
+  [
+   "2018-09-23",
+   "X Roma",
+   "Giorgio Venditti",
+   "1°",
+   "Tribe (Inside Out)",
+   true
+  ],
+  [
+   "2018-09-23",
+   "X Roma",
+   "Francesco Tarricone",
+   "Top 8",
+   "Boros Monarch",
+   true
+  ],
+  [
+   "2018-09-23",
+   "X Roma",
+   "Matteo Moure",
+   "Top 8",
+   "Boros Monarch",
+   false
+  ],
+  [
+   "2019-02-10",
+   "Milano",
+   "Francesco Tarricone",
+   "Top 4",
+   "Boros Metalcraft",
+   true
+  ],
+  [
+   "2019-11",
+   "Roma",
+   "Simone Villivà",
+   "Top 8",
+   "Esper Familiar",
+   true
+  ],
+  [
+   "2021-10-24",
+   "Roma",
+   "Matteo Moure",
+   "1°",
+   "UB Faeries",
+   false
+  ],
+  [
+   "2021-10-24",
+   "Roma",
+   "Francesco Il Grande",
+   "Top 4",
+   "Affinity",
+   true
+  ],
+  [
+   "2022-07-03",
+   "Pisa",
+   "Marco Bruschi",
+   "1°",
+   "Mono Blue Faeries",
+   false
+  ],
+  [
+   "2023-03-26",
+   "Lecco Winter",
+   "Diego Zaccagnini",
+   "Top 4",
+   "Boros Synthesizer",
+   true
+  ],
+  [
+   "2024-06-23",
+   "Pisa",
+   "Giorgio Venditti",
+   "2°",
+   "Gruul Ponza",
+   true
+  ],
+  [
+   "2024-11-24",
+   "Roma Autumn",
+   "Alessandro Piraccini",
+   "1°",
+   "Jund Glee",
+   true
+  ],
+  [
+   "2026-03-22",
+   "Lucca Spring",
+   "Carlo Pietropoli",
+   "Top 4",
+   "Gruul Ruby Storm",
+   false
+  ]
+ ],
+ "geddonShowProbable": false
 }

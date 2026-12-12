@@ -725,5 +725,14 @@
   "Chiudi questo avviso con la ✕ se vuoi prenotarti comunque sul sito.": "Ferme cet avertissement avec la ✕ si tu veux quand même réserver sur le site.",
   "Apri un negozio e premi «Prenotati». Puoi portare anche amici che non hanno mai giocato.": "Ouvre un magasin et touche «Réserver». Tu peux aussi amener des amis qui n'ont jamais joué.",
   "In futuro le prenotazioni sul sito saranno valide in tutti i negozi della lega.": "À l'avenir, les réservations sur le site seront valables dans tous les magasins de la ligue.",
-  "Per ora però il negozio non le riceve e non ti tiene il posto: per essere sicuro di giocare, contatta direttamente {s}.": "Pour l'instant, le magasin ne les reçoit pas et ne te garde pas de place : pour être sûr de jouer, contacte directement {s}."
+  "Per ora però il negozio non le riceve e non ti tiene il posto: per essere sicuro di giocare, contatta direttamente {s}.": "Pour l'instant, le magasin ne les reçoit pas et ne te garde pas de place : pour être sûr de jouer, contacte directement {s}.",
+  "Campioni di Roma": "Champions de Rome",
+  "Top 8 al Paupergeddon": "Top 8 au Paupergeddon",
+  "I giocatori romani arrivati nella Top 8 del Paupergeddon, il più grande torneo Pauper d'Italia.": "Les joueurs romains arrivés dans le Top 8 du Paupergeddon, le plus grand tournoi Pauper d'Italie.",
+  "Ricostruzione dalle fonti pubbliche (Pauperwave, Metagame, MTGTop8, Galactus, Lega Pauper Italia). Dove le fonti dicono solo Top 4 o Top 8 non c'è una posizione precisa. Manca qualcuno o c'è un errore? Scrivi allo staff.": "Reconstitution à partir de sources publiques (Pauperwave, Metagame, MTGTop8, Galactus, Lega Pauper Italia). Quand les sources disent seulement Top 4 ou Top 8, il n'y a pas de position précise. Quelqu'un manque ou il y a une erreur ? Écris au staff.",
+  "piazzamenti in Top 8": "places dans le Top 8",
+  "piazzamento in Top 8": "place dans le Top 8",
+  "da confermare": "à confirmer",
+  "VINCITORE GEDDON": "VAINQUEUR GEDDON",
+  "FINALISTA GEDDON": "FINALISTE GEDDON"
 }
