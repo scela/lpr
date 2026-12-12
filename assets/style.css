@@ -1841,3 +1841,32 @@ a.dl-link.add, .hero a.dl-link.add { background: transparent; color: var(--red);
 .hero .big .big-of { font-size: .42em; font-weight: 500; letter-spacing: 0; color: var(--muted); }
 .season-box .big { margin-bottom: .2rem; }
 .season-box .sx-rank { margin-bottom: .55rem; }
+
+/* Favourite cards on the player page (assets/favcards.js) */
+.favs .fav-head { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: .8rem; }
+.favs .fav-edit { width: auto; padding: .45rem .9rem; font-size: .88rem; }
+.fav-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.5rem, 2.5vw, 1.1rem); max-width: 460px; margin: 0 auto; }
+.fav-slot { position: relative; }
+.fav-card, .fav-empty { display: block; width: 100%; aspect-ratio: 488 / 680; padding: 0; border: 0; border-radius: 4.8% / 3.5%; overflow: hidden;
+  background: var(--card-2); box-shadow: 0 6px 16px rgb(40 18 8 / .28); transition: transform .2s, box-shadow .2s; }
+.fav-card img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.fav-card:hover { transform: translateY(-3px) rotate(-.6deg); box-shadow: 0 10px 22px rgb(40 18 8 / .34); }
+.fav-empty { box-shadow: none; border: 2px dashed color-mix(in srgb, var(--gold) 60%, transparent); color: var(--gold); font-size: 2rem; font-weight: 300; background: transparent; }
+.fav-slot.sel .fav-card, .fav-slot.sel .fav-empty { outline: 3px solid var(--red); outline-offset: 3px; }
+.fav-x { position: absolute; top: -.5rem; right: -.5rem; width: 1.9rem; height: 1.9rem; border-radius: 50%; padding: 0; font-size: .8rem;
+  background: var(--card); color: var(--text); border: 1px solid var(--gold); box-shadow: 0 2px 8px rgb(0 0 0 / .25); }
+.fav-pick { margin-top: 1.1rem; display: grid; gap: .6rem; }
+.fav-pick .fav-which { margin: 0; }
+.fav-q { width: 100%; }
+.fav-names { list-style: none; margin: 0; padding: 0; display: grid; gap: .2rem; }
+.fav-names:empty { display: none; }
+.fav-names button { width: 100%; text-align: left; padding: .55rem .7rem; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--card-2); color: var(--text); font-weight: 600; }
+.fav-names button:hover { border-color: var(--gold); }
+.fav-prints > p { margin: 0 0 .5rem; }
+.fav-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: .55rem; max-height: 420px; overflow-y: auto; padding: .2rem; }
+.fav-grid button { padding: 0; border: 0; background: none; display: grid; gap: .2rem; justify-items: center; color: var(--muted); font-size: .72rem; font-weight: 600; }
+.fav-grid img { width: 100%; aspect-ratio: 488 / 680; object-fit: cover; border-radius: 4.8% / 3.5%; background: var(--card-2); box-shadow: 0 3px 8px rgb(40 18 8 / .22); transition: transform .15s; }
+.fav-grid button:hover img { transform: scale(1.04); }
+.fav-actions { display: grid; grid-template-columns: 1fr 1.4fr; gap: .6rem; }
+.fav-actions button { padding: .7rem .8rem; }
+.fav-err:empty { display: none; }

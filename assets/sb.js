@@ -1,5 +1,5 @@
 // Minimal Supabase client (Auth + REST) on plain fetch: no external library.
-import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js?v=216";
+import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js?v=217";
 
 const KEY = "lpr-session";
 let session = JSON.parse(localStorage.getItem(KEY) || "null");
@@ -120,7 +120,7 @@ export async function readImage(file) {
 export async function uploadImage(folder, file, width = 400, height = 400) {
   const img = await readImage(file);
   // The person chooses the crop (square pictures get a round guide: photos and logos are shown in circles).
-  const { chooseCrop } = await import("./cropper.js?v=216");
+  const { chooseCrop } = await import("./cropper.js?v=217");
   const c = await chooseCrop(img, width, height, { round: width === height });
   const canvas = document.createElement("canvas");
   canvas.width = width; canvas.height = height;

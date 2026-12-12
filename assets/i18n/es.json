@@ -701,5 +701,18 @@
   "Foto non cambiata.": "Foto sin cambios.",
   "su {0}": "de {0}",
   "nella classifica generale · {0} punti": "en la clasificación general · {0} puntos",
-  "nella classifica generale": "en la clasificación general"
+  "nella classifica generale": "en la clasificación general",
+  "Carte preferite": "Cartas favoritas",
+  "Scegli le tue carte": "Elige tus cartas",
+  "Scegli una carta": "Elige una carta",
+  "Nome della carta (in inglese)": "Nombre de la carta (en inglés)",
+  "Cerca una carta": "Buscar una carta",
+  "Nessuna carta trovata": "No se encontró ninguna carta",
+  "Carico le versioni…": "Cargando versiones…",
+  "{0} versioni: tocca quella che preferisci.": "{0} versiones: toca la que prefieras.",
+  "1 versione: tocca quella che preferisci.": "1 versión: tócala para elegirla.",
+  "Salva": "Guardar",
+  "Ricerca non riuscita: controlla la connessione.": "La búsqueda falló: revisa la conexión.",
+  "Non riesco a caricare le versioni: riprova.": "No se pudieron cargar las versiones: inténtalo de nuevo.",
+  "Carta {0} di {1}: cerca il nome, poi scegli la versione.": "Carta {0} de {1}: busca el nombre y luego elige la versión."
 }

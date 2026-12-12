@@ -701,5 +701,18 @@
   "Foto non cambiata.": "Photo not changed.",
   "su {0}": "of {0}",
   "nella classifica generale · {0} punti": "in the overall ranking · {0} points",
-  "nella classifica generale": "in the overall ranking"
+  "nella classifica generale": "in the overall ranking",
+  "Carte preferite": "Favourite cards",
+  "Scegli le tue carte": "Choose your cards",
+  "Scegli una carta": "Choose a card",
+  "Nome della carta (in inglese)": "Card name (in English)",
+  "Cerca una carta": "Search a card",
+  "Nessuna carta trovata": "No card found",
+  "Carico le versioni…": "Loading printings…",
+  "{0} versioni: tocca quella che preferisci.": "{0} printings: tap the one you like best.",
+  "1 versione: tocca quella che preferisci.": "1 printing: tap it to choose it.",
+  "Salva": "Save",
+  "Ricerca non riuscita: controlla la connessione.": "Search failed: check your connection.",
+  "Non riesco a caricare le versioni: riprova.": "Couldn't load the printings: try again.",
+  "Carta {0} di {1}: cerca il nome, poi scegli la versione.": "Card {0} of {1}: search the name, then pick the printing."
 }
