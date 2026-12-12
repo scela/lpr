@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-title" content="LPR">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=238">
+  <link rel="stylesheet" href="assets/style.css?v=239">
 </head>
 <body>
 <header class="site"></header>
@@ -160,9 +160,9 @@
     </section>
   </main>
   <script type="module">
-    import { renderChrome, esc, mediaField, postCard, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=238";
-    import { richEditor } from "./assets/richtext.js?v=238";
-    import { signIn, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset } from "./assets/sb.js?v=238";
+    import { renderChrome, esc, mediaField, postCard, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=239";
+    import { richEditor } from "./assets/richtext.js?v=239";
+    import { signIn, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, setUserMeta } from "./assets/sb.js?v=239";
     renderChrome();
     const $ = id => document.getElementById(id);
     const S = { role: null, stores: [], seasons: [], users: [], requests: [], events: [], season: null, players: null, archs: null };
@@ -221,7 +221,8 @@
       ["Negozi", /negozio|logo|copertina/], ["Nomi e account", /nome|account|doppione|rinominato/], ["Staff", /ruolo/],
       ["Stagioni", /stagione/], ["Archetipi", /archetipo/], ["Contenuti", /contenuto/], ["Segnalazioni", /segnala/], ["Richieste di accesso", /chiesto l'accesso/]];
     const kindOf = r => (LOG_KINDS.find(([, re]) => re.test(r.action)) ?? ["Altro"])[0];
-    const LOG_OFF = new Set(JSON.parse(localStorage.getItem("lpr-log-off") || "[]"));
+    // Remembered on the account (user_metadata.log_off), so every device keeps the same choice; local copy as fallback.
+    const LOG_OFF = new Set(currentUser()?.user_metadata?.log_off ?? JSON.parse(localStorage.getItem("lpr-log-off") || "[]"));
     function drawLegend() {
       const count = {}; LOG.rows.forEach(r => { const k = kindOf(r); count[k] = (count[k] ?? 0) + 1; });
       const kinds = [...LOG_KINDS.map(k => k[0]), ...(count.Altro ? ["Altro"] : [])];  // every possible kind, also those with 0 entries
@@ -232,6 +233,7 @@
       const b = e.target.closest(".log-kind"); if (!b) return;
       if (!b.dataset.k) LOG_OFF.clear(); else LOG_OFF.has(b.dataset.k) ? LOG_OFF.delete(b.dataset.k) : LOG_OFF.add(b.dataset.k);
       localStorage.setItem("lpr-log-off", JSON.stringify([...LOG_OFF])); drawLog();
+      setUserMeta({ log_off: [...LOG_OFF] }).catch(() => {});
     };
     function drawLog() {
       drawLegend();
@@ -639,7 +641,7 @@
       $("calcInv").onclick = async () => {
         $("closeInv").innerHTML = `<p class="muted">Calcolo in corso…</p>`;
         try {
-          const { loadSeasonFromDb } = await import("./assets/season-db.js?v=238");
+          const { loadSeasonFromDb } = await import("./assets/season-db.js?v=239");
           const d = await loadSeasonFromDb(s.id), inv = d.invites ?? { stores: {}, viaggiatore: [] };
           const nm = p => d.playerName?.[p] ?? d.players.find(x => x.id === p)?.name ?? p;
           const all = [...Object.values(inv.stores ?? {}).flat(), ...(inv.viaggiatore ?? []), ...(inv.campione ? [inv.campione] : [])];
@@ -1081,7 +1083,7 @@
           await api("posts", { method: "POST", prefer: "return=minimal", body: { store_id: null, ...(await postBody()) } });
           e.target.reset(); mediaBox.clear(); say("Avviso pubblicato in Annunci. Invio l'email agli iscritti…");
           // Email to all members (post-mail function: each post only once).
-          const { SUPABASE_URL } = await import("./assets/supabase-config.js?v=238");
+          const { SUPABASE_URL } = await import("./assets/supabase-config.js?v=239");
           const r = await fetch(`${SUPABASE_URL}/functions/v1/post-mail`, { method: "POST" }).then(x => x.json()).catch(() => null);
           say(r?.ok ? `Avviso pubblicato in Annunci${r.sent ? ` e inviato per email a ${r.sent} iscritti` : ""}.` : "Avviso pubblicato in Annunci. L'email partirà entro un'ora.");
         }
