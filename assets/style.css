@@ -1818,3 +1818,26 @@ a.dl-link.add, .hero a.dl-link.add { background: transparent; color: var(--red);
 .dl-edit label { display: block; font-weight: 700; margin-top: .6rem; }
 .dl-edit label:first-child { margin-top: 0; }
 .dl-edit label.dl-file { display: inline-block; margin-top: .5rem; }
+
+/* Crop dialog before uploading a photo, logo or cover (assets/cropper.js) */
+.crop-box { cursor: default; }
+.crop { background: var(--card); padding: 1rem 1.1rem 1.1rem; border-radius: var(--radius); border: 1px solid var(--gold);
+  box-shadow: 0 18px 50px rgb(0 0 0 / .45); max-width: calc(100vw - 2rem); }
+.lightbox .crop figcaption { color: var(--text); text-shadow: none; }
+.crop-stage { position: relative; touch-action: none; cursor: grab; border-radius: 10px; overflow: hidden; background: var(--card-2);
+  user-select: none; -webkit-user-select: none; }
+.crop-stage:active { cursor: grabbing; }
+.crop-stage canvas { display: block; width: 100%; height: 100%; }
+.crop-stage i { position: absolute; inset: 0; pointer-events: none; border: 2px solid color-mix(in srgb, var(--gold) 80%, #fff); border-radius: inherit; }
+.crop-stage.round i { border: 0; border-radius: 0;
+  background: radial-gradient(circle closest-side, transparent 98%, rgb(30 14 8 / .55) 100%); }
+.crop-stage.round i::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--gold) 80%, #fff); }
+.crop-hint { margin: 0; font-size: .85rem; color: var(--muted); text-align: center; max-width: 340px; }
+.crop-zoom { display: flex; align-items: center; gap: .6rem; width: 100%; max-width: 340px; color: var(--muted); font-weight: 700; }
+.crop-zoom input { flex: 1; accent-color: var(--red); }
+.crop-actions { display: grid; grid-template-columns: 1fr 1.4fr; gap: .6rem; width: 100%; max-width: 340px; }
+.crop-actions button { padding: .75rem .8rem; }
+/* Player season box: "10° su 312" + "nella classifica generale · N punti" */
+.hero .big .big-of { font-size: .42em; font-weight: 500; letter-spacing: 0; color: var(--muted); }
+.season-box .big { margin-bottom: .2rem; }
+.season-box .sx-rank { margin-bottom: .55rem; }

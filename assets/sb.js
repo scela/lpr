@@ -1,5 +1,5 @@
 // Minimal Supabase client (Auth + REST) on plain fetch: no external library.
-import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js?v=213";
+import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js?v=214";
 
 const KEY = "lpr-session";
 let session = JSON.parse(localStorage.getItem(KEY) || "null");
@@ -100,16 +100,18 @@ export async function signUp(email, password, meta = {}) {
   return { needsConfirmation: !data.access_token };
 }
 
-// Profile pictures: crops/resizes in the browser to WebP, uploads to the public
+// Profile pictures: the person crops them in a dialog, then they are resized in the browser to WebP, uploads to the public
 // "avatars" bucket and returns the public URL. folder: "players/<uuid>" or "stores/<id>".
 export async function uploadImage(folder, file, width = 400, height = 400) {
   if (!file.type.startsWith("image/")) throw new Error("Scegli un'immagine");
   const img = await createImageBitmap(file);
-  const scale = Math.max(width / img.width, height / img.height);
-  const sw = width / scale, sh = height / scale;
+  // The person chooses the crop (square pictures get a round guide: photos and logos are shown in circles).
+  const { chooseCrop } = await import("./cropper.js?v=214");
+  const c = await chooseCrop(img, width, height, { round: width === height });
   const canvas = document.createElement("canvas");
   canvas.width = width; canvas.height = height;
-  canvas.getContext("2d").drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, 0, 0, width, height);
+  const ctx = canvas.getContext("2d"); ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(img, c.sx, c.sy, c.sw, c.sh, 0, 0, width, height);
   const blob = await new Promise(r => canvas.toBlob(r, "image/webp", 0.85));
   const path = `${folder}/${Date.now()}.webp`;
   const res = await fetch(`${SUPABASE_URL}/storage/v1/object/avatars/${path}`, {

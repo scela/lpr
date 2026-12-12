@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=213">
+  <link rel="stylesheet" href="assets/style.css?v=214">
 </head>
 <body>
 <header class="site"></header>
@@ -30,8 +30,8 @@
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, setCrumbs, todayIso, parseIso, reportBlock, getContent, whoAmI, ownBar, editableAvatar, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av, getJson, slugify, loadHistory, loadPlayerNames, loadSeasonList, seasonQs, zoomable, locale, seasonWith, wrappedOpen, wrappedBanner } from "./assets/app.js?v=213";
-    import { record, bestTappa, deckStats } from "./assets/league.js?v=213";
+    import { renderChrome, setCrumbs, todayIso, parseIso, reportBlock, getContent, whoAmI, ownBar, editableAvatar, loadSeason, fmtDay, esc, showError, staffMark, suggest, loadImages, av, getJson, slugify, loadHistory, loadPlayerNames, loadSeasonList, seasonQs, zoomable, locale, seasonWith, wrappedOpen, wrappedBanner } from "./assets/app.js?v=214";
+    import { record, bestTappa, deckStats } from "./assets/league.js?v=214";
     renderChrome();
     const $ = id => document.getElementById(id);
     // Your own profile: settings link, tap the picture to change it.
@@ -48,7 +48,7 @@
     };
     async function showSocials(name) {
       try {
-        const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=213");
+        const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=214");
         const [row] = await fetch(`${SUPABASE_URL}/rest/v1/players?name=eq.${encodeURIComponent(name)}&hidden=eq.false&select=socials`, { headers: { apikey: SUPABASE_KEY } }).then(r => r.json());
         const links = Object.entries(row?.socials ?? {}).filter(([k, u]) => SOCIAL[k] && /^https:\/\//.test(u));
         if (whoAmI()?.player?.name === name && !row?.socials?.endstep) endstepTip(row?.socials ?? {});
@@ -75,7 +75,7 @@
         try { const u = new URL(/^https?:/i.test(v) ? v : `https://${v}`); u.protocol = "https:"; if (/(^|\.)endstep\.cc$/.test(u.hostname) && u.pathname.length > 1) url = u.toString().slice(0, 200); } catch { /* invalid */ }
         if (!url) { err.textContent = "Incolla il link completo del tuo profilo, che inizia con endstep.cc/"; return; }
         try {
-          const { rpc } = await import("./assets/sb.js?v=213");
+          const { rpc } = await import("./assets/sb.js?v=214");
           await rpc("set_my_socials", { p_socials: { ...socials, endstep: url } });
           localStorage.setItem(ES_TIP, "1"); box.remove(); location.reload();
         } catch (x) { err.textContent = x.message; }
@@ -198,7 +198,7 @@
           return `<a class="ss-tile${r.pos <= 3 ? ` p${r.pos}` : ""}${isChamp ? " champ" : ""}" href="${r.past ? `giocatore.html?p=${encodeURIComponent(id)}&season=${encodeURIComponent(r.id)}` : "classifiche.html"}">
               <div class="ss-head">${seasonTag(r.name)}</div>
               ${isChamp ? `<div class="ss-champ"><span class="wreath">I</span>Campione di Roma</div>` : ""}
-              <div class="ss-pos"><b>${r.pos}°</b><span>nel Viaggiatore${r.of ? `<br>su ${r.of} giocatori` : ""}</span></div>
+              <div class="ss-pos"><b>${r.pos}°</b><span>nella classifica generale${r.of ? `<br>su ${r.of} giocatori` : ""}</span></div>
               ${top ? `<div class="ss-bar" title="Primo ${top}% della classifica"><i style="width:${Math.max(3, 100 - top + 1)}%"></i></div>` : ""}
               ${r.best || topDeck(r.decks) ? `<div class="ss-more">${r.best ? `<div><span>Miglior tappa</span><span>${r.best.won ? `<span class="ct-won">vinta</span>` : ""}<b class="rec">${rec(r.best)}</b>${r.best.deck ? `<small class="ss-bdeck">${esc(r.best.deck)}</small>` : ""}</span></div>` : ""}${topDeck(r.decks) ? `<div><span>Mazzo più giocato</span><b>${esc(topDeck(r.decks)[0])}</b></div>` : ""}</div>` : ""}
               <div class="ss-facts">
@@ -275,8 +275,8 @@
           <details class="card hero season-box"${pastView ? " open" : ""}>
             <summary>
               <div class="sx-season">${pastView ? "" : `<span class="ss-live">Stagione in corso</span>`}<strong>${esc(d.meta.season.name)}</strong></div>
-              <div class="muted">Classifica Viaggiatore</div>
-              <div class="big">${vIdx + 1}° · ${v.points} pt</div>
+              <div class="big">${vIdx + 1}° <span class="big-of">su ${d.standings.viaggiatore.length}</span></div>
+              <div class="muted sx-rank">nella classifica generale · ${v.points} punti</div>
               <div>${plural(v.storesVisited, "negozio visitato", "negozi visitati")} · ${plural(mine.length, "tappa", "tappe")} · winrate ${pct(v.winrate)}</div>
               ${status ? `<div class="tk-wrap">${status}</div>` : ""}
               <span class="sx-cue"><span class="sx-open">Vedi i dettagli per negozio</span><span class="sx-close">Chiudi i dettagli</span><i aria-hidden="true"></i></span>
@@ -322,7 +322,7 @@
           <div class="card hero first-steps">
             <div class="muted">${own ? "Benvenuto nella Lega Pauper Roma" : `${esc(d.meta.season.name)}`}</div>
             <div class="big">${own ? "La tua prima tappa ti aspetta" : "Ancora nessuna tappa giocata"}</div>
-            <p>${own ? "Gioca una tappa in uno dei negozi della lega: dopo la classifica qui compariranno i tuoi punti, la posizione nel Viaggiatore, i mazzi e lo storico. Iscriviti in negozio con questo stesso nome."
+            <p>${own ? "Gioca una tappa in uno dei negozi della lega: dopo la classifica qui compariranno i tuoi punti, la posizione nella classifica generale, i mazzi e lo storico. Iscriviti in negozio con questo stesso nome."
               : `${esc(n)} non ha ancora giocato tappe LPR. Le statistiche compariranno qui dopo la prima.`}</p>
           </div>
           ${own ? "" : claimCta(n)}
@@ -338,7 +338,7 @@
     // Deck names given with lists of archive tappe apply to the career at once (history.json catches up at the next data update).
     async function liveDecks(hist, id) {
       const name = hist.names?.[id], rows = hist.players?.[id]; if (!name || !rows) return;
-      const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=213");
+      const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=214");
       const res = await fetch(`${SUPABASE_URL}/rest/v1/archive_decklists?player_name=eq.${encodeURIComponent(name)}&deck_name=not.is.null&select=season_id,store_id,round,deck_name`, { headers: { apikey: SUPABASE_KEY } });
       const ovs = res.ok ? await res.json() : []; if (!ovs.length) return;
       for (const season of new Set(ovs.map(o => o.season_id))) {
@@ -357,7 +357,7 @@
     }
     // Decklists published for the tappe of this season: a link on each tappa; on your own profile, an offer to add the missing ones.
     async function markLists(d, id, sq) {
-      const { playerLists } = await import("./assets/decklist.js?v=213");
+      const { playerLists } = await import("./assets/decklist.js?v=214");
       const lists = await playerLists(d.playerName[id], d);
       const own = !!localStorage.getItem("lpr-session") && whoAmI()?.player?.slug === id;
       document.querySelectorAll(".sb-tappe li[data-e]").forEach(li => {
