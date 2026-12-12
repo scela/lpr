@@ -2011,3 +2011,10 @@ ol.log time { flex-shrink: 0; width: 2.9rem; font-variant-numeric: tabular-nums;
 .log-t a { color: var(--red); }
 .log-x { display: block; font-size: .8rem; color: var(--muted); }
 .log-img { width: 34px; height: 34px; border-radius: 6px; object-fit: cover; flex-shrink: 0; }
+.log-hint { margin: .2rem 0 .4rem; font-size: .82rem; }
+.log-legend { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .6rem; }
+.log-kind { font: inherit; font-size: .82rem; padding: .25rem .65rem; border-radius: 999px; cursor: pointer;
+  background: color-mix(in srgb, var(--red) 10%, var(--card)); color: var(--red); border: 1px solid color-mix(in srgb, var(--red) 35%, transparent); }
+.log-kind span { font-variant-numeric: tabular-nums; color: var(--muted); margin-left: .15rem; }
+.log-kind.off { background: transparent; color: var(--muted); border-style: dashed; text-decoration: line-through; }
+.log-kind.all { background: var(--red); color: var(--on-red); border-color: var(--red); }
