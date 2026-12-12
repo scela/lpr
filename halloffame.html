@@ -23,7 +23,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=221">
+  <link rel="stylesheet" href="assets/style.css?v=223">
 </head>
 <body>
 <header class="site"></header>
@@ -50,7 +50,7 @@
     </div>
   </main>
   <script type="module">
-    import { renderChrome, getJson, getContent, esc, showError, av, slugify, loadStaffMarks, staffOnly } from "./assets/app.js?v=221";
+    import { renderChrome, getJson, getContent, esc, showError, av, slugify, loadStaffMarks, staffOnly } from "./assets/app.js?v=223";
     renderChrome();
     try {
       const [hof] = await Promise.all([getContent("hall-of-fame"), loadStaffMarks()]);
@@ -71,7 +71,7 @@
         $r.hidden = false;
         // The crest is drawn inline and its animation restarts now: first the medallion alone, then wings and swords.
         const showText = (delay = 0) => setTimeout(() => $r.querySelector(".ch-text").classList.remove("wait"), delay);
-        fetch("assets/img/champion-crest.svg?v=221").then(r => r.text()).then(svg => {
+        fetch("assets/img/champion-crest.svg?v=223").then(r => r.text()).then(svg => {
           const box = $r.querySelector(".crest-art"); box.innerHTML = svg; box.classList.add("anim");   // no drop-shadow while animating: it made the opening stutter
           const el = box.querySelector("svg"); el.setAttribute("aria-hidden", "true");
           el.pauseAnimations(); el.setCurrentTime(0);   // held on the first frame (medallion alone)
@@ -94,7 +94,7 @@
       const gdDate = iso => iso.split("-").reverse().join("/");
       const gdCls = r => r === "1°" ? "r1" : r === "2°" ? "r2" : /4/.test(r) ? "r4" : "r8";
       document.getElementById("geddon").innerHTML = gd.map(([date, ed, name, res, deck, sure], i) => `${i === 0 || date.slice(0, 4) !== gd[i - 1][0].slice(0, 4) ? yearSep(date.slice(0, 4)) : ""}
-        <li class="gd-row"><span class="gd-res ${gdCls(res)}">${esc(res)}</span>
+        <li class="gd-row"><span class="gd-res ${gdCls(res)}" aria-label="${esc(res)}" title="${esc(res)}">${res === "1°" ? "<b>I</b>" : res === "2°" ? "<b>II</b>" : `<small>TOP</small><b>${/4/.test(res) ? "IV" : "VIII"}</b>`}</span>
           <a class="who" href="giocatore.html?p=${encodeURIComponent(slugify(name))}">${av("p", slugify(name), name)}<span>${esc(name)}</span></a>
           <span class="gd-meta">Paupergeddon ${esc(ed)} · ${esc(gdDate(date))}${deck ? ` · <i>${esc(deck)}</i>` : ""}${sure ? "" : `<span class="gd-probable">da confermare</span>`}</span></li>`).join("");
       const gdPlayers = new Set(gd.map(r => slugify(r[2]))).size, gdWins = gd.filter(r => r[3] === "1°").length;
