@@ -24,7 +24,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=230">
+  <link rel="stylesheet" href="assets/style.css?v=231">
 </head>
 <body>
 <header class="site"></header>
@@ -35,14 +35,14 @@
     </div>
     <div id="myRsvp"></div>
     <div class="card hero" id="countdown" hidden></div>
-    <div id="postsBox" hidden><h2>Eventi e avvisi</h2><div id="posts"></div><p class="an-all"><a href="annunci.html">Tutti gli annunci →</a></p></div>
+    <div id="postsBox" hidden><div id="posts"></div><p class="an-all"><a href="annunci.html">Tutti gli annunci →</a></p></div>
     <h2>Prossimi giorni</h2>
     <div id="upcoming"><p class="muted">Caricamento…</p></div>
     <div id="qualBox" hidden></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, loadStoreInfo, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av, loadPosts, postCard, loadHistory, loadPlayerNames, getContent, slugify, locale, whoAmI, wrappedOpen, wrappedBanner } from "./assets/app.js?v=230";
-    import { loadRsvps, rsvpOf, rsvpPill, myRsvps, isOpen } from "./assets/rsvp.js?v=230";
+    import { renderChrome, loadSeason, loadStoreInfo, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av, loadPosts, postCard, loadHistory, loadPlayerNames, getContent, slugify, locale, whoAmI, wrappedOpen, wrappedBanner } from "./assets/app.js?v=231";
+    import { loadRsvps, rsvpOf, rsvpPill, myRsvps, isOpen } from "./assets/rsvp.js?v=231";
     renderChrome();
     const box = document.getElementById("upcoming");
     try {
