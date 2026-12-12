@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-title" content="LPR">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=240">
+  <link rel="stylesheet" href="assets/style.css?v=241">
 </head>
 <body>
 <header class="site"></header>
@@ -111,6 +111,7 @@
           <label>Link (facoltativo) <input id="pUrl" type="url" placeholder="https://…"></label>
           <label>Data e ora (per gli eventi) <input id="pStart" type="datetime-local"></label>
           <div id="pMedia" class="media-field"></div>
+          <label class="consent" id="pFeatWrap" hidden><span><input type="checkbox" id="pFeatured" checked> Mostra anche in bacheca (home)</span></label>
           <button class="primary" type="submit">Pubblica</button>
         </form>
         <h2>Pubblicati</h2>
@@ -160,9 +161,9 @@
     </section>
   </main>
   <script type="module">
-    import { renderChrome, esc, mediaField, postCard, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=240";
-    import { richEditor } from "./assets/richtext.js?v=240";
-    import { signIn, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, setUserMeta } from "./assets/sb.js?v=240";
+    import { renderChrome, esc, mediaField, postCard, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=241";
+    import { richEditor } from "./assets/richtext.js?v=241";
+    import { signIn, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, setUserMeta } from "./assets/sb.js?v=241";
     renderChrome();
     const $ = id => document.getElementById(id);
     const S = { role: null, stores: [], seasons: [], users: [], requests: [], events: [], season: null, players: null, archs: null };
@@ -641,7 +642,7 @@
       $("calcInv").onclick = async () => {
         $("closeInv").innerHTML = `<p class="muted">Calcolo in corso…</p>`;
         try {
-          const { loadSeasonFromDb } = await import("./assets/season-db.js?v=240");
+          const { loadSeasonFromDb } = await import("./assets/season-db.js?v=241");
           const d = await loadSeasonFromDb(s.id), inv = d.invites ?? { stores: {}, viaggiatore: [] };
           const nm = p => d.playerName?.[p] ?? d.players.find(x => x.id === p)?.name ?? p;
           const all = [...Object.values(inv.stores ?? {}).flat(), ...(inv.viaggiatore ?? []), ...(inv.campione ? [inv.campione] : [])];
@@ -1038,7 +1039,7 @@
     function editPost(p) {
       editing = p.id;
       $("pKind").value = p.kind; $("pTitle").value = p.title; bodyEd.set(p.body ?? ""); $("pUrl").value = p.url ?? "";
-      $("pStart").value = p.starts_at ? localDT(p.starts_at) : ""; mediaBox.set(p.media);
+      $("pStart").value = p.starts_at ? localDT(p.starts_at) : ""; mediaBox.set(p.media); $("pFeatured").checked = !!p.featured;
       $("postForm").querySelector(".primary").textContent = "Salva modifiche";
       if (!$("postCancel")) $("postForm").querySelector(".primary").insertAdjacentHTML("afterend", `<button type="button" id="postCancel" class="btn-alt">Annulla modifica</button>`);
       $("postCancel").onclick = stopEdit;
@@ -1046,26 +1047,37 @@
       $("postForm").scrollIntoView({ behavior: "smooth", block: "start" }); $("pTitle").focus({ preventScroll: true });
     }
     function stopEdit() {
-      editing = null; $("postForm").reset(); mediaBox.clear(); $("postForm").classList.remove("editing");
+      editing = null; $("postForm").reset(); mediaBox.clear(); $("postForm").classList.remove("editing"); $("pFeatured").checked = true;
       $("postForm").querySelector(".primary").textContent = "Pubblica"; $("postCancel")?.remove();
     }
     const mediaBox = mediaField($("pMedia"), () => "league");
     const bodyEd = richEditor($("pBody"));
     const postBody = async () => ({ kind: $("pKind").value, title: $("pTitle").value.trim(), body: $("pBody").value.trim() || null,
       url: $("pUrl").value.trim() || null, starts_at: $("pStart").value ? new Date($("pStart").value).toISOString() : null,
-      media: await mediaBox.collect() });
+      media: await mediaBox.collect(), ...(owner() ? { featured: $("pFeatured").checked } : {}) });
 
     async function drawPosts() {
       try {
         const posts = await api("posts?store_id=is.null&select=*&order=created_at.desc&limit=50");
         postsById = Object.fromEntries(posts.map(p => [p.id, p])); if (editing && !postsById[editing]) stopEdit();
+        $("pFeatWrap").hidden = !owner();
+        // Owner only: choose whether a league post is also on the home page (posts.featured) or only in Annunci.
+        const feat = p => owner() ? `<button type="button" class="feat-btn${p.featured ? " on" : ""}" data-feat="${p.id}" aria-pressed="${!!p.featured}">${p.featured ? "✓ In bacheca" : "Solo in Annunci · mostra in bacheca"}</button>`
+          : p.featured ? `<span class="muted">In bacheca</span>` : "";
         $("postList").innerHTML = posts.map(p => `<div class="post-admin">${postCard(p)}
-            <div class="u-acts"><button type="button" data-editpost="${p.id}">Modifica</button><button type="button" data-delpost="${p.id}">Elimina</button></div></div>`).join("")
+            <div class="u-acts">${feat(p)}<button type="button" data-editpost="${p.id}">Modifica</button><button type="button" data-delpost="${p.id}">Elimina</button></div></div>`).join("")
           || `<p class="muted">Nessun avviso della lega pubblicato.</p>`;
       } catch (err) { fail(err); }
     }
     $("postList").onclick = async e => {
       const ed = e.target.closest("[data-editpost]"); if (ed) return editPost(postsById[ed.dataset.editpost]);
+      const f = e.target.closest("[data-feat]");
+      if (f) {
+        const on = !postsById[f.dataset.feat].featured;
+        try { await api(`posts?id=eq.${f.dataset.feat}`, { method: "PATCH", prefer: "return=minimal", body: { featured: on } });
+          say(on ? "Ora l'avviso è anche in bacheca." : "L'avviso resta solo in Annunci."); await drawPosts(); } catch (err) { fail(err); }
+        return;
+      }
       const b = e.target.closest("[data-delpost]"); if (!b || !sure(b)) return;
       if (editing === b.dataset.delpost) stopEdit();
       try { await api(`posts?id=eq.${b.dataset.delpost}`, { method: "DELETE" }); say("Avviso eliminato."); await drawPosts(); } catch (err) { fail(err); }
@@ -1083,7 +1095,7 @@
           await api("posts", { method: "POST", prefer: "return=minimal", body: { store_id: null, ...(await postBody()) } });
           e.target.reset(); mediaBox.clear(); say("Avviso pubblicato in Annunci. Invio l'email agli iscritti…");
           // Email to all members (post-mail function: each post only once).
-          const { SUPABASE_URL } = await import("./assets/supabase-config.js?v=240");
+          const { SUPABASE_URL } = await import("./assets/supabase-config.js?v=241");
           const r = await fetch(`${SUPABASE_URL}/functions/v1/post-mail`, { method: "POST" }).then(x => x.json()).catch(() => null);
           say(r?.ok ? `Avviso pubblicato in Annunci${r.sent ? ` e inviato per email a ${r.sent} iscritti` : ""}.` : "Avviso pubblicato in Annunci. L'email partirà entro un'ora.");
         }

@@ -2051,3 +2051,4 @@ ol.log time { flex-shrink: 0; width: 2.9rem; font-variant-numeric: tabular-nums;
 .sp-links { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 1rem; }
 .sp-links .btn-alt { display: inline-block; width: auto; padding: .45rem .8rem; font-size: .88rem; }
 .lightbox.sp-box { cursor: default; }
+.feat-btn.on { background: color-mix(in srgb, var(--gold) 30%, var(--card)); border-color: var(--gold); color: var(--red); font-weight: 700; }

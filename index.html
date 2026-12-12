@@ -24,7 +24,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=240">
+  <link rel="stylesheet" href="assets/style.css?v=241">
 </head>
 <body>
 <header class="site"></header>
@@ -41,21 +41,27 @@
     <div id="qualBox" hidden></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, loadStoreInfo, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av, loadPosts, postCard, loadHistory, loadPlayerNames, getContent, slugify, locale, whoAmI, wrappedOpen, wrappedBanner } from "./assets/app.js?v=240";
-    import { loadRsvps, rsvpOf, rsvpPill, myRsvps, isOpen } from "./assets/rsvp.js?v=240";
+    import { renderChrome, loadSeason, loadStoreInfo, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av, loadPosts, postCard, loadHistory, loadPlayerNames, getContent, slugify, locale, whoAmI, wrappedOpen, wrappedBanner } from "./assets/app.js?v=241";
+    import { loadRsvps, rsvpOf, rsvpPill, myRsvps, isOpen } from "./assets/rsvp.js?v=241";
     renderChrome();
     const box = document.getElementById("upcoming");
     try {
       const [d, info] = await Promise.all([loadSeason(), loadStoreInfo().catch(() => ({}))]);
-      // League posts live in Annunci (news dot + email): the home shows the stores' posts and,
-      // among the league ones, only those of the site owner (his rule).
-      const OWNER_ID = "a9dd41a3-aa98-490d-9f28-7220472e4e9d";
-      loadPosts().then(all => {
-        const posts = all.filter(p => p.store_id || p.author_id === OWNER_ID);
+      // League posts live in Annunci (news dot + email); the home shows the stores' posts and the league posts
+      // the site owner put "in bacheca" (posts.featured, only he can set it; they stay until he removes them).
+      Promise.all([loadPosts(), loadFeatured()]).then(([all, feat]) => {
+        const posts = [...feat, ...all.filter(p => p.store_id)];
         if (!posts.length) return;
         document.getElementById("posts").innerHTML = posts.slice(0, 6).map(p => postCard(p, d.storeName)).join("");
         document.getElementById("postsBox").hidden = false;
       });
+      async function loadFeatured() {
+        try {
+          const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=241");
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/posts?published=eq.true&store_id=is.null&featured=eq.true&select=*&order=created_at.desc&limit=6`, { headers: { apikey: SUPABASE_KEY } });
+          return res.ok ? await res.json() : [];
+        } catch { return []; }
+      }
       // Global search: players and stores. Players of past seasons (archive) are added
       // when their list arrives, without delaying the page.
       const items = [
