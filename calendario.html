@@ -23,7 +23,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=247">
+  <link rel="stylesheet" href="assets/style.css?v=248">
 </head>
 <body>
 <header class="site"></header>
@@ -40,13 +40,13 @@
     <div id="week"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, todayIso, addDays, parseIso, fmtDay, esc, storeLink, av, getJson, showError, sectionTabs, loadStoreInfo, locale } from "./assets/app.js?v=247";
-    import { loadRsvps, rsvpOf, rsvpPill, isOpen } from "./assets/rsvp.js?v=247";
+    import { renderChrome, loadSeason, todayIso, addDays, parseIso, fmtDay, esc, storeLink, av, getJson, getContent, showError, sectionTabs, loadStoreInfo, locale } from "./assets/app.js?v=248";
+    import { loadRsvps, rsvpOf, rsvpPill, isOpen } from "./assets/rsvp.js?v=248";
     renderChrome();
     const $ = id => document.getElementById(id);
     const monday = iso => addDays(iso, -((parseIso(iso).getDay() + 6) % 7));
     try {
-      const [d, info, sp] = await Promise.all([loadSeason(), loadStoreInfo().catch(() => ({})), getJson("content/special-events.json").catch(() => ({ events: [] }))]);
+      const [d, info, sp] = await Promise.all([loadSeason(), loadStoreInfo().catch(() => ({})), getContent("special-events").catch(() => ({ events: [] }))]);
       const today = todayIso();
       // Special events (PTE, IPT, Finale…): a strip of the upcoming ones on top, and gold rows in their week.
       const SP = (sp.events ?? []).sort((a, b) => a.date.localeCompare(b.date));

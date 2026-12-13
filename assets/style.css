@@ -2085,3 +2085,24 @@ section.day.cg-focus .day-h { color: var(--red); }
 }
 .sp-img { display: block; margin: -.2rem 0 .8rem; border-radius: 8px; overflow: hidden; line-height: 0; }
 .sp-img img { width: 100%; height: auto; }
+/* admin › Stagioni: special events editor */
+.sp-ed { margin-top: 2rem; }
+.sp-ed-list { list-style: none; padding: .3rem .9rem; }
+.sp-ed-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .4rem .8rem; padding: .55rem 0; border-bottom: 1px solid var(--line); }
+.sp-ed-row:last-child { border-bottom: 0; }
+.sp-ed-row > div:first-child { display: flex; flex-direction: column; min-width: 0; }
+.sp-ed-row .u-acts { margin-top: 0; }
+.sp-ed-row.past { opacity: .7; }
+.sp-ed-past { margin-top: 1rem; }
+.sp-ed-past summary { cursor: pointer; font-weight: 700; color: var(--muted); }
+.sp-ed-form h3 { margin: .8rem 0 0; }
+.ed-row.c2b { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.ed-row.c3b { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr); }
+@media (max-width: 520px) { .ed-row.c3b { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .ed-row.c3b label:first-child { grid-column: 1 / -1; } }
+.sp-ed-sec { border: 1px solid var(--line); border-radius: 8px; padding: .6rem; display: grid; gap: .45rem; margin: 0; }
+.sp-ed-img { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .6rem; }
+.sp-ed-img img { width: min(320px, 100%); height: auto; border-radius: 8px; border: 1px solid var(--line); }
+.sp-ed-form .file-btn { display: inline-flex; align-self: flex-start; cursor: pointer; padding: .45rem .8rem; border: 1px solid var(--line); border-radius: 8px; background: var(--card); font-weight: 600; }
+.sp-ed-form .file-btn.busy { opacity: .6; pointer-events: none; }
+.sp-ed-acts { margin-top: 1rem; }
+.sp-ed-acts button { font-size: .95rem; padding: .55rem 1.1rem; }

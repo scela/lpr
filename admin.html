@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-title" content="LPR">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=247">
+  <link rel="stylesheet" href="assets/style.css?v=248">
 </head>
 <body>
 <header class="site"></header>
@@ -123,6 +123,7 @@
         <div class="controls"><select id="seaPick" aria-label="Stagione"></select><button type="button" id="seaNew">+ Nuova stagione</button></div>
         <form id="seaForm" class="card form"></form>
         <div id="seaClose"></div>
+        <section id="spEd" class="sp-ed"></section>
       </div>
 
       <div id="tab-arch" hidden>
@@ -161,9 +162,10 @@
     </section>
   </main>
   <script type="module">
-    import { renderChrome, esc, mediaField, postCard, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=247";
-    import { richEditor } from "./assets/richtext.js?v=247";
-    import { signIn, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, setUserMeta } from "./assets/sb.js?v=247";
+    import { renderChrome, esc, mediaField, postCard, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=248";
+    import { richEditor } from "./assets/richtext.js?v=248";
+    import { signIn, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, setUserMeta, uploadPostFile } from "./assets/sb.js?v=248";
+    import { specialEditor } from "./assets/special-ed.js?v=248";
     renderChrome();
     const $ = id => document.getElementById(id);
     const S = { role: null, stores: [], seasons: [], users: [], requests: [], events: [], season: null, players: null, archs: null };
@@ -642,7 +644,7 @@
       $("calcInv").onclick = async () => {
         $("closeInv").innerHTML = `<p class="muted">Calcolo in corso…</p>`;
         try {
-          const { loadSeasonFromDb } = await import("./assets/season-db.js?v=247");
+          const { loadSeasonFromDb } = await import("./assets/season-db.js?v=248");
           const d = await loadSeasonFromDb(s.id), inv = d.invites ?? { stores: {}, viaggiatore: [] };
           const nm = p => d.playerName?.[p] ?? d.players.find(x => x.id === p)?.name ?? p;
           const all = [...Object.values(inv.stores ?? {}).flat(), ...(inv.viaggiatore ?? []), ...(inv.campione ? [inv.campione] : [])];
@@ -906,7 +908,11 @@
       } catch (err) { fail(err); li.querySelectorAll("button").forEach(x => x.disabled = false); }
     };
     loaders.players = () => S.players ? (drawDups(), drawPlayers()) : loadPlayers(true);
-    loaders.seasons = () => ensurePlayers();
+    let spReady = false;
+    loaders.seasons = () => {
+      ensurePlayers();
+      if (!spReady) { spReady = true; specialEditor($("spEd"), { api, uploadPostFile, stores: () => S.stores, say, fail, sure }); }
+    };
 
     // ---------- staff page + Hall of Fame ----------
     const C = { hof: null, staff: null };
@@ -1095,7 +1101,7 @@
           await api("posts", { method: "POST", prefer: "return=minimal", body: { store_id: null, ...(await postBody()) } });
           e.target.reset(); mediaBox.clear(); say("Avviso pubblicato in Annunci. Invio l'email agli iscritti…");
           // Email to all members (post-mail function: each post only once).
-          const { SUPABASE_URL } = await import("./assets/supabase-config.js?v=247");
+          const { SUPABASE_URL } = await import("./assets/supabase-config.js?v=248");
           const r = await fetch(`${SUPABASE_URL}/functions/v1/post-mail`, { method: "POST" }).then(x => x.json()).catch(() => null);
           say(r?.ok ? `Avviso pubblicato in Annunci${r.sent ? ` e inviato per email a ${r.sent} iscritti` : ""}.` : "Avviso pubblicato in Annunci. L'email partirà entro un'ora.");
         }
