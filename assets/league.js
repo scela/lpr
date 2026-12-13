@@ -60,10 +60,13 @@ export function metagame(results) {
 // stores keeps the invite where his store winrate is highest (tie: more points)
 // and frees the others, which slide down to the next player. Then the reigning
 // Campione di Roma, then Viaggiatore invites to the best players without one.
+// The reigning Campione di Roma already has his own invite: he never takes a store invite,
+// which slides to the next player (one player, one invite - same principle as the multi-store rule; staff decision 13/12).
 export function invites(storeTables, viaggTable, conf, warnings = []) {
   const quota = { ...(conf?.stores ?? {}) };
   for (const id of Object.keys(quota)) if (!storeTables[id]) warnings.push(`Invites: unknown store "${id}"`);
   const excluded = new Map(); // store -> Set(players removed from that store's invites)
+  if (conf?.campione) for (const id of Object.keys(quota)) excluded.set(id, new Set([conf.campione]));
   let holders = new Map();
   for (let guard = 0; guard < 100; guard++) {
     holders = new Map(); // player -> [{store, row}]
