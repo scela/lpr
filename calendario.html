@@ -23,13 +23,14 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=244">
+  <link rel="stylesheet" href="assets/style.css?v=245">
 </head>
 <body>
 <header class="site"></header>
   <main>
     <h1>Calendario</h1>
     <div class="controls">
+      <div class="chips cal-view" role="group" aria-label="Vista"><button type="button" class="chip" data-view="list" aria-pressed="true">Elenco</button><button type="button" class="chip" data-view="grid" aria-pressed="false">Griglia</button></div>
       <button id="prev" aria-label="Settimana precedente">←</button>
       <strong id="range"></strong>
       <button id="next" aria-label="Settimana successiva">→</button>
@@ -39,8 +40,8 @@
     <div id="week"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, todayIso, addDays, parseIso, fmtDay, esc, storeLink, av, getJson, showError, sectionTabs, loadStoreInfo, locale } from "./assets/app.js?v=244";
-    import { loadRsvps, rsvpOf, rsvpPill, isOpen } from "./assets/rsvp.js?v=244";
+    import { renderChrome, loadSeason, todayIso, addDays, parseIso, fmtDay, esc, storeLink, av, getJson, showError, sectionTabs, loadStoreInfo, locale } from "./assets/app.js?v=245";
+    import { loadRsvps, rsvpOf, rsvpPill, isOpen } from "./assets/rsvp.js?v=245";
     renderChrome();
     const $ = id => document.getElementById(id);
     const monday = iso => addDays(iso, -((parseIso(iso).getDay() + 6) % 7));
@@ -78,7 +79,7 @@
       document.addEventListener("click", ev => {
         const b = ev.target.closest("[data-sp]"); if (!b) return;
         const e = SP.find(x => x.id === b.dataset.sp); if (!e) return;
-        if (b.dataset.week) { start = monday(e.date); draw(); }
+        if (b.dataset.week) { start = monday(e.date); month = e.date.slice(0, 7) + "-01"; render(); }
         spDialog(e);
       });
       let start = monday(today);
@@ -113,11 +114,53 @@
       }
       // Bookings arrive after the first draw.
       let rsvps = null;
-      if (d.meta.season.source !== "archive") loadRsvps(d.meta.season.id).then(m => { rsvps = m; if (m.ok) draw(); });
-      $("prev").onclick = () => { start = addDays(start, -7); draw(); };
-      $("next").onclick = () => { start = addDays(start, 7); draw(); };
-      $("now").onclick = () => { start = monday(today); draw(); };
-      draw();
+      if (d.meta.season.source !== "archive") loadRsvps(d.meta.season.id).then(m => { rsvps = m; if (m.ok && view === "list") draw(); });
+      // Two views (his request): week list, or month grid; the choice is remembered in this browser.
+      let view = localStorage.getItem("lpr-cal-view") === "grid" ? "grid" : "list", month = today.slice(0, 7) + "-01";
+      const monthAdd = (m, k) => { const x = parseIso(m); x.setMonth(x.getMonth() + k); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-01`; };
+      function drawGrid() {
+        const first = parseIso(month), y = first.getFullYear(), m = first.getMonth();
+        const days = new Date(y, m + 1, 0).getDate(), lead = (first.getDay() + 6) % 7;
+        $("range").textContent = first.toLocaleDateString(locale, { month: "long", year: "numeric" });
+        const head = Array.from({ length: 7 }, (_, i) => parseIso(addDays("2024-01-01", i)).toLocaleDateString(locale, { weekday: "short" }));
+        let cells = "";
+        for (let i = 0; i < lead; i++) cells += `<div class="cg-cell cg-pad"></div>`;
+        for (let n = 1; n <= days; n++) {
+          const day = `${month.slice(0, 8)}${String(n).padStart(2, "0")}`;
+          const evs = d.events.filter(e => e.date === day).sort((a, b) => (info[a.store]?.time ?? "").localeCompare(info[b.store]?.time ?? ""));
+          const sps = SP.filter(e => e.date === day);
+          const items = [...sps.map(e => `<span class="cg-ev cg-sp">${esc(e.kind)}</span>`),
+            ...evs.map(e => `<span class="cg-ev"><span class="cg-t">${esc(info[e.store]?.time ?? "")}</span> ${esc(d.storeName[e.store])}</span>`)].join("");
+          const count = evs.length ? `<span class="cg-n" aria-label="${evs.length === 1 ? "1 tappa" : `${evs.length} tappe`}">${"<i></i>".repeat(Math.min(evs.length, 6))}</span>` : "";
+          cells += `<button type="button" class="cg-cell${day === today ? " is-today" : ""}${day < today ? " is-past" : ""}${evs.length || sps.length ? "" : " cg-empty"}" data-day="${day}"${evs.length || sps.length ? "" : " disabled"}>
+            <span class="cg-d">${n}</span>${sps.length ? `<span class="cg-spdot" title="${esc(sps.map(e => e.name).join(" · "))}">${esc(sps.map(e => e.kind).join(" · "))}</span>` : ""}${count}<span class="cg-list">${items}</span></button>`;
+        }
+        $("week").innerHTML = `<div class="cal-grid" role="grid"><div class="cg-head">${head.map(h => `<span>${esc(h)}</span>`).join("")}</div><div class="cg-body">${cells}</div></div>
+          <p class="muted cg-hint">Tocca un giorno per vedere le tappe.</p>`;
+      }
+      function render() {
+        document.querySelectorAll(".cal-view .chip").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === view));
+        $("prev").setAttribute("aria-label", view === "grid" ? "Mese precedente" : "Settimana precedente");
+        $("next").setAttribute("aria-label", view === "grid" ? "Mese successivo" : "Settimana successiva");
+        view === "grid" ? drawGrid() : draw();
+      }
+      document.querySelector(".cal-view").onclick = e => {
+        const b = e.target.closest("[data-view]"); if (!b || b.dataset.view === view) return;
+        view = b.dataset.view; localStorage.setItem("lpr-cal-view", view);
+        if (view === "grid") month = start.slice(0, 7) + "-01"; else if (start.slice(0, 7) !== month.slice(0, 7)) start = monday(month < today.slice(0, 7) + "-01" || month > today ? month : today);
+        render();
+      };
+      // Grid: a tap on a day opens the week list on that day.
+      $("week").addEventListener("click", e => {
+        const c = e.target.closest(".cg-cell[data-day]"); if (!c) return;
+        view = "list"; localStorage.setItem("lpr-cal-view", view); start = monday(c.dataset.day); render();
+        const i = (parseIso(c.dataset.day).getDay() + 6) % 7, sec = document.querySelectorAll("#week section.day")[i];
+        sec?.scrollIntoView({ behavior: "smooth", block: "start" }); sec?.classList.add("cg-focus"); setTimeout(() => sec?.classList.remove("cg-focus"), 2000);
+      });
+      $("prev").onclick = () => { view === "grid" ? month = monthAdd(month, -1) : start = addDays(start, -7); render(); };
+      $("next").onclick = () => { view === "grid" ? month = monthAdd(month, 1) : start = addDays(start, 7); render(); };
+      $("now").onclick = () => { start = monday(today); month = today.slice(0, 7) + "-01"; render(); };
+      render();
     } catch (err) { showError($("week"), err); }
   </script>
   <script data-goatcounter="https://albafvcens.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
