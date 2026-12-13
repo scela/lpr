@@ -90,6 +90,9 @@ if (dbList) {
 // Weekly encrypted backup of the gestionale (db-backup function): saved in data/backup/ and committed
 // with the data. Skipped while the last one is younger than 7 days; a failure never stops the update.
 await backupDb();
+// Home "La carta dimenticata di oggi" from Pauper Index; a failure never stops the update.
+try { const { forgottenCard } = await import("./forgotten-card.mjs"); console.log("forgotten-card:", await forgottenCard()); }
+catch (e) { console.warn("WARN forgotten-card:", e.message); }
 async function backupDb() {
   const FILE = "data/backup/lpr-backup.json";
   try {

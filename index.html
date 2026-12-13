@@ -24,7 +24,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=265">
+  <link rel="stylesheet" href="assets/style.css?v=266">
 </head>
 <body>
 <header class="site"></header>
@@ -40,10 +40,11 @@
     <div id="upcoming"><p class="muted">Caricamento…</p></div>
     <p class="an-all"><a href="calendario.html">Calendario completo →</a></p>
     <div id="qualBox" hidden></div>
+    <section id="forgot" hidden></section>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, loadStoreInfo, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av, loadPosts, postCard, loadHistory, loadPlayerNames, getContent, slugify, locale, whoAmI, wrappedOpen, wrappedBanner } from "./assets/app.js?v=265";
-    import { loadRsvps, rsvpOf, rsvpPill, myRsvps, isOpen } from "./assets/rsvp.js?v=265";
+    import { renderChrome, loadSeason, loadStoreInfo, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av, loadPosts, postCard, loadHistory, loadPlayerNames, getContent, slugify, locale, whoAmI, wrappedOpen, wrappedBanner } from "./assets/app.js?v=266";
+    import { loadRsvps, rsvpOf, rsvpPill, myRsvps, isOpen } from "./assets/rsvp.js?v=266";
     renderChrome();
     const box = document.getElementById("upcoming");
     try {
@@ -58,7 +59,7 @@
       });
       async function loadFeatured() {
         try {
-          const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=265");
+          const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=266");
           const res = await fetch(`${SUPABASE_URL}/rest/v1/posts?published=eq.true&store_id=is.null&featured=eq.true&select=*&order=created_at.desc&limit=6`, { headers: { apikey: SUPABASE_KEY } });
           return res.ok ? await res.json() : [];
         } catch { return []; }
@@ -187,6 +188,31 @@
         });
       }
     } catch (err) { showError(box, err); }
+  </script>
+  <script type="module">
+    // "La carta dimenticata di oggi", picked every day from Pauper Index (scripts/forgotten-card.mjs).
+    import { esc, locale, todayIso } from "./assets/app.js?v=266";
+    const box = document.getElementById("forgot");
+    const f = await fetch("data/forgotten.json?d=" + todayIso()).then(r => r.ok ? r.json() : null).catch(() => null);
+    const c = f?.days?.[todayIso()];
+    if (c?.img && /^[0-9a-f-]{36}$/.test(c.img)) {
+      const img = `https://cards.scryfall.io/normal/front/${c.img[0]}/${c.img[1]}/${c.img}.jpg`;
+      const dt = iso => new Date(iso + "T12:00").toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" });
+      const pct = n => n.toLocaleString(locale, { maximumFractionDigits: 1 });
+      box.innerHTML = `<h2>La carta dimenticata di oggi</h2>
+        <div class="card forgot">
+          <a class="fg-card" href="https://pauperindex.com/#carta-dimenticata" target="_blank" rel="noopener"><img src="${img}" alt="${esc(c.name)}" width="488" height="680" loading="lazy" decoding="async"></a>
+          <div class="fg-info">
+            <p class="fg-lead">Una carta che si giocava in Pauper e che da oltre un anno non compare in nessun mazzo.</p>
+            <h3>${esc(c.name)}</h3>
+            <p>Giocata in ${c.decks} mazzi, dal ${esc(dt(c.from))} al ${esc(dt(c.to))}</p>
+            ${c.peak ? `<p>Anno di massima diffusione: ${c.peak.year} (${esc(pct(c.peak.pct))}% dei mazzi)</p>` : ""}
+            ${c.last ? `<p>Ultima apparizione: ${esc(dt(c.last.date))}</p><p class="fg-ev">${c.last.uri && /^https:\/\//.test(c.last.uri) ? `<a href="${esc(c.last.uri)}" target="_blank" rel="noopener">${esc(c.last.event)}</a>` : esc(c.last.event)}</p>` : ""}
+            <a class="fg-more" href="https://pauperindex.com/#carta-dimenticata" target="_blank" rel="noopener">Rispolverane altre su Pauper Index →</a>
+          </div>
+        </div>`;
+      box.hidden = false;
+    }
   </script>
   <script data-goatcounter="https://albafvcens.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>

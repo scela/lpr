@@ -2251,3 +2251,15 @@ html.ping-open { overflow: hidden; }
 #resForm .row2:has(#count) { grid-template-columns: repeat(3, 1fr); }
 .resrow .r-del { width: 2.1rem; height: 2.1rem; justify-self: center; }
 #resForm .row2:has(#count) { align-items: end; }
+/* home: "La carta dimenticata di oggi" (from Pauper Index) */
+.forgot { display: grid; grid-template-columns: minmax(0, 150px) 1fr; gap: 1rem 1.2rem; align-items: start; }
+.forgot .fg-card { display: block; border-radius: 4.75% / 3.5%; overflow: hidden; box-shadow: 0 6px 18px rgba(60, 30, 10, .28); transition: transform .2s; }
+.forgot .fg-card:hover { transform: translateY(-2px) rotate(-1deg); }
+.forgot .fg-card img { display: block; width: 100%; height: auto; }
+.forgot .fg-info { display: grid; gap: .3rem; font-size: .92rem; }
+.forgot .fg-info p { margin: 0; }
+.forgot .fg-lead { color: var(--muted); font-size: .85rem; }
+.forgot h3 { margin: .1rem 0 .2rem; font-size: 1.25rem; }
+.forgot .fg-ev { color: var(--muted); font-size: .85rem; }
+.forgot .fg-more { margin-top: .4rem; font-weight: 700; }
+@media (min-width: 700px) { .forgot { grid-template-columns: 190px 1fr; } }

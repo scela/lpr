@@ -764,5 +764,11 @@
   "Annuncio": "Annonce",
   "Chiudi l'annuncio": "Fermer l'annonce",
   "Annuncio importante": "Annonce importante",
-  "Ancora nessun annuncio con questo filtro.": "Encore aucune annonce avec ce filtre."
+  "Ancora nessun annuncio con questo filtro.": "Encore aucune annonce avec ce filtre.",
+"La carta dimenticata di oggi": "La carte oubliée du jour",
+"Una carta che si giocava in Pauper e che da oltre un anno non compare in nessun mazzo.": "Une carte jouée autrefois en Pauper et absente de tous les decks depuis plus d'un an.",
+"Giocata in {0} mazzi, dal {s} al {s}": "Jouée dans {0} decks, du {s} au {s}",
+"Anno di massima diffusione: {0} ({s}% dei mazzi)": "Année de plus grande diffusion : {0} ({s} % des decks)",
+"Ultima apparizione: {s}": "Dernière apparition : {s}",
+"Rispolverane altre su Pauper Index →": "Dépoussiérez-en d'autres sur Pauper Index →"
 }

@@ -764,5 +764,11 @@
   "Annuncio": "Announcement",
   "Chiudi l'annuncio": "Close the announcement",
   "Annuncio importante": "Important announcement",
-  "Ancora nessun annuncio con questo filtro.": "No announcements yet with this filter."
+  "Ancora nessun annuncio con questo filtro.": "No announcements yet with this filter.",
+"La carta dimenticata di oggi": "Today's forgotten card",
+"Una carta che si giocava in Pauper e che da oltre un anno non compare in nessun mazzo.": "A card once played in Pauper that hasn't shown up in any deck for over a year.",
+"Giocata in {0} mazzi, dal {s} al {s}": "Played in {0} decks, from {s} to {s}",
+"Anno di massima diffusione: {0} ({s}% dei mazzi)": "Peak year: {0} ({s}% of decks)",
+"Ultima apparizione: {s}": "Last seen: {s}",
+"Rispolverane altre su Pauper Index →": "Dust off more on Pauper Index →"
 }

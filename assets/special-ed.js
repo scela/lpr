@@ -1,7 +1,7 @@
 // Staff editor for the special events of the Calendario (PTE, IPT, Finale…), in admin.html › Stagioni.
 // Saved as site_content key "special-events" ({ events: [...] }, same shape as content/special-events.json):
 // { id, date, kind, name, store?, time?, fee?, details?: { image?, lead?, facts: [[label, value]], sections: [[title, [lines]]], links: [[label, url]] } }
-import { esc, getContent, todayIso } from "./app.js?v=265";
+import { esc, getContent, todayIso } from "./app.js?v=266";
 
 const KINDS = ["PTE", "IPT", "Finale", "Torneo", "Evento"];
 const clean = s => (s ?? "").replace(/\s+/g, " ").trim();
