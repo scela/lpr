@@ -2083,3 +2083,5 @@ section.day.cg-focus .day-h { color: var(--red); }
   .cg-t { font-variant-numeric: tabular-nums; color: var(--muted); }
   .cg-sp { font-weight: 700; color: #3d2508; background: #c9a25b; border-radius: 4px; padding: 0 .3rem; align-self: flex-start; }
 }
+.sp-img { display: block; margin: -.2rem 0 .8rem; border-radius: 8px; overflow: hidden; line-height: 0; }
+.sp-img img { width: 100%; height: auto; }

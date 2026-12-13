@@ -4,6 +4,7 @@
     { "id": "pte-2026-12", "date": "2026-12-27", "kind": "PTE", "name": "PTE – Pauper Trio Event" },
     { "id": "ipt-2027-01", "date": "2027-01-24", "kind": "IPT", "name": "IPT WildPauper – Italian Pauper Tour", "store": "wildfire", "time": "10:00", "fee": "30 €",
       "details": {
+        "image": "assets/img/events/ipt-2027-01.jpg",
         "lead": "La Lega Pauper Roma, in collaborazione con il Wildfire Store, presenta uno degli appuntamenti più attesi della scena competitiva.",
         "facts": [["Data", "Domenica 24 gennaio 2027"], ["Iscrizioni", "dalle 09:30"], ["Inizio torneo", "10:00"], ["Iscrizione", "30 €"], ["Montepremi", "1.400 € garantiti"], ["Judge", "Alessandro Danesi"]],
         "sections": [
@@ -17,6 +18,7 @@
         "links": [
           ["Evento su Facebook", "https://fb.me/e/6Iavpf6aR"],
           ["Diretta su Twitch", "https://www.twitch.tv/legapauperroma"],
+          ["Facebook del negozio", "https://www.facebook.com/share/18aHpjFWnt/"],
           ["Instagram del negozio", "https://www.instagram.com/wildfire_store"],
           ["Community WhatsApp di Wildfire", "https://bit.ly/Wildfire-Community-Whatsapp"],
           ["Mappa", "https://www.google.com/maps/search/?api=1&query=Via%20della%20Fonte%20Meravigliosa%2064%2C%20Roma"]

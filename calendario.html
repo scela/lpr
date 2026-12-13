@@ -23,7 +23,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=245">
+  <link rel="stylesheet" href="assets/style.css?v=246">
 </head>
 <body>
 <header class="site"></header>
@@ -40,8 +40,8 @@
     <div id="week"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, todayIso, addDays, parseIso, fmtDay, esc, storeLink, av, getJson, showError, sectionTabs, loadStoreInfo, locale } from "./assets/app.js?v=245";
-    import { loadRsvps, rsvpOf, rsvpPill, isOpen } from "./assets/rsvp.js?v=245";
+    import { renderChrome, loadSeason, todayIso, addDays, parseIso, fmtDay, esc, storeLink, av, getJson, showError, sectionTabs, loadStoreInfo, locale } from "./assets/app.js?v=246";
+    import { loadRsvps, rsvpOf, rsvpPill, isOpen } from "./assets/rsvp.js?v=246";
     renderChrome();
     const $ = id => document.getElementById(id);
     const monday = iso => addDays(iso, -((parseIso(iso).getDay() + 6) % 7));
@@ -64,6 +64,7 @@
         box.className = "lightbox sp-box"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", e.name);
         box.innerHTML = `<div class="card sp-card">
           <button type="button" class="sp-x" aria-label="Chiudi">✕</button>
+          ${x.image ? `<a class="sp-img" href="${esc(x.image)}" target="_blank" rel="noopener"><img src="${esc(x.image)}" alt="Locandina: ${esc(e.name)}" loading="lazy"></a>` : ""}
           <span class="sp-kind">${esc(e.kind)}</span><h2>${esc(e.name)}</h2>
           ${x.lead ? `<p>${esc(x.lead)}</p>` : ""}
           ${x.facts?.length ? `<dl class="sp-facts">${x.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}
