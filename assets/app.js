@@ -1,7 +1,7 @@
 // Shared helpers for every page: data loading, header/footer, date formatting.
-import { langPicker, bindLangPicker, startTranslation, locale, lang } from "./i18n.js?v=255";
-export { t, locale, lang } from "./i18n.js?v=255";
-import { bodyHtml, bodyText } from "./richtext.js?v=255";
+import { langPicker, bindLangPicker, startTranslation, locale, lang } from "./i18n.js?v=257";
+export { t, locale, lang } from "./i18n.js?v=257";
+import { bodyHtml, bodyText } from "./richtext.js?v=257";
 const NAV = [
   ["index.html", "Bacheca"],
   ["annunci.html", "Annunci"],
@@ -81,7 +81,7 @@ export async function refreshAccountIcon() {
   const user = JSON.parse(localStorage.getItem("lpr-session") || "null")?.user;
   if (!user) { localStorage.removeItem("lpr-home"); localStorage.removeItem("lpr-me"); return null; }
   try {
-    const { api } = await import("./sb.js?v=255");
+    const { api } = await import("./sb.js?v=257");
     const [[c], admin, stores] = await Promise.all([
       api(`player_claims?user_id=eq.${user.id}&status=eq.approved&select=players(id,name,avatar_url,hidden)`),
       api(`admins?user_id=eq.${user.id}&select=role`), api(`store_members?user_id=eq.${user.id}&select=store_id,stores(name,logo_url)`)]);
@@ -130,7 +130,7 @@ let menuSearchReady = false;
 let playerNames = null;
 export function loadPlayerNames() {
   return playerNames ??= (async () => {
-    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=255");
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=257");
     const out = [];
     for (let off = 0; off < 20000; off += 1000) {
       const page = await fetch(`${SUPABASE_URL}/rest/v1/players?select=name&hidden=eq.false&order=name&limit=1000&offset=${off}`, { headers: { apikey: SUPABASE_KEY } }).then(r => r.ok ? r.json() : []);
@@ -216,36 +216,49 @@ const queueFit = () => { if (fitQueued) return; fitQueued = true; requestAnimati
 // New league posts (his request): a dot on the burger and on "Annunci" until annunci.html is opened.
 // What was seen is kept in this browser (localStorage lpr-news-seen). First visit: posts of the last 14 days count as new.
 const SEEN_KEY = "lpr-news-seen";
-// "Pinging" post (owner only sets posts.pinned): a banner under the header on every page, for everyone.
+// "Pinging" post (owner only sets posts.pinned): a window in front of every page, for everyone.
 // Closed with the X it stays away for 3 sessions (a session = a browser tab visit, sessionStorage), then comes back.
 async function pingBanner(header, here) {
   if (["admin.html", "gestione.html"].includes(here)) return;
   let n = Number(localStorage.getItem("lpr-sessions") || 0);
   if (!sessionStorage.getItem("lpr-sess")) { sessionStorage.setItem("lpr-sess", "1"); localStorage.setItem("lpr-sessions", ++n); }
   try {
-    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=255");
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/posts?published=eq.true&pinned=eq.true&store_id=is.null&select=id,title,kind&order=created_at.desc&limit=1`, { headers: { apikey: SUPABASE_KEY } });
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=257");
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/posts?published=eq.true&pinned=eq.true&store_id=is.null&select=id,title,kind,body,media,starts_at&order=created_at.desc&limit=1`, { headers: { apikey: SUPABASE_KEY } });
     const [p] = res.ok ? await res.json() : [];
     if (!p) return;
     const seen = JSON.parse(localStorage.getItem("lpr-ping") || "{}");
     if (seen.id === p.id && n - seen.at < 3) return;
     if (here === "annunci.html" && location.hash === `#post-${p.id}`) return;
-    const bar = document.createElement("div");
-    bar.className = "ping-bar"; bar.setAttribute("role", "region"); bar.setAttribute("aria-label", "Annuncio importante");
-    bar.innerHTML = `<a href="annunci.html#post-${esc(p.id)}"><svg class="ping-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l7 4.5v-13L7 10H4z M17.5 9a4 4 0 0 1 0 6 M7.5 14.5l1.2 5h2.3l-1-4.2"/></svg>
-        <span class="ping-txt"><small>${KIND[p.kind] ?? "Annuncio"}</small><b>${esc(p.title)}</b></span><span class="ping-go">Leggi →</span></a>
-      <button type="button" class="ping-x" aria-label="Chiudi l'annuncio"><svg class="ico-x" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>`;
-    const close = () => { localStorage.setItem("lpr-ping", JSON.stringify({ id: p.id, at: n })); bar.remove(); };
-    bar.querySelector(".ping-x").onclick = close;
-    bar.querySelector("a").addEventListener("click", close);
-    header.after(bar);
+    // A window in front of the page: the post's poster (first photo), title, a few lines and "Leggi l'annuncio".
+    const img = (Array.isArray(p.media) ? p.media : []).find(m => m?.type === "image" && /^https:\/\//.test(m.url ?? ""));
+    const txt = bodyText(p.body ?? "").replace(/\s+/g, " ").trim();
+    const d = p.starts_at ? new Date(p.starts_at) : null;
+    const box = document.createElement("div");
+    box.className = "ping-modal"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", p.title);
+    box.innerHTML = `<div class="ping-card">
+        <button type="button" class="ping-x" aria-label="Chiudi l'annuncio"><svg class="ico-x" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+        ${img ? `<a class="ping-img" href="annunci.html#post-${esc(p.id)}"><img src="${esc(img.url)}" alt=""></a>` : ""}
+        <div class="ping-body">
+          <span class="ping-kind"><svg class="ping-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l7 4.5v-13L7 10H4z M17.5 9a4 4 0 0 1 0 6 M7.5 14.5l1.2 5h2.3l-1-4.2"/></svg>${KIND[p.kind] ?? "Annuncio"}</span>
+          <h2>${esc(p.title)}</h2>
+          ${d ? `<p class="ping-when">${esc(d.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" }))} · ore ${esc(d.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" }))}</p>` : ""}
+          ${txt ? `<p class="ping-txt">${esc(txt.length > 220 ? txt.slice(0, 220).replace(/\s\S*$/, "") + "…" : txt)}</p>` : ""}
+          <div class="ping-acts"><a class="btn-main" href="annunci.html#post-${esc(p.id)}">Leggi l'annuncio</a><button type="button" class="btn-alt ping-later">Chiudi</button></div>
+        </div></div>`;
+    const key = e => { if (e.key === "Escape") close(); };
+    const close = () => { localStorage.setItem("lpr-ping", JSON.stringify({ id: p.id, at: n })); box.remove(); document.removeEventListener("keydown", key); document.documentElement.classList.remove("ping-open"); };
+    box.addEventListener("click", e => { if (e.target === box || e.target.closest(".ping-x, .ping-later")) close(); else if (e.target.closest("a")) close(); });
+    document.addEventListener("keydown", key);
+    document.body.append(box); document.documentElement.classList.add("ping-open");
+    requestAnimationFrame(() => { box.classList.add("on"); box.querySelector(".btn-main").focus({ preventScroll: true }); });
   } catch { /* the banner is optional */ }
 }
 async function newsDot(header, burger, here) {
   try {
     if (here === "annunci.html") { localStorage.setItem(SEEN_KEY, new Date().toISOString()); return; }
     const seen = localStorage.getItem(SEEN_KEY) ?? new Date(Date.now() - 14 * 864e5).toISOString();
-    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=255");
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=257");
     const res = await fetch(`${SUPABASE_URL}/rest/v1/posts?published=eq.true&store_id=is.null&created_at=gt.${encodeURIComponent(seen)}&select=id&limit=1`, { headers: { apikey: SUPABASE_KEY } });
     if (!res.ok || !(await res.json()).length) return;
     burger.insertAdjacentHTML("beforeend", '<span class="news-dot" aria-hidden="true"></span>');
@@ -363,7 +376,7 @@ export function renderChrome() {
 let imagesPromise;
 export function loadImages() {
   imagesPromise ??= (async () => {
-    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=255");
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=257");
     const get = async q => (await fetch(`${SUPABASE_URL}/rest/v1/${q}`, { headers: { apikey: SUPABASE_KEY } })).json();
     const [players, stores] = await Promise.all([
       get("players?avatar_url=not.is.null&hidden=eq.false&select=name,avatar_url"), get("stores?select=id,logo_url,cover_url")]);
@@ -384,7 +397,7 @@ export async function loadSeason() {
   const id = wanted || current.id;
   // Seasons run in the gestionale are computed live; Sheets seasons are static files.
   // A season with no static file (e.g. ?season=2027-spring) is looked up in the gestionale too.
-  const fromDb = async () => (await import("./season-db.js?v=255")).loadSeasonFromDb(id);
+  const fromDb = async () => (await import("./season-db.js?v=257")).loadSeasonFromDb(id);
   const data = !wanted && current.source === "gestionale" ? await fromDb()
     : await getJson(`data/${encodeURIComponent(id)}/season.json`).catch(e => fromDb().catch(() => { throw e; }));
   if (!wanted && data.meta?.season && current.finalTime) data.meta.season.finalTime ??= current.finalTime;
@@ -394,18 +407,18 @@ export async function loadSeason() {
   // Sheets seasons: invite quotas and Campione are edited by the staff on the site (seasons table),
   // so recompute the invites with them; the file keeps the values of config/sources.json.
   if (data.results && data.meta?.season?.name && !["archive", "closed"].includes(data.meta.season.source)) try {
-    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=255");
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=257");
     const res = await fetch(`${SUPABASE_URL}/rest/v1/seasons?name=eq.${encodeURIComponent(data.meta.season.name)}&select=invites,final_on`, { headers: { apikey: SUPABASE_KEY } });
     const inv = res.ok ? (await res.json())[0]?.invites : null;
     if (inv?.stores && Object.keys(inv.stores).length) {
-      const { computeAll } = await import("./league.js?v=255");
+      const { computeAll } = await import("./league.js?v=257");
       const conf = { stores: inv.stores, viaggiatore: inv.viaggiatore ?? 0, campione: inv.campione ? slugify(inv.campione) : null };
       data.invites = computeAll({ results: data.results, storeIds: data.stores.map(x => x.id), inviteConf: conf }).invites;
     }
   } catch { /* keep the invites in the file */ }
   // Archive seasons: deck names given with a published list win at once (the static file catches up at the next data update).
   if (data.meta?.season?.source === "archive" && data.results) try {
-    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=255");
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=257");
     const res = await fetch(`${SUPABASE_URL}/rest/v1/archive_decklists?season_id=eq.${encodeURIComponent(data.meta.season.id)}&deck_name=not.is.null&select=store_id,round,player_name,deck_name`, { headers: { apikey: SUPABASE_KEY } });
     for (const o of res.ok ? await res.json() : []) {
       const r = data.results.find(x => x.store === o.store_id && x.round === o.round && x.player === slugify(o.player_name)); if (!r) continue;
@@ -514,7 +527,7 @@ const contentCache = {};
 export function getContent(key) {
   return contentCache[key] ??= (async () => {
     try {
-      const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=255");
+      const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=257");
       const res = await fetch(`${SUPABASE_URL}/rest/v1/site_content?key=eq.${key}&select=data`, { headers: { apikey: SUPABASE_KEY } });
       const rows = res.ok ? await res.json() : [];
       if (rows[0]?.data) return rows[0].data;
@@ -601,7 +614,7 @@ const queueAvatars = () => { if (!avQueued) { avQueued = true; requestAnimationF
 // undated posts for a week. Everything stays in the archive on annunci.html (loadAllPosts).
 export async function loadAllPosts() {
   try {
-    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=255");
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=257");
     const res = await fetch(`${SUPABASE_URL}/rest/v1/posts?published=eq.true&select=*&order=created_at.desc&limit=500`, { headers: { apikey: SUPABASE_KEY } });
     return res.ok ? await res.json() : [];
   } catch { return []; }
@@ -609,7 +622,7 @@ export async function loadAllPosts() {
 export const isCurrentPost = p => p.starts_at ? new Date(p.starts_at) >= new Date(Date.now() - 6 * 36e5) : new Date(p.created_at) >= new Date(Date.now() - 7 * 864e5);
 export async function loadPosts(store) {
   try {
-    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=255");
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=257");
     const since = new Date(Date.now() - 7 * 864e5).toISOString(), now = new Date(Date.now() - 6 * 36e5).toISOString();
     const q = `posts?published=eq.true${store ? `&store_id=eq.${encodeURIComponent(store)}` : ""}`
       + `&or=(starts_at.gte."${now}",and(starts_at.is.null,created_at.gte."${since}"))&select=*&order=created_at.desc&limit=30`;
@@ -706,7 +719,7 @@ export function mediaField(el, folder) {
     set(media) { items = (media ?? []).map(m => ({ ...m })); draw(); },
     clear() { items = []; draw(); },
     async collect() {
-      const { uploadPostFile } = await import("./sb.js?v=255");
+      const { uploadPostFile } = await import("./sb.js?v=257");
       const out = [];
       for (const m of items) out.push(m.file ? await uploadPostFile(folder(), m.file) : { url: m.url, type: m.type, name: m.name });
       return out;
@@ -725,7 +738,7 @@ const WEEKDAYS = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "
 export async function loadStoreInfo() {
   const base = await getJson("content/stores.json").catch(() => ({}));
   try {
-    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=255");
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./supabase-config.js?v=257");
     const res = await fetch(`${SUPABASE_URL}/rest/v1/stores?select=id,name,address,area,tappa_weekday,tappa_time,fee,links`, { headers: { apikey: SUPABASE_KEY } });
     if (res.ok) for (const r of await res.json()) {
       const live = { address: r.address, area: r.area, fee: r.fee,
@@ -782,7 +795,7 @@ export function editableAvatar(el, playerId) {
     const f = input.files[0]; input.value = ""; if (!f) return;
     el.classList.add("busy");
     try {
-      const { uploadImage, rpc } = await import("./sb.js?v=255");
+      const { uploadImage, rpc } = await import("./sb.js?v=257");
       const url = await uploadImage(`players/${playerId}`, f);
       await rpc("set_avatar", { p_kind: "players", p_id: playerId, p_url: url });
       localStorage.setItem("lpr-avatar", url); location.reload();
@@ -811,7 +824,7 @@ export function reportBlock(el, season, tappe) {
     e.preventDefault();
     const t = tappe[form.querySelector("#repT").value], btn = form.querySelector(".primary"); btn.disabled = true;
     try {
-      const { api } = await import("./sb.js?v=255");
+      const { api } = await import("./sb.js?v=257");
       await api("reports", { method: "POST", prefer: "return=minimal", body: { season_id: season, store_id: t.store, round: t.round,
         message: form.querySelector("#repMsg").value.trim(), page: location.pathname.split("/").pop() + location.search } });
       form.outerHTML = `<p class="ok">Grazie, segnalazione inviata. La vedono lo staff e il negozio, che correggeranno la tappa se serve.</p>`;
