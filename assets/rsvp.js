@@ -2,7 +2,7 @@
 // +1/+2 for friends who have no account (often people who never played), the list of who comes,
 // "add to calendar", and a reminder on the home page. Not binding: a first idea for the store.
 // DB: table rsvps + rpc rsvp_set / rsvp_cancel / rsvp_list (supabase/migrations/017_rsvps.sql).
-import { esc, av, slugify, whoAmI, parseIso, locale } from "./app.js?v=246";
+import { esc, av, slugify, whoAmI, parseIso, locale } from "./app.js?v=247";
 
 export const MAX_GUESTS = 5;
 const key = (store, round) => `${store}-${round}`;
@@ -13,7 +13,7 @@ const signedIn = () => !!localStorage.getItem("lpr-session");
 export async function loadRsvps(season, store = null) {
   const map = new Map();
   try {
-    const { rpc } = await import("./sb.js?v=246");
+    const { rpc } = await import("./sb.js?v=247");
     const rows = await rpc("rsvp_list", { p_season: season, p_store: store });
     for (const r of rows) {
       const k = key(r.store_id, r.round), s = map.get(k) ?? { people: [], guests: 0, total: 0, mine: null };
@@ -26,6 +26,12 @@ export async function loadRsvps(season, store = null) {
   return map;
 }
 export const rsvpOf = (map, ev) => map.get(key(ev.store, ev.round)) ?? { people: [], guests: 0, total: 0, mine: null };
+
+// Site bookings close this many hours before the tappa starts (his rule): later, players must contact the store.
+export const CLOSE_HOURS = 12;
+const startOf = (date, time) => { const [h, m] = (time || "23:59").split(":").map(Number), d = parseIso(date); d.setHours(h, m || 0, 0, 0); return d; };
+// True when the tappa starts in less than CLOSE_HOURS: the card stays visible but booking/adding friends is refused.
+export const isLate = (date, time) => !!date && Date.now() >= startOf(date, time).getTime() - CLOSE_HOURS * 3600e3;
 
 // Is the tappa still open for bookings? Until it starts (store time, else end of the day), and not played yet.
 export function isOpen(ev, time) {
@@ -88,7 +94,7 @@ export function rsvpCard(s, ctx) {
     </div>
     <div class="rsvp-act">${action}</div>
     ${s.people.length ? `<details class="rsvp-list"${s.people.length <= 12 ? " open" : ""}><summary>Chi viene (${s.people.length}${s.guests ? ` + ${friends(s.guests)}` : ""})</summary><ol>${list}</ol></details>` : ""}
-    <p class="muted rsvp-note">La prenotazione non è obbligatoria e non sostituisce l'iscrizione in negozio: serve a capire quanti saremo. Si chiude all'inizio della tappa.</p>
+    <p class="muted rsvp-note">La prenotazione non è obbligatoria e non sostituisce l'iscrizione in negozio: serve a capire quanti saremo. Si chiude 12 ore prima dell'inizio della tappa.</p>
   </section>`;
 }
 
@@ -99,12 +105,26 @@ export function bindRsvpCard(root, ctx, s, redraw) {
   const say = msg => { card.querySelector(".rsvp-err")?.remove(); card.querySelector(".rsvp-act").insertAdjacentHTML("beforeend", `<p class="rsvp-err" role="alert">${esc(msg)}</p>`); };
   const call = async (fn, args) => {
     card.querySelectorAll("button").forEach(b => (b.disabled = true));
-    try { const { rpc } = await import("./sb.js?v=246"); await rpc(fn, { p_season: ctx.season, p_store: ctx.store, p_round: ctx.round, ...args }); await redraw(); }
+    try { const { rpc } = await import("./sb.js?v=247"); await rpc(fn, { p_season: ctx.season, p_store: ctx.store, p_round: ctx.round, ...args }); await redraw(); }
     catch (e) { card.querySelectorAll("button").forEach(b => (b.disabled = false)); say(e.message); }
   };
   // Bookings are not official yet (stores don't see them): the first tap shows a warning; once it is closed
   // with the X, a tap books. Remove this when the stores use the bookings.
+  // Less than 12 hours to the start: no booking and no more friends on the site, only a note to contact the store.
+  const late = () => {
+    if (!isLate(ctx.date, ctx.time)) return false;
+    card.querySelector(".rsvp-warn")?.remove();
+    card.querySelector(".rsvp-act").insertAdjacentHTML("afterbegin", `<div class="rsvp-warn" role="alert">
+      <button type="button" class="rsvp-warn-x" aria-label="Chiudi l'avviso">✕</button>
+      <strong><span aria-hidden="true">⚠</span> Prenotazioni sul sito chiuse</strong>
+      <p>Sul sito ci si può prenotare fino a 12 ore prima dell'inizio della tappa.</p>
+      <p><b>Per giocare chiama o scrivi direttamente a ${esc(ctx.storeName ?? "il negozio")}.</b></p>
+      ${ctx.store ? `<a href="negozio.html?s=${encodeURIComponent(ctx.store)}">Contatti del negozio →</a>` : ""}</div>`);
+    card.querySelector(".rsvp-warn-x").onclick = () => card.querySelector(".rsvp-warn").remove();
+    return true;
+  };
   card.querySelector("[data-join]")?.addEventListener("click", () => {
+    if (late()) return;
     if (warned) return call("rsvp_set", { p_guests: 0 });
     if (card.querySelector(".rsvp-warn")) return;
     card.querySelector(".rsvp-act").insertAdjacentHTML("afterbegin", `<div class="rsvp-warn" role="alert">
@@ -117,7 +137,7 @@ export function bindRsvpCard(root, ctx, s, redraw) {
     card.querySelector(".rsvp-warn-x").onclick = () => { warned = true; card.querySelector(".rsvp-warn").remove(); card.querySelector("[data-join]")?.focus(); };
   });
   card.querySelectorAll("[data-g]").forEach(b => b.addEventListener("click", () =>
-    call("rsvp_set", { p_guests: Math.max(0, Math.min(MAX_GUESTS, (s.mine?.guests ?? 0) + Number(b.dataset.g))) })));
+    (b.dataset.g > 0 && late()) || call("rsvp_set", { p_guests: Math.max(0, Math.min(MAX_GUESTS, (s.mine?.guests ?? 0) + Number(b.dataset.g))) })));
   card.querySelector("[data-cancel]")?.addEventListener("click", e => {
     const b = e.currentTarget;
     if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "Sicuro? Tocca di nuovo per annullare"; return; }

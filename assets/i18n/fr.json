@@ -128,7 +128,6 @@
   "La classifica": "Le classement",
   "La classifica generale della lega: somma della tua miglior tappa in ogni negozio. Premia chi gira più negozi.": "Le classement général de la ligue : somme de ta meilleure étape dans chaque boutique. Il récompense ceux qui visitent le plus de boutiques.",
   "La famiglia di mazzo giocata (per esempio Affinity o Madness). Il Metagame mostra quali sono più diffusi.": "La famille de deck jouée (par exemple Affinity ou Madness). Le Métagame montre les plus répandues.",
-  "La prenotazione non è obbligatoria e non sostituisce l'iscrizione in negozio: serve a capire quanti saremo. Si chiude all'inizio della tappa.": "La réservation n'est pas obligatoire et ne remplace pas l'inscription en boutique : elle sert à savoir combien nous serons. Elle ferme au début de l'étape.",
   "La tua email": "Ton e-mail",
   "Lega Pauper Roma, home": "Lega Pauper Roma, accueil",
   "Lo staff": "Le staff",
@@ -755,5 +754,9 @@
   "Griglia": "Grille",
   "Tocca un giorno per vedere le tappe.": "Touche un jour pour voir les étapes.",
   "Mese precedente": "Mois précédent",
-  "Mese successivo": "Mois suivant"
+  "Mese successivo": "Mois suivant",
+  "La prenotazione non è obbligatoria e non sostituisce l'iscrizione in negozio: serve a capire quanti saremo. Si chiude {0} ore prima dell'inizio della tappa.": "La réservation n'est pas obligatoire et ne remplace pas l'inscription en boutique : elle sert à savoir combien nous serons. Elle ferme {0} heures avant le début de l'étape.",
+  "Prenotazioni sul sito chiuse": "Réservations sur le site fermées",
+  "Sul sito ci si può prenotare fino a {0} ore prima dell'inizio della tappa.": "Sur le site, on peut réserver jusqu'à {0} heures avant le début de l'étape.",
+  "Per giocare chiama o scrivi direttamente a {s}.": "Pour jouer, appelle ou écris directement à {s}."
 }

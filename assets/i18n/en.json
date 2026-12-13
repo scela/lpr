@@ -128,7 +128,6 @@
   "La classifica": "The",
   "La classifica generale della lega: somma della tua miglior tappa in ogni negozio. Premia chi gira più negozi.": "The league's overall ranking: the sum of your best stage in each store. It rewards those who visit more stores.",
   "La famiglia di mazzo giocata (per esempio Affinity o Madness). Il Metagame mostra quali sono più diffusi.": "The family of deck played (for example Affinity or Madness). The Metagame shows which are the most popular.",
-  "La prenotazione non è obbligatoria e non sostituisce l'iscrizione in negozio: serve a capire quanti saremo. Si chiude all'inizio della tappa.": "Booking is not mandatory and does not replace signing up at the store: it helps us know how many we'll be. It closes when the stage starts.",
   "La tua email": "Your email",
   "Lega Pauper Roma, home": "Lega Pauper Roma, home",
   "Lo staff": "The staff",
@@ -755,5 +754,9 @@
   "Griglia": "Grid",
   "Tocca un giorno per vedere le tappe.": "Tap a day to see its stages.",
   "Mese precedente": "Previous month",
-  "Mese successivo": "Next month"
+  "Mese successivo": "Next month",
+  "La prenotazione non è obbligatoria e non sostituisce l'iscrizione in negozio: serve a capire quanti saremo. Si chiude {0} ore prima dell'inizio della tappa.": "Booking is not mandatory and does not replace signing up at the store: it helps us know how many we'll be. It closes {0} hours before the stage starts.",
+  "Prenotazioni sul sito chiuse": "Site bookings closed",
+  "Sul sito ci si può prenotare fino a {0} ore prima dell'inizio della tappa.": "On the site you can book up to {0} hours before the stage starts.",
+  "Per giocare chiama o scrivi direttamente a {s}.": "To play, call or message {s} directly."
 }
