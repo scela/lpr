@@ -23,7 +23,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=254">
+  <link rel="stylesheet" href="assets/style.css?v=255">
 </head>
 <body>
 <header class="site"></header>
@@ -31,38 +31,32 @@
     <h1>Annunci</h1>
     <div class="controls an-filters">
       <div class="chips" id="kinds" role="group" aria-label="Tipo"></div>
-      <select id="from" aria-label="Pubblicato da" hidden><option value="">Tutto lo staff</option></select>
     </div>
     <div id="list"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, loadAllPosts, postCard, loadStaffMarks, esc, showError, locale, focusPost } from "./assets/app.js?v=254";
+    import { renderChrome, loadAllPosts, postCard, loadStaffMarks, esc, showError, locale, focusPost } from "./assets/app.js?v=255";
     renderChrome();
     const $ = id => document.getElementById(id);
     try {
       // Only league posts (staff): store posts live on the store pages and on the home page.
       const [all] = await Promise.all([loadAllPosts(), loadStaffMarks()]);
       const posts = all.filter(p => !p.store_id), storeName = {};
-      const authors = [...new Set(posts.map(p => p.author_name).filter(Boolean))].sort((a, b) => a.localeCompare(b));
-      if (authors.length > 1) { $("from").hidden = false;
-        authors.forEach(a => $("from").insertAdjacentHTML("beforeend", `<option value="${esc(a)}">${esc(a)}</option>`)); }
       const KINDS = [["", "Tutti"], ["articolo", "Articoli"], ["evento", "Eventi"], ["avviso", "Avvisi"], ["live", "Live"]].filter(([k]) => !k || posts.some(p => p.kind === k));
       let kind = "";
       $("kinds").innerHTML = KINDS.map(([k, l]) => `<button type="button" class="chip" data-k="${k}" aria-pressed="${k === kind}">${l}</button>`).join("");
       // Grouped by month of publication, newest first; posts still shown on the home page are marked.
       const month = p => new Date(p.created_at).toLocaleDateString(locale, { month: "long", year: "numeric" });
       function draw() {
-        const from = $("from").value;
-        const rows = posts.filter(p => (!kind || p.kind === kind) && (!from || p.author_name === from));
+        const rows = posts.filter(p => !kind || p.kind === kind);
         let last = "";
         $("list").innerHTML = rows.length ? rows.map(p => {
           const m = month(p), head = m !== last ? `<h2 class="an-month">${esc(m[0].toUpperCase() + m.slice(1))}</h2>` : ""; last = m;
           return head + postCard(p, storeName);
-        }).join("") : `<p class="empty">Ancora nessun annuncio${kind || from ? " con questi filtri" : ""}.</p>`;
+        }).join("") : `<p class="empty">Ancora nessun annuncio${kind ? " con questo filtro" : ""}.</p>`;
       }
       $("kinds").onclick = e => { const b = e.target.closest("[data-k]"); if (!b) return; kind = b.dataset.k;
         $("kinds").querySelectorAll("[data-k]").forEach(x => x.setAttribute("aria-pressed", x === b)); draw(); };
-      $("from").onchange = draw;
       draw(); focusPost();
     } catch (err) { showError($("list"), err); }
   </script>
