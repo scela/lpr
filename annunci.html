@@ -23,12 +23,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=253">
+  <link rel="stylesheet" href="assets/style.css?v=254">
 </head>
 <body>
 <header class="site"></header>
   <main>
-    <div class="home-logo an-wolf" id="wolf"><img src="assets/img/logo.png" alt="" width="150" height="150"><img class="home-wordmark" src="assets/img/wordmark-wolf.png" alt="" width="369" height="96"></div>
     <h1>Annunci</h1>
     <div class="controls an-filters">
       <div class="chips" id="kinds" role="group" aria-label="Tipo"></div>
@@ -37,10 +36,7 @@
     <div id="list"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, loadAllPosts, postCard, loadStaffMarks, esc, showError, locale } from "./assets/app.js?v=253";
-    // The wolf of the league breathes fire on hover (on touch screens, on tap).
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
-      import("./assets/wolf-fire.js?v=253").then(m => m.wolfFire(document.getElementById("wolf")));
+    import { renderChrome, loadAllPosts, postCard, loadStaffMarks, esc, showError, locale, focusPost } from "./assets/app.js?v=254";
     renderChrome();
     const $ = id => document.getElementById(id);
     try {
@@ -67,7 +63,7 @@
       $("kinds").onclick = e => { const b = e.target.closest("[data-k]"); if (!b) return; kind = b.dataset.k;
         $("kinds").querySelectorAll("[data-k]").forEach(x => x.setAttribute("aria-pressed", x === b)); draw(); };
       $("from").onchange = draw;
-      draw();
+      draw(); focusPost();
     } catch (err) { showError($("list"), err); }
   </script>
   <script data-goatcounter="https://albafvcens.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>

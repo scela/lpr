@@ -758,5 +758,10 @@
   "La prenotazione non è obbligatoria e non sostituisce l'iscrizione in negozio: serve a capire quanti saremo. Si chiude {0} ore prima dell'inizio della tappa.": "Booking is not mandatory and does not replace signing up at the store: it helps us know how many we'll be. It closes {0} hours before the stage starts.",
   "Prenotazioni sul sito chiuse": "Site bookings closed",
   "Sul sito ci si può prenotare fino a {0} ore prima dell'inizio della tappa.": "On the site you can book up to {0} hours before the stage starts.",
-  "Per giocare chiama o scrivi direttamente a {s}.": "To play, call or message {s} directly."
+  "Per giocare chiama o scrivi direttamente a {s}.": "To play, call or message {s} directly.",
+  "Link copiato": "Link copied",
+  "Leggi →": "Read →",
+  "Annuncio": "Announcement",
+  "Chiudi l'annuncio": "Close the announcement",
+  "Annuncio importante": "Important announcement"
 }

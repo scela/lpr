@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-title" content="LPR">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=253">
+  <link rel="stylesheet" href="assets/style.css?v=254">
 </head>
 <body>
 <header class="site"></header>
@@ -113,7 +113,10 @@
           <label>Link (facoltativo) <input id="pUrl" type="url" placeholder="https://…"></label>
           <label>Data e ora (per gli eventi) <input id="pStart" type="datetime-local"></label>
           <div id="pMedia" class="media-field"></div>
-          <label class="consent" id="pFeatWrap" hidden><span><input type="checkbox" id="pFeatured" checked> Mostra anche in bacheca (home)</span></label>
+          <div id="pFeatWrap" hidden>
+            <label class="consent"><span><input type="checkbox" id="pFeatured" checked> Mostra anche in bacheca (home)</span></label>
+            <label class="consent"><span><input type="checkbox" id="pPinned"> Annuncio pingante: banner in cima a ogni pagina per tutti, si chiude con la X e ricompare ogni 3 visite</span></label>
+          </div>
           <button class="primary" type="submit">Pubblica</button>
         </form>
         <h2>Pubblicati</h2>
@@ -164,10 +167,10 @@
     </section>
   </main>
   <script type="module">
-    import { renderChrome, esc, mediaField, postCard, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=253";
-    import { richEditor } from "./assets/richtext.js?v=253";
-    import { signIn, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, setUserMeta, uploadPostFile } from "./assets/sb.js?v=253";
-    import { specialEditor } from "./assets/special-ed.js?v=253";
+    import { renderChrome, esc, mediaField, postCard, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=254";
+    import { richEditor } from "./assets/richtext.js?v=254";
+    import { signIn, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, setUserMeta, uploadPostFile } from "./assets/sb.js?v=254";
+    import { specialEditor } from "./assets/special-ed.js?v=254";
     renderChrome();
     const $ = id => document.getElementById(id);
     const S = { role: null, stores: [], seasons: [], users: [], requests: [], events: [], season: null, players: null, archs: null };
@@ -706,7 +709,7 @@
       $("calcInv").onclick = async () => {
         $("closeInv").innerHTML = `<p class="muted">Calcolo in corso…</p>`;
         try {
-          const { loadSeasonFromDb } = await import("./assets/season-db.js?v=253");
+          const { loadSeasonFromDb } = await import("./assets/season-db.js?v=254");
           const d = await loadSeasonFromDb(s.id), inv = d.invites ?? { stores: {}, viaggiatore: [] };
           const nm = p => d.playerName?.[p] ?? d.players.find(x => x.id === p)?.name ?? p;
           const all = [...Object.values(inv.stores ?? {}).flat(), ...(inv.viaggiatore ?? []), ...(inv.campione ? [inv.campione] : [])];
@@ -1107,7 +1110,7 @@
     function editPost(p) {
       editing = p.id;
       $("pKind").value = p.kind; $("pTitle").value = p.title; bodyEd.set(p.body ?? ""); $("pUrl").value = p.url ?? "";
-      $("pStart").value = p.starts_at ? localDT(p.starts_at) : ""; mediaBox.set(p.media); $("pFeatured").checked = !!p.featured;
+      $("pStart").value = p.starts_at ? localDT(p.starts_at) : ""; mediaBox.set(p.media); $("pFeatured").checked = !!p.featured; $("pPinned").checked = !!p.pinned;
       $("postForm").querySelector(".primary").textContent = "Salva modifiche";
       if (!$("postCancel")) $("postForm").querySelector(".primary").insertAdjacentHTML("afterend", `<button type="button" id="postCancel" class="btn-alt">Annulla modifica</button>`);
       $("postCancel").onclick = stopEdit;
@@ -1115,14 +1118,14 @@
       $("postForm").scrollIntoView({ behavior: "smooth", block: "start" }); $("pTitle").focus({ preventScroll: true });
     }
     function stopEdit() {
-      editing = null; $("postForm").reset(); mediaBox.clear(); $("postForm").classList.remove("editing"); $("pFeatured").checked = true;
+      editing = null; $("postForm").reset(); mediaBox.clear(); $("postForm").classList.remove("editing"); $("pFeatured").checked = true; $("pPinned").checked = false;
       $("postForm").querySelector(".primary").textContent = "Pubblica"; $("postCancel")?.remove();
     }
     const mediaBox = mediaField($("pMedia"), () => "league");
     const bodyEd = richEditor($("pBody"));
     const postBody = async () => ({ kind: $("pKind").value, title: $("pTitle").value.trim(), body: $("pBody").value.trim() || null,
       url: $("pUrl").value.trim() || null, starts_at: $("pStart").value ? new Date($("pStart").value).toISOString() : null,
-      media: await mediaBox.collect(), ...(owner() ? { featured: $("pFeatured").checked } : {}) });
+      media: await mediaBox.collect(), ...(owner() ? { featured: $("pFeatured").checked, ...($("pPinned").checked || editing && postsById[editing]?.pinned ? { pinned: $("pPinned").checked } : {}) } : {}) });
 
     async function drawPosts() {
       try {
@@ -1132,13 +1135,27 @@
         // Owner only: choose whether a league post is also on the home page (posts.featured) or only in Annunci.
         const feat = p => owner() ? `<button type="button" class="feat-btn${p.featured ? " on" : ""}" data-feat="${p.id}" aria-pressed="${!!p.featured}">${p.featured ? "✓ In bacheca" : "Solo in Annunci · mostra in bacheca"}</button>`
           : p.featured ? `<span class="muted">In bacheca</span>` : "";
+        // Owner only: "pinging" post = banner on every page for everyone (posts.pinned, one at a time).
+        const pin = p => owner() ? `<button type="button" class="feat-btn${p.pinned ? " on" : ""}" data-pin="${p.id}" aria-pressed="${!!p.pinned}">${p.pinned ? "📌 Pingante · togli" : "Rendi pingante"}</button>`
+          : p.pinned ? `<span class="muted">Pingante</span>` : "";
         $("postList").innerHTML = posts.map(p => `<div class="post-admin">${postCard(p)}
-            <div class="u-acts">${feat(p)}<button type="button" data-editpost="${p.id}">Modifica</button><button type="button" data-delpost="${p.id}">Elimina</button></div></div>`).join("")
+            <div class="u-acts">${feat(p)}${pin(p)}<button type="button" data-editpost="${p.id}">Modifica</button><button type="button" data-delpost="${p.id}">Elimina</button></div></div>`).join("")
           || `<p class="muted">Nessun avviso della lega pubblicato.</p>`;
       } catch (err) { fail(err); }
     }
     $("postList").onclick = async e => {
       const ed = e.target.closest("[data-editpost]"); if (ed) return editPost(postsById[ed.dataset.editpost]);
+      const pn = e.target.closest("[data-pin]");
+      if (pn) {
+        const on = !postsById[pn.dataset.pin].pinned;
+        try {
+          // One pinging post at a time: turning one on turns the others off.
+          if (on) await api(`posts?store_id=is.null&pinned=eq.true&id=neq.${pn.dataset.pin}`, { method: "PATCH", prefer: "return=minimal", body: { pinned: false } });
+          await api(`posts?id=eq.${pn.dataset.pin}`, { method: "PATCH", prefer: "return=minimal", body: { pinned: on } });
+          say(on ? "Ora l'annuncio appare come banner in cima al sito per tutti." : "L'annuncio non è più pingante."); await drawPosts();
+        } catch (err) { fail(/pinned/.test(err.message) ? new Error("Prima incolla l'SQL che ti ho mandato in chat (annunci pinganti).") : err); }
+        return;
+      }
       const f = e.target.closest("[data-feat]");
       if (f) {
         const on = !postsById[f.dataset.feat].featured;
@@ -1156,6 +1173,8 @@
       say("Pubblico l'avviso…");
       const btn = e.target.querySelector(".primary"); btn.disabled = true;
       try {
+        // One pinging post at a time.
+        if (owner() && $("pPinned").checked) await api(`posts?store_id=is.null&pinned=eq.true${editing ? `&id=neq.${editing}` : ""}`, { method: "PATCH", prefer: "return=minimal", body: { pinned: false } });
         if (editing) {
           await api(`posts?id=eq.${editing}`, { method: "PATCH", prefer: "return=minimal", body: await postBody() });
           stopEdit(); say("Avviso modificato: lo trovi già aggiornato in Annunci.");
@@ -1163,7 +1182,7 @@
           await api("posts", { method: "POST", prefer: "return=minimal", body: { store_id: null, ...(await postBody()) } });
           e.target.reset(); mediaBox.clear(); say("Avviso pubblicato in Annunci. Invio l'email agli iscritti…");
           // Email to all members (post-mail function: each post only once).
-          const { SUPABASE_URL } = await import("./assets/supabase-config.js?v=253");
+          const { SUPABASE_URL } = await import("./assets/supabase-config.js?v=254");
           const r = await fetch(`${SUPABASE_URL}/functions/v1/post-mail`, { method: "POST" }).then(x => x.json()).catch(() => null);
           say(r?.ok ? `Avviso pubblicato in Annunci${r.sent ? ` e inviato per email a ${r.sent} iscritti` : ""}.` : "Avviso pubblicato in Annunci. L'email partirà entro un'ora.");
         }
