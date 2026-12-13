@@ -2,7 +2,8 @@
 // (like the favourite films on a Letterboxd profile). Stored in players.fav_cards, set with rpc set_my_fav_cards.
 // Shown as a small hand of cards next to the name: hover (mouse) spreads and tilts them, a tap/click
 // opens them big, floating in front of the page. Card search and printings come from Scryfall.
-import { esc } from "./app.js?v=268";
+import { esc } from "./app.js?v=269";
+import { faces, enable3d, FLIP_ICON } from "./card3d.js?v=269";
 
 const API = "https://api.scryfall.com";
 const imgOf = c => c.image_uris?.normal ?? c.card_faces?.[0]?.image_uris?.normal ?? null;
@@ -36,13 +37,24 @@ export function favHand(el, cards, save) {
     const box = document.createElement("div");
     box.className = "lightbox fav-float"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Carte preferite");
     const n = saved.length;
-    box.innerHTML = `<div class="ff-hand" data-n="${n}">${saved.map((c, i) => `<button type="button" class="ff-card" style="--i:${i - (n - 1) / 2};--d:${(i * .7).toFixed(1)}s" aria-label="${esc(c.name)}"><span class="ff-in"><img src="${esc(c.img.replace("/normal/", "/large/"))}" alt="${esc(c.name)}" draggable="false"></span></button>`).join("")}</div>
-      ${save ? `<button type="button" class="btn-alt ff-edit">✎ Modifica</button>` : ""}`;
+    box.innerHTML = `<div class="ff-hand" data-n="${n}">${saved.map((c, i) => `<button type="button" class="ff-card" style="--i:${i - (n - 1) / 2};--d:${(i * .7).toFixed(1)}s" aria-label="${esc(c.name)}">${faces(c.img.replace("/normal/", "/large/"), c.name)}</button>`).join("")}</div>
+      <div class="ff-acts"><button type="button" class="btn-alt c3-gira" hidden>${FLIP_ICON}Gira</button>${save ? `<button type="button" class="btn-alt ff-edit">✎ Modifica</button>` : ""}</div>`;
+    // One card brought forward can be rotated with a finger/the mouse and turned over with "Gira".
+    const c3 = new Map([...box.querySelectorAll(".ff-card")].map(el => [el, enable3d(el, { active: () => el.classList.contains("front") })]));
+    const gira = box.querySelector(".c3-gira");
     const close = () => { box.classList.remove("on"); document.removeEventListener("keydown", k); setTimeout(() => box.remove(), 250); };
     const k = e => { if (e.key === "Escape") close(); };
     box.onclick = e => {
+      if (e.target.closest(".c3-gira")) { const f = box.querySelector(".ff-card.front"); if (f) c3.get(f).flip(); return; }
       const c = e.target.closest(".ff-card");
-      if (c) { const was = c.classList.contains("front"); box.querySelectorAll(".ff-card").forEach(x => x.classList.remove("front")); if (!was) c.classList.add("front"); return; }
+      if (c) {
+        if (c3.get(c).wasDrag()) return;   // end of a rotation
+        const was = c.classList.contains("front");
+        box.querySelectorAll(".ff-card").forEach(x => { x.classList.remove("front"); c3.get(x).reset(); });
+        if (!was) c.classList.add("front");
+        gira.hidden = was;
+        return;
+      }
       if (e.target.closest(".ff-edit")) { close(); editor(); return; }
       close();
     };

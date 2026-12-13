@@ -2278,7 +2278,28 @@ html.ping-open { overflow: hidden; }
 .fg-cap p { margin: 0; }
 .fg-acts { display: flex; flex-wrap: wrap; gap: .5rem 1rem; justify-content: center; align-items: center; margin-top: .6rem; }
 .fg-acts .fg-more { font-size: .85rem; font-weight: 700; }
-.fg-float .ff-card { perspective: 900px; touch-action: none; cursor: grab; }
-.fg-tilt { display: block; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .5s cubic-bezier(.2,.8,.3,1.1); }
-.fg-tilt.live { transition: transform .08s linear; }
 .fg-set { color: var(--muted); font-size: .85rem; font-style: italic; margin-top: -.2rem !important; }
+/* 3D card (card3d.js): rotate with finger/mouse, turn over */
+.c3-tilt { display: block; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .5s cubic-bezier(.2,.8,.3,1.1);
+  animation: c3-float 4.2s ease-in-out infinite; animation-delay: calc(var(--d, 0s) * -1); }
+.c3-tilt.live { transition: transform .08s linear; }
+@keyframes c3-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -9px; } }
+.c3-flip { position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.3,.7,.3,1); }
+.c3-flip.turned { transform: rotateY(180deg); }
+.c3-face { position: absolute; inset: 0; border-radius: 4.8% / 3.5%; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  box-shadow: 0 18px 40px rgb(0 0 0 / .5); background: #111; }
+.c3-back { transform: rotateY(180deg); }
+.c3-face img { display: block; width: 100%; height: 100%; object-fit: cover; max-height: none; border: 0; border-radius: 0; box-shadow: none; }
+.c3-plain { position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, #8a1a2a 0 30%, var(--red) 62%, #3d0710 100%);
+  border: .7rem solid #1d1410; border-radius: inherit; }
+.c3-plain::after { content: ""; position: absolute; inset: 22% 18%; background: url(img/gladii-crossed.png) center / contain no-repeat; opacity: .85; }
+.c3-gira { display: inline-flex; align-items: center; gap: .4rem; width: auto; padding: .5rem 1rem; background: var(--card); }
+.c3-ico { width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@media (prefers-reduced-motion: reduce) { .c3-tilt { animation: none; } }
+
+.fg-float .ff-card, .fav-float .ff-card.front { perspective: 900px; touch-action: none; cursor: grab; }
+.fav-float .ff-acts { display: flex; gap: .6rem; justify-content: center; }
+.fav-float .ff-card .c3-face { box-shadow: 0 18px 40px rgb(0 0 0 / .5); }
+.fav-float.on .ff-card.front .c3-face { box-shadow: 0 28px 60px rgb(0 0 0 / .6); }
+.c3-face [hidden] { display: none !important; }
+.lightbox .c3-gira { background: var(--card) !important; color: var(--text); }
