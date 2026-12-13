@@ -24,7 +24,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=269">
+  <link rel="stylesheet" href="assets/style.css?v=270">
 </head>
 <body>
 <header class="site"></header>
@@ -43,8 +43,8 @@
     <section id="forgot" hidden></section>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, loadStoreInfo, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av, loadPosts, postCard, loadHistory, loadPlayerNames, getContent, slugify, locale, whoAmI, wrappedOpen, wrappedBanner } from "./assets/app.js?v=269";
-    import { loadRsvps, rsvpOf, rsvpPill, myRsvps, isOpen } from "./assets/rsvp.js?v=269";
+    import { renderChrome, loadSeason, loadStoreInfo, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av, loadPosts, postCard, loadHistory, loadPlayerNames, getContent, slugify, locale, whoAmI, wrappedOpen, wrappedBanner } from "./assets/app.js?v=270";
+    import { loadRsvps, rsvpOf, rsvpPill, myRsvps, isOpen } from "./assets/rsvp.js?v=270";
     renderChrome();
     const box = document.getElementById("upcoming");
     try {
@@ -59,7 +59,7 @@
       });
       async function loadFeatured() {
         try {
-          const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=269");
+          const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=270");
           const res = await fetch(`${SUPABASE_URL}/rest/v1/posts?published=eq.true&store_id=is.null&featured=eq.true&select=*&order=created_at.desc&limit=6`, { headers: { apikey: SUPABASE_KEY } });
           return res.ok ? await res.json() : [];
         } catch { return []; }
@@ -71,7 +71,8 @@
         ...d.players.map(x => ({ name: x.name, href: `giocatore.html?p=${encodeURIComponent(x.id)}`, tag: staffMark(x.id), av: av("p", x.id, x.name) })),
       ];
       suggest(document.getElementById("find"), items);
-      Promise.all([loadHistory(), loadPlayerNames()]).then(([hist, dbNames]) => {
+      // Past-season names (history.json, ~0.5 MB) only when someone starts a search.
+      const moreNames = () => Promise.all([loadHistory(), loadPlayerNames()]).then(([hist, dbNames]) => {
         const inSeason = new Set(d.players.map(p => p.id));
         // Registered players with no tappa yet: their profile welcomes them.
         for (const { name } of dbNames) { const id = slugify(name); if (inSeason.has(id) || hist.names?.[id]) continue; inSeason.add(id);
@@ -79,6 +80,8 @@
         for (const [id, name] of Object.entries(hist.names ?? {})) if (!inSeason.has(id) && !id.startsWith("anonimo"))
           items.push({ name, href: `giocatore.html?p=${encodeURIComponent(id)}`, tag: ` <span class="muted">· stagioni passate</span>`, av: av("p", id, name) });
       });
+      const findEl = document.getElementById("find");
+      ["focus", "pointerdown", "input"].forEach(ev => findEl.addEventListener(ev, () => { findEl.dataset.more ||= (moreNames().then(() => findEl.value && findEl.dispatchEvent(new Event("input"))), "1"); }, { once: true }));
       const today = todayIso(), end = addDays(today, 2);
       const s = d.meta.season, cd = document.getElementById("countdown");
       if (s.final) {
@@ -111,7 +114,7 @@
           if (!name) return;
           const id = slugify(name), href = `giocatore.html?p=${encodeURIComponent(id)}`;
           cd.classList.add("with-champ");
-          cd.insertAdjacentHTML("beforeend", `<a class="cd-wreath" href="${href}" aria-label="${esc(name)}"><img class="cd-sword l" src="assets/img/gladius-long.png" alt=""><img class="cd-sword r" src="assets/img/gladius-long-r.png" alt=""><img class="cd-laurel" src="assets/img/laurel-wreath.svg" alt="" width="200" height="200">${av("p", id, name)}</a>
+          cd.insertAdjacentHTML("beforeend", `<a class="cd-wreath" href="${href}" aria-label="${esc(name)}"><img class="cd-sword l" src="assets/img/gladius-long-sm.webp" alt=""><img class="cd-sword r" src="assets/img/gladius-long-r-sm.webp" alt=""><img class="cd-laurel" src="assets/img/laurel-wreath.svg" alt="" width="200" height="200">${av("p", id, name)}</a>
             <div class="cd-side cd-r"><a class="cd-champ" href="${href}">${esc(name)}</a><span>Campione in carica · ${esc(season)}</span><em>Chi gli toglierà il titolo?</em></div>`);
         }).catch(() => {});
       }
@@ -191,7 +194,7 @@
   </script>
   <script type="module">
     // "La carta dimenticata di oggi", picked every day from Pauper Index (scripts/forgotten-card.mjs).
-    import { loadForgotten, cardHtml, floatCard } from "./assets/forgotten.js?v=269";
+    import { loadForgotten, cardHtml, floatCard } from "./assets/forgotten.js?v=270";
     const box = document.getElementById("forgot"), c = await loadForgotten();
     if (c) { box.innerHTML = cardHtml(c); box.hidden = false; box.querySelector(".fg-card").onclick = () => floatCard(c); }
   </script>
