@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-title" content="LPR">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=260">
+  <link rel="stylesheet" href="assets/style.css?v=262">
 </head>
 <body>
 <header class="site"></header>
@@ -149,11 +149,11 @@
     </section>
   </main>
   <script type="module">
-    import { renderChrome, esc, mediaField, postCard, av, ownBar, refreshAccountIcon } from "./assets/app.js?v=260";
-    import { richEditor } from "./assets/richtext.js?v=260";
-    import { signIn, signOut, currentUser, api, rpc, uploadImage, apiAll, callFunction } from "./assets/sb.js?v=260";
-    import { loadRsvps, rsvpOf } from "./assets/rsvp.js?v=260";
-    import { parseList, resolveCards } from "./assets/decklist.js?v=260";
+    import { renderChrome, esc, mediaField, postCard, av, ownBar, refreshAccountIcon } from "./assets/app.js?v=262";
+    import { richEditor } from "./assets/richtext.js?v=262";
+    import { signIn, signOut, currentUser, api, rpc, uploadImage, apiAll, callFunction } from "./assets/sb.js?v=262";
+    import { loadRsvps, rsvpOf } from "./assets/rsvp.js?v=262";
+    import { parseList, resolveCards } from "./assets/decklist.js?v=262";
     renderChrome();
     const $ = id => document.getElementById(id);
     // Store channels: key (as saved in stores.links), label, placeholder. Hosts accepted for each.
@@ -342,8 +342,9 @@
         <div class="card"><p class="season-sum"><strong>${done.length} ${done.length === 1 ? "tappa giocata" : "tappe giocate"}</strong> su ${evs.length || "—"}
           · ${presenze} presenze${done.length ? ` · in media ${Math.round(presenze / done.length)} giocatori` : ""}</p>
           <ol class="tappe">${evs.map(tile).join("")}</ol></div>
-        <div id="numbers"></div>`;
-      drawNumbers();
+        <div id="numbers"></div>
+        <div id="league"></div>`;
+      drawNumbers().then(drawLeague);
       if (next) drawNextRsvp(next);
     }
 
@@ -359,14 +360,16 @@
     }
 
     // Store in numbers: archive + Sheets seasons from data/store-stats.json, gestionale seasons live from the DB.
-    let statsFile = null;
+    let statsFile = null, currentId = null;
     const staticId = id => id.replace(/-winter$/, "-inverno").replace(/-spring$/, "-primavera").replace(/-autumn$/, "-autunno");
     async function drawNumbers() {
       const sid = storeId(), seaId = seasonId();
       statsFile ??= await fetch("data/store-stats.json?v=" + Math.floor(Date.now() / 36e5)).then(r => r.json()).catch(() => ({ seasons: [], stores: {} }));
       if (sid !== storeId()) return;
       const st = statsFile.stores[sid] ?? { s: [], loyal: [], ids: [] };
-      const rows = st.s.map(([si, tappe, uniq, fresh]) => ({ id: statsFile.seasons[si].id, name: statsFile.seasons[si].name, tappe, uniq, fresh }));
+      // rounds: 5th element of the stats row (older files lack it: tappe numbered in order)
+      const rows = st.s.map(([si, tappe, uniq, fresh, rounds]) => ({ id: statsFile.seasons[si].id, name: statsFile.seasons[si].name, tappe, uniq, fresh,
+        rounds: rounds ?? tappe.map((_, i) => i + 1), stat: true }));
       const known = new Set(st.ids);
       // Selected season run in the gestionale (no static file): count it live.
       if (!statsFile.seasons.some(x => x.id === staticId(seaId))) {
@@ -374,7 +377,8 @@
         if (played.length) {
           const res = await api(`results?event_id=in.(${played.map(e => e.id).join(",")})&select=players(name)`).catch(() => []);
           const ids = new Set(res.map(r => slugName(r.players?.name ?? "")));
-          rows.push({ id: seaId, name: $("season").selectedOptions[0]?.textContent ?? "", tappe: played.sort((a, b) => a.round - b.round).map(e => e.n),
+          played.sort((a, b) => a.round - b.round);
+          rows.push({ id: seaId, name: $("season").selectedOptions[0]?.textContent ?? "", tappe: played.map(e => e.n), rounds: played.map(e => e.round),
             uniq: ids.size, fresh: [...ids].filter(x => !known.has(x)).length });
           ids.forEach(x => known.add(x));
         }
@@ -388,9 +392,14 @@
       const fmt1 = n => n.toLocaleString("it-IT", { maximumFractionDigits: 1 });
       const all = rows.flatMap(r => r.tappe), record = Math.max(...all);
       // Bar charts (one series, one colour): average players per tappa season by season, or every tappa in order.
+      // Links: a season bar opens the store page in that season, a tappa bar opens the tappa page.
+      // The season in progress needs no ?season (the pages load it themselves).
+      currentId ??= await fetch("data/current.json").then(r => r.json()).then(d => d.season?.id).catch(() => null);
+      const seaQ = r => r.stat ? `&season=${encodeURIComponent(r.id)}` : r.id === currentId ? "" : `&season=${encodeURIComponent(r.id)}`;
       const short = name => name.replace(/^(Winter|Spring|Autumn) (\d{4})$/, (m, s, yr) => ({ Winter: "Inv", Spring: "Pri", Autumn: "Aut" })[s] + " " + yr.slice(2));
       const avail = Math.max(280, Math.min(960, ($("numbers").clientWidth || 360) - 44));
       function chart(items, { label, group }) {
+        // each item may carry href: the whole column (bar + labels) becomes a link
         // items: [{ v, title, top, bottom, cur }]; a bar is at most 56px wide; with many bars the chart scrolls sideways.
         const n = items.length, pad = { l: 26, r: 6, t: 18, b: group ? 40 : 36 }, H = 190;
         const bw = Math.min(56, Math.max(group ? 9 : 18, (avail - pad.l - pad.r) / n)), W = Math.max(avail, pad.l + pad.r + bw * n);
@@ -401,12 +410,12 @@
         const bars = items.map((it, i) => {
           const x = x0 + i * bw + gap / 2, w = Math.max(bw - gap, 2), top = y(it.v), r = Math.min(4, w / 2);
           const showV = !group ? (it.cur || i === n - 1 || it.v === best) : it.v === best || (it.cur && it.last);
-          return `<g class="nb${it.cur ? " cur" : ""}"><title>${esc(it.title)}</title>
+          return `${it.href ? `<a href="${esc(it.href)}" aria-label="${esc(it.title)}">` : ""}<g class="nb${it.cur ? " cur" : ""}"><title>${esc(it.title)}</title>
             <rect x="${x0 + i * bw}" y="${pad.t}" width="${bw}" height="${H - pad.t - pad.b}" fill="transparent"/>
             <path d="M${x},${H - pad.b} V${top + r} q0,-${r} ${r},-${r} h${w - 2 * r} q${r},0 ${r},${r} V${H - pad.b} Z"/>
             ${showV ? `<text class="nv" x="${x + w / 2}" y="${top - 5}">${fmt1(it.v)}</text>` : ""}
             ${it.top ? `<text class="nx" x="${x + w / 2}" y="${H - pad.b + 14}">${esc(it.top)}</text>` : ""}
-            ${it.bottom ? `<text class="nx" x="${x + w / 2}" y="${H - pad.b + 27}">${esc(it.bottom)}</text>` : ""}</g>`;
+            ${it.bottom ? `<text class="nx" x="${x + w / 2}" y="${H - pad.b + 27}">${esc(it.bottom)}</text>` : ""}</g>${it.href ? "</a>" : ""}`;
         }).join("");
         // Tappa by tappa: a faint separator and the season name under each season's group of bars.
         const groups = group ? group.map(g => `<line class="nsep" x1="${x0 + g.from * bw}" x2="${x0 + g.from * bw}" y1="${pad.t}" y2="${H - pad.b + 30}"/>
@@ -415,14 +424,15 @@
           ${ticks.map(t => `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y(t)}" y2="${y(t)}"/><text class="ny" x="${pad.l - 6}" y="${y(t) + 4}">${t}</text>`).join("")}
           ${groups}${bars}</svg></div>`;
       }
-      const bySeason = () => chart(rows.map(r => ({ v: avg(r), cur: r === cur, top: short(r.name).split(" ")[0], bottom: short(r.name).split(" ")[1] ?? "",
+      const bySeason = () => chart(rows.map(r => ({ v: avg(r), cur: r === cur, href: `negozio.html?s=${encodeURIComponent(sid)}${seaQ(r)}`, top: short(r.name).split(" ")[0], bottom: short(r.name).split(" ")[1] ?? "",
         title: `${r.name}: in media ${fmt1(avg(r))} giocatori a tappa (${r.tappe.length} tappe, ${r.uniq} giocatori diversi)` })), { label: "Media giocatori a tappa per stagione" });
       const byTappa = () => {
         const items = [], group = [];
         rows.forEach(r => {
           group.push({ name: r.name, from: items.length, len: r.tappe.length, cur: r === cur });
-          r.tappe.forEach((v, i) => items.push({ v, cur: r === cur, last: i === r.tappe.length - 1, top: rows.length === 1 ? `T${i + 1}` : "",
-            title: `${r.name} · tappa ${i + 1}: ${v} giocatori` }));
+          r.tappe.forEach((v, i) => items.push({ v, cur: r === cur, last: i === r.tappe.length - 1, top: rows.length === 1 ? `T${r.rounds[i]}` : "",
+            href: `tappa.html?e=${encodeURIComponent(`${sid}-${r.rounds[i]}`)}${seaQ(r)}`,
+            title: `${r.name} · tappa ${r.rounds[i]}: ${v} giocatori` }));
         });
         return chart(items, { label: "Giocatori a ogni tappa, in ordine", group: rows.length > 1 ? group : null });
       };
@@ -438,18 +448,91 @@
           </div>
           <div class="nhead"><p class="nlabel" id="nLabel"></p>
             <div class="chips nmode" role="group" aria-label="Grafico"><button type="button" class="chip" data-nm="stagione">Stagione per stagione</button><button type="button" class="chip" data-nm="tappa">Tappa per tappa</button></div></div>
-          <div id="nChart"></div>
+          <div id="nChart"></div><p class="muted nhint" id="nHint"></p>
           ${loyal.length ? `<p class="nlabel">I più fedeli</p><ol class="nloyal">${loyal.map(([name, t, ss]) =>
             `<li><a href="giocatore.html?p=${encodeURIComponent(slugName(name))}">${esc(name)}</a> <span class="muted">${t} tappe in ${ss} ${ss === 1 ? "stagione" : "stagioni"}</span></li>`).join("")}</ol>` : ""}
         </div>`;
       const drawChart = () => {
         $("nLabel").textContent = mode === "tappa" ? "Giocatori a ogni tappa" : "Giocatori in media a tappa, stagione per stagione";
         $("nChart").innerHTML = mode === "tappa" ? byTappa() : bySeason();
+        $("nHint").textContent = mode === "tappa" ? "Tocca una barra per aprire la classifica di quella tappa." : "Tocca una barra per aprire la pagina del negozio in quella stagione.";
         document.querySelectorAll("[data-nm]").forEach(b => b.setAttribute("aria-pressed", b.dataset.nm === mode));
         const sc = $("nChart").querySelector(".nscroll"); sc.scrollLeft = sc.scrollWidth;   // newest tappe in view
       };
       document.querySelector(".nmode").onclick = e => { const b = e.target.closest("[data-nm]"); if (!b) return; mode = b.dataset.nm; localStorage.setItem("lpr-num-mode", mode); drawChart(); };
       drawChart();
+    }
+    // ---------- the store compared with the league (selected season) ----------
+    // Average players per tappa of every store in the season (ranked bars, league average line), the store's place
+    // in the Arene ranking (total attendance) with the gap to the next one, and its place season by season.
+    let storeNames = null;
+    async function drawLeague() {
+      const sid = storeId(), seaId = seasonId(), box = $("league"); if (!box) return;
+      storeNames ??= Object.fromEntries((await api("stores?select=id,name").catch(() => [])).map(x => [x.id, x.name]));
+      const nameOf = id => storeNames[id] ?? id.split("-").map(w => w[0].toUpperCase() + w.slice(1)).join(" ");
+      // seasons -> { storeId: [players per tappa] }
+      const bySeason = statsFile.seasons.map((se, si) => ({ id: se.id, name: se.name, stores: Object.fromEntries(
+        Object.entries(statsFile.stores).map(([id, v]) => [id, v.s.find(x => x[0] === si)?.[1]]).filter(([, t]) => t?.length)) }));
+      let cur = bySeason.find(x => x.id === staticId(seaId));
+      if (!cur) {   // season run in the gestionale: count it live
+        const evs = await api(`events?season_id=eq.${encodeURIComponent(seaId)}&select=store_id,round,results(count)&order=round`).catch(() => []);
+        const stores = {};
+        evs.forEach(e => { const n = e.results?.[0]?.count ?? 0; if (n) (stores[e.store_id] ??= []).push(n); });
+        cur = { id: seaId, name: $("season").selectedOptions[0]?.textContent ?? "", stores };
+        bySeason.push(cur);
+      }
+      if (sid !== storeId()) return;
+      const avg = t => t.reduce((a, b) => a + b, 0) / t.length, sum = t => t.reduce((a, b) => a + b, 0);
+      const fmt1 = n => n.toLocaleString("it-IT", { maximumFractionDigits: 1 });
+      const ranked = Object.entries(cur.stores).map(([id, t]) => ({ id, a: avg(t), tot: sum(t), n: t.length })).sort((x, y) => y.a - x.a);
+      const me = ranked.find(r => r.id === sid);
+      if (!me || ranked.length < 2) { box.innerHTML = ""; return; }
+      const allT = Object.values(cur.stores).flat(), leagueAvg = avg(allT);
+      const pos = ranked.indexOf(me) + 1, diff = Math.round((me.a / leagueAvg - 1) * 100);
+      // Arene: total attendance in the season
+      const arene = [...ranked].sort((x, y) => y.tot - x.tot), apos = arene.indexOf(me) + 1, above = arene[apos - 2];
+      const MED = ["Arena d'oro", "Arena d'argento", "Arena di bronzo"];
+      // Ranked horizontal bars (one series; the store in dark green, the others light; dashed line = league average)
+      currentId ??= await fetch("data/current.json").then(r => r.json()).then(d => d.season?.id).catch(() => null);
+      const leagueQ = cur.id === currentId ? "" : `&season=${encodeURIComponent(cur.id)}`;
+      const W = Math.max(300, Math.min(560, (box.clientWidth || 360) - 40)), labW = W < 420 ? 104 : 128;
+      const maxCh = Math.floor((labW - 10) / 6.6), fit = t => t.length > maxCh ? t.slice(0, maxCh - 1).trimEnd() + "…" : t;
+      const rowH = 26, H = ranked.length * rowH + 22, max = Math.max(...ranked.map(r => r.a)) * 1.12;
+      const x = v => labW + (v / max) * (W - labW - 34);
+      const bars = ranked.map((r, i) => {
+        const y0 = 6 + i * rowH, mine = r.id === sid, w = Math.max(2, x(r.a) - labW);
+        return `<a href="negozio.html?s=${encodeURIComponent(r.id)}${leagueQ}"><g class="lb${mine ? " me" : ""}"><title>${esc(nameOf(r.id))}: ${fmt1(r.a)} giocatori a tappa (${r.n} tappe, ${r.tot} presenze)</title>
+          <text class="ln" x="${labW - 8}" y="${y0 + 15}">${esc(fit(nameOf(r.id)))}</text>
+          <path d="M${labW},${y0 + 3} h${w - 4} q4,0 4,4 v${rowH - 14} q0,4 -4,4 h-${w - 4} Z"/>
+          <text class="lv" x="${labW + w + 5}" y="${y0 + 15}">${fmt1(r.a)}</text></g></a>`;
+      }).join("");
+      const lx = x(leagueAvg);
+      const history = bySeason.filter(se => se.stores[sid]?.length).map(se => {
+        const rk = Object.entries(se.stores).map(([id, t]) => [id, avg(t)]).sort((a, b) => b[1] - a[1]);
+        return { name: se.name, pos: rk.findIndex(([id]) => id === sid) + 1, of: rk.length, cur: se === cur };
+      }).slice(-8);
+      box.innerHTML = `<h2>Confronto con la lega</h2>
+        <div class="card league-cmp">
+          <div class="lc-head">
+            <div class="lc-big"><b>${pos}°</b><span>su ${ranked.length} negozi per giocatori a tappa in ${esc(cur.name)}</span></div>
+            <p class="lc-say">In media fai <b>${fmt1(me.a)}</b> giocatori a tappa: <b class="${diff >= 0 ? "up" : "down"}">${diff >= 0 ? "+" : ""}${diff}%</b>
+              rispetto alla media della lega (${fmt1(leagueAvg)}).</p>
+          </div>
+          <div class="nscroll"><svg class="lchart" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Giocatori in media a tappa, negozio per negozio">
+            ${bars}
+            <line class="lavg" x1="${lx}" x2="${lx}" y1="2" y2="${H - 16}"/><text class="lavg-t" x="${lx}" y="${H - 4}">media lega ${fmt1(leagueAvg)}</text>
+          </svg></div>
+          <div class="lc-grid">
+            <div class="lc-arena${apos <= 3 ? ` m${apos}` : ""}">
+              <span class="lc-k">Classifica Arene · presenze totali</span>
+              <b>${apos}° su ${arene.length}</b>${apos <= 3 ? `<span class="lc-medal">${MED[apos - 1]}</span>` : ""}
+              <span>${me.tot} presenze in ${me.n} ${me.n === 1 ? "tappa" : "tappe"}${above ? `. Te ne mancano <b>${above.tot - me.tot + 1}</b> per superare ${esc(nameOf(above.id))}` : ". Sei in testa"}${!above && arene[1] ? `, con ${me.tot - arene[1].tot} di vantaggio su ${esc(nameOf(arene[1].id))}` : ""}.</span>
+            </div>
+            ${history.length > 1 ? `<div class="lc-hist"><span class="lc-k">Posizione per giocatori a tappa, stagione per stagione</span>
+              <ol>${history.map(h => `<li${h.cur ? ' class="cur"' : ""}><b>${h.pos}°</b><span>${esc(h.name)}</span><small>su ${h.of}</small></li>`).join("")}</ol></div>` : ""}
+          </div>
+          <p class="muted lc-note">Contano le tappe già giocate con risultati. Le Arene premiano a fine stagione i tre negozi con più presenze totali.</p>
+        </div>`;
     }
     const slugName = s => s.replace(/\s+/g, " ").trim().normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     const tile = e => {

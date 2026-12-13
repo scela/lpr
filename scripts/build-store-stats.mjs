@@ -26,7 +26,7 @@ export async function buildStoreStats({ log = console.log } = {}) {
         const e = st.seen.get(p); if (e) e.seasons++;
       }
       for (const r of rows) { const e = st.seen.get(r.player); if (e) e.tappe++; }
-      st.s.push([si, Object.keys(perTappa).map(Number).sort((a, b) => a - b).map(k => perTappa[k]), uniq.size, fresh]);
+      { const rounds = Object.keys(perTappa).map(Number).sort((a, b) => a - b); st.s.push([si, rounds.map(k => perTappa[k]), uniq.size, fresh, rounds]); }
     }
   }
   const out = { seasons, stores: {} };

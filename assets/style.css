@@ -2192,3 +2192,41 @@ html.ping-open { overflow: hidden; }
 .nchart .ng.cur { fill: var(--green); font-weight: 700; }
 .shop-nav { margin-top: .4rem; }
 @media (min-width: 900px) { .shop-nav { grid-auto-columns: minmax(0, 11rem); justify-content: start; } }
+/* gestione › Confronto con la lega */
+.league-cmp { display: grid; gap: .9rem; }
+.lc-head { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.4rem; }
+.lc-big { display: flex; align-items: baseline; gap: .5rem; }
+.lc-big b { font-family: var(--serif); font-size: 2.6rem; font-weight: 600; line-height: 1; color: var(--green); }
+.lc-big span { font-size: .86rem; color: var(--muted); max-width: 14rem; }
+.lc-say { margin: 0; flex: 1 1 16rem; }
+.lc-say .up { color: var(--green); } .lc-say .down { color: var(--red); }
+.lchart { display: block; margin: 0 auto; }
+.lchart text { font-family: var(--sans); font-size: 12px; fill: var(--muted); }
+.lchart .ln { text-anchor: end; }
+.lchart .lv { font-weight: 700; fill: var(--text); }
+.lchart .lb path { fill: color-mix(in srgb, var(--green) 38%, var(--card)); transition: fill .15s; }
+.lchart .lb:hover path { fill: color-mix(in srgb, var(--green) 60%, var(--card)); }
+.lchart .lb.me path { fill: var(--green); }
+.lchart .lb.me .ln { fill: var(--text); font-weight: 700; }
+.lchart .lavg { stroke: var(--red); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.lchart .lavg-t { fill: var(--red); font-size: 11px; font-weight: 700; text-anchor: middle; }
+.lc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .7rem; }
+.lc-k { display: block; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: .25rem; }
+.lc-arena, .lc-hist { padding: .75rem .9rem; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--field) 70%, transparent); border: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
+.lc-arena { display: flex; flex-direction: column; gap: .2rem; font-size: .9rem; }
+.lc-arena > b { font-family: var(--serif); font-size: 1.5rem; font-weight: 600; }
+.lc-medal { align-self: flex-start; padding: .1rem .55rem; border-radius: 999px; font-size: .74rem; font-weight: 700; }
+.lc-arena.m1 .lc-medal { background: #e9d08d; color: #5a3d06; }
+.lc-arena.m2 .lc-medal { background: #d9d6cf; color: #3f3b35; }
+.lc-arena.m3 .lc-medal { background: #dcb08a; color: #57311a; }
+.lc-hist ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.lc-hist li { display: grid; justify-items: center; min-width: 3.6rem; padding: .3rem .4rem; border-radius: 8px; background: var(--card); border: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
+.lc-hist li b { font-family: var(--serif); font-size: 1.1rem; }
+.lc-hist li span { font-size: .68rem; color: var(--muted); }
+.lc-hist li small { font-size: .62rem; color: var(--muted); }
+.lc-hist li.cur { border-color: var(--green); } .lc-hist li.cur b { color: var(--green); }
+.lc-note { margin: 0; font-size: .8rem; }
+/* clickable chart bars (gestione: tappa / season / other stores) */
+.nchart a, .lchart a { cursor: pointer; }
+.nchart a:focus-visible .nb path, .lchart a:focus-visible .lb path { stroke: var(--red); stroke-width: 2; }
+.nhint { font-size: .78rem; margin: .2rem 0 .6rem; }
