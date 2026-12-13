@@ -1,6 +1,6 @@
 // Decklists: parse a pasted list, look the cards up on Scryfall, draw the list in stacked columns by type.
-import { esc, slugify } from "./app.js?v=248";
-import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js?v=248";
+import { esc, slugify } from "./app.js?v=249";
+import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js?v=249";
 
 // Type groups, in display order (a card goes in the first group its front face matches).
 export const GROUPS = [["land", "Terre", /\bLand\b/], ["creature", "Creature", /\bCreature\b/], ["instant", "Istantanei", /\bInstant\b/],
@@ -170,7 +170,7 @@ export function bindZoom(root) {
     const b = e.target.closest(".dl-card"); if (!b) return;
     const box = document.createElement("div");
     box.className = "lightbox dl-zoom"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", b.dataset.n);
-    box.innerHTML = `<figure><button type="button" class="lb-x" aria-label="Chiudi">✕</button><img src="${esc(b.dataset.img.replace("/normal/", "/large/"))}" alt="${esc(b.dataset.n)}"></figure>`;
+    box.innerHTML = `<figure><button type="button" class="lb-x" aria-label="Chiudi"><svg class="ico-x" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button><img src="${esc(b.dataset.img.replace("/normal/", "/large/"))}" alt="${esc(b.dataset.n)}"></figure>`;
     const close = () => { box.classList.remove("on"); document.removeEventListener("keydown", k); setTimeout(() => box.remove(), 200); b.focus(); };
     const k = ev => { if (ev.key === "Escape") close(); };
     box.onclick = ev => { if (ev.target === box || ev.target.closest(".lb-x") || ev.target.tagName === "IMG") close(); };
@@ -220,7 +220,7 @@ export async function loadList(k, name) {
   return { playerId: p.id, list: l ?? null };
 }
 async function saveList(k, playerId, name, raw, main = [], side = [], deck = null) {
-  const { rpc } = await import("./sb.js?v=248");
+  const { rpc } = await import("./sb.js?v=249");
   if (k.arch) return rpc("set_archive_decklist", { p_season: k.season, p_store: k.store, p_round: k.round, p_name: name, p_raw: raw, p_main: main, p_side: side, p_deck: deck });
   return rpc("set_decklist", { p_event: k.eventId, p_player: playerId, p_raw: raw, p_main: main, p_side: side, p_deck: deck });
 }
@@ -258,7 +258,7 @@ export function listEditor(el, { key, playerId, name, raw = "", deck = "", done 
       // A deck link: the list is read from the site, then checked like a pasted one.
       if (/^https?:\/\/\S+$/i.test(text)) {
         ok.textContent = "Leggo il mazzo dal link…";
-        const { callFunction } = await import("./sb.js?v=248");
+        const { callFunction } = await import("./sb.js?v=249");
         text = (await callFunction("deck-import", { url: text })).text.trim();
         f.dlRaw.value = text;
       }

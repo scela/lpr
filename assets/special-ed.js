@@ -1,7 +1,7 @@
 // Staff editor for the special events of the Calendario (PTE, IPT, Finale…), in admin.html › Stagioni.
 // Saved as site_content key "special-events" ({ events: [...] }, same shape as content/special-events.json):
 // { id, date, kind, name, store?, time?, fee?, details?: { image?, lead?, facts: [[label, value]], sections: [[title, [lines]]], links: [[label, url]] } }
-import { esc, getContent, todayIso } from "./app.js?v=248";
+import { esc, getContent, todayIso } from "./app.js?v=249";
 
 const KINDS = ["PTE", "IPT", "Finale", "Torneo", "Evento"];
 const clean = s => (s ?? "").replace(/\s+/g, " ").trim();
@@ -41,7 +41,7 @@ export function specialEditor(root, { api, uploadPostFile, stores, say, fail, su
     const rows2 = (k, arr, a, b, pa, pb) => arr.map((r, i) => `<div class="ed-row c2">
         <input data-sp-k="${k}" data-i="${i}" data-j="0" value="${esc(r[0])}" placeholder="${pa}" aria-label="${pa}">
         <input data-sp-k="${k}" data-i="${i}" data-j="1" value="${esc(r[1])}" placeholder="${pb}" aria-label="${pb}">
-        <button type="button" class="x" data-sp-rm="${k}" data-i="${i}" aria-label="Rimuovi">✕</button></div>`).join("");
+        <button type="button" class="x" data-sp-rm="${k}" data-i="${i}" aria-label="Rimuovi"><svg class="ico-x" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>`).join("");
     root.innerHTML = `<h2>${idx < 0 ? "Nuovo evento speciale" : "Modifica evento speciale"}</h2>
       <form class="card form sp-ed-form" id="spForm">
         <div class="ed-row c2b"><label>Data <input type="date" data-sp-f="date" required value="${esc(e.date)}"></label>
@@ -65,7 +65,7 @@ export function specialEditor(root, { api, uploadPostFile, stores, say, fail, su
         <p class="muted small">Un titolo e i punti, uno per riga (es. Formato, Regole, Montepremi, Pausa pranzo, Dove, Contatti).</p>
         ${d.sections.map((s, i) => `<fieldset class="sp-ed-sec">
           <div class="ed-row c1"><input data-sp-k="sections" data-i="${i}" data-j="0" value="${esc(s[0])}" placeholder="Titolo della sezione" aria-label="Titolo della sezione">
-            <button type="button" class="x" data-sp-rm="sections" data-i="${i}" aria-label="Rimuovi la sezione">✕</button></div>
+            <button type="button" class="x" data-sp-rm="sections" data-i="${i}" aria-label="Rimuovi la sezione"><svg class="ico-x" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
           <textarea data-sp-k="sections" data-i="${i}" data-j="1" rows="${Math.max(3, s[1].length + 1)}" placeholder="Un punto per riga" aria-label="Punti">${esc(s[1].join("\n"))}</textarea></fieldset>`).join("")}
         <button type="button" data-sp-add="sections">+ Aggiungi una sezione</button>
         <h3>Pulsanti</h3>

@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-title" content="LPR">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=248">
+  <link rel="stylesheet" href="assets/style.css?v=249">
 </head>
 <body>
 <header class="site"></header>
@@ -148,11 +148,11 @@
     </section>
   </main>
   <script type="module">
-    import { renderChrome, esc, mediaField, postCard, av, ownBar, refreshAccountIcon } from "./assets/app.js?v=248";
-    import { richEditor } from "./assets/richtext.js?v=248";
-    import { signIn, signOut, currentUser, api, rpc, uploadImage, apiAll, callFunction } from "./assets/sb.js?v=248";
-    import { loadRsvps, rsvpOf } from "./assets/rsvp.js?v=248";
-    import { parseList, resolveCards } from "./assets/decklist.js?v=248";
+    import { renderChrome, esc, mediaField, postCard, av, ownBar, refreshAccountIcon } from "./assets/app.js?v=249";
+    import { richEditor } from "./assets/richtext.js?v=249";
+    import { signIn, signOut, currentUser, api, rpc, uploadImage, apiAll, callFunction } from "./assets/sb.js?v=249";
+    import { loadRsvps, rsvpOf } from "./assets/rsvp.js?v=249";
+    import { parseList, resolveCards } from "./assets/decklist.js?v=249";
     renderChrome();
     const $ = id => document.getElementById(id);
     // Store channels: key (as saved in stores.links), label, placeholder. Hosts accepted for each.
@@ -475,7 +475,7 @@
         <label class="r-topl"><input type="checkbox" class="r-top"${v.top ? " checked" : ""}> Top</label>
         <input list="archList" class="r-arch" placeholder="Archetipo" value="${esc(v.arch ?? "")}" aria-label="Archetipo">
         <span class="r-pts" title="Punti di lega"></span>
-        <button type="button" class="r-del" aria-label="Rimuovi">✕</button>
+        <button type="button" class="r-del" aria-label="Rimuovi"><svg class="ico-x" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
       </div>`;
     function refreshPoints() {
       document.querySelectorAll(".resrow").forEach((row, i) => {

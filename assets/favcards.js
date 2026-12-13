@@ -2,7 +2,7 @@
 // (like the favourite films on a Letterboxd profile). Stored in players.fav_cards, set with rpc set_my_fav_cards.
 // Shown as a small hand of cards next to the name: hover (mouse) spreads and tilts them, a tap/click
 // opens them big, floating in front of the page. Card search and printings come from Scryfall.
-import { esc } from "./app.js?v=248";
+import { esc } from "./app.js?v=249";
 
 const API = "https://api.scryfall.com";
 const imgOf = c => c.image_uris?.normal ?? c.card_faces?.[0]?.image_uris?.normal ?? null;
@@ -67,7 +67,7 @@ export function favHand(el, cards, save) {
     const slots = () => {
       row.innerHTML = [0, 1, 2].map(i => { const c = draft[i], sel = i === slot ? " sel" : "";
         return c ? `<div class="fav-slot${sel}"><button type="button" class="fav-card" data-i="${i}" aria-label="${esc(c.name)}"><img src="${esc(c.img)}" alt="${esc(c.name)}"></button>
-            <button type="button" class="fav-x" data-x="${i}" aria-label="Togli">✕</button></div>`
+            <button type="button" class="fav-x" data-x="${i}" aria-label="Togli"><svg class="ico-x" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>`
           : `<div class="fav-slot${sel}"><button type="button" class="fav-empty" data-i="${i}" aria-label="Scegli una carta">+</button></div>`; }).join("");
     };
     row.onclick = e => {

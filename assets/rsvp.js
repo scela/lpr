@@ -2,7 +2,7 @@
 // +1/+2 for friends who have no account (often people who never played), the list of who comes,
 // "add to calendar", and a reminder on the home page. Not binding: a first idea for the store.
 // DB: table rsvps + rpc rsvp_set / rsvp_cancel / rsvp_list (supabase/migrations/017_rsvps.sql).
-import { esc, av, slugify, whoAmI, parseIso, locale } from "./app.js?v=248";
+import { esc, av, slugify, whoAmI, parseIso, locale } from "./app.js?v=249";
 
 export const MAX_GUESTS = 5;
 const key = (store, round) => `${store}-${round}`;
@@ -13,7 +13,7 @@ const signedIn = () => !!localStorage.getItem("lpr-session");
 export async function loadRsvps(season, store = null) {
   const map = new Map();
   try {
-    const { rpc } = await import("./sb.js?v=248");
+    const { rpc } = await import("./sb.js?v=249");
     const rows = await rpc("rsvp_list", { p_season: season, p_store: store });
     for (const r of rows) {
       const k = key(r.store_id, r.round), s = map.get(k) ?? { people: [], guests: 0, total: 0, mine: null };
@@ -105,7 +105,7 @@ export function bindRsvpCard(root, ctx, s, redraw) {
   const say = msg => { card.querySelector(".rsvp-err")?.remove(); card.querySelector(".rsvp-act").insertAdjacentHTML("beforeend", `<p class="rsvp-err" role="alert">${esc(msg)}</p>`); };
   const call = async (fn, args) => {
     card.querySelectorAll("button").forEach(b => (b.disabled = true));
-    try { const { rpc } = await import("./sb.js?v=248"); await rpc(fn, { p_season: ctx.season, p_store: ctx.store, p_round: ctx.round, ...args }); await redraw(); }
+    try { const { rpc } = await import("./sb.js?v=249"); await rpc(fn, { p_season: ctx.season, p_store: ctx.store, p_round: ctx.round, ...args }); await redraw(); }
     catch (e) { card.querySelectorAll("button").forEach(b => (b.disabled = false)); say(e.message); }
   };
   // Bookings are not official yet (stores don't see them): the first tap shows a warning; once it is closed
@@ -115,7 +115,7 @@ export function bindRsvpCard(root, ctx, s, redraw) {
     if (!isLate(ctx.date, ctx.time)) return false;
     card.querySelector(".rsvp-warn")?.remove();
     card.querySelector(".rsvp-act").insertAdjacentHTML("afterbegin", `<div class="rsvp-warn" role="alert">
-      <button type="button" class="rsvp-warn-x" aria-label="Chiudi l'avviso">✕</button>
+      <button type="button" class="rsvp-warn-x" aria-label="Chiudi l'avviso"><svg class="ico-x" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
       <strong><span aria-hidden="true">⚠</span> Prenotazioni sul sito chiuse</strong>
       <p>Sul sito ci si può prenotare fino a 12 ore prima dell'inizio della tappa.</p>
       <p><b>Per giocare chiama o scrivi direttamente a ${esc(ctx.storeName ?? "il negozio")}.</b></p>
@@ -128,7 +128,7 @@ export function bindRsvpCard(root, ctx, s, redraw) {
     if (warned) return call("rsvp_set", { p_guests: 0 });
     if (card.querySelector(".rsvp-warn")) return;
     card.querySelector(".rsvp-act").insertAdjacentHTML("afterbegin", `<div class="rsvp-warn" role="alert">
-      <button type="button" class="rsvp-warn-x" aria-label="Chiudi l'avviso">✕</button>
+      <button type="button" class="rsvp-warn-x" aria-label="Chiudi l'avviso"><svg class="ico-x" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
       <strong><span aria-hidden="true">⚠</span> Attenzione: le prenotazioni non sono ancora ufficiali</strong>
       <p><b>In futuro le prenotazioni sul sito saranno valide in tutti i negozi della lega.</b></p>
       <p>Per ora però il negozio non le riceve e non ti tiene il posto: per essere sicuro di giocare, contatta direttamente ${esc(ctx.storeName ?? "il negozio")}.</p>
