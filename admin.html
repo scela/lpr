@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-title" content="LPR">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=250">
+  <link rel="stylesheet" href="assets/style.css?v=253">
 </head>
 <body>
 <header class="site"></header>
@@ -45,14 +45,15 @@
         <button role="tab" data-tab="req" data-owner aria-selected="false">Richieste</button>
         <button role="tab" data-tab="users" data-owner aria-selected="false">Account</button>
         <button role="tab" data-tab="shops" data-owner aria-selected="false">Negozi</button>
-        <button role="tab" data-tab="reports" aria-selected="false">Segnalazioni</button>
-        <button role="tab" data-tab="posts" aria-selected="false">Avvisi</button>
+        <button role="tab" data-tab="players" aria-selected="false">Nomi in classifica</button>
         <button role="tab" data-tab="seasons" aria-selected="false">Stagioni</button>
         <button role="tab" data-tab="arch" aria-selected="false">Archetipi</button>
-        <button role="tab" data-tab="players" aria-selected="false">Nomi in classifica</button>
+        <button role="tab" data-tab="posts" aria-selected="false">Avvisi</button>
+        <button role="tab" data-tab="reports" aria-selected="false">Segnalazioni</button>
         <button role="tab" data-tab="content" aria-selected="false">Staff e Albo d'oro</button>
         <button role="tab" data-tab="log" data-owner aria-selected="false">Registro</button>
       </nav>
+      <h2 class="tab-title" id="tabTitle"></h2>
       <p class="ok" id="msg" role="status"></p>
 
       <div id="tab-home"><p class="muted">Caricamento…</p></div>
@@ -92,8 +93,9 @@
       </div>
 
       <div id="tab-shops" hidden>
-        <p class="muted" id="shopSeason"></p>
-        <ol class="card shops" id="shops"></ol>
+        <p class="muted">I negozi della lega. Per inserire date e risultati delle tappe dal sito un negozio ha bisogno di un <b>account</b>: chi gestisce il negozio si registra sul sito scegliendo «Negozio» e tu approvi la richiesta in <button type="button" class="link-btn" data-goto="req">Richieste</button>. In alternativa colleghi la sua email a mano.</p>
+        <div id="shopSum"></div>
+        <ol class="shop-cards" id="shops"></ol>
       </div>
 
       <div id="tab-reports" hidden>
@@ -162,10 +164,10 @@
     </section>
   </main>
   <script type="module">
-    import { renderChrome, esc, mediaField, postCard, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=250";
-    import { richEditor } from "./assets/richtext.js?v=250";
-    import { signIn, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, setUserMeta, uploadPostFile } from "./assets/sb.js?v=250";
-    import { specialEditor } from "./assets/special-ed.js?v=250";
+    import { renderChrome, esc, mediaField, postCard, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=253";
+    import { richEditor } from "./assets/richtext.js?v=253";
+    import { signIn, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, setUserMeta, uploadPostFile } from "./assets/sb.js?v=253";
+    import { specialEditor } from "./assets/special-ed.js?v=253";
     renderChrome();
     const $ = id => document.getElementById(id);
     const S = { role: null, stores: [], seasons: [], users: [], requests: [], events: [], season: null, players: null, archs: null };
@@ -179,6 +181,27 @@
     const owner = () => S.role === "owner";
     let TABS = [];
     const tab = name => document.querySelector(`[data-tab="${name}"]`)?.click();
+    // Section icons (line icons, currentColor) for the nav tiles and the section title.
+    const PI = {
+      home: "M4 4h7v7H4z M13 4h7v4h-7z M13 10h7v10h-7z M4 13h7v7H4z",
+      req: "M4 6.5h16v11H4z M4 7.5l8 5.5 8-5.5",
+      users: "M12 4.5a3.3 3.3 0 1 0 0 6.6 3.3 3.3 0 1 0 0-6.6z M5.5 19.5c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6",
+      shops: "M3.5 9.5 5.3 4.5h13.4l1.8 5 M3.5 9.5a2.8 2.8 0 0 0 5.67 0 2.8 2.8 0 0 0 5.66 0 2.8 2.8 0 0 0 5.67 0 M5 12.3v7.2h14v-7.2 M10.2 19.5v-4.3h3.6v4.3",
+      players: "M9.5 6.5h10 M9.5 12h10 M9.5 17.5h10 M4.5 5.2v2.6 M3.8 11h1.4l-1.4 2h1.6 M3.8 16.4h1.5l-.8 1 .8 1.1H3.8",
+      seasons: "M4 5.5h16v14H4z M4 9.5h16 M8.5 3.5v4 M15.5 3.5v4 M7.5 13h2 M11 13h2 M14.5 13h2 M7.5 16h2 M11 16h2",
+      arch: "M9 3.5h9.5v14H9z M5.5 6.5v14H15 M11.8 7.5h4 M11.8 10h4",
+      posts: "M4 10v4h3l7 4.5v-13L7 10H4z M17.5 9a4 4 0 0 1 0 6 M7.5 14.5l1.2 5h2.3l-1-4.2",
+      reports: "M5.5 21V4 M5.5 4.5h11.5l-2.2 4 2.2 4H5.5",
+      content: "M12 3.5l2.5 5.1 5.6.8-4 4 .9 5.6-5-2.7-5 2.7.9-5.6-4-4 5.6-.8z",
+      log: "M12 4a8 8 0 1 0 0 16 8 8 0 1 0 0-16z M12 8v4.3l3 1.9",
+    };
+    const pIco = k => `<svg class="pn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${PI[k]}"/></svg>`;
+    document.querySelectorAll("#panelNav [data-tab]").forEach(b => {
+      b.dataset.label = b.textContent.trim();
+      b.innerHTML = `${pIco(b.dataset.tab)}<span class="pn-l">${esc(b.dataset.label)}</span><span class="pn-b" hidden></span>`;
+    });
+    const badge = (name, n) => { const el = document.querySelector(`[data-tab="${name}"] .pn-b`); if (el) { el.hidden = !n; el.textContent = n || ""; } };
+    const setTitle = name => { const b = document.querySelector(`[data-tab="${name}"]`); if (b) $("tabTitle").innerHTML = `${pIco(name)}<span>${esc(b.dataset.label)}</span>`; };
     // Two taps for anything that removes or merges: the first one asks "Sicuro?".
     const sure = b => { if (b.dataset.sure) return true; b.dataset.sure = 1; b.textContent = "Sicuro? Tocca di nuovo"; return false; };
     const slug = s => s.replace(/\s+/g, " ").trim().normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -200,7 +223,7 @@
     document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
       document.querySelectorAll("[data-tab]").forEach(x => x.setAttribute("aria-selected", x === b));
       for (const t of ["home", "req", "users", "shops", "reports", "posts", "seasons", "arch", "players", "content", "log"]) $(`tab-${t}`).hidden = t !== b.dataset.tab;
-      history.replaceState(null, "", `#${b.dataset.tab}`); say("");
+      history.replaceState(null, "", `#${b.dataset.tab}`); say(""); setTitle(b.dataset.tab);
       loaders[b.dataset.tab]?.();
     });
     document.addEventListener("click", e => { const g = e.target.closest("[data-goto]"); if (g) tab(g.dataset.goto); });
@@ -282,7 +305,7 @@
         $("title").after(ownBar([...(me?.player ? [[`giocatore.html?p=${encodeURIComponent(me.player.slug)}`, "Il tuo profilo giocatore"]] : []), ["gestione.html", "Tappe dei negozi"]]));
         // Staff see the same panel with only their sections.
         document.querySelectorAll("[data-owner]").forEach(b => b.hidden = !owner());
-        TABS = [...document.querySelectorAll("[data-tab]")].filter(b => !b.hidden).map(b => b.dataset.tab);
+        TABS = [...document.querySelectorAll("[data-tab]")].filter(b => !b.hidden).map(b => b.dataset.tab); setTitle("home");
         await loadAll();
         const want = location.hash.slice(1);
         if (TABS.includes(want) && want !== "home") tab(want);
@@ -291,7 +314,7 @@
 
     async function loadAll() {
       const [stores, seasons, users, requests, reports] = await Promise.all([
-        api("stores?select=id,name,area,active&order=name"),
+        api("stores?select=id,name,area,active,logo_url&order=name").catch(() => api("stores?select=id,name,area,active&order=name")),
         api("seasons?select=id,name,starts_on,ends_on,final_on,invites,closed_at&order=starts_on.desc")
           .catch(() => api("seasons?select=id,name,starts_on,ends_on,final_on,invites&order=starts_on.desc")), // before migration 021
         owner() ? rpc("owner_list_users", {}).catch(() => null) : [],
@@ -299,7 +322,7 @@
         rpc("list_reports", { p_status: "open" }).catch(() => null),
       ]);
       S.stores = stores; S.seasons = seasons; S.users = users; S.requests = requests; S.reports = reports;
-      document.querySelector('[data-tab="reports"]').textContent = `Segnalazioni${reports?.length ? ` (${reports.length})` : ""}`;
+      badge("reports", reports?.length);
       S.season = seasons.find(s => s.starts_on <= today && today <= s.ends_on) ?? seasons.find(s => s.starts_on > today) ?? seasons[0];
       S.events = S.season ? await api(`events?season_id=eq.${S.season.id}&select=id,store_id,round,played_on,results(count)&order=played_on`) : [];
       S.events.forEach(e => e.n = e.results?.[0]?.count ?? 0);
@@ -307,13 +330,17 @@
       drawHome(); drawSeasonPick();
       if (owner()) {
         drawRequests(); drawUsers(); drawShops();
-        document.querySelector('[data-tab="req"]').textContent = `Richieste${requests.length ? ` (${requests.length})` : ""}`;
+        badge("req", requests.length);
       }
     }
 
     // ---------- overview ----------
-    const kpi = (n, label, go, hot) => go.includes(".") ? `<a class="kpi${hot ? " hot" : ""}" href="${go}"><b>${n}</b><span>${label}</span></a>`
-      : `<button type="button" class="kpi${hot ? " hot" : ""}" data-goto="${go}"><b>${n}</b><span>${label}</span></button>`;
+    // KPI tile: number, label, optional one-line explanation (hint) of what the number means.
+    const kpi = (n, label, go, hot, hint = "") => {
+      const inner = `<b>${n}</b><span>${label}</span>${hint ? `<small>${hint}</small>` : ""}`;
+      return go.includes(".") ? `<a class="kpi${hot ? " hot" : ""}" href="${go}">${inner}</a>`
+        : `<button type="button" class="kpi${hot ? " hot" : ""}" data-goto="${go}">${inner}</button>`;
+    };
     const todo = (go, title, sub, cls = "") => `<div class="todo"><${go.includes(".") ? `a href="${go}"` : `button type="button" data-goto="${go}"`} class="todo-btn ${cls}"><b>${title}</b><span>${sub}</span></${go.includes(".") ? "a" : "button"}></div>`;
     document.addEventListener("click", e => { if (e.target.id === "noPlay") { localStorage.setItem("lpr-noplay", "1"); drawHome(); } });
     function drawHome() {
@@ -340,8 +367,8 @@
         $("tab-home").innerHTML = `
           <p class="muted">Puoi correggere date e risultati delle tappe di tutti i negozi, stagioni, archetipi e Albo d'oro.</p>
           <div class="kpis">
-            ${kpi(`${played}/${S.events.length}`, "tappe con risultati", "gestione.html")}
-            ${kpi(missing.length, missing.length === 1 ? "tappa da compilare" : "tappe da compilare", "gestione.html", missing.length)}
+            ${kpi(`${played}/${S.events.length}`, "tappe con risultati", "gestione.html", 0, `Stagione ${esc(S.season?.name ?? "")}, tutti i negozi`)}
+            ${kpi(missing.length, missing.length === 1 ? "tappa da compilare" : "tappe da compilare", "gestione.html", missing.length, "Già giocate ma ancora senza classifica")}
           </div>
           <h2>Da fare</h2>${[repTodo, missTodo(), seasonTodo, nameTodo].join("") || good}`;
         return;
@@ -350,20 +377,26 @@
       const week = new Date(Date.now() - 7 * 864e5).toISOString();
       const withAccount = new Set(U.flatMap(u => u.stores));
       const noAccount = S.stores.filter(s => s.active && !withAccount.has(s.id));
-      const fresh = U.filter(u => u.created_at > week).length;
+      const fresh = U.filter(u => u.created_at > week).length, unconf = U.filter(u => !u.confirmed).length;
+      const linked = U.filter(u => u.player_id).length, active = S.stores.filter(s => s.active);
       $("tab-home").innerHTML = `
         ${S.users === null ? `<div class="card error">Manca una funzione nel database per vedere gli account: incolla l'SQL che ti ho mandato in chat.</div>` : ""}
         <div class="kpis">
-          ${kpi(S.requests.length, S.requests.length === 1 ? "richiesta in attesa" : "richieste in attesa", "req", S.requests.length)}
-          ${kpi(U.length, `account${fresh ? ` · +${fresh} questa settimana` : ""}`, "users")}
-          ${kpi(U.filter(u => u.player_id).length, "giocatori collegati", "users")}
-          ${kpi(`${S.stores.filter(s => withAccount.has(s.id)).length}/${S.stores.filter(s => s.active).length}`, "negozi con account", "shops")}
+          ${kpi(S.requests.length, S.requests.length === 1 ? "richiesta in attesa" : "richieste in attesa", "req", S.requests.length,
+            "Negozi e staff che aspettano la tua approvazione")}
+          ${kpi(U.length, "account registrati", "users", 0,
+            [fresh ? `+${fresh} negli ultimi 7 giorni` : "Nessuno nuovo negli ultimi 7 giorni", unconf ? `${unconf} con email da confermare` : ""].filter(Boolean).join(" · "))}
+          ${kpi(linked, linked === 1 ? "giocatore con profilo" : "giocatori con profilo", "users", 0,
+            `Account collegati a un nome in classifica: hanno la loro pagina, si prenotano e pubblicano le liste${U.length - linked ? `. ${U.length - linked === 1 ? "1 altro account non ha" : `Altri ${U.length - linked} account non hanno`} un nome collegato` : ""}`)}
+          ${kpi(`${active.filter(s => withAccount.has(s.id)).length}/${active.length}`, "negozi con account", "shops", 0,
+            "Possono inserire date e risultati delle tappe dal sito")}
         </div>
         <h2>Da fare</h2>
         ${[
           S.requests.length ? todo("req", S.requests.length === 1 ? "1 richiesta di accesso" : `${S.requests.length} richieste di accesso`, "Approva o rifiuta negozi e staff") : "",
           repTodo, missTodo(), seasonTodo,
-          noAccount.length ? todo("shops", `${noAccount.length} ${noAccount.length === 1 ? "negozio senza account" : "negozi senza account"}`, "Non possono ancora inserire i risultati dal sito", "today") : "",
+          noAccount.length ? todo("shops", `${noAccount.length} ${noAccount.length === 1 ? "negozio senza account" : "negozi senza account"}`,
+            `${esc(noAccount.map(x => x.name).join(", "))}: per ora non possono inserire i risultati dal sito. Tocca per vedere come dargli l'accesso.`, "today") : "",
           nameTodo,
         ].join("") || good}
         <p class="muted db-link"><a href="https://supabase.com/dashboard/project/znpdruvxaxnyrpuzrsvv" target="_blank" rel="noopener">Apri il database (Supabase) →</a></p>`;
@@ -555,17 +588,46 @@
 
     // ---------- stores ----------
     function drawShops() {
-      $("shopSeason").textContent = S.season ? `Tappe della stagione ${S.season.name}. Tocca un negozio per aprire la sua area.` : "";
-      $("shops").innerHTML = S.stores.map(s => {
-        const evs = S.events.filter(e => e.store_id === s.id);
+      const U = S.users ?? [], next = id => S.events.find(e => e.store_id === id && e.played_on >= today);
+      const rows = S.stores.map(st => {
+        const evs = S.events.filter(e => e.store_id === st.id);
         const done = evs.filter(e => e.n).length, miss = evs.filter(e => e.played_on < today && !e.n).length;
-        const accounts = (S.users ?? []).filter(u => u.stores.includes(s.id)).map(u => u.email);
-        return `<li><a class="sh-main" href="gestione.html?s=${encodeURIComponent(s.id)}">
-            <strong>${esc(s.name)}</strong>${s.active ? "" : ` <span class="pill">non attivo</span>`}
-            <span class="muted">${accounts.length ? esc(accounts.join(", ")) : "nessun account"}</span></a>
-          <span class="sh-stat">${evs.length ? `${done}/${evs.length} tappe con risultati` : "nessuna data"}${miss ? ` · <b class="miss">${miss} da compilare</b>` : ""}</span></li>`;
-      }).join("");
+        const acc = U.filter(u => u.stores.includes(st.id));
+        return { st, evs, done, miss, acc, nx: next(st.id) };
+      });
+      const act = rows.filter(r => r.st.active), withAcc = act.filter(r => r.acc.length).length;
+      $("shopSum").innerHTML = `<div class="shop-sum">
+          <span class="ok-pill">${withAcc} con account</span>${act.length - withAcc ? `<span class="no-pill">${act.length - withAcc} senza account</span>` : ""}
+          <span class="muted">${S.season ? `Tappe della stagione ${esc(S.season.name)}` : ""}</span>
+          <button type="button" class="btn-alt" id="copyShopLink">Copia il link per registrare un negozio</button></div>`;
+      $("copyShopLink").onclick = async e => {
+        try { await navigator.clipboard.writeText(`${location.origin}${location.pathname.replace(/admin\.html$/, "")}account.html?registrati`); e.target.textContent = "Link copiato: mandalo al negozio"; }
+        catch { say("Copia non riuscita: il link è legapauperroma.it/account.html?registrati", true); }
+      };
+      $("shops").innerHTML = rows.map(({ st, evs, done, miss, acc, nx }) => `<li class="card shop-card${acc.length ? "" : " no-acc"}">
+          <div class="sc-head">
+            ${st.logo_url ? `<img src="${esc(st.logo_url)}" alt="" loading="lazy">` : `<span class="sc-logo">${esc(st.name.slice(0, 1))}</span>`}
+            <div><strong>${esc(st.name)}</strong>${st.active ? "" : ` <span class="pill">non attivo</span>`}<span class="muted">${esc(st.area ?? "")}</span></div>
+          </div>
+          <p class="sc-acc">${acc.length
+            ? `<span class="ok-dot" aria-hidden="true"></span><span><b>Account:</b> ${acc.map(u => esc(u.email)).join(", ")}</span>`
+            : `<span class="no-dot" aria-hidden="true"></span><span><b>Nessun account.</b> Il negozio non può ancora inserire date e risultati: per ora lo fa lo staff.</span>`}</p>
+          <div class="sc-prog">
+            <span>${evs.length ? `${done}/${evs.length} tappe con risultati` : "Nessuna data in calendario"}${miss ? ` · <b class="miss">${miss} da compilare</b>` : ""}</span>
+            ${evs.length ? `<span class="sc-bar" aria-hidden="true"><i style="width:${Math.round(done / evs.length * 100)}%"></i></span>` : ""}
+            ${nx ? `<span class="muted">Prossima tappa: ${esc(new Date(nx.played_on + "T12:00").toLocaleDateString("it-IT", { weekday: "short", day: "numeric", month: "short" }))}</span>` : ""}
+          </div>
+          <div class="u-acts">
+            <a class="btn-alt" href="gestione.html?s=${encodeURIComponent(st.id)}">Apri la gestione</a>
+            <a class="btn-alt" href="negozio.html?s=${encodeURIComponent(st.id)}">Pagina pubblica</a>
+            ${acc.length ? "" : `<button type="button" data-link-store="${esc(st.id)}">Collega un account</button>`}
+          </div></li>`).join("");
     }
+    document.addEventListener("click", e => {
+      const b = e.target.closest("[data-link-store]"); if (!b) return;
+      tab("users"); $("manual").open = true; $("lStore").value = b.dataset.linkStore; $("lEmail").focus();
+      $("manual").scrollIntoView({ block: "center" });
+    });
     // ---------- seasons (all staff) ----------
     let seaCur = null;
     const seaLabel = s => `${esc(s.name)}${s === S.season ? " · in corso" : ""}`;
@@ -644,7 +706,7 @@
       $("calcInv").onclick = async () => {
         $("closeInv").innerHTML = `<p class="muted">Calcolo in corso…</p>`;
         try {
-          const { loadSeasonFromDb } = await import("./assets/season-db.js?v=250");
+          const { loadSeasonFromDb } = await import("./assets/season-db.js?v=253");
           const d = await loadSeasonFromDb(s.id), inv = d.invites ?? { stores: {}, viaggiatore: [] };
           const nm = p => d.playerName?.[p] ?? d.players.find(x => x.id === p)?.name ?? p;
           const all = [...Object.values(inv.stores ?? {}).flat(), ...(inv.viaggiatore ?? []), ...(inv.campione ? [inv.campione] : [])];
@@ -1101,7 +1163,7 @@
           await api("posts", { method: "POST", prefer: "return=minimal", body: { store_id: null, ...(await postBody()) } });
           e.target.reset(); mediaBox.clear(); say("Avviso pubblicato in Annunci. Invio l'email agli iscritti…");
           // Email to all members (post-mail function: each post only once).
-          const { SUPABASE_URL } = await import("./assets/supabase-config.js?v=250");
+          const { SUPABASE_URL } = await import("./assets/supabase-config.js?v=253");
           const r = await fetch(`${SUPABASE_URL}/functions/v1/post-mail`, { method: "POST" }).then(x => x.json()).catch(() => null);
           say(r?.ok ? `Avviso pubblicato in Annunci${r.sent ? ` e inviato per email a ${r.sent} iscritti` : ""}.` : "Avviso pubblicato in Annunci. L'email partirà entro un'ora.");
         }
