@@ -24,7 +24,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=263">
+  <link rel="stylesheet" href="assets/style.css?v=264">
 </head>
 <body>
 <header class="site"></header>
@@ -42,8 +42,8 @@
     <div id="qualBox" hidden></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, loadStoreInfo, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av, loadPosts, postCard, loadHistory, loadPlayerNames, getContent, slugify, locale, whoAmI, wrappedOpen, wrappedBanner } from "./assets/app.js?v=263";
-    import { loadRsvps, rsvpOf, rsvpPill, myRsvps, isOpen } from "./assets/rsvp.js?v=263";
+    import { renderChrome, loadSeason, loadStoreInfo, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av, loadPosts, postCard, loadHistory, loadPlayerNames, getContent, slugify, locale, whoAmI, wrappedOpen, wrappedBanner } from "./assets/app.js?v=264";
+    import { loadRsvps, rsvpOf, rsvpPill, myRsvps, isOpen } from "./assets/rsvp.js?v=264";
     renderChrome();
     const box = document.getElementById("upcoming");
     try {
@@ -58,7 +58,7 @@
       });
       async function loadFeatured() {
         try {
-          const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=263");
+          const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=264");
           const res = await fetch(`${SUPABASE_URL}/rest/v1/posts?published=eq.true&store_id=is.null&featured=eq.true&select=*&order=created_at.desc&limit=6`, { headers: { apikey: SUPABASE_KEY } });
           return res.ok ? await res.json() : [];
         } catch { return []; }

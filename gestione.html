@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-title" content="LPR">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=263">
+  <link rel="stylesheet" href="assets/style.css?v=264">
 </head>
 <body>
 <header class="site"></header>
@@ -50,7 +50,7 @@
         <button role="tab" data-tab="prof" aria-selected="false">Logo e info</button>
       </nav>
       <h2 class="tab-title" id="tabTitle"></h2>
-      <p class="ok" id="msg"></p>
+      <p class="toast" id="msg" role="status" aria-live="polite"></p>
 
       <div id="tab-home"><div id="home"><p class="muted">Caricamento…</p></div>
         <p class="muted guide-link">Come funziona il pannello? <a href="guida-negozi.html">Leggi la guida per i negozi</a>.</p></div>
@@ -149,11 +149,11 @@
     </section>
   </main>
   <script type="module">
-    import { renderChrome, esc, mediaField, postCard, av, ownBar, refreshAccountIcon } from "./assets/app.js?v=263";
-    import { richEditor } from "./assets/richtext.js?v=263";
-    import { signIn, signOut, currentUser, api, rpc, uploadImage, apiAll, callFunction } from "./assets/sb.js?v=263";
-    import { loadRsvps, rsvpOf } from "./assets/rsvp.js?v=263";
-    import { parseList, resolveCards } from "./assets/decklist.js?v=263";
+    import { renderChrome, esc, mediaField, postCard, av, ownBar, refreshAccountIcon } from "./assets/app.js?v=264";
+    import { richEditor } from "./assets/richtext.js?v=264";
+    import { signIn, signOut, currentUser, api, rpc, uploadImage, apiAll, callFunction } from "./assets/sb.js?v=264";
+    import { loadRsvps, rsvpOf } from "./assets/rsvp.js?v=264";
+    import { parseList, resolveCards } from "./assets/decklist.js?v=264";
     renderChrome();
     const $ = id => document.getElementById(id);
     // Store channels: key (as saved in stores.links), label, placeholder. Hosts accepted for each.
@@ -169,7 +169,10 @@
     }
     const today = new Date().toISOString().slice(0, 10);
     const state = { stores: [], seasons: [], players: [], archetypes: [], events: [] };
-    const say = (t, err = false) => { $("msg").textContent = t; $("msg").className = err ? "error" : "ok"; if (t) setTimeout(() => (t === $("msg").textContent) && say(""), 6000); };
+    // Messages float over the page (toast) and fade out by themselves; the page never scrolls to show them.
+    const say = (t, err = false) => { const m = $("msg"); clearTimeout(m._t); m.textContent = t; m.className = `toast ${err ? "error" : "ok"}`;
+      if (t) { m.offsetWidth; m.classList.add("show"); m._t = setTimeout(() => m.classList.remove("show"), err ? 8000 : 3500); }
+      m.onclick = () => m.classList.remove("show"); };
 
     // ---------- login ----------
     $("loginForm").onsubmit = async e => {

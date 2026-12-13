@@ -2233,3 +2233,12 @@ html.ping-open { overflow: hidden; }
 .cmp-h { margin-top: 2rem; }
 .cmp-pick { display: flex; flex-wrap: wrap; gap: .6rem 1rem; margin: .4rem 0 .8rem; }
 .cmp-pick label { display: grid; gap: .2rem; font-size: .85rem; }
+/* panel messages (admin/gestione #msg): floating toast, fades out, page does not move */
+#msg.toast { position: fixed; left: 50%; bottom: calc(1.2rem + env(safe-area-inset-bottom)); z-index: 1200; display: block;
+  width: max-content; max-width: min(92vw, 30rem); margin: 0; padding: .75rem 1.1rem; border-radius: 12px; text-align: center;
+  font-weight: 600; line-height: 1.35; color: var(--cream, #fbf4e8); background: var(--green); border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+  box-shadow: 0 10px 30px rgba(40, 20, 10, .28); opacity: 0; transform: translate(-50%, 12px); pointer-events: none;
+  transition: opacity .25s, transform .25s; cursor: pointer; }
+#msg.toast.error { background: var(--red); }
+#msg.toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+#msg.toast:empty { display: none; }
