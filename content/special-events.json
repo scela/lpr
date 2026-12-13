@@ -3,6 +3,7 @@
   "events": [
     { "id": "pte-2026-12", "date": "2026-12-27", "kind": "PTE", "name": "Team Trio PauperMaster – Pauper Trio Event", "store": "warmaster", "time": "11:00", "fee": "30 € a team",
       "details": {
+        "image": "assets/img/events/pte-2026-12.jpg",
         "lead": "La Lega Pauper Roma, in collaborazione con Warmaster Giochi e Fumetti, vi aspetta per una grande giornata di Pauper competitivo a squadre: 3 giocatori, 3 mazzi, 1 solo team.",
         "facts": [["Data", "Domenica 27 dicembre 2026"], ["Iscrizioni", "dalle 10:30"], ["Inizio torneo", "11:00"], ["Iscrizione", "10 € a giocatore · 30 € a team"], ["Montepremi", "500 € garantiti"], ["REL", "Regular"]],
         "sections": [
