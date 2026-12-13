@@ -1,5 +1,5 @@
 // "La carta dimenticata di oggi" for the home page, from Pauper Index (pauperindex.com, same author).
-// Same pool as its "Carta dimenticata": legal today, not a basic land, in at least 20 decks in the history,
+// The card is shown in its oldest printing. Same pool as its "Carta dimenticata": legal today, not a basic land, in at least 20 decks in the history,
 // not seen in any deck for over a year. One card per day, the same for everyone: the pool is put in a fixed
 // order (hash of the oracle id) and walked one card a day. Writes data/forgotten.json with the next 14 days,
 // so the home page has today's card even when the hourly update is late.
@@ -26,7 +26,12 @@ export async function forgottenCard(file = "data/forgotten.json") {
   if (!pool.length) throw new Error("empty pool");
   pool.sort((a, b) => hash(cards.c[a].o + "lpr") - hash(cards.c[b].o + "lpr"));
   const info = i => {
-    const c = cards.c[i], ref = prints.p[i]?.[c.r];
+    // the oldest printing (his rule): first regular paper set, English first, then the lowest collector number
+    const c = cards.c[i], rel = r => prints.sets[r[1]]?.[1] ?? cards.sets[r[1]]?.[1] ?? "9999";
+    // Promos, MTGO/Arena-only and reprint sets (masters) come only if the card has no regular paper set.
+    const rank = r => { const ty = cards.sets[r[1]]?.[2]; return !ty ? 2 : ["promo", "masters", "funny"].includes(ty) ? 1 : 0; };
+    const ref = [...(prints.p[i] ?? [])].sort((a, b) => rank(a) - rank(b) || rel(a).localeCompare(rel(b)) || (a[7] ? 1 : 0) - (b[7] ? 1 : 0)
+      || (parseInt(a[2]) || 0) - (parseInt(b[2]) || 0))[0];
     // peak year: highest share of the year's decks
     let peak = null;
     if (c.y?.length > 1 && cards.yt?.length > 1) for (let k = 1; k < c.y.length; k++) {
@@ -34,7 +39,7 @@ export async function forgottenCard(file = "data/forgotten.json") {
       if (c.y[k] && tot && (!peak || c.y[k] / tot > peak.share)) peak = { year, share: c.y[k] / tot };
     }
     const last = [c.lm, c.lp].filter(Boolean).map(ls => cards.t[ls[0]]).filter(Boolean).sort((a, b) => b[0].localeCompare(a[0]))[0];
-    return { name: c.n, img: ref?.[0] ?? null, set: ref?.[1] ?? null, decks: c.s[hw][0], from: c.f, to: c.z,
+    return { name: c.n, img: ref?.[0] ?? null, set: ref?.[1] ?? null, setName: prints.sets[ref?.[1]]?.[0] ?? null, year: rel(ref ?? [])?.slice(0, 4) ?? null, decks: c.s[hw][0], from: c.f, to: c.z,
       peak: peak && { year: peak.year, pct: Math.round(peak.share * 1000) / 10 },
       last: last && { date: last[0], event: last[1], uri: last[2] ?? null } };
   };
