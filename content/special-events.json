@@ -1,7 +1,26 @@
 {
   "_note": "Special events shown in the Calendario (not league tappe). Add new ones here. details = optional dialog content.",
   "events": [
-    { "id": "pte-2026-12", "date": "2026-12-27", "kind": "PTE", "name": "PTE – Pauper Trio Event" },
+    { "id": "pte-2026-12", "date": "2026-12-27", "kind": "PTE", "name": "Team Trio PauperMaster – Pauper Trio Event", "store": "warmaster", "time": "11:00", "fee": "30 € a team",
+      "details": {
+        "lead": "La Lega Pauper Roma, in collaborazione con Warmaster Giochi e Fumetti, vi aspetta per una grande giornata di Pauper competitivo a squadre: 3 giocatori, 3 mazzi, 1 solo team.",
+        "facts": [["Data", "Domenica 27 dicembre 2026"], ["Iscrizioni", "dalle 10:30"], ["Inizio torneo", "11:00"], ["Iscrizione", "10 € a giocatore · 30 € a team"], ["Montepremi", "500 € garantiti"], ["REL", "Regular"]],
+        "sections": [
+          ["Formato", ["Team Constructed Unified – Pauper", "Svizzera + Top 4", "Decklist obbligatoria", "Con almeno 11 team vengono assegnati anche i punti validi per la classifica LPI"]],
+          ["Regole del team", ["Ogni squadra ha 3 giocatori, A, B e C: il giocatore B è il capitano e siede in posizione centrale", "I tre mazzi devono essere legali in Pauper", "I mazzi dello stesso team non possono condividere alcuna carta, tranne le terre base (es. se A usa Relic of Progenitus in main o side, B e C non possono averne nessuna copia nelle loro 75)", "I compagni possono parlare liberamente durante la partita, ma chi lascia il proprio tavolo non può più comunicare con loro per il resto del turno"]],
+          ["Decklist", ["Ogni giocatore carica da solo la propria lista prima dell'inizio del torneo; il giorno dell'evento le liste vengono raggruppate per team per i controlli"]],
+          ["Iscrizione", ["Posti limitati: preiscrizione fortemente consigliata", "Pagamento direttamente in negozio"]],
+          ["Montepremi", ["500 € garantiti", "Premi alla Top 8"]],
+          ["Pausa pranzo", ["25 minuti dopo il 2° turno; ci sono diversi punti ristoro nelle vicinanze"]],
+          ["Dove", ["Warmaster Giochi e Fumetti, Via della Folgarella 60, Ciampino"]],
+          ["Contatti", ["Telefono 06 791 6618", "Email info@warmaster.it"]]
+        ],
+        "links": [
+          ["Facebook del negozio", "https://www.facebook.com/warmaster.giochiefumetti"],
+          ["Instagram del negozio", "https://www.instagram.com/warmaster_store/"],
+          ["Mappa", "https://www.google.com/maps/search/?api=1&query=Via%20della%20Folgarella%2060%2C%20Ciampino"]
+        ]
+      } },
     { "id": "ipt-2027-01", "date": "2027-01-24", "kind": "IPT", "name": "IPT WildPauper – Italian Pauper Tour", "store": "wildfire", "time": "10:00", "fee": "30 €",
       "details": {
         "image": "assets/img/events/ipt-2027-01.jpg",
