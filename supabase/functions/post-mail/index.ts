@@ -83,7 +83,7 @@ Deno.serve(async req => {
       return reply({ ok: true, sent: 0, note: "initialised", since: flag.since });
     }
     const after = [flag.since, new Date(Date.now() - 3 * 864e5).toISOString()].sort().at(-1);
-    const posts = (await rest(`posts?store_id=is.null&published=eq.true&created_at=gt.${encodeURIComponent(after)}&select=id,title,body,media,created_at&order=created_at`))
+    const posts = (await rest(`posts?store_id=is.null&published=eq.true&mail=eq.true&created_at=gt.${encodeURIComponent(after)}&select=id,title,body,media,created_at&order=created_at`))
       .filter((p: any) => !flag.sent?.[p.id]);
     if (!posts.length) return reply({ ok: true, sent: 0, note: "no new league post" });
     const users = (await accounts()).filter(u => u.email && u.email_confirmed_at && !u.user_metadata?.no_news);

@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-title" content="LPR">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=257">
+  <link rel="stylesheet" href="assets/style.css?v=258">
 </head>
 <body>
 <header class="site"></header>
@@ -113,6 +113,7 @@
           <label>Link (facoltativo) <input id="pUrl" type="url" placeholder="https://…"></label>
           <label>Data e ora (per gli eventi) <input id="pStart" type="datetime-local"></label>
           <div id="pMedia" class="media-field"></div>
+          <label class="consent" id="pMailWrap"><span><input type="checkbox" id="pMail" checked> Invia l'avviso per email a tutti gli iscritti (chi ha tolto le email nelle Impostazioni non lo riceve)</span></label>
           <div id="pFeatWrap" hidden>
             <label class="consent"><span><input type="checkbox" id="pFeatured" checked> Mostra anche in bacheca (home)</span></label>
             <label class="consent"><span><input type="checkbox" id="pPinned"> Annuncio pingante: banner in cima a ogni pagina per tutti, si chiude con la X e ricompare ogni 3 visite</span></label>
@@ -167,10 +168,10 @@
     </section>
   </main>
   <script type="module">
-    import { renderChrome, esc, mediaField, postCard, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=257";
-    import { richEditor } from "./assets/richtext.js?v=257";
-    import { signIn, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, setUserMeta, uploadPostFile } from "./assets/sb.js?v=257";
-    import { specialEditor } from "./assets/special-ed.js?v=257";
+    import { renderChrome, esc, mediaField, postCard, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=258";
+    import { richEditor } from "./assets/richtext.js?v=258";
+    import { signIn, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, setUserMeta, uploadPostFile } from "./assets/sb.js?v=258";
+    import { specialEditor } from "./assets/special-ed.js?v=258";
     renderChrome();
     const $ = id => document.getElementById(id);
     const S = { role: null, stores: [], seasons: [], users: [], requests: [], events: [], season: null, players: null, archs: null };
@@ -709,7 +710,7 @@
       $("calcInv").onclick = async () => {
         $("closeInv").innerHTML = `<p class="muted">Calcolo in corso…</p>`;
         try {
-          const { loadSeasonFromDb } = await import("./assets/season-db.js?v=257");
+          const { loadSeasonFromDb } = await import("./assets/season-db.js?v=258");
           const d = await loadSeasonFromDb(s.id), inv = d.invites ?? { stores: {}, viaggiatore: [] };
           const nm = p => d.playerName?.[p] ?? d.players.find(x => x.id === p)?.name ?? p;
           const all = [...Object.values(inv.stores ?? {}).flat(), ...(inv.viaggiatore ?? []), ...(inv.campione ? [inv.campione] : [])];
@@ -1114,11 +1115,11 @@
       $("postForm").querySelector(".primary").textContent = "Salva modifiche";
       if (!$("postCancel")) $("postForm").querySelector(".primary").insertAdjacentHTML("afterend", `<button type="button" id="postCancel" class="btn-alt">Annulla modifica</button>`);
       $("postCancel").onclick = stopEdit;
-      $("postForm").classList.add("editing");
+      $("postForm").classList.add("editing"); $("pMailWrap").hidden = true;
       $("postForm").scrollIntoView({ behavior: "smooth", block: "start" }); $("pTitle").focus({ preventScroll: true });
     }
     function stopEdit() {
-      editing = null; $("postForm").reset(); mediaBox.clear(); $("postForm").classList.remove("editing"); $("pFeatured").checked = true; $("pPinned").checked = false;
+      editing = null; $("postForm").reset(); mediaBox.clear(); $("postForm").classList.remove("editing"); $("pFeatured").checked = true; $("pPinned").checked = false; $("pMailWrap").hidden = false; $("pMail").checked = true;
       $("postForm").querySelector(".primary").textContent = "Pubblica"; $("postCancel")?.remove();
     }
     const mediaBox = mediaField($("pMedia"), () => "league");
@@ -1179,10 +1180,13 @@
           await api(`posts?id=eq.${editing}`, { method: "PATCH", prefer: "return=minimal", body: await postBody() });
           stopEdit(); say("Avviso modificato: lo trovi già aggiornato in Annunci.");
         } else {
-          await api("posts", { method: "POST", prefer: "return=minimal", body: { store_id: null, ...(await postBody()) } });
-          e.target.reset(); mediaBox.clear(); say("Avviso pubblicato in Annunci. Invio l'email agli iscritti…");
+          const mail = $("pMail").checked;
+          await api("posts", { method: "POST", prefer: "return=minimal", body: { store_id: null, ...(await postBody()), mail } });
+          e.target.reset(); mediaBox.clear(); $("pMail").checked = true;
+          if (!mail) { say("Avviso pubblicato in Annunci, senza email agli iscritti."); await drawPosts(); return; }
+          say("Avviso pubblicato in Annunci. Invio l'email agli iscritti…");
           // Email to all members (post-mail function: each post only once).
-          const { SUPABASE_URL } = await import("./assets/supabase-config.js?v=257");
+          const { SUPABASE_URL } = await import("./assets/supabase-config.js?v=258");
           const r = await fetch(`${SUPABASE_URL}/functions/v1/post-mail`, { method: "POST" }).then(x => x.json()).catch(() => null);
           say(r?.ok ? `Avviso pubblicato in Annunci${r.sent ? ` e inviato per email a ${r.sent} iscritti` : ""}.` : "Avviso pubblicato in Annunci. L'email partirà entro un'ora.");
         }
