@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-title" content="LPR">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=258">
+  <link rel="stylesheet" href="assets/style.css?v=260">
 </head>
 <body>
 <header class="site"></header>
@@ -43,12 +43,13 @@
         <select id="store" aria-label="Negozio"></select>
         <select id="season" aria-label="Stagione"></select>
       </div>
-      <div class="tabs" role="tablist">
+      <nav class="panel-nav shop-nav" role="tablist" aria-label="Sezioni della gestione">
         <button role="tab" data-tab="home" aria-selected="true">Panoramica</button>
-        <button role="tab" data-tab="tappe" aria-selected="false">Tappe</button>
+        <button role="tab" data-tab="tappe" aria-selected="false">Tappe e risultati</button>
         <button role="tab" data-tab="posts" aria-selected="false">Avvisi</button>
         <button role="tab" data-tab="prof" aria-selected="false">Logo e info</button>
-      </div>
+      </nav>
+      <h2 class="tab-title" id="tabTitle"></h2>
       <p class="ok" id="msg"></p>
 
       <div id="tab-home"><div id="home"><p class="muted">Caricamento…</p></div>
@@ -148,11 +149,11 @@
     </section>
   </main>
   <script type="module">
-    import { renderChrome, esc, mediaField, postCard, av, ownBar, refreshAccountIcon } from "./assets/app.js?v=258";
-    import { richEditor } from "./assets/richtext.js?v=258";
-    import { signIn, signOut, currentUser, api, rpc, uploadImage, apiAll, callFunction } from "./assets/sb.js?v=258";
-    import { loadRsvps, rsvpOf } from "./assets/rsvp.js?v=258";
-    import { parseList, resolveCards } from "./assets/decklist.js?v=258";
+    import { renderChrome, esc, mediaField, postCard, av, ownBar, refreshAccountIcon } from "./assets/app.js?v=260";
+    import { richEditor } from "./assets/richtext.js?v=260";
+    import { signIn, signOut, currentUser, api, rpc, uploadImage, apiAll, callFunction } from "./assets/sb.js?v=260";
+    import { loadRsvps, rsvpOf } from "./assets/rsvp.js?v=260";
+    import { parseList, resolveCards } from "./assets/decklist.js?v=260";
     renderChrome();
     const $ = id => document.getElementById(id);
     // Store channels: key (as saved in stores.links), label, placeholder. Hosts accepted for each.
@@ -216,8 +217,23 @@
       document.querySelectorAll("[data-tab]").forEach(x => x.setAttribute("aria-selected", x === b));
       for (const t of ["home", "tappe", "posts", "prof"]) $(`tab-${t}`).hidden = t !== b.dataset.tab;
       if (b.dataset.tab === "tappe") showList();
+      setTitle(b.dataset.tab);
     });
     const tab = name => document.querySelector(`[data-tab="${name}"]`).click();
+    // Section tiles with line icons (same look as the staff area).
+    const PI = {
+      home: "M4 4h7v7H4z M13 4h7v4h-7z M13 10h7v10h-7z M4 13h7v7H4z",
+      tappe: "M4 5.5h16v14H4z M4 9.5h16 M8.5 3.5v4 M15.5 3.5v4 M8.5 14.5l2.3 2.3 4.7-4.7",
+      posts: "M4 10v4h3l7 4.5v-13L7 10H4z M17.5 9a4 4 0 0 1 0 6 M7.5 14.5l1.2 5h2.3l-1-4.2",
+      prof: "M3.5 9.5 5.3 4.5h13.4l1.8 5 M3.5 9.5a2.8 2.8 0 0 0 5.67 0 2.8 2.8 0 0 0 5.66 0 2.8 2.8 0 0 0 5.67 0 M5 12.3v7.2h14v-7.2 M10.2 19.5v-4.3h3.6v4.3",
+    };
+    const pIco = k => `<svg class="pn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${PI[k]}"/></svg>`;
+    document.querySelectorAll(".shop-nav [data-tab]").forEach(b => {
+      b.dataset.label = b.textContent.trim();
+      b.innerHTML = `${pIco(b.dataset.tab)}<span class="pn-l">${esc(b.dataset.label)}</span>`;
+    });
+    const setTitle = name => { const b = document.querySelector(`[data-tab="${name}"]`); if (b) $("tabTitle").innerHTML = `${pIco(name)}<span>${esc(b.dataset.label)}</span>`; };
+    setTitle("home");
 
     // ---------- store profile (logo + cover) ----------
     async function drawProfile() {
@@ -371,21 +387,46 @@
       const total = known.size;
       const fmt1 = n => n.toLocaleString("it-IT", { maximumFractionDigits: 1 });
       const all = rows.flatMap(r => r.tappe), record = Math.max(...all);
-      // Bar chart: average players per tappa in each season (one series, one colour).
-      const W = Math.max(300, Math.min(760, ($("numbers").clientWidth || 360) - 40)), H = 180, pad = { l: 26, r: 4, t: 18, b: 36 }, n = rows.length;
-      const max = Math.max(...rows.map(avg)) * 1.15 || 1, bw = (W - pad.l - pad.r) / n;
-      const y = v => H - pad.b - (v / max) * (H - pad.t - pad.b);
-      const step = max > 60 ? 20 : max > 24 ? 10 : 5, ticks = Array.from({ length: Math.floor(max / step) + 1 }, (_, i) => i * step);
+      // Bar charts (one series, one colour): average players per tappa season by season, or every tappa in order.
       const short = name => name.replace(/^(Winter|Spring|Autumn) (\d{4})$/, (m, s, yr) => ({ Winter: "Inv", Spring: "Pri", Autumn: "Aut" })[s] + " " + yr.slice(2));
-      const bars = rows.map((r, i) => {
-        const v = avg(r), x = pad.l + i * bw + 2, w = Math.max(bw - 4, 2), top = y(v), isCur = r === cur;
-        return `<g class="nb${isCur ? " cur" : ""}"><title>${esc(r.name)}: in media ${fmt1(v)} giocatori a tappa (${r.tappe.length} tappe, ${r.uniq} giocatori diversi)</title>
-          <rect x="${x - 2}" y="${pad.t}" width="${bw}" height="${H - pad.t - pad.b}" fill="transparent"/>
-          <path d="M${x},${H - pad.b} V${top + 4} q0,-4 4,-4 h${w - 8} q4,0 4,4 V${H - pad.b} Z"/>
-          ${isCur || i === n - 1 || v === Math.max(...rows.map(avg)) ? `<text class="nv" x="${x + w / 2}" y="${top - 5}">${fmt1(v)}</text>` : ""}
-          <text class="nx" x="${x + w / 2}" y="${H - pad.b + 14}">${esc(short(r.name).split(" ")[0])}</text>
-          <text class="nx" x="${x + w / 2}" y="${H - pad.b + 27}">${esc(short(r.name).split(" ")[1] ?? "")}</text></g>`;
-      }).join("");
+      const avail = Math.max(280, Math.min(960, ($("numbers").clientWidth || 360) - 44));
+      function chart(items, { label, group }) {
+        // items: [{ v, title, top, bottom, cur }]; a bar is at most 56px wide; with many bars the chart scrolls sideways.
+        const n = items.length, pad = { l: 26, r: 6, t: 18, b: group ? 40 : 36 }, H = 190;
+        const bw = Math.min(56, Math.max(group ? 9 : 18, (avail - pad.l - pad.r) / n)), W = Math.max(avail, pad.l + pad.r + bw * n);
+        const x0 = pad.l + Math.max(0, (W - pad.l - pad.r - bw * n) / 2);
+        const max = Math.max(...items.map(i => i.v)) * 1.15 || 1, y = v => H - pad.b - (v / max) * (H - pad.t - pad.b);
+        const step = max > 60 ? 20 : max > 24 ? 10 : 5, ticks = Array.from({ length: Math.floor(max / step) + 1 }, (_, i) => i * step);
+        const best = Math.max(...items.map(i => i.v)), gap = Math.min(4, bw * .2);
+        const bars = items.map((it, i) => {
+          const x = x0 + i * bw + gap / 2, w = Math.max(bw - gap, 2), top = y(it.v), r = Math.min(4, w / 2);
+          const showV = !group ? (it.cur || i === n - 1 || it.v === best) : it.v === best || (it.cur && it.last);
+          return `<g class="nb${it.cur ? " cur" : ""}"><title>${esc(it.title)}</title>
+            <rect x="${x0 + i * bw}" y="${pad.t}" width="${bw}" height="${H - pad.t - pad.b}" fill="transparent"/>
+            <path d="M${x},${H - pad.b} V${top + r} q0,-${r} ${r},-${r} h${w - 2 * r} q${r},0 ${r},${r} V${H - pad.b} Z"/>
+            ${showV ? `<text class="nv" x="${x + w / 2}" y="${top - 5}">${fmt1(it.v)}</text>` : ""}
+            ${it.top ? `<text class="nx" x="${x + w / 2}" y="${H - pad.b + 14}">${esc(it.top)}</text>` : ""}
+            ${it.bottom ? `<text class="nx" x="${x + w / 2}" y="${H - pad.b + 27}">${esc(it.bottom)}</text>` : ""}</g>`;
+        }).join("");
+        // Tappa by tappa: a faint separator and the season name under each season's group of bars.
+        const groups = group ? group.map(g => `<line class="nsep" x1="${x0 + g.from * bw}" x2="${x0 + g.from * bw}" y1="${pad.t}" y2="${H - pad.b + 30}"/>
+            <text class="nx ng${g.cur ? " cur" : ""}" x="${x0 + (g.from + g.len / 2) * bw}" y="${H - pad.b + 30}">${esc(g.len * bw >= 34 ? short(g.name) : short(g.name).split(" ")[1])}</text>`).join("") : "";
+        return `<div class="nscroll"><svg class="nchart" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(label)}">
+          ${ticks.map(t => `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y(t)}" y2="${y(t)}"/><text class="ny" x="${pad.l - 6}" y="${y(t) + 4}">${t}</text>`).join("")}
+          ${groups}${bars}</svg></div>`;
+      }
+      const bySeason = () => chart(rows.map(r => ({ v: avg(r), cur: r === cur, top: short(r.name).split(" ")[0], bottom: short(r.name).split(" ")[1] ?? "",
+        title: `${r.name}: in media ${fmt1(avg(r))} giocatori a tappa (${r.tappe.length} tappe, ${r.uniq} giocatori diversi)` })), { label: "Media giocatori a tappa per stagione" });
+      const byTappa = () => {
+        const items = [], group = [];
+        rows.forEach(r => {
+          group.push({ name: r.name, from: items.length, len: r.tappe.length, cur: r === cur });
+          r.tappe.forEach((v, i) => items.push({ v, cur: r === cur, last: i === r.tappe.length - 1, top: rows.length === 1 ? `T${i + 1}` : "",
+            title: `${r.name} · tappa ${i + 1}: ${v} giocatori` }));
+        });
+        return chart(items, { label: "Giocatori a ogni tappa, in ordine", group: rows.length > 1 ? group : null });
+      };
+      let mode = localStorage.getItem("lpr-num-mode") === "tappa" ? "tappa" : "stagione";
       const loyal = st.loyal.slice(0, 3);
       $("numbers").innerHTML = `<h2>Il negozio in numeri</h2>
         <div class="card numbers">
@@ -395,13 +436,20 @@
             <div><b>${fmt1(avg(cur))}</b><span>giocatori a tappa${growth !== null ? ` · <strong class="${growth >= 0 ? "up" : "down"}">${growth >= 0 ? "+" : ""}${growth}%</strong> rispetto a ${esc(prev.name)}` : ""}${cur.tappe.length < 4 && growth !== null ? " (finora)" : ""}</span></div>
             <div><b>${record}</b><span>record di presenze in una tappa</span></div>
           </div>
-          <p class="nlabel">Giocatori in media a tappa, stagione per stagione</p>
-          <svg class="nchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Media giocatori a tappa per stagione">
-            ${ticks.map(t => `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y(t)}" y2="${y(t)}"/><text class="ny" x="${pad.l - 6}" y="${y(t) + 4}">${t}</text>`).join("")}
-            ${bars}</svg>
+          <div class="nhead"><p class="nlabel" id="nLabel"></p>
+            <div class="chips nmode" role="group" aria-label="Grafico"><button type="button" class="chip" data-nm="stagione">Stagione per stagione</button><button type="button" class="chip" data-nm="tappa">Tappa per tappa</button></div></div>
+          <div id="nChart"></div>
           ${loyal.length ? `<p class="nlabel">I più fedeli</p><ol class="nloyal">${loyal.map(([name, t, ss]) =>
             `<li><a href="giocatore.html?p=${encodeURIComponent(slugName(name))}">${esc(name)}</a> <span class="muted">${t} tappe in ${ss} ${ss === 1 ? "stagione" : "stagioni"}</span></li>`).join("")}</ol>` : ""}
         </div>`;
+      const drawChart = () => {
+        $("nLabel").textContent = mode === "tappa" ? "Giocatori a ogni tappa" : "Giocatori in media a tappa, stagione per stagione";
+        $("nChart").innerHTML = mode === "tappa" ? byTappa() : bySeason();
+        document.querySelectorAll("[data-nm]").forEach(b => b.setAttribute("aria-pressed", b.dataset.nm === mode));
+        const sc = $("nChart").querySelector(".nscroll"); sc.scrollLeft = sc.scrollWidth;   // newest tappe in view
+      };
+      document.querySelector(".nmode").onclick = e => { const b = e.target.closest("[data-nm]"); if (!b) return; mode = b.dataset.nm; localStorage.setItem("lpr-num-mode", mode); drawChart(); };
+      drawChart();
     }
     const slugName = s => s.replace(/\s+/g, " ").trim().normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     const tile = e => {

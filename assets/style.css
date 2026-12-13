@@ -2181,3 +2181,14 @@ html.ping-open { overflow: hidden; }
 .ping-card:not(:has(.ping-img)) .ping-x { background: var(--card); color: var(--text); border-color: var(--line); }
 .ping-x:hover { background: rgb(30 14 8 / .75); }
 @media (prefers-reduced-motion: reduce) { .ping-modal, .ping-card { transition: none; } }
+/* gestione › Il negozio in numeri: chart switch + chart at its real size (scrolls sideways when there are many tappe) */
+.numbers .nhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem .8rem; margin-top: .4rem; }
+.numbers .nhead .nlabel { margin: 0; }
+.nmode .chip { font-size: .8rem; padding: .3rem .7rem; }
+.nscroll { overflow-x: auto; margin: .4rem 0 .6rem; scrollbar-width: thin; }
+.nscroll .nchart { width: auto; max-width: none; height: auto; margin: 0 auto; }
+.nchart .nsep { stroke: color-mix(in srgb, var(--gold) 45%, transparent); stroke-dasharray: 3 3; }
+.nchart .ng { font-weight: 600; }
+.nchart .ng.cur { fill: var(--green); font-weight: 700; }
+.shop-nav { margin-top: .4rem; }
+@media (min-width: 900px) { .shop-nav { grid-auto-columns: minmax(0, 11rem); justify-content: start; } }
