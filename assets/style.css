@@ -2230,3 +2230,6 @@ html.ping-open { overflow: hidden; }
 .nchart a, .lchart a { cursor: pointer; }
 .nchart a:focus-visible .nb path, .lchart a:focus-visible .lb path { stroke: var(--red); stroke-width: 2; }
 .nhint { font-size: .78rem; margin: .2rem 0 .6rem; }
+.cmp-h { margin-top: 2rem; }
+.cmp-pick { display: flex; flex-wrap: wrap; gap: .6rem 1rem; margin: .4rem 0 .8rem; }
+.cmp-pick label { display: grid; gap: .2rem; font-size: .85rem; }
