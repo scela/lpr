@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-title" content="LPR">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=264">
+  <link rel="stylesheet" href="assets/style.css?v=265">
 </head>
 <body>
 <header class="site"></header>
@@ -71,9 +71,11 @@
         <form id="resForm" class="card form" hidden>
           <h3 class="step"><span>1</span> Com'è andata la tappa</h3>
           <div class="row2">
-            <label>Turni di svizzera <input type="number" id="rounds" min="1" max="10" required></label>
+            <label>Giocatori <input type="number" id="count" min="2" max="200" inputmode="numeric" aria-describedby="countHint"></label>
+            <label>Turni <input type="number" id="rounds" title="Turni di svizzera" min="1" max="10" inputmode="numeric" required></label>
             <label>Top <span class="muted" id="topHint"></span><select id="top"><option value="0">Nessuna</option><option value="2">Top 2</option><option value="4">Top 4</option><option value="8">Top 8</option></select></label>
           </div>
+          <p class="muted" id="countHint">Scrivi quanti erano: la tabella prepara subito le righe e la Top giusta.</p>
           <h3 class="step"><span>2</span> I giocatori, dal primo all'ultimo</h3>
           <details class="paste-box" id="pasteBox"><summary><b>Scorciatoia: incolla la classifica da Melee o Companion</b>
               <span>Copi la classifica finale, la incolli qui e la tabella si compila da sola.</span></summary>
@@ -85,7 +87,7 @@
             <button type="button" class="primary" id="pasteGo">Compila la tabella</button>
           </details>
           <p class="ok" id="pasteMsg"></p>
-          <p class="muted">Per ognuno: nome, punti di svizzera, se è entrato in Top e il mazzo che ha giocato.
+          <p class="muted">Per ognuno: nome, punti di svizzera e il mazzo (facoltativo). La Top si spunta da sola sui primi in classifica.
             I punti di lega li calcola il sito (2 di partecipazione + svizzera + 1 se in Top).</p>
           <div id="rows"></div>
           <button type="button" id="addRow">+ Aggiungi giocatore</button>
@@ -149,11 +151,11 @@
     </section>
   </main>
   <script type="module">
-    import { renderChrome, esc, mediaField, postCard, av, ownBar, refreshAccountIcon } from "./assets/app.js?v=264";
-    import { richEditor } from "./assets/richtext.js?v=264";
-    import { signIn, signOut, currentUser, api, rpc, uploadImage, apiAll, callFunction } from "./assets/sb.js?v=264";
-    import { loadRsvps, rsvpOf } from "./assets/rsvp.js?v=264";
-    import { parseList, resolveCards } from "./assets/decklist.js?v=264";
+    import { renderChrome, esc, mediaField, postCard, av, ownBar, refreshAccountIcon } from "./assets/app.js?v=265";
+    import { richEditor } from "./assets/richtext.js?v=265";
+    import { signIn, signOut, currentUser, api, rpc, uploadImage, apiAll, callFunction } from "./assets/sb.js?v=265";
+    import { loadRsvps, rsvpOf } from "./assets/rsvp.js?v=265";
+    import { parseList, resolveCards } from "./assets/decklist.js?v=265";
     renderChrome();
     const $ = id => document.getElementById(id);
     // Store channels: key (as saved in stores.links), label, placeholder. Hosts accepted for each.
@@ -492,7 +494,7 @@
       $("tappeView").hidden = true; $("resView").hidden = false;
       $("resTitle").textContent = `Tappa ${ev.round} · ${dayLong(ev.played_on)}`;
       $("event").value = id; $("event").onchange().then(() => {
-        $("pasteBox").open = paste || !ev.n;
+        $("pasteBox").open = paste;
         if (paste) { $("pasteBox").scrollIntoView({ behavior: "smooth", block: "start" }); $("pasteTxt").focus({ preventScroll: true }); }
       });
       if (!paste) scrollTo({ top: 0, behavior: "smooth" });
@@ -531,11 +533,11 @@
     }
     const rowHtml = (v = {}) => `
       <div class="resrow">
-        <input list="playerList" class="r-name" placeholder="Nome e cognome" value="${esc(v.name ?? "")}" aria-label="Giocatore">
-        <input type="number" class="r-swiss" min="0" max="30" placeholder="Svizzera" value="${v.swiss ?? ""}" aria-label="Punti di svizzera">
+        <input list="playerList" class="r-name" placeholder="Nome" value="${esc(v.name ?? "")}" aria-label="Giocatore">
+        <input type="number" class="r-swiss" min="0" max="30" inputmode="numeric" placeholder="Punti" value="${v.swiss ?? ""}" aria-label="Punti di svizzera">
         <label class="r-topl"><input type="checkbox" class="r-top"${v.top ? " checked" : ""}> Top</label>
         <input list="archList" class="r-arch" placeholder="Archetipo" value="${esc(v.arch ?? "")}" aria-label="Archetipo">
-        <span class="r-pts" title="Punti di lega"></span>
+        <span class="r-pts" title="Punti di lega"></span><span class="r-new" hidden>nuovo nome</span>
         <button type="button" class="r-del" aria-label="Rimuovi"><svg class="ico-x" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
       </div>`;
     function refreshPoints() {
@@ -544,11 +546,43 @@
         row.querySelector(".r-pts").textContent = row.querySelector(".r-name").value.trim() && row.querySelector(".r-swiss").value !== ""
           ? `${2 + s + (row.querySelector(".r-top").checked ? 1 : 0)} pt` : "";
         row.dataset.pos = i + 1;
+        const nm = row.querySelector(".r-name").value.trim().toLowerCase();
+        row.querySelector(".r-new").hidden = !nm || state.players.some(p => p.name.toLowerCase() === nm);
       });
     }
+    // Rows: as many as the players typed in "Giocatori"; only empty rows at the end are removed.
+    const rowEls = () => [...document.querySelectorAll(".resrow")];
+    const filled = r => r.querySelector(".r-name").value.trim() || r.querySelector(".r-swiss").value !== "";
+    function setCount(n) {
+      n = Math.max(0, Math.min(200, n | 0)); let rs = rowEls();
+      if (rs.length < n) $("rows").insertAdjacentHTML("beforeend", Array.from({ length: n - rs.length }, () => rowHtml()).join(""));
+      rs = rowEls(); while (rs.length > n && !filled(rs.at(-1))) rs.pop().remove();
+      if (!topTouched && n >= 2) $("top").value = topFor(n);
+      autoTop(); refreshPoints(); showTopHint();
+    }
+    // Top ticks follow the Top size (first N rows) until the store ticks a box by hand.
+    let topBoxTouched = false;
+    function autoTop() {
+      if (topBoxTouched) return;
+      const t = Number($("top").value); rowEls().forEach((r, i) => r.querySelector(".r-top").checked = i < t);
+    }
+    $("count").addEventListener("input", () => { const n = Number($("count").value); if (n >= 2) setCount(n); });
+    $("rows").addEventListener("change", e => { if (e.target.classList.contains("r-top")) topBoxTouched = true; });
+    // Typing in the last row adds a new empty one: no need to press "Aggiungi".
+    $("rows").addEventListener("input", e => {
+      const row = e.target.closest(".resrow"); if (!row || row !== rowEls().at(-1) || !filled(row)) return;
+      $("rows").insertAdjacentHTML("beforeend", rowHtml()); $("count").value = rowEls().length - 1; autoTop(); refreshPoints();
+    });
+    // Enter (iPhone "Vai") jumps to the next box instead of saving the form.
+    $("resForm").addEventListener("keydown", e => {
+      if (e.key !== "Enter" || e.target.tagName !== "INPUT" || e.target.type === "submit") return;
+      e.preventDefault();
+      const all = [...$("resForm").querySelectorAll("input:not([type=checkbox]), select, textarea")].filter(x => !x.closest("[hidden]") && x.offsetParent);
+      all[all.indexOf(e.target) + 1]?.focus();
+    });
     $("rows").addEventListener("input", refreshPoints);
     $("rows").addEventListener("click", e => { if (e.target.classList.contains("r-del")) { e.target.closest(".resrow").remove(); refreshPoints(); } });
-    $("addRow").onclick = () => { $("rows").insertAdjacentHTML("beforeend", rowHtml()); refreshPoints(); };
+    $("addRow").onclick = () => { $("rows").insertAdjacentHTML("beforeend", rowHtml()); autoTop(); refreshPoints(); rowEls().at(-1).querySelector(".r-name").focus(); };
 
 
     // ---------- paste standings (Melee, Companion, or typed by hand) ----------
@@ -584,6 +618,7 @@
       if (rounds) $("rounds").value = rounds;
       const top = topFor(list.length); $("top").value = top; topTouched = false;
       $("rows").innerHTML = list.map((r, i) => rowHtml({ name: knownName(r.name), swiss: r.swiss, top: i < top })).join("");
+      $("count").value = list.length; topBoxTouched = false;
       refreshPoints(); showTopHint();
       const fresh = list.filter(r => !state.players.some(p => p.name.toLowerCase() === knownName(r.name).toLowerCase())).length;
       $("pasteMsg").textContent = `Compilati ${list.length} giocatori${rounds ? `, ${rounds} turni` : ""}, Top ${top || "nessuna"}.${fresh ? ` ${fresh} ${fresh === 1 ? "nome non è" : "nomi non sono"} ancora registrati: controlla come sono scritti.` : ""} Aggiungi gli archetipi e premi Salva.`;
@@ -591,8 +626,8 @@
     };
     // Top size from the Regolamento bands: up to 8 players Top 2, 9-16 Top 4, 17+ Top 8.
     const topFor = n => n < 2 ? 0 : n <= 8 ? 2 : n <= 16 ? 4 : 8;
-    let topTouched = false;
-    $("top").addEventListener("change", () => { topTouched = true; showTopHint(); });
+    let topTouched = false, newOk = "";
+    $("top").addEventListener("change", () => { topTouched = true; topBoxTouched = false; autoTop(); refreshPoints(); showTopHint(); });
     function showTopHint() {
       const n = [...document.querySelectorAll(".resrow .r-name")].filter(x => x.value.trim()).length;
       $("topHint").textContent = n >= 2 && Number($("top").value) !== topFor(n) ? `(con ${n} giocatori il Regolamento dice Top ${topFor(n)})` : "";
@@ -601,7 +636,7 @@
       if (!e.target.classList.contains("r-name")) return;
       const n = [...document.querySelectorAll(".resrow .r-name")].filter(x => x.value.trim()).length;
       if (!topTouched && n >= 2) $("top").value = topFor(n);
-      showTopHint();
+      autoTop(); refreshPoints(); showTopHint();
     });
     $("event").onchange = async () => {
       const ev = state.events.find(e => e.id === $("event").value);
@@ -613,7 +648,8 @@
       $("decklist").value = win ? (await api(`decklists?event_id=eq.${ev.id}&player_id=eq.${win.player_id}&select=raw`))[0]?.raw ?? "" : "";
       $("decklist").dataset.had = $("decklist").value ? "1" : "";
       $("rows").innerHTML = (res.length ? res.map(r => rowHtml({ name: r.players?.name, swiss: r.swiss_points, top: r.made_top, arch: r.archetypes?.name }))
-        : Array.from({ length: 8 }, () => rowHtml())).join("");
+        : Array.from({ length: ev.n || 8 }, () => rowHtml())).join("");
+      $("count").value = res.length || ""; topBoxTouched = !!res.length; newOk = "";
       $("resErr").textContent = ""; $("resForm").hidden = false; refreshPoints();
       topTouched = !!res.length; $("pasteTxt").value = ""; $("pasteMsg").textContent = ""; showTopHint();
     };
@@ -648,7 +684,13 @@
         if (deck.problems.length) { $("resErr").innerHTML = ["Lista del vincitore:", ...deck.problems].map(esc).join("<br>"); return; }
         $("resErr").textContent = "";
       }
-      if (newNames.length && !confirm(`Questi giocatori non sono ancora registrati e verranno creati:\n\n${newNames.join("\n")}\n\nControlla che i nomi siano scritti bene. Confermi?`)) return;
+      // New names: one inline warning (no pop-up), a second Salva confirms.
+      if (newNames.length && newOk !== newNames.join("|")) {
+        newOk = newNames.join("|");
+        $("resErr").innerHTML = `<span class="warn-new">${newNames.length === 1 ? "Questo nome non è ancora nel sito e verrà creato" : `Questi ${newNames.length} nomi non sono ancora nel sito e verranno creati`}: <b>${newNames.map(esc).join(", ")}</b>.
+          Se sono scritti bene premi di nuovo <b>Salva risultati</b>.</span>`;
+        return;
+      }
       try {
         const n = await rpc("save_tappa", { p_event: $("event").value, p_rounds: rounds, p_top_size: Number($("top").value), p_rows: rows });
         if (deck || $("decklist").dataset.had) {

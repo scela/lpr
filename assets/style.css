@@ -2242,3 +2242,12 @@ html.ping-open { overflow: hidden; }
 #msg.toast.error { background: var(--red); }
 #msg.toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
 #msg.toast:empty { display: none; }
+/* gestione results: unregistered name tag + new-names warning */
+.resrow .r-new { grid-column: 2 / 5; grid-row: 3; justify-self: start; font-size: .72rem; font-weight: 700; padding: .1rem .5rem; border-radius: 999px;
+  color: #7a4a00; background: color-mix(in srgb, var(--gold) 22%, var(--card)); }
+.resrow .r-new[hidden] { display: none; }
+.warn-new { display: block; color: var(--text); font-weight: 500; background: color-mix(in srgb, var(--gold) 16%, var(--card));
+  border: 1px solid color-mix(in srgb, var(--gold) 50%, transparent); border-radius: 10px; padding: .6rem .8rem; }
+#resForm .row2:has(#count) { grid-template-columns: repeat(3, 1fr); }
+.resrow .r-del { width: 2.1rem; height: 2.1rem; justify-self: center; }
+#resForm .row2:has(#count) { align-items: end; }
