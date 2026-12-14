@@ -2309,3 +2309,18 @@ html.ping-open { overflow: hidden; }
 .forgot .fg-btns .fg-more { margin: 0 0 0 auto; }
 .forgot .fg-reroll .c3-ico { width: 1.25em; height: 1.25em; }
 @media (min-width: 700px) { .forgot .fg-btns { grid-column: 2; } }
+/* admin Vincitori */
+.win-pick { display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; align-items: end; margin: .4rem 0 .6rem; }
+.win-pick label { display: grid; gap: .2rem; font-size: .85rem; }
+.win-pick .chk { display: flex; align-items: center; gap: .4rem; font-size: .95rem; }
+.win-pick .chk input { width: auto; }
+.win-rounds { margin-bottom: .8rem; }
+.win-rounds small { opacity: .7; font-weight: 500; margin-left: .2rem; }
+.win-list { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: .6rem; }
+.win-row { padding: .8rem 1rem; }
+.win-row.todo { opacity: .65; }
+.win-h { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem .8rem; }
+.win-1 { margin: .4rem 0 0; font-size: 1.05rem; font-weight: 600; }
+.win-n { display: inline-block; min-width: 2em; color: var(--red); font-weight: 800; }
+.win-top { list-style: none; padding: 0; margin: .25rem 0 0; display: grid; gap: .15rem; }
+.win-link { display: inline-block; margin-top: .4rem; font-size: .85rem; }

@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-title" content="LPR">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=272">
+  <link rel="stylesheet" href="assets/style.css?v=273">
 </head>
 <body>
 <header class="site"></header>
@@ -46,6 +46,7 @@
         <button role="tab" data-tab="users" data-owner aria-selected="false">Account</button>
         <button role="tab" data-tab="shops" data-owner aria-selected="false">Negozi</button>
         <button role="tab" data-tab="players" aria-selected="false">Nomi in classifica</button>
+        <button role="tab" data-tab="wins" aria-selected="false">Vincitori</button>
         <button role="tab" data-tab="seasons" aria-selected="false">Stagioni</button>
         <button role="tab" data-tab="arch" aria-selected="false">Archetipi</button>
         <button role="tab" data-tab="posts" aria-selected="false">Avvisi</button>
@@ -128,6 +129,14 @@
         <div id="postList"><p class="muted">Caricamento…</p></div>
       </div>
 
+      <div id="tab-wins" hidden>
+        <p class="muted">Chi ha vinto ogni tappa, negozio per negozio: utile per i post su Instagram e Facebook. Scegli la tappa; con «Top» vedi anche chi è entrato in Top.</p>
+        <div class="win-pick"><label>Stagione <select id="winSea"></select></label><label class="chk"><input type="checkbox" id="winTop"> Mostra la Top</label></div>
+        <div class="chips win-rounds" id="winRounds" role="group" aria-label="Tappa"></div>
+        <div id="winList"></div>
+        <button type="button" class="btn-alt" id="winCopy" hidden>Copia il testo</button>
+      </div>
+
       <div id="tab-seasons" hidden>
         <p class="muted">Date, quote di inviti per negozio, inviti Viaggiatore e Campione di Roma. Le classifiche usano subito questi numeri.</p>
         <div class="controls"><select id="seaPick" aria-label="Stagione"></select><button type="button" id="seaNew">+ Nuova stagione</button></div>
@@ -172,11 +181,11 @@
     </section>
   </main>
   <script type="module">
-    import { renderChrome, esc, mediaField, postCard, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=272";
-    import { richEditor } from "./assets/richtext.js?v=272";
-    import { signIn, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, setUserMeta, uploadPostFile } from "./assets/sb.js?v=272";
-    import { specialEditor } from "./assets/special-ed.js?v=272";
-    import { drawLeague } from "./assets/league-cmp.js?v=272";
+    import { renderChrome, esc, mediaField, postCard, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=273";
+    import { richEditor } from "./assets/richtext.js?v=273";
+    import { signIn, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, setUserMeta, uploadPostFile } from "./assets/sb.js?v=273";
+    import { specialEditor } from "./assets/special-ed.js?v=273";
+    import { drawLeague } from "./assets/league-cmp.js?v=273";
     renderChrome();
     const $ = id => document.getElementById(id);
     const S = { role: null, stores: [], seasons: [], users: [], requests: [], events: [], season: null, players: null, archs: null };
@@ -203,6 +212,7 @@
       seasons: "M4 5.5h16v14H4z M4 9.5h16 M8.5 3.5v4 M15.5 3.5v4 M7.5 13h2 M11 13h2 M14.5 13h2 M7.5 16h2 M11 16h2",
       arch: "M9 3.5h9.5v14H9z M5.5 6.5v14H15 M11.8 7.5h4 M11.8 10h4",
       posts: "M4 10v4h3l7 4.5v-13L7 10H4z M17.5 9a4 4 0 0 1 0 6 M7.5 14.5l1.2 5h2.3l-1-4.2",
+      wins: "M7.5 4.5h9v4.2a4.5 4.5 0 0 1-9 0z M7.5 6H4.5v1.2a3 3 0 0 0 3 3 M16.5 6h3v1.2a3 3 0 0 1-3 3 M12 13.2v3.3 M8.5 19.5h7 M9.5 16.5h5v3h-5z",
       reports: "M5.5 21V4 M5.5 4.5h11.5l-2.2 4 2.2 4H5.5",
       content: "M12 3.5l2.5 5.1 5.6.8-4 4 .9 5.6-5-2.7-5 2.7.9-5.6-4-4 5.6-.8z",
       log: "M12 4a8 8 0 1 0 0 16 8 8 0 1 0 0-16z M12 8v4.3l3 1.9",
@@ -231,14 +241,62 @@
       try { await signIn($("email").value.trim(), $("password").value); start(); }
       catch { $("loginErr").textContent = "Email o password non corretti."; }
     };
-    const loaders = { log: () => loadLog(true), players: () => loadPlayers(), arch: () => loadArchs(), content: () => loadContent(), reports: () => loadReports(), posts: () => drawPosts() };
+    const loaders = { log: () => loadLog(true), players: () => loadPlayers(), arch: () => loadArchs(), content: () => loadContent(), reports: () => loadReports(), posts: () => drawPosts(), wins: () => loadWins() };
     document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
       document.querySelectorAll("[data-tab]").forEach(x => x.setAttribute("aria-selected", x === b));
-      for (const t of ["home", "req", "users", "shops", "reports", "posts", "seasons", "arch", "players", "content", "log"]) $(`tab-${t}`).hidden = t !== b.dataset.tab;
+      for (const t of ["home", "req", "users", "shops", "reports", "posts", "wins", "seasons", "arch", "players", "content", "log"]) $(`tab-${t}`).hidden = t !== b.dataset.tab;
       history.replaceState(null, "", `#${b.dataset.tab}`); say(""); setTitle(b.dataset.tab);
       loaders[b.dataset.tab]?.();
     });
     document.addEventListener("click", e => { const g = e.target.closest("[data-goto]"); if (g) tab(g.dataset.goto); });
+
+    // Vincitori: winner (and Top) of every store for one tappa number, with a text to copy for the socials.
+    const WIN = { sea: null, round: null, evs: [] };
+    async function loadWins() {
+      if (!$("winSea").options.length) {
+        $("winSea").innerHTML = S.seasons.map(s => `<option value="${esc(s.id)}">${esc(s.name)}${s === S.season ? " · in corso" : ""}</option>`).join("");
+        $("winSea").onchange = () => { WIN.round = null; loadWins(); };
+        $("winTop").onchange = drawWins;
+        $("winRounds").onclick = e => { const b = e.target.closest("[data-r]"); if (b) { WIN.round = +b.dataset.r; drawWins(); } };
+        $("winCopy").onclick = async () => { try { await navigator.clipboard.writeText(winText()); say("Testo copiato."); } catch { say("Copia non riuscita.", true); } };
+      }
+      WIN.sea = $("winSea").value || S.season?.id; $("winSea").value = WIN.sea;
+      $("winList").innerHTML = `<p class="muted">Caricamento…</p>`;
+      WIN.evs = await api(`events?season_id=eq.${encodeURIComponent(WIN.sea)}&select=id,store_id,round,played_on,results(standing,made_top,swiss_points,players(name,hidden),archetypes(name))&order=round`).catch(() => []);
+      // default: the latest tappa number with at least one result
+      WIN.round ??= Math.max(1, ...WIN.evs.filter(e => e.results?.length).map(e => e.round));
+      drawWins();
+    }
+    const winSorted = e => [...(e.results ?? [])].sort((a, b) => (a.standing ?? 999) - (b.standing ?? 999) || b.swiss_points - a.swiss_points);
+    const winName = r => r.players?.name ? r.players.name + (r.players.hidden ? " (profilo nascosto)" : "") : "?";
+    const winShop = id => S.stores.find(x => x.id === id)?.name ?? id;
+    function drawWins() {
+      const rounds = [...new Set(WIN.evs.map(e => e.round))].sort((a, b) => a - b);
+      $("winRounds").innerHTML = rounds.map(r => { const evs = WIN.evs.filter(e => e.round === r), done = evs.filter(e => e.results?.length).length;
+        return `<button type="button" class="chip" data-r="${r}" aria-pressed="${r === WIN.round}">Tappa ${r} <small>${done}/${evs.length}</small></button>`; }).join("");
+      const evs = WIN.evs.filter(e => e.round === WIN.round).sort((a, b) => (a.played_on ?? "").localeCompare(b.played_on ?? "") || winShop(a.store_id).localeCompare(winShop(b.store_id)));
+      const top = $("winTop").checked;
+      $("winList").innerHTML = evs.length ? `<ol class="win-list">${evs.map(e => {
+        const rs = winSorted(e), w = rs[0], tops = rs.filter(r => r.made_top);
+        const day = e.played_on ? new Date(e.played_on + "T12:00").toLocaleDateString("it-IT", { weekday: "short", day: "numeric", month: "short" }) : "";
+        return `<li class="card win-row${w ? "" : " todo"}"><div class="win-h"><b>${esc(winShop(e.store_id))}</b><span class="muted">${esc(day)}${rs.length ? ` · ${rs.length} giocatori` : ""}</span></div>
+          ${w ? `<p class="win-1"><span class="win-n">1°</span> ${esc(winName(w))}${w.archetypes?.name ? ` <span class="muted">· ${esc(w.archetypes.name)}</span>` : ""}</p>
+            ${top && tops.length > 1 ? `<ol class="win-top">${tops.slice(1).map((r, i) => `<li><span class="win-n">${i + 2}°</span> ${esc(winName(r))}${r.archetypes?.name ? ` <span class="muted">· ${esc(r.archetypes.name)}</span>` : ""}</li>`).join("")}</ol>` : ""}
+            <a class="win-link" href="tappa.html?e=${encodeURIComponent(`${e.store_id}-${e.round}`)}" target="_blank" rel="noopener">Classifica completa →</a>`
+            : `<p class="muted">Risultati non ancora inseriti.</p>`}</li>`; }).join("")}</ol>` : `<p class="muted">Nessuna tappa in questa stagione.</p>`;
+      $("winCopy").hidden = !evs.some(e => e.results?.length);
+    }
+    function winText() {
+      const top = $("winTop").checked, sea = $("winSea").selectedOptions[0]?.textContent ?? "";
+      const lines = [`Tappa ${WIN.round} · ${sea}`, ""];
+      for (const e of WIN.evs.filter(e => e.round === WIN.round && e.results?.length).sort((a, b) => winShop(a.store_id).localeCompare(winShop(b.store_id)))) {
+        const rs = winSorted(e), deck = r => r.archetypes?.name ? ` (${r.archetypes.name})` : "";
+        lines.push(`${winShop(e.store_id)} · ${rs.length} giocatori`, `1° ${winName(rs[0])}${deck(rs[0])}`);
+        if (top) rs.filter(r => r.made_top).slice(1).forEach((r, i) => lines.push(`${i + 2}° ${winName(r)}${deck(r)}`));
+        lines.push("");
+      }
+      return lines.join("\n").trim();
+    }
 
     // Registro (owner only): activity log filled by database triggers (migration 029).
     const LOG = { rows: [] };
@@ -732,7 +790,7 @@
       $("calcInv").onclick = async () => {
         $("closeInv").innerHTML = `<p class="muted">Calcolo in corso…</p>`;
         try {
-          const { loadSeasonFromDb } = await import("./assets/season-db.js?v=272");
+          const { loadSeasonFromDb } = await import("./assets/season-db.js?v=273");
           const d = await loadSeasonFromDb(s.id), inv = d.invites ?? { stores: {}, viaggiatore: [] };
           const nm = p => d.playerName?.[p] ?? d.players.find(x => x.id === p)?.name ?? p;
           const all = [...Object.values(inv.stores ?? {}).flat(), ...(inv.viaggiatore ?? []), ...(inv.campione ? [inv.campione] : [])];
@@ -1208,7 +1266,7 @@
           if (!mail) { say("Avviso pubblicato in Annunci, senza email agli iscritti."); await drawPosts(); return; }
           say("Avviso pubblicato in Annunci. Invio l'email agli iscritti…");
           // Email to all members (post-mail function: each post only once).
-          const { SUPABASE_URL } = await import("./assets/supabase-config.js?v=272");
+          const { SUPABASE_URL } = await import("./assets/supabase-config.js?v=273");
           const r = await fetch(`${SUPABASE_URL}/functions/v1/post-mail`, { method: "POST" }).then(x => x.json()).catch(() => null);
           say(r?.ok ? `Avviso pubblicato in Annunci${r.sent ? ` e inviato per email a ${r.sent} iscritti` : ""}.` : "Avviso pubblicato in Annunci. L'email partirà entro un'ora.");
         }
