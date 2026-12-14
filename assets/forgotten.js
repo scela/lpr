@@ -1,8 +1,8 @@
 // "La carta dimenticata di oggi" (data/forgotten.json, picked daily from Pauper Index by scripts/forgotten-card.mjs).
 // cardHtml: the home section; floatCard: the card big and floating in front of the page (tap = close);
 // forgottenBanner: the same floating card once a day per browser, before any pinned post.
-import { esc, locale, todayIso } from "./app.js?v=270";
-import { faces, enable3d, FLIP_ICON } from "./card3d.js?v=270";
+import { esc, locale, todayIso } from "./app.js?v=271";
+import { faces, enable3d, FLIP_ICON } from "./card3d.js?v=271";
 
 let cache = null;
 export function loadForgotten() {
