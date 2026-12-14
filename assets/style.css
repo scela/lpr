@@ -2358,3 +2358,5 @@ html.ping-open { overflow: hidden; }
 .dl-pv small { display: block; color: var(--muted); }
 .dl-pv.sel { border-color: var(--green); background: color-mix(in srgb, var(--green) 10%, var(--card)); }
 .dl-pv:hover { border-color: var(--gold); }
+.log-w b a.log-a { color: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--red) 45%, transparent); text-underline-offset: 2px; }
+.log-w b a.log-a:hover { color: var(--red); }

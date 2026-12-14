@@ -1,5 +1,5 @@
 // "I miei mazzi": decklists kept by each account (table my_decks, private: only the owner reads them).
-import { api } from "./sb.js?v=275";
+import { api } from "./sb.js?v=276";
 
 export const listMyDecks = () => api("my_decks?select=id,name,raw,main,side,updated_at&order=updated_at.desc");
 export const getMyDeck = id => api(`my_decks?id=eq.${encodeURIComponent(id)}&select=id,name,raw,main,side,updated_at`).then(r => r[0] ?? null);
