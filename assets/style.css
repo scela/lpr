@@ -2361,3 +2361,6 @@ html.ping-open { overflow: hidden; }
 .log-w b a.log-a { color: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--red) 45%, transparent); text-underline-offset: 2px; }
 .log-w b a.log-a:hover { color: var(--red); }
 a.dl-keepbtn.done { display: inline-flex; align-items: center; padding: .45rem .8rem; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--green) 50%, transparent); color: var(--green); font-weight: 600; text-decoration: none; }
+button.dl-keepbtn { background: var(--red); color: #fbf4e8; border: 1px solid var(--red); font-weight: 600; }
+button.dl-keepbtn:hover { background: color-mix(in srgb, var(--red) 85%, #000); }
+button.dl-keepbtn:disabled { opacity: .7; }

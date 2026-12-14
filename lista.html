@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=277">
+  <link rel="stylesheet" href="assets/style.css?v=278">
 </head>
 <body>
 <header class="site"></header>
@@ -29,9 +29,9 @@
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, setCrumbs, loadSeason, esc, showError, av, staffMark, parseIso, seasonQs, whoAmI, locale } from "./assets/app.js?v=277";
-    import { record } from "./assets/league.js?v=277";
-    import { listKey, loadList, drawList, bindZoom, listEditor, listText } from "./assets/decklist.js?v=277";
+    import { renderChrome, setCrumbs, loadSeason, esc, showError, av, staffMark, parseIso, seasonQs, whoAmI, locale } from "./assets/app.js?v=278";
+    import { record } from "./assets/league.js?v=278";
+    import { listKey, loadList, drawList, bindZoom, listEditor, listText } from "./assets/decklist.js?v=278";
     renderChrome();
     const out = document.getElementById("out");
     try {
@@ -60,7 +60,7 @@
           const n = l => l.reduce((s, c) => s + c.q, 0);
           out.innerHTML = headOf(list?.deck_name ?? arch) + (list && !edit ? `
             <div class="dl-bar"><span class="muted">${n(list.main)} carte · sideboard ${n(list.side)}</span>
-              <button type="button" class="dl-copy">Copia la lista</button><button type="button" class="dl-keepbtn">+ I miei mazzi</button>${can ? `<button type="button" class="dl-mod">Modifica</button>` : ""}</div>
+              <button type="button" class="dl-copy">Copia la lista</button><button type="button" class="dl-keepbtn">Aggiungi ai miei mazzi</button>${can ? `<button type="button" class="dl-mod">Modifica</button>` : ""}</div>
             ${drawList(list)}
             <p class="muted dl-note">Tocca una carta per vederla grande. Immagini delle carte da Scryfall.</p>`
             : `${list ? "" : `<p class="muted">${own ? "Non hai ancora pubblicato la lista di questa tappa." : "Per questa tappa la lista non è stata pubblicata."}</p>`}
@@ -79,7 +79,7 @@
               b.disabled = true;
               try {
                 const deck = list.deck_name ?? arch ?? "Mazzo";
-                const { saveMyDeck } = await import("./assets/mydecks.js?v=277");
+                const { saveMyDeck } = await import("./assets/mydecks.js?v=278");
                 const saved = await saveMyDeck({ name: own ? deck : `${deck} · ${name}`, raw: list.raw || listText(list), main: list.main, side: list.side });
                 b.outerHTML = `<a class="dl-keepbtn done" href="mazzi.html?id=${encodeURIComponent(saved.id)}">Salvata in I miei mazzi ›</a>`;
               } catch (x) { b.disabled = false; b.textContent = /100/.test(x.message) ? "Hai già 100 mazzi salvati" : "Non riuscito, riprova"; }
