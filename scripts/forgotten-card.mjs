@@ -1,12 +1,12 @@
 // "La carta dimenticata di oggi" for the home page, from Pauper Index (pauperindex.com, same author).
-// The card is shown in its oldest printing. Same pool as its "Carta dimenticata": legal today, not a basic land, in at least 20 decks in the history,
+// The card is shown in its oldest printing. Same pool as its "Carta dimenticata": legal today, not a basic land, in at least 5 decks in the history (Pauper Index uses 20; his choice: a bigger pool),
 // not seen in any deck for over a year. One card per day, the same for everyone: the pool is put in a fixed
 // order (hash of the oracle id) and walked one card a day. Writes data/forgotten.json with the whole pool and the next 14 days,
 // so the home page has today's card even when the hourly update is late.
 import { writeFile } from "node:fs/promises";
 
 const SRC = process.env.PAUPER_INDEX_DATA ?? "https://raw.githubusercontent.com/scela/pauper-index/main/data";
-const MIN_DECKS = 20, QUIET_DAYS = 365, AHEAD = 14;
+const MIN_DECKS = 5, QUIET_DAYS = 365, AHEAD = 14;
 const getJson = async f => SRC.startsWith("http")
   ? (await fetch(`${SRC}/${f}`).then(r => { if (!r.ok) throw new Error(`${f}: HTTP ${r.status}`); return r.json(); }))
   : JSON.parse(await (await import("node:fs/promises")).readFile(`${SRC}/${f}`, "utf8"));
