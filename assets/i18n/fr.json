@@ -813,5 +813,14 @@
   "Salvata in I miei mazzi ›": "Enregistrée dans Mes decks ›",
   "Hai già {0} mazzi salvati": "Tu as déjà {0} decks enregistrés",
   "Non riuscito, riprova": "Échec, réessaie",
-  "Aggiungi ai miei mazzi": "Ajouter à mes decks"
+  "Aggiungi ai miei mazzi": "Ajouter à mes decks",
+  "Aggiungi una carta": "Ajouter une carte",
+  "Cerca una carta (in inglese)": "Cherche une carte (en anglais)",
+  "Copie": "Copies",
+  "Dove": "Où",
+  "Prima salva o carica la lista dal link, poi aggiungi le carte.": "Enregistre ou charge d'abord la liste depuis le lien, puis ajoute des cartes.",
+  "Aggiunta: {s}.": "Ajoutée : {s}.",
+  "Immagine del mazzo": "Image du deck",
+  "Scegli l'illustrazione di una carta": "Choisis l'illustration d'une carte",
+  "Cambia immagine": "Changer l'image"
 }

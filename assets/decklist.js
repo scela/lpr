@@ -1,6 +1,6 @@
 // Decklists: parse a pasted list, look the cards up on Scryfall, draw the list in stacked columns by type.
-import { esc, slugify } from "./app.js?v=278";
-import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js?v=278";
+import { esc, slugify } from "./app.js?v=279";
+import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js?v=279";
 
 // Type groups, in display order (a card goes in the first group its front face matches).
 export const GROUPS = [["land", "Terre", /\bLand\b/], ["creature", "Creature", /\bCreature\b/], ["instant", "Istantanei", /\bInstant\b/],
@@ -234,7 +234,7 @@ export async function loadList(k, name) {
   return { playerId: p.id, list: l ?? null };
 }
 async function saveList(k, playerId, name, raw, main = [], side = [], deck = null) {
-  const { rpc } = await import("./sb.js?v=278");
+  const { rpc } = await import("./sb.js?v=279");
   if (k.arch) return rpc("set_archive_decklist", { p_season: k.season, p_store: k.store, p_round: k.round, p_name: name, p_raw: raw, p_main: main, p_side: side, p_deck: deck });
   return rpc("set_decklist", { p_event: k.eventId, p_player: playerId, p_raw: raw, p_main: main, p_side: side, p_deck: deck });
 }
@@ -291,6 +291,16 @@ export function listEditor(el, { key, playerId, name, raw = "", deck = "", done,
       <label for="dlRaw">Incolla la lista o il link del mazzo</label>
       <p class="muted">Va bene qualsiasi formato: il testo esportato da Melee, Arena, MTGO, ManaBox o Moxfield, oppure il link del mazzo (ManaBox, Moxfield, Archidekt, MTGGoldfish), oppure un file.</p>
       <textarea id="dlRaw" rows="14" placeholder="4 Lightning Bolt&#10;4 Kiln Fiend&#10;…&#10;&#10;Sideboard&#10;3 Pyroblast&#10;…">${esc(raw)}</textarea>
+      <div class="dl-add">
+        <label for="dlAddQ">Aggiungi una carta</label>
+        <div class="dl-add-row">
+          <input type="search" id="dlAddQ" enterkeyhint="done" placeholder="Cerca una carta (in inglese)" autocomplete="off" spellcheck="false">
+          <select id="dlAddN" aria-label="Copie">${[1, 2, 3, 4].map(n => `<option>${n}</option>`).join("")}</select>
+          <select id="dlAddTo" aria-label="Dove"><option value="main">Mazzo</option><option value="side">Sideboard</option></select>
+          <button type="button" class="btn-alt dl-add-go">Aggiungi</button>
+        </div>
+        <ul class="fav-names dl-add-sug" role="listbox"></ul>
+      </div>
       <div class="dl-tools"><label class="dl-file btn-alt"><input type="file" accept=".txt,.csv,.dek,.dec,.json,.cod,.mwdeck,text/*" hidden>Carica un file</label>
         <button type="button" class="btn-alt dl-vers-btn">Scegli le versioni delle carte</button></div>
       <div class="dl-vers" hidden></div>
@@ -305,7 +315,7 @@ export function listEditor(el, { key, playerId, name, raw = "", deck = "", done,
     (f.querySelector("#dlDecks").innerHTML = rows.map(r => `<option value="${esc(r.name)}">`).join(""))).catch(() => {});
   // "Carica da I miei mazzi"
   let myDecks = [];
-  if (!mine && signed) import("./mydecks.js?v=278").then(m => m.listMyDecks()).then(l => {
+  if (!mine && signed) import("./mydecks.js?v=279").then(m => m.listMyDecks()).then(l => {
     myDecks = l; if (!l.length) return;
     f.querySelector("#dlMine").insertAdjacentHTML("beforeend", l.map((d, i) => `<option value="${i}">${esc(d.name)}</option>`).join(""));
     f.querySelector(".dl-mine").hidden = false;
@@ -323,12 +333,40 @@ export function listEditor(el, { key, playerId, name, raw = "", deck = "", done,
     let text = f.dlRaw.value.trim(); if (!text) throw new Error("Incolla prima la lista.");
     if (/^https?:\/\/\S+$/i.test(text)) {
       ok.textContent = "Leggo il mazzo dal link…";
-      const { callFunction } = await import("./sb.js?v=278");
+      const { callFunction } = await import("./sb.js?v=279");
       text = (await callFunction("deck-import", { url: text })).text.trim();
       f.dlRaw.value = text;
     }
     return text;
   };
+  // "Aggiungi una carta": search with suggestions; the card is added to the list text (or its copies increased).
+  const aq = f.querySelector("#dlAddQ"), sug = f.querySelector(".dl-add-sug");
+  let atimer = 0, aseq = 0;
+  aq.oninput = () => {
+    clearTimeout(atimer); const v = aq.value.trim(); if (v.length < 2) { sug.innerHTML = ""; return; }
+    atimer = setTimeout(async () => {
+      const my = ++aseq;
+      try {
+        const r = await fetch(`https://api.scryfall.com/cards/autocomplete?q=${encodeURIComponent(v)}`).then(r => r.json());
+        if (my !== aseq) return;
+        sug.innerHTML = (r.data ?? []).slice(0, 8).map(n => `<li><button type="button" data-n="${esc(n)}">${esc(n)}</button></li>`).join("") || `<li class="muted">Nessuna carta trovata</li>`;
+      } catch { sug.innerHTML = ""; }
+    }, 220);
+  };
+  sug.onclick = e => { const b = e.target.closest("[data-n]"); if (!b) return; aq.value = b.dataset.n; sug.innerHTML = ""; addCard(); };
+  aq.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); const first = sug.querySelector("[data-n]"); if (first) aq.value = first.dataset.n; sug.innerHTML = ""; addCard(); } };
+  f.querySelector(".dl-add-go").onclick = () => { sug.innerHTML = ""; addCard(); };
+  function addCard() {
+    err.textContent = ""; ok.textContent = "";
+    const name = aq.value.trim(); if (!name) { aq.focus(); return; }
+    if (/^https?:\/\/\S+$/i.test(f.dlRaw.value.trim())) { err.textContent = "Prima salva o carica la lista dal link, poi aggiungi le carte."; return; }
+    const q = +f.dlAddN.value, to = f.dlAddTo.value, parsed = parseList(f.dlRaw.value);
+    const list = parsed[to], same = list.find(c => c.name.toLowerCase() === name.toLowerCase());
+    if (same) same.q += q; else list.push({ q, name });
+    f.dlRaw.value = buildRaw(parsed); vers.hidden = true;
+    ok.textContent = `Aggiunta: ${q} ${name}${to === "side" ? " in sideboard" : ""}.`;
+    aq.value = ""; aq.focus();
+  }
   // "Scegli le versioni": every card of the list, tap one to choose its printing.
   const vers = f.querySelector(".dl-vers");
   f.querySelector(".dl-vers-btn").onclick = async () => {
@@ -363,7 +401,7 @@ export function listEditor(el, { key, playerId, name, raw = "", deck = "", done,
       if (r.problems.length) { ok.textContent = ""; err.innerHTML = r.problems.map(esc).join("<br>"); return; }
       await save(text, r.main, r.side);
       if (!mine && f.querySelector("#dlKeep")?.checked) {
-        const m = await import("./mydecks.js?v=278");
+        const m = await import("./mydecks.js?v=279");
         await m.keepMyDeck(deckName() ?? `${name} · Tappa ${key.round}`, text, r.main, r.side).catch(() => {});
       }
       ok.textContent = mine ? "Mazzo salvato." : "Lista salvata."; done?.();

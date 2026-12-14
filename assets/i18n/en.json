@@ -813,5 +813,14 @@
   "Salvata in I miei mazzi ›": "Saved in My decks ›",
   "Hai già {0} mazzi salvati": "You already have {0} saved decks",
   "Non riuscito, riprova": "Didn't work, try again",
-  "Aggiungi ai miei mazzi": "Add to my decks"
+  "Aggiungi ai miei mazzi": "Add to my decks",
+  "Aggiungi una carta": "Add a card",
+  "Cerca una carta (in inglese)": "Search a card (in English)",
+  "Copie": "Copies",
+  "Dove": "Where",
+  "Prima salva o carica la lista dal link, poi aggiungi le carte.": "First save or load the list from the link, then add cards.",
+  "Aggiunta: {s}.": "Added: {s}.",
+  "Immagine del mazzo": "Deck image",
+  "Scegli l'illustrazione di una carta": "Choose the art of a card",
+  "Cambia immagine": "Change image"
 }

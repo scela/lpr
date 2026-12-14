@@ -22,7 +22,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=278">
+  <link rel="stylesheet" href="assets/style.css?v=279">
 </head>
 <body>
 <header class="site"></header>
@@ -32,9 +32,9 @@
   <script type="module">
     // "I miei mazzi": the decklists saved by the signed-in account (private). ?id=<deck> opens one,
     // ?id=<deck>&modifica edits it, ?nuovo starts a new one.
-    import { renderChrome, esc, showError, locale, whoAmI } from "./assets/app.js?v=278";
-    import { drawList, bindZoom, listEditor, listText } from "./assets/decklist.js?v=278";
-    import { listMyDecks, getMyDeck, saveMyDeck, deleteMyDeck } from "./assets/mydecks.js?v=278";
+    import { renderChrome, esc, showError, locale, whoAmI } from "./assets/app.js?v=279";
+    import { drawList, bindZoom, listEditor, listText } from "./assets/decklist.js?v=279";
+    import { listMyDecks, getMyDeck, saveMyDeck, deleteMyDeck, setMyDeckCover, artOf } from "./assets/mydecks.js?v=279";
     renderChrome();
     const out = document.getElementById("out"), q = new URLSearchParams(location.search);
     const n = l => (l ?? []).reduce((s, c) => s + c.q, 0);
@@ -45,6 +45,22 @@
     out.addEventListener("click", e => { const a = e.target.closest("[data-go]"); if (a) { e.preventDefault(); go(a.dataset.go ? `?${a.dataset.go}` : ""); } });
     // the most telling card of a deck for its tile: the first non-land with the most copies
     const face = d => [...(d.main ?? [])].filter(c => c.t !== "land").sort((a, b) => b.q - a.q || b.v - a.v)[0]?.img ?? d.main?.[0]?.img;
+    // deck image: the art chosen by the player, else the art of its most telling card
+    const cover = d => d.cover ?? artOf(face(d));
+    // Window with the art of every card of the deck; resolves with the art tapped (or null).
+    const pickArt = d => new Promise(resolve => {
+      const seen = new Set(), cards = [...d.main, ...d.side].filter(c => c.img && !seen.has(c.n) && seen.add(c.n))
+        .sort((a, b) => (a.t === "land") - (b.t === "land"));
+      const box = document.createElement("div");
+      box.className = "lightbox dl-pick"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Immagine del mazzo");
+      box.innerHTML = `<div class="dl-pick-in"><div class="dl-pick-h"><b>Immagine del mazzo</b><span class="muted">Scegli l'illustrazione di una carta</span>
+          <button type="button" class="lb-x" aria-label="Chiudi"><svg class="ico-x" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
+        <div class="md-arts">${cards.map((c, i) => `<button type="button" data-i="${i}"${artOf(c.img) === cover(d) ? ` class="sel"` : ""}><img src="${esc(artOf(c.img))}" alt="" loading="lazy" width="626" height="457"><span>${esc(c.n)}</span></button>`).join("")}</div></div>`;
+      const close = v => { box.remove(); document.removeEventListener("keydown", k); resolve(v); };
+      const k = e => { if (e.key === "Escape") close(null); };
+      box.onclick = e => { if (e.target === box || e.target.closest(".lb-x")) return close(null); const b = e.target.closest("[data-i]"); if (b) close(artOf(cards[+b.dataset.i].img)); };
+      document.addEventListener("keydown", k); document.body.append(box); requestAnimationFrame(() => box.classList.add("on"));
+    });
     async function draw() {
       const q = new URLSearchParams(location.search);
       if (!localStorage.getItem("lpr-session")) {
@@ -62,7 +78,8 @@
         const d = await getMyDeck(q.get("id"));
         if (!d) { out.innerHTML = `${back}<p class="muted">Mazzo non trovato.</p>`; return; }
         document.title = `${d.name} · I miei mazzi · Lega Pauper Roma`;
-        out.innerHTML = `${back}<h1 class="dl-h1"><span>${esc(d.name)}</span></h1>
+        out.innerHTML = `${back}<div class="md-cover">${cover(d) ? `<img src="${esc(cover(d))}" alt="">` : ""}<h1><span>${esc(d.name)}</span></h1>
+            <button type="button" class="md-art">Cambia immagine</button></div>
           <div class="dl-bar"><span class="muted">${n(d.main)} carte · sideboard ${n(d.side)}</span>
             <button type="button" class="dl-copy">Copia la lista</button><button type="button" class="dl-mod" data-go="id=${esc(d.id)}&modifica">Modifica</button>
             <button type="button" class="dl-delm">Elimina</button></div>
@@ -72,6 +89,12 @@
         out.querySelector(".dl-copy").onclick = async e => {
           try { await navigator.clipboard.writeText(listText(d)); e.target.textContent = "Copiata"; } catch { e.target.textContent = "Copia non riuscita"; }
           setTimeout(() => (e.target.textContent = "Copia la lista"), 2000);
+        };
+        out.querySelector(".md-art").onclick = async e => {
+          const art = await pickArt(d); if (!art || art === cover(d)) return;
+          try { await setMyDeckCover(d.id, art); d.cover = art; const box = out.querySelector(".md-cover");
+            (box.querySelector("img") ?? box.insertAdjacentElement("afterbegin", document.createElement("img"))).src = art;
+          } catch (x) { e.target.textContent = "Non riuscito, riprova"; }
         };
         out.querySelector(".dl-delm").onclick = async e => {
           if (!e.target.dataset.sure) { e.target.dataset.sure = 1; e.target.textContent = "Sicuro? Tocca di nuovo"; return; }
@@ -85,7 +108,7 @@
         <p class="muted">Le tue liste salvate: le vedi solo tu. Modificale quando vuoi e caricale in un attimo quando pubblichi la lista di una tappa.</p>
         <button type="button" class="btn-main md-new" data-go="nuovo">+ Nuovo mazzo</button>
         ${decks.length ? `<ul class="md-grid">${decks.map(d => `<li><a class="card md-tile" href="mazzi.html?id=${esc(d.id)}" data-go="id=${esc(d.id)}">
-            ${face(d) ? `<img src="${esc(face(d))}" alt="" loading="lazy" width="146" height="204">` : `<span class="md-ph"></span>`}
+            ${cover(d) ? `<img src="${esc(cover(d))}" alt="" loading="lazy" width="626" height="457">` : `<span class="md-ph"></span>`}
             <span class="md-t"><b>${esc(d.name)}</b><small>${n(d.main)} carte · sideboard ${n(d.side)}</small><small>Modificato il ${esc(day(d.updated_at))}</small></span></a></li>`).join("")}</ul>`
           : `<p class="muted md-empty">Ancora nessun mazzo. Creane uno qui, oppure spunta «Salva anche in I miei mazzi» quando pubblichi la lista di una tappa.</p>`}`;
     }

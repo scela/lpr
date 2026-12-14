@@ -813,5 +813,14 @@
   "Salvata in I miei mazzi ›": "In Meine Decks gespeichert ›",
   "Hai già {0} mazzi salvati": "Du hast schon {0} gespeicherte Decks",
   "Non riuscito, riprova": "Hat nicht geklappt, nochmal versuchen",
-  "Aggiungi ai miei mazzi": "Zu meinen Decks hinzufügen"
+  "Aggiungi ai miei mazzi": "Zu meinen Decks hinzufügen",
+  "Aggiungi una carta": "Karte hinzufügen",
+  "Cerca una carta (in inglese)": "Karte suchen (auf Englisch)",
+  "Copie": "Kopien",
+  "Dove": "Wo",
+  "Prima salva o carica la lista dal link, poi aggiungi le carte.": "Speichere oder lade zuerst die Liste über den Link, dann füge Karten hinzu.",
+  "Aggiunta: {s}.": "Hinzugefügt: {s}.",
+  "Immagine del mazzo": "Deckbild",
+  "Scegli l'illustrazione di una carta": "Wähle das Artwork einer Karte",
+  "Cambia immagine": "Bild ändern"
 }
