@@ -770,5 +770,9 @@
 "Giocata in {0} mazzi, dal {s} al {s}": "Played in {0} decks, from {s} to {s}",
 "Anno di massima diffusione: {0} ({s}% dei mazzi)": "Peak year: {0} ({s}% of decks)",
 "Ultima apparizione: {s}": "Last seen: {s}",
-"Rispolverane altre su Pauper Index →": "Dust off more on Pauper Index →"
+"Rispolverane altre su Pauper Index →": "Dust off more on Pauper Index →",
+"Una carta dimenticata": "A forgotten card",
+"Pescane un'altra": "Draw another",
+"Torna a quella di oggi": "Back to today's card",
+"Gira": "Flip"
 }

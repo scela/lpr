@@ -1,7 +1,7 @@
 // "La carta dimenticata di oggi" for the home page, from Pauper Index (pauperindex.com, same author).
 // The card is shown in its oldest printing. Same pool as its "Carta dimenticata": legal today, not a basic land, in at least 20 decks in the history,
 // not seen in any deck for over a year. One card per day, the same for everyone: the pool is put in a fixed
-// order (hash of the oracle id) and walked one card a day. Writes data/forgotten.json with the next 14 days,
+// order (hash of the oracle id) and walked one card a day. Writes data/forgotten.json with the whole pool and the next 14 days,
 // so the home page has today's card even when the hourly update is late.
 import { writeFile } from "node:fs/promises";
 
@@ -43,13 +43,14 @@ export async function forgottenCard(file = "data/forgotten.json") {
       peak: peak && { year: peak.year, pct: Math.round(peak.share * 1000) / 10 },
       last: last && { date: last[0], event: last[1], uri: last[2] ?? null } };
   };
-  const today = romeToday(), days = {};
+  // cards: the whole pool (the home page draws another one with "Pescane un'altra"); days: date -> index in cards.
+  const all = pool.map(info).filter(c => c.img), today = romeToday(), days = {};
   for (let k = 0; k < AHEAD; k++) {
     const iso = new Date((day(today) + k) * 864e5).toISOString().slice(0, 10);
-    days[iso] = info(pool[day(iso) % pool.length]);
+    days[iso] = day(iso) % all.length;
   }
-  await writeFile(file, JSON.stringify({ source: "https://pauperindex.com/#carta-dimenticata", anchor: cards.anchor, pool: pool.length, days }));
-  return `${pool.length} cards, today ${days[today].name}`;
+  await writeFile(file, JSON.stringify({ source: "https://pauperindex.com/#carta-dimenticata", anchor: cards.anchor, days, cards: all }));
+  return `${all.length} cards, today ${all[days[today]].name}`;
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) console.log(await forgottenCard(process.argv[2]));
