@@ -2324,3 +2324,37 @@ html.ping-open { overflow: hidden; }
 .win-n { display: inline-block; min-width: 2em; color: var(--red); font-weight: 800; }
 .win-top { list-style: none; padding: 0; margin: .25rem 0 0; display: grid; gap: .15rem; }
 .win-link { display: inline-block; margin-top: .4rem; font-size: .85rem; }
+/* "I miei mazzi" */
+.md-btn { display: grid; grid-template-columns: auto 1fr; column-gap: .7rem; align-items: center; margin: .9rem 0; padding: .8rem 1rem;
+  border-radius: 14px; background: var(--red); color: var(--on-red, #fbf4e8); text-decoration: none; box-shadow: 0 6px 18px rgb(80 10 20 / .25); }
+.md-btn .dl-ico { grid-row: 1 / 3; width: 1.8rem; height: 1.8rem; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.md-btn span { font-weight: 800; font-size: 1.05rem; }
+.md-btn small { opacity: .85; font-size: .82rem; }
+.md-btn:hover { filter: brightness(1.08); }
+.md-new { margin: .4rem 0 1rem; width: auto; }
+.md-grid { list-style: none; padding: 0; margin: 0; display: grid; gap: .7rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.md-tile { display: grid; grid-template-columns: 72px 1fr; gap: .8rem; align-items: center; padding: .7rem; text-decoration: none; color: inherit; }
+.md-tile img, .md-ph { width: 72px; height: auto; aspect-ratio: 488 / 680; border-radius: 5px; box-shadow: 0 4px 10px rgb(0 0 0 / .25); background: var(--line); display: block; }
+.md-t { display: grid; gap: .15rem; } .md-t b { font-size: 1.05rem; } .md-t small { color: var(--muted); }
+.dl-back { display: inline-block; margin: .2rem 0 .6rem; }
+.dl-tools { display: flex; flex-wrap: wrap; gap: .5rem; }
+.dl-tools .btn-alt { width: auto; }
+.dl-mine { display: grid; gap: .3rem; margin-bottom: .6rem; padding: .7rem; border-radius: 10px; background: color-mix(in srgb, var(--gold) 12%, var(--card)); }
+.dl-keep { display: flex; align-items: center; gap: .5rem; margin: .6rem 0; font-weight: 500; }
+.dl-keep input { width: auto; }
+.dl-vers { margin: .6rem 0; }
+.dl-vgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: .45rem; }
+.dl-vc { position: relative; padding: 0; border: 0; background: none; display: grid; gap: .1rem; cursor: pointer; }
+.dl-vc img { width: 100%; height: auto; border-radius: 5px; display: block; }
+.dl-vc .dl-q { position: absolute; top: .2rem; left: .2rem; }
+.dl-vc small { font-size: .68rem; color: var(--muted); text-align: center; }
+.dl-pick { cursor: default; }
+.dl-pick-in { width: min(94vw, 760px); max-height: 86vh; overflow-y: auto; background: var(--card); border-radius: 14px; padding: .9rem; }
+.dl-pick-h { display: flex; align-items: center; gap: .7rem; margin-bottom: .7rem; position: sticky; top: -.9rem; background: var(--card); padding: .4rem 0; z-index: 1; }
+.dl-pick-h .lb-x { position: static; margin-left: auto; }
+.dl-pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: .6rem; }
+.dl-pv { padding: .3rem; border: 2px solid transparent; border-radius: 10px; background: none; display: grid; gap: .25rem; text-align: center; font-size: .75rem; cursor: pointer; }
+.dl-pv img { width: 100%; height: auto; border-radius: 6px; }
+.dl-pv small { display: block; color: var(--muted); }
+.dl-pv.sel { border-color: var(--green); background: color-mix(in srgb, var(--green) 10%, var(--card)); }
+.dl-pv:hover { border-color: var(--gold); }

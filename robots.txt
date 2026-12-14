@@ -2,6 +2,7 @@ User-agent: *
 Disallow: /admin.html
 Disallow: /gestione.html
 Disallow: /account.html
+Disallow: /mazzi.html
 Disallow: /data/backup/
 
 Sitemap: https://legapauperroma.it/sitemap.xml

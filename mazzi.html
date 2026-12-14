@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>I miei mazzi · Lega Pauper Roma</title>
+  <meta name="robots" content="noindex">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Lega Pauper Roma">
+  <meta property="og:title" content="I miei mazzi · Lega Pauper Roma">
+  <meta property="og:description" content="Classifiche, calendario e tappe della Lega Pauper Roma, il circuito di Magic Pauper a Roma.">
+  <meta property="og:image" content="https://legapauperroma.it/assets/img/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" href="assets/img/favicon.png?v=4">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png?v=4">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="LPR">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#7d0f23">
+  <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
+  <link rel="stylesheet" href="assets/style.css?v=275">
+</head>
+<body>
+<header class="site"></header>
+  <main>
+    <div id="out"><p class="muted">Caricamento…</p></div>
+  </main>
+  <script type="module">
+    // "I miei mazzi": the decklists saved by the signed-in account (private). ?id=<deck> opens one,
+    // ?id=<deck>&modifica edits it, ?nuovo starts a new one.
+    import { renderChrome, esc, showError, locale, whoAmI } from "./assets/app.js?v=275";
+    import { drawList, bindZoom, listEditor, listText } from "./assets/decklist.js?v=275";
+    import { listMyDecks, getMyDeck, saveMyDeck, deleteMyDeck } from "./assets/mydecks.js?v=275";
+    renderChrome();
+    const out = document.getElementById("out"), q = new URLSearchParams(location.search);
+    const n = l => (l ?? []).reduce((s, c) => s + c.q, 0);
+    const day = iso => new Date(iso).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" });
+    const go = qs => { history.pushState(null, "", `mazzi.html${qs}`); draw().catch(e => showError(out, e)); };
+    addEventListener("popstate", () => draw().catch(e => showError(out, e)));
+    const back = `<a class="dl-back" href="mazzi.html" data-go="">← I miei mazzi</a>`;
+    out.addEventListener("click", e => { const a = e.target.closest("[data-go]"); if (a) { e.preventDefault(); go(a.dataset.go ? `?${a.dataset.go}` : ""); } });
+    // the most telling card of a deck for its tile: the first non-land with the most copies
+    const face = d => [...(d.main ?? [])].filter(c => c.t !== "land").sort((a, b) => b.q - a.q || b.v - a.v)[0]?.img ?? d.main?.[0]?.img;
+    async function draw() {
+      const q = new URLSearchParams(location.search);
+      if (!localStorage.getItem("lpr-session")) {
+        out.innerHTML = `<h1>I miei mazzi</h1><p>Qui salvi le tue liste per modificarle e riusarle quando pubblichi la lista di una tappa.</p>
+          <a class="btn-main" href="account.html?back=mazzi.html">Accedi per vedere i tuoi mazzi</a>`; return;
+      }
+      if (q.has("nuovo") || q.has("modifica")) {
+        const d = q.get("id") ? await getMyDeck(q.get("id")) : null;
+        out.innerHTML = `${back}<h1>${d ? `Modifica «${esc(d.name)}»` : "Nuovo mazzo"}</h1><div class="card" id="ed"></div>`;
+        listEditor(out.querySelector("#ed"), { raw: d?.raw ?? "", deck: d?.name ?? "", mine: {
+          onSave: async (name, raw, main, side) => { const s = await saveMyDeck({ id: d?.id, name, raw, main, side }); setTimeout(() => go(`?id=${s.id}`), 400); } } });
+        return;
+      }
+      if (q.get("id")) {
+        const d = await getMyDeck(q.get("id"));
+        if (!d) { out.innerHTML = `${back}<p class="muted">Mazzo non trovato.</p>`; return; }
+        document.title = `${d.name} · I miei mazzi · Lega Pauper Roma`;
+        out.innerHTML = `${back}<h1 class="dl-h1"><span>${esc(d.name)}</span></h1>
+          <div class="dl-bar"><span class="muted">${n(d.main)} carte · sideboard ${n(d.side)}</span>
+            <button type="button" class="dl-copy">Copia la lista</button><button type="button" class="dl-mod" data-go="id=${esc(d.id)}&modifica">Modifica</button>
+            <button type="button" class="dl-delm">Elimina</button></div>
+          ${drawList(d)}
+          <p class="muted dl-note">Tocca una carta per vederla grande. Per pubblicarla in una tappa: apri la tappa dal tuo profilo, «+ pubblica la lista» e scegli «Carica da I miei mazzi».</p>`;
+        bindZoom(out.querySelector(".dl-board"));
+        out.querySelector(".dl-copy").onclick = async e => {
+          try { await navigator.clipboard.writeText(listText(d)); e.target.textContent = "Copiata"; } catch { e.target.textContent = "Copia non riuscita"; }
+          setTimeout(() => (e.target.textContent = "Copia la lista"), 2000);
+        };
+        out.querySelector(".dl-delm").onclick = async e => {
+          if (!e.target.dataset.sure) { e.target.dataset.sure = 1; e.target.textContent = "Sicuro? Tocca di nuovo"; return; }
+          await deleteMyDeck(d.id); go("");
+        };
+        return;
+      }
+      document.title = "I miei mazzi · Lega Pauper Roma";
+      const decks = await listMyDecks();
+      out.innerHTML = `<h1>I miei mazzi</h1>
+        <p class="muted">Le tue liste salvate: le vedi solo tu. Modificale quando vuoi e caricale in un attimo quando pubblichi la lista di una tappa.</p>
+        <button type="button" class="btn-main md-new" data-go="nuovo">+ Nuovo mazzo</button>
+        ${decks.length ? `<ul class="md-grid">${decks.map(d => `<li><a class="card md-tile" href="mazzi.html?id=${esc(d.id)}" data-go="id=${esc(d.id)}">
+            ${face(d) ? `<img src="${esc(face(d))}" alt="" loading="lazy" width="146" height="204">` : `<span class="md-ph"></span>`}
+            <span class="md-t"><b>${esc(d.name)}</b><small>${n(d.main)} carte · sideboard ${n(d.side)}</small><small>Modificato il ${esc(day(d.updated_at))}</small></span></a></li>`).join("")}</ul>`
+          : `<p class="muted md-empty">Ancora nessun mazzo. Creane uno qui, oppure spunta «Salva anche in I miei mazzi» quando pubblichi la lista di una tappa.</p>`}`;
+    }
+    draw().catch(err => showError(out, err));
+  </script>
+  <script data-goatcounter="https://albafvcens.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

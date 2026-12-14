@@ -1,6 +1,6 @@
 // Decklists: parse a pasted list, look the cards up on Scryfall, draw the list in stacked columns by type.
-import { esc, slugify } from "./app.js?v=274";
-import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js?v=274";
+import { esc, slugify } from "./app.js?v=275";
+import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js?v=275";
 
 // Type groups, in display order (a card goes in the first group its front face matches).
 export const GROUPS = [["land", "Terre", /\bLand\b/], ["creature", "Creature", /\bCreature\b/], ["instant", "Istantanei", /\bInstant\b/],
@@ -84,11 +84,14 @@ export function parseList(text) {
   if (!blocks.at(-1).length) blocks.pop();
   const main = [], side = [];
   const add = (list, q, name) => {
-    name = name.replace(/\s+\*[A-Za-z]+\*\s*$/, "").replace(/\s+\([A-Za-z0-9]{2,8}\)(\s+\S+)?\s*$/, "").replace(/\s+\[[^\]]*\]\s*$/, "")
+    // "4 Lightning Bolt (M10) 146": the printing chosen (set code and collector number) is kept
+    name = name.replace(/\s+\*[A-Za-z]+\*\s*$/, "");
+    const pr = name.match(/\s+\(([A-Za-z0-9]{2,8})\)(?:\s+(\S+))?\s*$/);
+    name = name.replace(/\s+\([A-Za-z0-9]{2,8}\)(\s+\S+)?\s*$/, "").replace(/\s+\[[^\]]*\]\s*$/, "")
       .replace(/\s*\/{1,2}\s*/g, " // ").trim();
     if (!name) return;
     const hit = list.find(c => c.name.toLowerCase() === name.toLowerCase());
-    hit ? (hit.q += q) : list.push({ q, name });
+    hit ? (hit.q += q) : list.push({ q, name, ...(pr ? { set: pr[1].toLowerCase(), cn: pr[2] ?? null } : {}) });
   };
   let cur = main;
   blocks.forEach((block, bi) => {
@@ -109,39 +112,50 @@ export function parseList(text) {
   return { main, side, bad: [] };
 }
 
+const pkey = c => `${c.set}|${c.cn ?? c.name.toLowerCase()}`;
 const norm = s => s.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 const front = c => c.card_faces?.[0] ?? c;
 export const groupOf = typeLine => GROUPS.find(g => g[2].test(typeLine))[0];
 
 // Looks the cards up on Scryfall (75 per request). Returns cards ready to save and the problems found.
 export async function resolveCards(parsed) {
-  const names = [...new Set([...parsed.main, ...parsed.side].map(c => c.name))];
-  const found = new Map(), problems = parsed.bad.map(l => `Riga non capita: "${l}". Scrivi quantità e nome, es. 4 Lightning Bolt.`);
-  for (let i = 0; i < names.length; i += 75) {
+  const all = [...parsed.main, ...parsed.side];
+  const names = [...new Set(all.map(c => c.name))];
+  // printings chosen in the list: looked up by set + collector number (or set + name)
+  const printed = [...new Map(all.filter(c => c.set).map(c => [pkey(c), c.cn ? { set: c.set, collector_number: c.cn } : { name: c.name, set: c.set }])).values()];
+  const ids = [...names.map(name => ({ name })), ...printed];
+  const found = new Map(), prints = new Map(), problems = parsed.bad.map(l => `Riga non capita: "${l}". Scrivi quantità e nome, es. 4 Lightning Bolt.`);
+  for (let i = 0; i < ids.length; i += 75) {
     const res = await fetch("https://api.scryfall.com/cards/collection", { method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ identifiers: names.slice(i, i + 75).map(name => ({ name })) }) });
+      body: JSON.stringify({ identifiers: ids.slice(i, i + 75) }) });
     if (!res.ok) throw new Error("Non riesco a contattare Scryfall per leggere le carte. Riprova tra poco.");
     for (const c of (await res.json()).data ?? []) {
-      [c.name, ...(c.card_faces ?? []).map(f => f.name)].forEach(n => found.set(norm(n), c));
+      [c.name, ...(c.card_faces ?? []).map(f => f.name)].forEach(n => { if (!found.has(norm(n)) || !printed.length) found.set(norm(n), c); });
+      prints.set(`${c.set}|${c.collector_number}`, c);
+      [c.name, ...(c.card_faces ?? []).map(f => f.name)].forEach(n => prints.set(`${c.set}|${norm(n)}`, c));
     }
   }
   const unlimited = new Set();
-  const out = list => list.map(({ q, name }) => {
-    const c = found.get(norm(name));
+  const out = list => list.map(({ q, name, set, cn }, i) => {
+    const p = set ? prints.get(cn ? `${set}|${cn}` : `${set}|${norm(name)}`) : null;
+    const c = p && norm(p.name).includes(norm(name).split(" // ")[0]) ? p : found.get(norm(name));
     if (!c) { problems.push(`"${name}": carta non trovata. Controlla come è scritta (in inglese).`); return null; }
     if (c.legalities?.pauper !== "legal") problems.push(`${c.name} non è legale in Pauper.`);
     if (/\bBasic\b/.test(front(c).type_line ?? "") || /any number of cards named/i.test(c.oracle_text ?? front(c).oracle_text ?? "")) unlimited.add(c.name);
     const img = c.image_uris?.normal ?? front(c).image_uris?.normal;
-    return { q, n: c.name, t: groupOf(front(c).type_line ?? c.type_line ?? ""), v: c.cmc ?? 0, img };
+    const item = { q, n: c.name, t: groupOf(front(c).type_line ?? c.type_line ?? ""), v: c.cmc ?? 0, img, s: c.set, c: c.collector_number };
+    // the parsed line it comes from (not saved: not enumerable), for the version picker
+    Object.defineProperty(item, "src", { value: list[i] });
+    return item;
   }).filter(Boolean);
   const main = out(parsed.main), side = out(parsed.side);
   const nMain = main.reduce((s, c) => s + c.q, 0), nSide = side.reduce((s, c) => s + c.q, 0);
   if (nMain < 60) problems.push(`Il mazzo ha ${nMain} carte: ne servono almeno 60.`);
   if (nSide > 15) problems.push(`La sideboard ha ${nSide} carte: al massimo 15.`);
-  const all = new Map();
-  [...main, ...side].forEach(c => all.set(c.n, (all.get(c.n) ?? 0) + c.q));
-  for (const [n, q] of all) if (q > 4 && !unlimited.has(n)) problems.push(`${n}: ${q} copie, al massimo 4.`);
+  const copies = new Map();
+  [...main, ...side].forEach(c => copies.set(c.n, (copies.get(c.n) ?? 0) + c.q));
+  for (const [n, q] of copies) if (q > 4 && !unlimited.has(n)) problems.push(`${n}: ${q} copie, al massimo 4.`);
   return { main, side, problems };
 }
 
@@ -220,52 +234,139 @@ export async function loadList(k, name) {
   return { playerId: p.id, list: l ?? null };
 }
 async function saveList(k, playerId, name, raw, main = [], side = [], deck = null) {
-  const { rpc } = await import("./sb.js?v=274");
+  const { rpc } = await import("./sb.js?v=275");
   if (k.arch) return rpc("set_archive_decklist", { p_season: k.season, p_store: k.store, p_round: k.round, p_name: name, p_raw: raw, p_main: main, p_side: side, p_deck: deck });
   return rpc("set_decklist", { p_event: k.eventId, p_player: playerId, p_raw: raw, p_main: main, p_side: side, p_deck: deck });
 }
 
+// The list as text with the chosen printings: "4 Lightning Bolt (M10) 146" (Arena / Moxfield style).
+export const buildRaw = parsed => [...parsed.main.map(line), ...(parsed.side.length ? ["", "Sideboard", ...parsed.side.map(line)] : [])].join("\n");
+const line = c => `${c.q} ${c.name}${c.set ? ` (${c.set.toUpperCase()})${c.cn ? ` ${c.cn}` : ""}` : ""}`;
+
+// All paper printings of a card, oldest first (Scryfall), for the version picker.
+async function printingsOf(name) {
+  const out = []; let url = `https://api.scryfall.com/cards/search?q=${encodeURIComponent(`!"${name}" game:paper`)}&unique=prints&order=released&dir=asc`;
+  for (let i = 0; url && i < 4; i++) {
+    const r = await fetch(url, { headers: { Accept: "application/json" } }); if (!r.ok) break;
+    const j = await r.json(); out.push(...(j.data ?? [])); url = j.has_more ? j.next_page : null;
+  }
+  return out.map(c => ({ set: c.set, cn: c.collector_number, setName: c.set_name, year: (c.released_at ?? "").slice(0, 4),
+    img: c.image_uris?.normal ?? c.card_faces?.[0]?.image_uris?.normal })).filter(c => c.img);
+}
+// Window with every printing of one card; resolves with the one tapped (or null).
+function pickPrinting(name, current) {
+  return new Promise(resolve => {
+    const box = document.createElement("div");
+    box.className = "lightbox dl-pick"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", `Versioni di ${name}`);
+    box.innerHTML = `<div class="dl-pick-in"><div class="dl-pick-h"><b>${esc(name)}</b><span class="muted">Scegli la versione</span>
+        <button type="button" class="lb-x" aria-label="Chiudi"><svg class="ico-x" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
+      <div class="dl-pick-grid"><p class="muted">Cerco le versioni…</p></div></div>`;
+    const close = v => { box.remove(); document.removeEventListener("keydown", k); resolve(v); };
+    const k = e => { if (e.key === "Escape") close(null); };
+    box.onclick = e => {
+      if (e.target === box || e.target.closest(".lb-x")) return close(null);
+      const b = e.target.closest("[data-i]"); if (b) close(list[+b.dataset.i]);
+    };
+    let list = [];
+    document.addEventListener("keydown", k); document.body.append(box); requestAnimationFrame(() => box.classList.add("on"));
+    printingsOf(name).then(l => {
+      list = l;
+      box.querySelector(".dl-pick-grid").innerHTML = l.length ? l.map((c, i) => `<button type="button" class="dl-pv${current && c.set === current.set && c.cn === current.cn ? " sel" : ""}" data-i="${i}">
+          <img src="${esc(c.img)}" alt="" loading="lazy" width="146" height="204"><span>${esc(c.setName)}<small>${esc(c.set.toUpperCase())} · ${esc(c.year)}</small></span></button>`).join("")
+        : `<p class="muted">Nessuna versione trovata.</p>`;
+    }).catch(() => { box.querySelector(".dl-pick-grid").innerHTML = `<p class="error">Non riesco a contattare Scryfall. Riprova tra poco.</p>`; });
+  });
+}
+
 // Paste box to publish or change a list. done() runs after a save or a removal.
-export function listEditor(el, { key, playerId, name, raw = "", deck = "", done }) {
+// mine: { onSave(deckName, raw, main, side) } = editing a deck of "I miei mazzi" (no tappa).
+export function listEditor(el, { key, playerId, name, raw = "", deck = "", done, mine = null }) {
+  const signed = !!localStorage.getItem("lpr-session");
   el.innerHTML = `<form class="dl-edit">
+      ${!mine && signed ? `<div class="dl-mine" hidden><label for="dlMine">Carica da I miei mazzi</label><select id="dlMine"><option value="">Scegli un mazzo salvato…</option></select></div>` : ""}
       <label for="dlDeck">Nome del mazzo</label>
-      <input id="dlDeck" list="dlDecks" maxlength="60" autocomplete="off" placeholder="es. Dimir Faeries" value="${esc(deck)}">
+      <input id="dlDeck" list="dlDecks" maxlength="60" autocomplete="off" placeholder="es. Dimir Faeries" value="${esc(deck)}"${mine ? " required" : ""}>
       <datalist id="dlDecks"></datalist>
       <p class="muted">Scegli un nome dall'elenco quando c'è: così il mazzo viene contato insieme agli altri uguali nel metagame.</p>
       <label for="dlRaw">Incolla la lista o il link del mazzo</label>
       <p class="muted">Va bene qualsiasi formato: il testo esportato da Melee, Arena, MTGO, ManaBox o Moxfield, oppure il link del mazzo (ManaBox, Moxfield, Archidekt, MTGGoldfish), oppure un file.</p>
       <textarea id="dlRaw" rows="14" placeholder="4 Lightning Bolt&#10;4 Kiln Fiend&#10;…&#10;&#10;Sideboard&#10;3 Pyroblast&#10;…">${esc(raw)}</textarea>
-      <label class="dl-file btn-alt"><input type="file" accept=".txt,.csv,.dek,.dec,.json,.cod,.mwdeck,text/*" hidden>Carica un file</label>
-      <div class="dl-acts"><button class="primary" type="submit">Salva la lista</button>
-        ${raw ? `<button type="button" class="btn-alt dl-del">Togli la lista</button>` : ""}</div>
+      <div class="dl-tools"><label class="dl-file btn-alt"><input type="file" accept=".txt,.csv,.dek,.dec,.json,.cod,.mwdeck,text/*" hidden>Carica un file</label>
+        <button type="button" class="btn-alt dl-vers-btn">Scegli le versioni delle carte</button></div>
+      <div class="dl-vers" hidden></div>
+      ${!mine && signed ? `<label class="dl-keep"><input type="checkbox" id="dlKeep" checked> Salva anche in <b>I miei mazzi</b>, per riusarla e modificarla</label>` : ""}
+      <div class="dl-acts"><button class="primary" type="submit">${mine ? "Salva il mazzo" : "Salva la lista"}</button>
+        ${raw && !mine ? `<button type="button" class="btn-alt dl-del">Togli la lista</button>` : ""}</div>
       <p class="error" role="alert"></p><p class="ok" aria-live="polite"></p></form>`;
   const f = el.querySelector("form"), err = f.querySelector(".error"), ok = f.querySelector(".ok"), btn = f.querySelector(".primary");
   const deckName = () => f.dlDeck.value.trim().replace(/\s+/g, " ") || null;
-  const save = (text, main, side) => saveList(key, playerId, name, text, main, side, deckName());
+  const save = (text, main, side) => mine ? mine.onSave(deckName(), text, main, side) : saveList(key, playerId, name, text, main, side, deckName());
   get("archetypes?select=name&order=name&limit=2000").then(rows =>
     (f.querySelector("#dlDecks").innerHTML = rows.map(r => `<option value="${esc(r.name)}">`).join(""))).catch(() => {});
+  // "Carica da I miei mazzi"
+  let myDecks = [];
+  if (!mine && signed) import("./mydecks.js?v=275").then(m => m.listMyDecks()).then(l => {
+    myDecks = l; if (!l.length) return;
+    f.querySelector("#dlMine").insertAdjacentHTML("beforeend", l.map((d, i) => `<option value="${i}">${esc(d.name)}</option>`).join(""));
+    f.querySelector(".dl-mine").hidden = false;
+    f.querySelector("#dlMine").onchange = e => { const d = myDecks[+e.target.value]; if (!d) return;
+      f.dlRaw.value = d.raw; if (!f.dlDeck.value.trim()) f.dlDeck.value = d.name; f.querySelector(".dl-vers").hidden = true; ok.textContent = `Caricato «${d.name}»: controlla e salva.`; };
+  }).catch(() => {});
   f.querySelector(".dl-file input").onchange = async e => {
     const file = e.target.files[0]; if (!file) return;
     err.textContent = "";
     if (file.size > 500000) { err.textContent = "File troppo grande."; return; }
     f.dlRaw.value = toPlain(await file.text()).trim(); ok.textContent = "Lista letta dal file: controllala e salva.";
   };
+  // Link -> text, then the cards checked on Scryfall.
+  const readText = async () => {
+    let text = f.dlRaw.value.trim(); if (!text) throw new Error("Incolla prima la lista.");
+    if (/^https?:\/\/\S+$/i.test(text)) {
+      ok.textContent = "Leggo il mazzo dal link…";
+      const { callFunction } = await import("./sb.js?v=275");
+      text = (await callFunction("deck-import", { url: text })).text.trim();
+      f.dlRaw.value = text;
+    }
+    return text;
+  };
+  // "Scegli le versioni": every card of the list, tap one to choose its printing.
+  const vers = f.querySelector(".dl-vers");
+  f.querySelector(".dl-vers-btn").onclick = async () => {
+    err.textContent = ""; ok.textContent = "";
+    try {
+      const parsed = parseList(await readText());
+      ok.textContent = "Controllo le carte…";
+      const r = await resolveCards(parsed); ok.textContent = "";
+      const all = [...r.main, ...r.side].map(c => [c, c.src]);
+      const drawV = () => { vers.innerHTML = `<p class="muted">Tocca una carta per sceglierne la versione.</p><div class="dl-vgrid">${all.map(([c], i) =>
+        `<button type="button" class="dl-vc" data-v="${i}" aria-label="${esc(c.n)}"><img src="${esc(c.img)}" alt="" loading="lazy" width="146" height="204"><span class="dl-q">${c.q}</span><small>${esc((c.s ?? "").toUpperCase())}</small></button>`).join("")}</div>`; };
+      drawV(); vers.hidden = false;
+      vers.onclick = async e => {
+        const b = e.target.closest("[data-v]"); if (!b) return;
+        const [c, p] = all[+b.dataset.v];
+        const pick = await pickPrinting(c.n, { set: c.s, cn: c.c }); if (!pick) return;
+        // same card in main and sideboard: same printing
+        [...parsed.main, ...parsed.side].filter(x => x.name.toLowerCase() === p.name.toLowerCase()).forEach(x => { x.set = pick.set; x.cn = pick.cn; });
+        all.filter(([x]) => x.n === c.n).forEach(([x]) => { x.img = pick.img; x.s = pick.set; x.c = pick.cn; });
+        f.dlRaw.value = buildRaw(parsed); drawV();
+      };
+    } catch (x) { ok.textContent = ""; err.textContent = x.message; }
+  };
   f.onsubmit = async e => {
     e.preventDefault(); err.textContent = ""; ok.textContent = "";
-    let text = f.dlRaw.value.trim(); if (!text) { err.textContent = "Incolla prima la lista."; return; }
+    if (mine && !deckName()) { err.textContent = "Dai un nome al mazzo."; return; }
     btn.disabled = true;
     try {
-      // A deck link: the list is read from the site, then checked like a pasted one.
-      if (/^https?:\/\/\S+$/i.test(text)) {
-        ok.textContent = "Leggo il mazzo dal link…";
-        const { callFunction } = await import("./sb.js?v=274");
-        text = (await callFunction("deck-import", { url: text })).text.trim();
-        f.dlRaw.value = text;
-      }
+      const text = await readText();
       ok.textContent = "Controllo le carte…";
       const r = await resolveCards(parseList(text));
       if (r.problems.length) { ok.textContent = ""; err.innerHTML = r.problems.map(esc).join("<br>"); return; }
-      await save(text, r.main, r.side); ok.textContent = "Lista salvata."; done?.();
+      await save(text, r.main, r.side);
+      if (!mine && f.querySelector("#dlKeep")?.checked) {
+        const m = await import("./mydecks.js?v=275");
+        await m.keepMyDeck(deckName() ?? `${name} · Tappa ${key.round}`, text, r.main, r.side).catch(() => {});
+      }
+      ok.textContent = mine ? "Mazzo salvato." : "Lista salvata."; done?.();
     } catch (x) { ok.textContent = ""; err.textContent = x.message; } finally { btn.disabled = false; }
   };
   f.querySelector(".dl-del")?.addEventListener("click", async () => {
