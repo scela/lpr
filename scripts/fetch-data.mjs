@@ -128,6 +128,12 @@ try {
   const r = await fetch(`${sbUrl}/functions/v1/report-mail`, { method: "POST" }).then(x => x.json());
   console.log("report-mail:", JSON.stringify(r));
 } catch (e) { console.log("report-mail: failed:", e.message); }
+// Reminder to stores 48 hours after a tappa with no results yet (results-reminder function, once per tappa).
+try {
+  const sbUrl = /SUPABASE_URL = "([^"]+)"/.exec(await readFile("assets/supabase-config.js", "utf8"))[1];
+  const r = await fetch(`${sbUrl}/functions/v1/results-reminder?dry=1`, { method: "POST" }).then(x => x.json());
+  console.log("results-reminder:", JSON.stringify(r));
+} catch (e) { console.log("results-reminder: failed:", e.message); }
 
 // Seasons run in the gestionale are computed live by the site (assets/season-db.js):
 // here we only tell the site which season is current.
