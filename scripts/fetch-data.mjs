@@ -122,6 +122,12 @@ try {
   const r = await fetch(`${sbUrl}/functions/v1/post-mail`, { method: "POST" }).then(x => x.json());
   console.log("post-mail:", JSON.stringify(r));
 } catch (e) { console.log("post-mail: failed:", e.message); }
+// Error reports by email (report-mail function): normally sent at once by the page; this run catches any missed one.
+try {
+  const sbUrl = /SUPABASE_URL = "([^"]+)"/.exec(await readFile("assets/supabase-config.js", "utf8"))[1];
+  const r = await fetch(`${sbUrl}/functions/v1/report-mail`, { method: "POST" }).then(x => x.json());
+  console.log("report-mail:", JSON.stringify(r));
+} catch (e) { console.log("report-mail: failed:", e.message); }
 
 // Seasons run in the gestionale are computed live by the site (assets/season-db.js):
 // here we only tell the site which season is current.

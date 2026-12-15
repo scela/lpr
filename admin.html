@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-title" content="LPR">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=289">
+  <link rel="stylesheet" href="assets/style.css?v=290">
 </head>
 <body>
 <div class="sbar" aria-hidden="true"></div><header class="site"></header>
@@ -181,11 +181,11 @@
     </section>
   </main>
   <script type="module">
-    import { renderChrome, esc, mediaField, postCard, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=289";
-    import { richEditor } from "./assets/richtext.js?v=289";
-    import { signIn, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, setUserMeta, uploadPostFile } from "./assets/sb.js?v=289";
-    import { specialEditor } from "./assets/special-ed.js?v=289";
-    import { drawLeague } from "./assets/league-cmp.js?v=289";
+    import { renderChrome, esc, mediaField, postCard, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=290";
+    import { richEditor } from "./assets/richtext.js?v=290";
+    import { signIn, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, setUserMeta, uploadPostFile } from "./assets/sb.js?v=290";
+    import { specialEditor } from "./assets/special-ed.js?v=290";
+    import { drawLeague } from "./assets/league-cmp.js?v=290";
     renderChrome();
     const $ = id => document.getElementById(id);
     const S = { role: null, stores: [], seasons: [], users: [], requests: [], events: [], season: null, players: null, archs: null };
@@ -819,7 +819,7 @@
       $("calcInv").onclick = async () => {
         $("closeInv").innerHTML = `<p class="muted">Calcolo in corso…</p>`;
         try {
-          const { loadSeasonFromDb } = await import("./assets/season-db.js?v=289");
+          const { loadSeasonFromDb } = await import("./assets/season-db.js?v=290");
           const d = await loadSeasonFromDb(s.id), inv = d.invites ?? { stores: {}, viaggiatore: [] };
           const nm = p => d.playerName?.[p] ?? d.players.find(x => x.id === p)?.name ?? p;
           const all = [...Object.values(inv.stores ?? {}).flat(), ...(inv.viaggiatore ?? []), ...(inv.campione ? [inv.campione] : [])];
@@ -1295,7 +1295,7 @@
           if (!mail) { say("Avviso pubblicato in Annunci, senza email agli iscritti."); await drawPosts(); return; }
           say("Avviso pubblicato in Annunci. Invio l'email agli iscritti…");
           // Email to all members (post-mail function: each post only once).
-          const { SUPABASE_URL } = await import("./assets/supabase-config.js?v=289");
+          const { SUPABASE_URL } = await import("./assets/supabase-config.js?v=290");
           const r = await fetch(`${SUPABASE_URL}/functions/v1/post-mail`, { method: "POST" }).then(x => x.json()).catch(() => null);
           say(r?.ok ? `Avviso pubblicato in Annunci${r.sent ? ` e inviato per email a ${r.sent} iscritti` : ""}.` : "Avviso pubblicato in Annunci. L'email partirà entro un'ora.");
         }
