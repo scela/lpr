@@ -836,5 +836,6 @@
   "Avviso": "Notice",
   "oggi": "today",
   "ieri": "yesterday",
-  "Gestisci il negozio": "Manage the store"
+  "Gestisci il negozio": "Manage the store",
+  ": non compare negli elenchi, nelle classifiche e nel calendario. Si trova solo cercandolo.": ": it doesn't appear in lists, rankings or the calendar. It can only be found by searching."
 }

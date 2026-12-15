@@ -836,5 +836,6 @@
   "Avviso": "Hinweis",
   "oggi": "heute",
   "ieri": "gestern",
-  "Gestisci il negozio": "Laden verwalten"
+  "Gestisci il negozio": "Laden verwalten",
+  ": non compare negli elenchi, nelle classifiche e nel calendario. Si trova solo cercandolo.": ": er erscheint nicht in Listen, Ranglisten oder im Kalender. Man findet ihn nur über die Suche."
 }

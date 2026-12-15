@@ -22,7 +22,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=283">
+  <link rel="stylesheet" href="assets/style.css?v=284">
 </head>
 <body>
 <header class="site"></header>
@@ -32,10 +32,10 @@
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { mainColor, applyTheme } from "./assets/brand.js?v=283";
-    import { podium, posLabel, rankList } from "./assets/rank.js?v=283";
-    import { renderChrome, setCrumbs, seasonQs, seasonPicker, reportBlock, whoAmI, ownBar, loadSeason, getJson, todayIso, fmtDay, parseIso, esc, showError, staffMark, loadImages, av, loadPosts, postCard, sectionTabs, loadStoreInfo, zoomable, gl, locale, seasonWith, focusPost } from "./assets/app.js?v=283";
-    import { loadRsvps, rsvpOf, rsvpPill, isOpen } from "./assets/rsvp.js?v=283";
+    import { mainColor, applyTheme } from "./assets/brand.js?v=284";
+    import { podium, posLabel, rankList } from "./assets/rank.js?v=284";
+    import { renderChrome, setCrumbs, seasonQs, seasonPicker, reportBlock, whoAmI, ownBar, loadSeason, getJson, todayIso, fmtDay, parseIso, esc, showError, staffMark, loadImages, av, loadPosts, postCard, sectionTabs, loadStoreInfo, zoomable, gl, locale, seasonWith, focusPost } from "./assets/app.js?v=284";
+    import { loadRsvps, rsvpOf, rsvpPill, isOpen } from "./assets/rsvp.js?v=284";
     renderChrome();
     const $ = id => document.getElementById(id);
     const DAYS = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
@@ -113,7 +113,7 @@
 
       function editStoreImages(s) {
         const upload = (w, h, save) => async f => {
-          const { uploadImage, rpc } = await import("./assets/sb.js?v=283");
+          const { uploadImage, rpc } = await import("./assets/sb.js?v=284");
           const url = await uploadImage(`stores/${s}`, f, w, h);
           await (save === "logo" ? rpc("set_avatar", { p_kind: "stores", p_id: s, p_url: url }) : rpc("set_store_cover", { p_store: s, p_url: url }));
           location.reload();
@@ -267,12 +267,12 @@
       }
 
       const s = new URLSearchParams(location.search).get("s");
-      // A store hidden by the owner opens only for its own accounts, the staff and the owner.
+      // A store hidden by the owner is out of lists, rankings and calendar, but its page opens (it can be searched).
       const hiddenSt = new Set(d.meta.hiddenStores ?? []), meNow = whoAmI();
-      const canSee = x => !hiddenSt.has(x) || !!meNow?.role || !!meNow?.stores?.includes(x);
-      if (s && hiddenSt.has(s) && canSee(s)) d.storeName[s] = info[s]?.name ?? s;
-      s && d.storeName[s] && canSee(s) ? detail(s) : list();
-      if (s && hiddenSt.has(s) && canSee(s)) $("hero").insertAdjacentHTML("beforebegin", `<p class="hidden-note">Questo negozio è <b>nascosto</b>: non compare da nessuna parte sul sito. Lo vedono solo il negozio, lo staff e l'admin.</p>`);
+      if (s && hiddenSt.has(s)) d.storeName[s] = info[s]?.name ?? s;
+      s && d.storeName[s] ? detail(s) : list();
+      if (s && hiddenSt.has(s) && (meNow?.role || meNow?.stores?.includes(s)))
+        $("hero").insertAdjacentHTML("beforebegin", `<p class="hidden-note">Questo negozio è <b>nascosto</b>: non compare negli elenchi, nelle classifiche e nel calendario. Si trova solo cercandolo.</p>`);
     } catch (err) { showError($("out"), err); }
   </script>
   <script data-goatcounter="https://albafvcens.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>

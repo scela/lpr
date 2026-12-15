@@ -836,5 +836,6 @@
   "Avviso": "Avis",
   "oggi": "aujourd'hui",
   "ieri": "hier",
-  "Gestisci il negozio": "Gérer la boutique"
+  "Gestisci il negozio": "Gérer la boutique",
+  ": non compare negli elenchi, nelle classifiche e nel calendario. Si trova solo cercandolo.": ": elle n'apparaît ni dans les listes, ni dans les classements, ni dans le calendrier. On la trouve seulement en la cherchant."
 }
