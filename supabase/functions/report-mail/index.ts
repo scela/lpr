@@ -4,7 +4,8 @@
 // Each report is mailed at most once (flag in site_content "report-mail"); only reports of the last 3 days.
 // When a report is closed (Risolta / Non è un errore) the same people get a second email saying so
 // (flag "closed", key id:handled_at, so a report reopened and closed again is announced again). Also called by
-// admin.html and gestione.html right after closing.
+// admin.html and gestione.html right after closing. The player who opened the report gets their own email
+// (flag "closedReporter").
 //   POST            → sends the reports not mailed yet
 //   POST ?dry=1     → only says what it would do
 // Needs the function secret RESEND_API_KEY (same as post-mail).
@@ -79,6 +80,30 @@ Non serve fare altro. Ricevi questa email perché ${staff ? "fai parte dello sta
 </td></tr></table></td></tr></table></body></html>`;
   return { from: FROM, to: [to], subject, html, text: `${subject}\n\n${lead}\n\nSegnalazione: ${r.message}\n\nNon serve fare altro.` };
 }
+// To the player who opened the report.
+function reporterMail(to: string, r: any) {
+  const done = r.status === "done", where = `${r.storeName} · Tappa ${r.round}`;
+  const subject = done ? `La tua segnalazione è stata risolta: ${where}` : `La tua segnalazione è stata controllata: ${where}`;
+  const lead = done ? "Grazie per la segnalazione: abbiamo corretto la tappa. La classifica sul sito è già aggiornata."
+    : "Grazie per la segnalazione: l'abbiamo controllata e i dati della tappa risultano corretti, quindi non è stato cambiato nulla.";
+  const link = r.page ? `${SITE}/${r.page}` : SITE;
+  const html = `<!doctype html><html lang="it"><body style="margin:0;background:#e3d3b8;font-family:Georgia,'Times New Roman',serif;color:#2b1d14">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#e3d3b8;padding:24px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#fbf4e8;border:2px solid #b8842e;border-radius:10px;overflow:hidden">
+<tr><td align="center" style="background:#77071b;padding:18px 16px"><img src="${SITE}/assets/img/gladius-mark.png" width="66" height="56" alt="" style="display:block;margin:0 auto 6px">
+<div style="color:#f3e3c3;font-size:13px;letter-spacing:3px">LEGA PAUPER ROMA</div></td></tr>
+<tr><td style="padding:24px 28px 8px;text-align:center">
+<div style="color:#2f5d55;font-size:13px;letter-spacing:2px">LA TUA SEGNALAZIONE</div>
+<h1 style="font-size:22px;margin:10px 0 14px;color:#77071b">${esc(where)}</h1>
+<p style="font-size:16px;line-height:1.5;margin:0 0 12px;text-align:left">${esc(lead)}</p>
+<p style="font-size:15px;line-height:1.5;margin:0 0 12px;text-align:left;background:#f1e6d2;border-left:3px solid #2f5d55;padding:10px 14px;white-space:pre-wrap;color:#574536">${esc(r.message)}</p>
+<p style="margin:18px 0 0"><a href="${esc(link)}" style="display:inline-block;background:#77071b;color:#fbf4e8;text-decoration:none;font-family:Arial,sans-serif;font-weight:bold;font-size:16px;padding:13px 26px;border-radius:999px;border:2px solid #b8842e">Vedi sul sito</a></p>
+</td></tr>
+<tr><td style="padding:16px 28px 24px;text-align:center;font-family:Arial,sans-serif;font-size:12px;line-height:1.5;color:#574536">
+Ricevi questa email perché hai segnalato un errore su legapauperroma.it.
+</td></tr></table></td></tr></table></body></html>`;
+  return { from: FROM, to: [to], subject, html, text: `${subject}\n\n${lead}\n\nLa tua segnalazione: ${r.message}\n\n${link}` };
+}
 async function sendBatch(batch: any[]) {
   if (!batch.length) return;
   const res = await fetch("https://api.resend.com/emails/batch", { method: "POST",
@@ -98,8 +123,8 @@ Deno.serve(async req => {
     const reports = (await rest(`reports?created_at=gt.${encodeURIComponent(after)}&select=id,season_id,store_id,round,message,page,user_id,created_at&order=created_at`))
       .filter((r: any) => !flag.sent?.[r.id]);
     // Closed reports: closed in the last 3 days, only those whose opening was mailed (sent), not announced yet.
-    const closed = (await rest(`reports?status=neq.open&handled_at=gt.${encodeURIComponent(after)}&select=id,season_id,store_id,round,message,status,handled_by,handled_at&order=handled_at`))
-      .filter((r: any) => flag.sent?.[r.id] && !flag.closed?.[`${r.id}:${r.handled_at}`]);
+    const closed = (await rest(`reports?status=neq.open&handled_at=gt.${encodeURIComponent(after)}&select=id,season_id,store_id,round,message,page,user_id,status,handled_by,handled_at&order=handled_at`))
+      .filter((r: any) => flag.sent?.[r.id] && (!flag.closed?.[`${r.id}:${r.handled_at}`] || !flag.closedReporter?.[`${r.id}:${r.handled_at}`]));
     if (!reports.length && !closed.length) return reply({ ok: true, sent: 0, note: "nothing to send" });
     const [users, admins, members, stores] = await Promise.all([accounts(), rest("admins?select=user_id"),
       rest("store_members?select=user_id,store_id"), rest("stores?select=id,name")]);
@@ -136,9 +161,18 @@ Deno.serve(async req => {
       plan.push({ report: r.id, kind: r.status, store: r.store_id, recipients: to.size });
       if (dry) continue;
       if (!RESEND) return reply({ ok: false, error: "RESEND_API_KEY secret missing" }, 503);
-      flag = { ...flag, closed: { ...(flag.closed ?? {}), [`${r.id}:${r.handled_at}`]: { at: new Date().toISOString(), recipients: to.size } } };
-      await save();
-      await sendBatch([...to].map(([addr, staff]) => closedMail(addr, rr, staff))); n += to.size;
+      const k = `${r.id}:${r.handled_at}`, mine = r.user_id ? email.get(r.user_id) : null;
+      if (!flag.closed?.[k]) {
+        flag = { ...flag, closed: { ...(flag.closed ?? {}), [k]: { at: new Date().toISOString(), recipients: to.size } } };
+        await save();
+        await sendBatch([...to].map(([addr, staff]) => closedMail(addr, rr, staff))); n += to.size;
+      }
+      // The player who opened it (unless they already got the staff/store email above).
+      if (!flag.closedReporter?.[k]) {
+        flag = { ...flag, closedReporter: { ...(flag.closedReporter ?? {}), [k]: { at: new Date().toISOString() } } };
+        await save();
+        if (mine && !to.has(mine)) { await sendBatch([reporterMail(mine, rr)]); n++; }
+      }
     }
     return reply({ ok: true, dry, reports: plan, sent: n });
   } catch (e) {
