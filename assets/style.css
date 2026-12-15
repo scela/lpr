@@ -1833,19 +1833,20 @@ a.dl-link.add, .hero a.dl-link.add { background: transparent; color: var(--red);
 .sx-season strong { font-family: var(--serif); font-size: 1.25rem; color: var(--red); }
 .sx-season .ss-live { padding: .18rem .55rem; border-radius: 999px; background: color-mix(in srgb, var(--green) 14%, transparent); border: 1px solid color-mix(in srgb, var(--green) 45%, transparent); }
 /* Classifiche: button that opens the list of store rankings */
-.store-ranks { margin: -.2rem 0 1.1rem; }
-.store-ranks > summary { list-style: none; display: inline-flex; align-items: center; gap: .7rem; cursor: pointer; padding: .7rem 1.2rem;
-  border: 1.5px solid var(--gold); border-radius: var(--radius-sm); background: var(--card); color: var(--red);
+/* Classifiche: two equal big buttons, Viaggiatore (league) | Classifiche dei negozi (opens the store grid) */
+.rank-switch { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin: -.2rem 0 1.1rem; max-width: 560px; }
+.rs-btn { display: flex; align-items: center; justify-content: center; gap: .6rem; cursor: pointer; padding: .7rem 1rem; text-align: center;
+  border: 1.5px solid var(--gold); border-radius: var(--radius-sm); background: var(--card); color: var(--red); text-decoration: none; line-height: 1.25;
   font-family: var(--serif); font-weight: 700; font-size: 1.05rem; box-shadow: 0 2px 8px -4px rgb(var(--shade) / .5); transition: background .2s, color .2s; }
-.store-ranks > summary::-webkit-details-marker { display: none; }
-.store-ranks > summary:hover, .store-ranks[open] > summary { background: var(--red); color: var(--on-red); }
-.store-ranks > summary i { width: .5rem; height: .5rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); transition: transform .25s; }
-.store-ranks[open] > summary i { transform: translateY(2px) rotate(225deg); }
+.rs-btn:hover, .rs-btn.on { background: var(--red); color: var(--on-red); }
+.rs-btn i { flex-shrink: 0; width: .5rem; height: .5rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); transition: transform .25s; }
+.rs-btn.on i { transform: translateY(2px) rotate(225deg); }
+#srGrid { margin: -.4rem 0 1.1rem; }
 .sr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: .5rem; margin-top: .8rem; }
 .sr-grid a { display: flex; align-items: center; gap: .6rem; padding: .55rem .8rem; border-radius: var(--radius-sm); background: var(--card);
   border: 1px solid color-mix(in srgb, var(--gold) 45%, var(--line)); color: var(--text); text-decoration: none; font-weight: 600; }
 .sr-grid a:hover { border-color: var(--red); color: var(--red); }
-@media (max-width: 520px) { .store-ranks > summary { display: flex; justify-content: center; } .sr-grid { grid-template-columns: 1fr 1fr; } .sr-grid a { font-size: .9rem; padding: .5rem .6rem; } }
+@media (max-width: 520px) { .rs-btn { font-size: .95rem; padding: .65rem .6rem; } .sr-grid { grid-template-columns: 1fr 1fr; } .sr-grid a { font-size: .9rem; padding: .5rem .6rem; } }
 .dl-file { display: inline-block; width: auto; margin-top: .5rem; padding: .5rem 1rem; cursor: pointer; font-size: .92rem; }
 .dl-edit input#dlDeck { width: 100%; margin-bottom: .2rem; }
 .dl-edit label { display: block; font-weight: 700; margin-top: .6rem; }
