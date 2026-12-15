@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=290">
+  <link rel="stylesheet" href="assets/style.css?v=291">
 </head>
 <body>
 <div class="sbar" aria-hidden="true"></div><header class="site"></header>
@@ -29,9 +29,9 @@
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, setCrumbs, loadSeason, esc, showError, av, staffMark, parseIso, seasonQs, whoAmI, locale } from "./assets/app.js?v=290";
-    import { record } from "./assets/league.js?v=290";
-    import { listKey, loadList, drawList, bindZoom, listEditor, listText } from "./assets/decklist.js?v=290";
+    import { renderChrome, setCrumbs, loadSeason, esc, showError, av, staffMark, parseIso, seasonQs, whoAmI, locale } from "./assets/app.js?v=291";
+    import { record } from "./assets/league.js?v=291";
+    import { listKey, loadList, drawList, bindZoom, listEditor, listText } from "./assets/decklist.js?v=291";
     renderChrome();
     const out = document.getElementById("out");
     try {
@@ -74,10 +74,10 @@
             out.querySelector(".dl-mod")?.addEventListener("click", () => draw(true));
             // Own list: replace it with one of "I miei mazzi" in two taps.
             out.querySelector(".dl-swap")?.addEventListener("click", async e => {
-              const { pickMyDeck } = await import("./assets/mydecks.js?v=290");
+              const { pickMyDeck } = await import("./assets/mydecks.js?v=291");
               const deck = await pickMyDeck({ title: `Cambia la lista della tappa ${ev.round}` }); if (!deck) return;
               const b = e.target.closest(".dl-swap"); b.disabled = true; b.lastChild.textContent = "Salvo…";
-              try { const { useMyDeck } = await import("./assets/decklist.js?v=290"); await useMyDeck(key, playerId, name, deck); await draw(); }
+              try { const { useMyDeck } = await import("./assets/decklist.js?v=291"); await useMyDeck(key, playerId, name, deck); await draw(); }
               catch (x) { b.disabled = false; b.lastChild.textContent = x.message || "Non riuscito, riprova"; }
             });
             // Copy this list into "I miei mazzi" (signed-in accounts), to edit and reuse it.
@@ -87,7 +87,7 @@
               b.disabled = true;
               try {
                 const deck = list.deck_name ?? arch ?? "Mazzo";
-                const { saveMyDeck } = await import("./assets/mydecks.js?v=290");
+                const { saveMyDeck } = await import("./assets/mydecks.js?v=291");
                 const saved = await saveMyDeck({ name: own ? deck : `${deck} · ${name}`, raw: list.raw || listText(list), main: list.main, side: list.side });
                 b.outerHTML = `<a class="dl-keepbtn done" href="mazzi.html?id=${encodeURIComponent(saved.id)}">Salvata in I miei mazzi ›</a>`;
               } catch (x) { b.disabled = false; b.textContent = /100/.test(x.message) ? "Hai già 100 mazzi salvati" : "Non riuscito, riprova"; }

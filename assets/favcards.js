@@ -2,8 +2,8 @@
 // (like the favourite films on a Letterboxd profile). Stored in players.fav_cards, set with rpc set_my_fav_cards.
 // Shown as a small hand of cards next to the name: hover (mouse) spreads and tilts them, a tap/click
 // opens them big, floating in front of the page. Card search and printings come from Scryfall.
-import { esc } from "./app.js?v=290";
-import { faces, enable3d, FLIP_ICON } from "./card3d.js?v=290";
+import { esc } from "./app.js?v=291";
+import { faces, enable3d, FLIP_ICON } from "./card3d.js?v=291";
 
 const API = "https://api.scryfall.com";
 const imgOf = c => c.image_uris?.normal ?? c.card_faces?.[0]?.image_uris?.normal ?? null;

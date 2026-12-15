@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-title" content="LPR">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=290">
+  <link rel="stylesheet" href="assets/style.css?v=291">
 </head>
 <body>
 <div class="sbar" aria-hidden="true"></div><header class="site"></header>
@@ -87,7 +87,7 @@
         <li><b>Nome</b> (nome e cognome): mentre scrivi compaiono i giocatori già in lega. <b>Sceglilo dai suggerimenti</b>, così i punti finiscono al giocatore giusto e non si crea un doppione.</li>
         <li><b>Punti di svizzera</b>: 3 per vittoria, 1 per pareggio (per esempio 3-1-0 = 9).</li>
         <li><b>Top</b>: si spunta da sola sui primi della classifica. Se serve, correggila a mano.</li>
-        <li><b>Archetipo</b>: il mazzo giocato, scelto dai suggerimenti. Se non lo sai, lascialo vuoto.</li>
+        <li><b>Archetipo</b>: il mazzo giocato, scelto dai suggerimenti. Se non è nell'elenco scrivi il nome: al salvataggio ti chiede conferma e lo aggiunge. Se non lo sai, lascialo vuoto.</li>
       </ul>
       <p>I punti di lega li calcola il sito: 2 di partecipazione, più la svizzera, più 1 se in Top.</p>
       <div class="g-tip">
@@ -135,14 +135,14 @@
         <dt>Lo stesso giocatore compare con due nomi.</dt>
         <dd>Avvisa lo staff LPR: unisce i due nomi senza perdere nessun risultato.</dd>
         <dt>Il mio archetipo non è nell'elenco.</dt>
-        <dd>Lascia vuoto il campo e avvisa lo staff LPR, che lo aggiunge.</dd>
+        <dd>Scrivi il nome del mazzo: premendo Salva risultati il sito ti avvisa che è nuovo e, alla seconda pressione, lo aggiunge all'elenco. Lo staff poi unisce i nomi che indicano lo stesso mazzo.</dd>
         <dt>Scrivevo i risultati nel Google Sheet.</dt>
         <dd>Da ora basta il sito. Le tappe già nel foglio sono state copiate, e quello che inserisci qui vale sempre sopra il foglio: usa solo il sito, per non avere due versioni.</dd>
       </dl>
     </div>
   </main>
   <script type="module">
-    import { renderChrome } from "./assets/app.js?v=290";
+    import { renderChrome } from "./assets/app.js?v=291";
     renderChrome();
   </script>
 </body>

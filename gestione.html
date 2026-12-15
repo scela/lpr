@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-title" content="LPR">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=290">
+  <link rel="stylesheet" href="assets/style.css?v=291">
 </head>
 <body>
 <div class="sbar" aria-hidden="true"></div><header class="site"></header>
@@ -151,11 +151,11 @@
     </section>
   </main>
   <script type="module">
-    import { renderChrome, esc, mediaField, postCard, av, ownBar, refreshAccountIcon } from "./assets/app.js?v=290";
-    import { richEditor } from "./assets/richtext.js?v=290";
-    import { signIn, signOut, currentUser, api, rpc, uploadImage, apiAll, callFunction } from "./assets/sb.js?v=290";
-    import { loadRsvps, rsvpOf } from "./assets/rsvp.js?v=290";
-    import { parseList, resolveCards } from "./assets/decklist.js?v=290";
+    import { renderChrome, esc, mediaField, postCard, av, ownBar, refreshAccountIcon } from "./assets/app.js?v=291";
+    import { richEditor } from "./assets/richtext.js?v=291";
+    import { signIn, signOut, currentUser, api, rpc, uploadImage, apiAll, callFunction } from "./assets/sb.js?v=291";
+    import { loadRsvps, rsvpOf } from "./assets/rsvp.js?v=291";
+    import { parseList, resolveCards } from "./assets/decklist.js?v=291";
     renderChrome();
     const $ = id => document.getElementById(id);
     // Store channels: key (as saved in stores.links), label, placeholder. Hosts accepted for each.
@@ -657,7 +657,7 @@
     $("resForm").onsubmit = async e => {
       e.preventDefault(); $("resErr").textContent = "";
       const rounds = Number($("rounds").value), archByName = new Map(state.archetypes.flatMap(a => [...(a.aliases ?? []), a.name].map(n => [n.toLowerCase(), a.id])));
-      const rows = [], problems = [], seen = new Set();
+      const rows = [], problems = [], seen = new Set(), newDecks = new Map(); // new deck name (lower) -> as typed
       document.querySelectorAll(".resrow").forEach((row, i) => {
         const name = row.querySelector(".r-name").value.trim().replace(/\s+/g, " ");
         if (!name) return;
@@ -665,8 +665,11 @@
         const archTxt = row.querySelector(".r-arch").value.trim();
         if (seen.has(name.toLowerCase())) problems.push(`${name} è inserito due volte.`); seen.add(name.toLowerCase());
         if (swiss === "" || Number(swiss) > 3 * rounds) problems.push(`${name}: punti di svizzera mancanti o più di ${3 * rounds}.`);
-        if (archTxt && !archByName.has(archTxt.toLowerCase())) problems.push(`${name}: archetipo "${archTxt}" non in elenco (sceglilo dai suggerimenti o lascialo vuoto).`);
-        rows.push({ name, swiss_points: Number(swiss), made_top: row.querySelector(".r-top").checked, standing: rows.length + 1,
+        if (archTxt && !archByName.has(archTxt.toLowerCase())) {
+          if (archTxt.length < 2 || archTxt.length > 60) problems.push(`${name}: nome del mazzo troppo corto o troppo lungo.`);
+          else newDecks.set(archTxt.toLowerCase().replace(/\s+/g, " "), archTxt.replace(/\s+/g, " "));
+        }
+        rows.push({ _arch: archTxt.toLowerCase().replace(/\s+/g, " "), name, swiss_points: Number(swiss), made_top: row.querySelector(".r-top").checked, standing: rows.length + 1,
           archetype_id: archByName.get(archTxt.toLowerCase()) ?? "", decklist: "" });
       });
       if (rows.length < 2) problems.push("Inserisci almeno due giocatori.");
@@ -685,13 +688,19 @@
         $("resErr").textContent = "";
       }
       // New names: one inline warning (no pop-up), a second Salva confirms.
-      if (newNames.length && newOk !== newNames.join("|")) {
-        newOk = newNames.join("|");
-        $("resErr").innerHTML = `<span class="warn-new">${newNames.length === 1 ? "Questo nome non è ancora nel sito e verrà creato" : `Questi ${newNames.length} nomi non sono ancora nel sito e verranno creati`}: <b>${newNames.map(esc).join(", ")}</b>.
-          Se sono scritti bene premi di nuovo <b>Salva risultati</b>.</span>`;
+      // New player names and new deck names: one inline warning (no pop-up), a second Salva confirms.
+      const decksNew = [...newDecks.values()], key = [...newNames, "#", ...decksNew].join("|");
+      if ((newNames.length || decksNew.length) && newOk !== key) {
+        newOk = key;
+        $("resErr").innerHTML = `<span class="warn-new">${newNames.length ? `${newNames.length === 1 ? "Questo nome non è ancora nel sito e verrà creato" : `Questi ${newNames.length} nomi non sono ancora nel sito e verranno creati`}: <b>${newNames.map(esc).join(", ")}</b>.<br>` : ""}${decksNew.length ? `${decksNew.length === 1 ? "Questo mazzo non è ancora nell'elenco e verrà aggiunto" : `Questi ${decksNew.length} mazzi non sono ancora nell'elenco e verranno aggiunti`}: <b>${decksNew.map(esc).join(", ")}</b>.<br>` : ""}
+          Se è tutto scritto bene premi di nuovo <b>Salva risultati</b>.</span>`;
         return;
       }
       try {
+        // New deck names become archetypes (the staff can merge them later in Archetipi).
+        for (const [low, nm] of newDecks) { const id = await rpc("ensure_archetype", { p_name: nm }); rows.filter(r => r._arch === low).forEach(r => (r.archetype_id = id)); }
+        if (newDecks.size) state.archetypes = await apiAll("archetypes?select=id,name,aliases&order=name").catch(() => state.archetypes);
+        rows.forEach(r => delete r._arch);
         const n = await rpc("save_tappa", { p_event: $("event").value, p_rounds: rounds, p_top_size: Number($("top").value), p_rows: rows });
         if (deck || $("decklist").dataset.had) {
           const [w] = await api(`results?event_id=eq.${$("event").value}&standing=eq.1&select=player_id`);
