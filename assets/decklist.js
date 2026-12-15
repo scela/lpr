@@ -1,6 +1,6 @@
 // Decklists: parse a pasted list, look the cards up on Scryfall, draw the list in stacked columns by type.
-import { esc, slugify } from "./app.js?v=279";
-import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js?v=279";
+import { esc, slugify } from "./app.js?v=280";
+import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js?v=280";
 
 // Type groups, in display order (a card goes in the first group its front face matches).
 export const GROUPS = [["land", "Terre", /\bLand\b/], ["creature", "Creature", /\bCreature\b/], ["instant", "Istantanei", /\bInstant\b/],
@@ -234,7 +234,7 @@ export async function loadList(k, name) {
   return { playerId: p.id, list: l ?? null };
 }
 async function saveList(k, playerId, name, raw, main = [], side = [], deck = null) {
-  const { rpc } = await import("./sb.js?v=279");
+  const { rpc } = await import("./sb.js?v=280");
   if (k.arch) return rpc("set_archive_decklist", { p_season: k.season, p_store: k.store, p_round: k.round, p_name: name, p_raw: raw, p_main: main, p_side: side, p_deck: deck });
   return rpc("set_decklist", { p_event: k.eventId, p_player: playerId, p_raw: raw, p_main: main, p_side: side, p_deck: deck });
 }
@@ -280,7 +280,7 @@ function pickPrinting(name, current) {
 
 // Paste box to publish or change a list. done() runs after a save or a removal.
 // mine: { onSave(deckName, raw, main, side) } = editing a deck of "I miei mazzi" (no tappa).
-export function listEditor(el, { key, playerId, name, raw = "", deck = "", done, mine = null }) {
+export function listEditor(el, { key, playerId, name, raw = "", deck = "", done, mine = null, keep = true }) {
   const signed = !!localStorage.getItem("lpr-session");
   el.innerHTML = `<form class="dl-edit">
       ${!mine && signed ? `<div class="dl-mine" hidden><label for="dlMine">Carica da I miei mazzi</label><select id="dlMine"><option value="">Scegli un mazzo salvato…</option></select></div>` : ""}
@@ -304,7 +304,7 @@ export function listEditor(el, { key, playerId, name, raw = "", deck = "", done,
       <div class="dl-tools"><label class="dl-file btn-alt"><input type="file" accept=".txt,.csv,.dek,.dec,.json,.cod,.mwdeck,text/*" hidden>Carica un file</label>
         <button type="button" class="btn-alt dl-vers-btn">Scegli le versioni delle carte</button></div>
       <div class="dl-vers" hidden></div>
-      ${!mine && signed ? `<label class="dl-keep"><input type="checkbox" id="dlKeep" checked> Salva anche in <b>I miei mazzi</b>, per riusarla e modificarla</label>` : ""}
+      ${!mine && signed ? `<label class="dl-keep"><input type="checkbox" id="dlKeep"${keep ? " checked" : ""}> Salva anche in <b>I miei mazzi</b>, per riusarla e modificarla</label>` : ""}
       <div class="dl-acts"><button class="primary" type="submit">${mine ? "Salva il mazzo" : "Salva la lista"}</button>
         ${raw && !mine ? `<button type="button" class="btn-alt dl-del">Togli la lista</button>` : ""}</div>
       <p class="error" role="alert"></p><p class="ok" aria-live="polite"></p></form>`;
@@ -315,7 +315,7 @@ export function listEditor(el, { key, playerId, name, raw = "", deck = "", done,
     (f.querySelector("#dlDecks").innerHTML = rows.map(r => `<option value="${esc(r.name)}">`).join(""))).catch(() => {});
   // "Carica da I miei mazzi"
   let myDecks = [];
-  if (!mine && signed) import("./mydecks.js?v=279").then(m => m.listMyDecks()).then(l => {
+  if (!mine && signed) import("./mydecks.js?v=280").then(m => m.listMyDecks()).then(l => {
     myDecks = l; if (!l.length) return;
     f.querySelector("#dlMine").insertAdjacentHTML("beforeend", l.map((d, i) => `<option value="${i}">${esc(d.name)}</option>`).join(""));
     f.querySelector(".dl-mine").hidden = false;
@@ -333,7 +333,7 @@ export function listEditor(el, { key, playerId, name, raw = "", deck = "", done,
     let text = f.dlRaw.value.trim(); if (!text) throw new Error("Incolla prima la lista.");
     if (/^https?:\/\/\S+$/i.test(text)) {
       ok.textContent = "Leggo il mazzo dal link…";
-      const { callFunction } = await import("./sb.js?v=279");
+      const { callFunction } = await import("./sb.js?v=280");
       text = (await callFunction("deck-import", { url: text })).text.trim();
       f.dlRaw.value = text;
     }
@@ -401,7 +401,7 @@ export function listEditor(el, { key, playerId, name, raw = "", deck = "", done,
       if (r.problems.length) { ok.textContent = ""; err.innerHTML = r.problems.map(esc).join("<br>"); return; }
       await save(text, r.main, r.side);
       if (!mine && f.querySelector("#dlKeep")?.checked) {
-        const m = await import("./mydecks.js?v=279");
+        const m = await import("./mydecks.js?v=280");
         await m.keepMyDeck(deckName() ?? `${name} · Tappa ${key.round}`, text, r.main, r.side).catch(() => {});
       }
       ok.textContent = mine ? "Mazzo salvato." : "Lista salvata."; done?.();
