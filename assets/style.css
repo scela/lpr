@@ -1709,10 +1709,10 @@ a.h1-sub:hover { border-color: var(--red); background: color-mix(in srgb, #fff 5
 .rt-foot { display: flex; justify-content: flex-end; padding: .2rem .6rem .35rem; font-size: .75rem; color: var(--muted); }
 .rt-count.over { color: #b3261e; font-weight: 700; }
 .post-body { max-width: 68ch; overflow-wrap: anywhere; }
-.rt-area:empty::before, .rt-area:has(> p:only-child > br:only-child)::before { content: attr(data-ph); color: var(--muted); opacity: .7; pointer-events: none; position: absolute; }
+.rt-area:empty::before, .rt-area.is-empty::before { content: attr(data-ph); color: var(--muted); opacity: .7; pointer-events: none; position: absolute; }
 .rt-area { position: relative; }
 
-.post-body p:has(> br:only-child), .rt-area p:has(> br:only-child) { height: .6em; margin: 0; overflow: hidden; }
+.post-body p.rt-gap { height: .6em; margin: 0; overflow: hidden; }
 
 /* Install banner (home, signed-in only) and Impostazioni button */
 .install-banner { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: .9rem; padding: .8rem .9rem .8rem 1rem; }

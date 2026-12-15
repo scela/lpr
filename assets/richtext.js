@@ -78,6 +78,8 @@ export function bodyHtml(body) {
   if (!body) return "";
   return isRich(body) ? sanitizeRich(body.slice(RT_MARK.length)) : `<p>${escText(body).replace(/\n/g, "<br>")}</p>`;
 }
+// For showing a post: blank lines ("<p><br></p>") become short gaps.
+export const postHtml = body => bodyHtml(body).replace(/<p><br><\/p>/g, '<p class="rt-gap"><br></p>');
 export function bodyText(body) {
   if (!body) return "";
   if (!isRich(body)) return body;
@@ -106,6 +108,7 @@ export function richEditor(ta, { max = 3000 } = {}) {
     const html = sanitizeRich(area.innerHTML), text = area.textContent.trim();
     ta.value = text ? RT_MARK + html : "";
     count.textContent = `${text.length} / ${max}`; count.classList.toggle("over", text.length > max);
+    area.classList.toggle("is-empty", !text);   // placeholder (CSS cannot tell text from an empty line)
     wrap.querySelectorAll("[data-c]").forEach(b => { try { b.classList.toggle("on", document.queryCommandState(b.dataset.c)); } catch {} });
   };
   const set = v => { area.innerHTML = bodyHtml(v); sync(); };
