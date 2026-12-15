@@ -24,7 +24,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=287">
+  <link rel="stylesheet" href="assets/style.css?v=288">
 </head>
 <body>
 <div class="sbar" aria-hidden="true"></div><header class="site"></header>
@@ -43,8 +43,8 @@
     <section id="forgot" hidden></section>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, loadStoreInfo, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av, loadPosts, postCard, loadHistory, loadPlayerNames, getContent, slugify, locale, whoAmI, wrappedOpen, wrappedBanner } from "./assets/app.js?v=287";
-    import { loadRsvps, rsvpOf, rsvpPill, myRsvps, isOpen } from "./assets/rsvp.js?v=287";
+    import { renderChrome, loadSeason, loadStoreInfo, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av, loadPosts, postCard, loadHistory, loadPlayerNames, getContent, slugify, locale, whoAmI, wrappedOpen, wrappedBanner } from "./assets/app.js?v=288";
+    import { loadRsvps, rsvpOf, rsvpPill, myRsvps, isOpen } from "./assets/rsvp.js?v=288";
     renderChrome();
     const box = document.getElementById("upcoming");
     try {
@@ -59,7 +59,7 @@
       });
       async function loadFeatured() {
         try {
-          const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=287");
+          const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=288");
           const res = await fetch(`${SUPABASE_URL}/rest/v1/posts?published=eq.true&store_id=is.null&featured=eq.true&select=*&order=created_at.desc&limit=6`, { headers: { apikey: SUPABASE_KEY } });
           return res.ok ? await res.json() : [];
         } catch { return []; }
@@ -156,7 +156,7 @@
       const inv = d.invites, sea = d.meta.season;
       if (inv && sea.final && today <= sea.final) {
         const name = id => d.playerName[id] ?? id;
-        const chip = id => `<a class="q-pl" href="giocatore.html?p=${encodeURIComponent(id)}">${av("p", id, name(id))}<span>${esc(name(id))}</span></a>`;
+        const chip = id => `<a class="q-pl" href="giocatore.html?p=${encodeURIComponent(id)}">${av("p", id, name(id))}<span>${esc(name(id))}</span>${staffMark(id).replace(/ <span class="champ-tag"[^>]*>[^<]*<\/span>/, "")}</a>`;
         const group = (head, sub, href, ids, cls = "") => `<div class="q-grp${cls}"><a class="q-head" href="${href}">${head}<span class="q-t"><strong>${sub[0]}</strong><small>${sub[1]}</small></span></a>
           <div class="q-pls">${ids.map(chip).join("")}</div></div>`;
         const storeIds = Object.entries(inv.quota ?? {}).filter(([st]) => inv.stores[st]?.length)
@@ -194,7 +194,7 @@
   </script>
   <script type="module">
     // "La carta dimenticata di oggi", picked every day from Pauper Index (scripts/forgotten-card.mjs).
-    import { mountForgotten } from "./assets/forgotten.js?v=287";
+    import { mountForgotten } from "./assets/forgotten.js?v=288";
     mountForgotten(document.getElementById("forgot"));
   </script>
   <script data-goatcounter="https://albafvcens.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>

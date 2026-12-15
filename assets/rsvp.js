@@ -2,7 +2,7 @@
 // +1/+2 for friends who have no account (often people who never played), the list of who comes,
 // "add to calendar", and a reminder on the home page. Not binding: a first idea for the store.
 // DB: table rsvps + rpc rsvp_set / rsvp_cancel / rsvp_list (supabase/migrations/017_rsvps.sql).
-import { esc, av, slugify, whoAmI, parseIso, locale } from "./app.js?v=287";
+import { esc, av, slugify, whoAmI, parseIso, locale, staffMark } from "./app.js?v=288";
 
 export const MAX_GUESTS = 5;
 const key = (store, round) => `${store}-${round}`;
@@ -13,7 +13,7 @@ const signedIn = () => !!localStorage.getItem("lpr-session");
 export async function loadRsvps(season, store = null) {
   const map = new Map();
   try {
-    const { rpc } = await import("./sb.js?v=287");
+    const { rpc } = await import("./sb.js?v=288");
     const rows = await rpc("rsvp_list", { p_season: season, p_store: store });
     for (const r of rows) {
       const k = key(r.store_id, r.round), s = map.get(k) ?? { people: [], guests: 0, total: 0, mine: null };
@@ -85,7 +85,7 @@ export function rsvpCard(s, ctx) {
         <p class="muted rsvp-how">Nelle Impostazioni scegli il tuo nome in classifica, poi torna qui.</p>`
     : `<button type="button" class="btn-main rsvp-go" data-join>Prenotati</button>
        <p class="muted rsvp-how">Un tocco e sei in lista. Dopo puoi aggiungere amici (+1, +2…) o annullare.</p>`;
-  const list = s.people.map(p => `<li${p.mine ? ' class="me"' : ""}>${p.id ? `<a href="giocatore.html?p=${encodeURIComponent(p.id)}">${av("p", p.id, p.name)}${esc(p.name)}</a>` : `<span>${av("p", "anonimo", "?")}Giocatore anonimo</span>`}
+  const list = s.people.map(p => `<li${p.mine ? ' class="me"' : ""}>${p.id ? `<a href="giocatore.html?p=${encodeURIComponent(p.id)}">${av("p", p.id, p.name)}${esc(p.name)}${staffMark(p.id)}</a>` : `<span>${av("p", "anonimo", "?")}Giocatore anonimo</span>`}
       ${p.guests ? `<span class="rsvp-plus">+${p.guests}</span>` : ""}</li>`).join("");
   return `<section class="card rsvp" data-rsvp>
     <div class="rsvp-head">
@@ -105,7 +105,7 @@ export function bindRsvpCard(root, ctx, s, redraw) {
   const say = msg => { card.querySelector(".rsvp-err")?.remove(); card.querySelector(".rsvp-act").insertAdjacentHTML("beforeend", `<p class="rsvp-err" role="alert">${esc(msg)}</p>`); };
   const call = async (fn, args) => {
     card.querySelectorAll("button").forEach(b => (b.disabled = true));
-    try { const { rpc } = await import("./sb.js?v=287"); await rpc(fn, { p_season: ctx.season, p_store: ctx.store, p_round: ctx.round, ...args }); await redraw(); }
+    try { const { rpc } = await import("./sb.js?v=288"); await rpc(fn, { p_season: ctx.season, p_store: ctx.store, p_round: ctx.round, ...args }); await redraw(); }
     catch (e) { card.querySelectorAll("button").forEach(b => (b.disabled = false)); say(e.message); }
   };
   // Bookings are not official yet (stores don't see them): the first tap shows a warning; once it is closed

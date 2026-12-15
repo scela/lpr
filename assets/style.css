@@ -1231,6 +1231,9 @@ h1 .medals { font-size: .3em; } h1 .medals .champ-tag { font-size: 1em; }
   background: var(--card); border: 1px solid color-mix(in srgb, var(--line) 80%, transparent); text-decoration: none; color: var(--text); font-size: .85rem; transition: border-color .2s, transform .2s; }
 .q-pl:hover { border-color: var(--gold); transform: translateY(-1px); }
 .q-pl .av { width: 1.5rem; height: 1.5rem; font-size: .55rem; margin: 0; }
+/* Marks inside the qualified chips: smaller, the name never breaks; the chip wraps them under it if needed */
+.q-pl { flex-wrap: wrap; row-gap: .2rem; max-width: 100%; } .q-pl > span:not([class]) { white-space: nowrap; }
+.q-pl .staff-tag, .q-pl .champ-tag, .q-pl .geddon-tag, .q-pl .medals { font-size: .62rem; margin-left: 0; }
 .q-more { display: block; width: max-content; margin: .4rem auto 0; }
 @media (max-width: 520px) { .qual { padding: .9rem; } }
 .q-stores { cursor: pointer; gap: .6rem; }
