@@ -823,5 +823,18 @@
   "Immagine del mazzo": "Deckbild",
   "Scegli l'illustrazione di una carta": "Wähle das Artwork einer Karte",
   "Cambia immagine": "Bild ändern",
-  "+ aggiungi la lista": "+ Liste hinzufügen"
+  "+ aggiungi la lista": "+ Liste hinzufügen",
+  "online ·": "online ·",
+  "iscritti alla community": "Mitglieder der Community",
+  "Annunci di": "Beiträge von",
+  "Della lega": "Von der Liga",
+  "Dei negozi": "Von den Läden",
+  "Ancora nessun avviso dai negozi": "Noch keine Beiträge der Läden",
+  "Questo negozio è": "Dieser Laden ist",
+  "nascosto": "verborgen",
+  ": non compare da nessuna parte sul sito. Lo vedono solo il negozio, lo staff e l'admin.": ": er erscheint nirgends auf der Seite. Nur der Laden, das Staff und der Admin sehen ihn.",
+  "Avviso": "Hinweis",
+  "oggi": "heute",
+  "ieri": "gestern",
+  "Gestisci il negozio": "Laden verwalten"
 }

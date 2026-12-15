@@ -1,7 +1,7 @@
 // Builds a season (same shape as data/<season>/season.json) live from the gestionale,
 // so results entered by the stores show up on the site at once.
-import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js?v=281";
-import { computeAll } from "./league.js?v=281";
+import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js?v=283";
+import { computeAll } from "./league.js?v=283";
 
 const slug = s => String(s ?? "").replace(/\s+/g, " ").trim().normalize("NFKD").replace(/[̀-ͯ]/g, "")
   .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -43,6 +43,8 @@ export async function loadSeasonFromDb(seasonId) {
     players.set(id, { id, name: p.hidden ? "Giocatore anonimo" : p.name });
   }
   const archName = Object.fromEntries(archRows.map(a => [a.id, a.name]));
+  // Stores hidden by the owner (stores.active = false): out of rankings, calendar and lists, with their tappe.
+  const hidden = new Set(storeRows.filter(s => s.active === false).map(s => s.id));
   const storeName = Object.fromEntries(storeRows.map(s => [s.id, s.name]));
 
   // Results: row order inside a tappa = final standing (then league points).
@@ -52,7 +54,7 @@ export async function loadSeasonFromDb(seasonId) {
   const pos = new Map(), results = [], used = new Set(), usedArch = new Set();
   for (const r of sorted) {
     const event = ev(r), player = playerId.get(r.player_id);
-    if (!player) continue;
+    if (!player || hidden.has(r.store_id)) continue;
     const rank = (pos.get(event) ?? 0) + 1; pos.set(event, rank);
     used.add(player);
     if (r.archetype_id) usedArch.add(r.archetype_id);
@@ -64,12 +66,11 @@ export async function loadSeasonFromDb(seasonId) {
     });
   }
 
-  const events = eventRows.filter(e => e.played_on).map(e => {
+  const events = eventRows.filter(e => e.played_on && !hidden.has(e.store_id)).map(e => {
     const id = `${e.store_id}-${e.round}`;
     return { id, store: e.store_id, round: e.round, date: e.played_on, players: pos.get(id) ?? 0 };
   });
-  const stores = storeRows.filter(s => s.active !== false || results.some(r => r.store === s.id))
-    .map(s => ({ id: s.id, name: s.name }));
+  const stores = storeRows.filter(s => !hidden.has(s.id)).map(s => ({ id: s.id, name: s.name }));
 
   // Invite quotas and Campione di Roma are set by the staff on the season.
   const inv = seasonRow.invites ?? {};
@@ -80,7 +81,7 @@ export async function loadSeasonFromDb(seasonId) {
     meta: {
       season: { id: seasonRow.id, name: seasonRow.name, start: seasonRow.starts_on, end: seasonRow.ends_on,
         final: seasonRow.final_on, source: "gestionale" },
-      warnings,
+      warnings, hiddenStores: [...hidden],
     },
     stores, players: [...players.values()].filter(p => used.has(p.id)),
     archetypes: [...usedArch].map(id => ({ id, name: archName[id] ?? id })),

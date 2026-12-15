@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-title" content="LPR">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=281">
+  <link rel="stylesheet" href="assets/style.css?v=283">
 </head>
 <body>
 <header class="site"></header>
@@ -181,11 +181,11 @@
     </section>
   </main>
   <script type="module">
-    import { renderChrome, esc, mediaField, postCard, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=281";
-    import { richEditor } from "./assets/richtext.js?v=281";
-    import { signIn, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, setUserMeta, uploadPostFile } from "./assets/sb.js?v=281";
-    import { specialEditor } from "./assets/special-ed.js?v=281";
-    import { drawLeague } from "./assets/league-cmp.js?v=281";
+    import { renderChrome, esc, mediaField, postCard, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=283";
+    import { richEditor } from "./assets/richtext.js?v=283";
+    import { signIn, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, setUserMeta, uploadPostFile } from "./assets/sb.js?v=283";
+    import { specialEditor } from "./assets/special-ed.js?v=283";
+    import { drawLeague } from "./assets/league-cmp.js?v=283";
     renderChrome();
     const $ = id => document.getElementById(id);
     const S = { role: null, stores: [], seasons: [], users: [], requests: [], events: [], season: null, players: null, archs: null };
@@ -702,10 +702,10 @@
         try { await navigator.clipboard.writeText(`${location.origin}${location.pathname.replace(/admin\.html$/, "")}account.html?registrati`); e.target.textContent = "Link copiato: mandalo al negozio"; }
         catch { say("Copia non riuscita: il link è legapauperroma.it/account.html?registrati", true); }
       };
-      $("shops").innerHTML = rows.map(({ st, evs, done, miss, acc, nx }) => `<li class="card shop-card${acc.length ? "" : " no-acc"}">
+      $("shops").innerHTML = rows.map(({ st, evs, done, miss, acc, nx }) => `<li class="card shop-card${acc.length ? "" : " no-acc"}${st.active ? "" : " is-hidden"}">
           <div class="sc-head">
             ${st.logo_url ? `<img src="${esc(st.logo_url)}" alt="" loading="lazy">` : `<span class="sc-logo">${esc(st.name.slice(0, 1))}</span>`}
-            <div><strong>${esc(st.name)}</strong>${st.active ? "" : ` <span class="pill">non attivo</span>`}<span class="muted">${esc(st.area ?? "")}</span></div>
+            <div><strong>${esc(st.name)}</strong>${st.active ? "" : ` <span class="pill hid-pill">nascosto</span>`}<span class="muted">${esc(st.area ?? "")}</span></div>
           </div>
           <p class="sc-acc">${acc.length
             ? `<span class="ok-dot" aria-hidden="true"></span><span><b>Account:</b> ${acc.map(u => esc(u.email)).join(", ")}</span>`
@@ -719,8 +719,23 @@
             <a class="btn-alt" href="gestione.html?s=${encodeURIComponent(st.id)}">Apri la gestione</a>
             <a class="btn-alt" href="negozio.html?s=${encodeURIComponent(st.id)}">Pagina pubblica</a>
             ${acc.length ? "" : `<button type="button" data-link-store="${esc(st.id)}">Collega un account</button>`}
-          </div></li>`).join("");
+          </div>
+          ${owner() ? `<button type="button" class="vis-btn${st.active ? "" : " off"}" data-vis="${esc(st.id)}">
+            <svg viewBox="0 0 24 24" aria-hidden="true">${st.active ? '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>' : '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/>'}</svg>
+            <span><b>${st.active ? "Visibile sul sito" : "Nascosto dal sito"}</b><small>${st.active ? "Tocca per nasconderlo da classifiche, calendario, negozi, ricerca e annunci" : "Lo vedono solo il negozio, lo staff e tu. Tocca per renderlo visibile"}</small></span></button>` : ""}</li>`).join("");
     }
+    // Owner: hide a store from the whole public site (stores.active), or show it again. Two taps to hide.
+    document.addEventListener("click", async e => {
+      const b = e.target.closest("[data-vis]"); if (!b) return;
+      const st = S.stores.find(x => x.id === b.dataset.vis); if (!st) return;
+      if (st.active && !b.dataset.sure) { b.dataset.sure = 1; b.querySelector("b").textContent = "Sicuro? Tocca di nuovo per nasconderlo"; return; }
+      b.disabled = true;
+      try {
+        await api(`stores?id=eq.${encodeURIComponent(st.id)}`, { method: "PATCH", body: { active: !st.active } });
+        st.active = !st.active; drawShops();
+        say(st.active ? `${st.name} ora è visibile sul sito.` : `${st.name} ora è nascosto dal sito.`);
+      } catch (err) { b.disabled = false; say(err.message, true); }
+    });
     document.addEventListener("click", e => {
       const b = e.target.closest("[data-link-store]"); if (!b) return;
       tab("users"); $("manual").open = true; $("lStore").value = b.dataset.linkStore; $("lEmail").focus();
@@ -804,7 +819,7 @@
       $("calcInv").onclick = async () => {
         $("closeInv").innerHTML = `<p class="muted">Calcolo in corso…</p>`;
         try {
-          const { loadSeasonFromDb } = await import("./assets/season-db.js?v=281");
+          const { loadSeasonFromDb } = await import("./assets/season-db.js?v=283");
           const d = await loadSeasonFromDb(s.id), inv = d.invites ?? { stores: {}, viaggiatore: [] };
           const nm = p => d.playerName?.[p] ?? d.players.find(x => x.id === p)?.name ?? p;
           const all = [...Object.values(inv.stores ?? {}).flat(), ...(inv.viaggiatore ?? []), ...(inv.campione ? [inv.campione] : [])];
@@ -1280,7 +1295,7 @@
           if (!mail) { say("Avviso pubblicato in Annunci, senza email agli iscritti."); await drawPosts(); return; }
           say("Avviso pubblicato in Annunci. Invio l'email agli iscritti…");
           // Email to all members (post-mail function: each post only once).
-          const { SUPABASE_URL } = await import("./assets/supabase-config.js?v=281");
+          const { SUPABASE_URL } = await import("./assets/supabase-config.js?v=283");
           const r = await fetch(`${SUPABASE_URL}/functions/v1/post-mail`, { method: "POST" }).then(x => x.json()).catch(() => null);
           say(r?.ok ? `Avviso pubblicato in Annunci${r.sent ? ` e inviato per email a ${r.sent} iscritti` : ""}.` : "Avviso pubblicato in Annunci. L'email partirà entro un'ora.");
         }

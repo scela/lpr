@@ -22,7 +22,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=281">
+  <link rel="stylesheet" href="assets/style.css?v=283">
 </head>
 <body>
 <header class="site"></header>
@@ -101,8 +101,8 @@
     <datalist id="playerList"></datalist>
   </main>
   <script type="module">
-    import { renderChrome, esc, refreshAccountIcon, isInstalled, installButton } from "./assets/app.js?v=281";
-    import { signIn, signUp, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, sessionFromLink, updatePassword, apiAll, setUserMeta } from "./assets/sb.js?v=281";
+    import { renderChrome, esc, refreshAccountIcon, isInstalled, installButton } from "./assets/app.js?v=283";
+    import { signIn, signUp, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, sessionFromLink, updatePassword, apiAll, setUserMeta } from "./assets/sb.js?v=283";
     renderChrome();
     const $ = id => document.getElementById(id);
     // Social profiles: the user types a username or pastes a link; we keep a clean https link.
@@ -158,7 +158,8 @@
     $("namePicks").onclick = e => { const b = e.target.closest("button[data-n]"); if (!b) return; $("suName").value = b.dataset.n; nameHint(); $("email").focus(); };
     // From "Sei tu?" on a player profile: sign-up open, with that name already written.
     { const q = new URLSearchParams(location.search);
-      if (q.has("registrati")) { document.querySelector('[data-mode="signup"]').click(); if (q.get("nome")) { $("suName").value = q.get("nome"); loadNames().then(nameHint); } } }
+      if (q.has("registrati")) { document.querySelector('[data-mode="signup"]').click(); if (q.get("nome")) { $("suName").value = q.get("nome"); loadNames().then(nameHint); }
+        if (q.get("negozio")) document.querySelector('.kind-pick [data-kind="store"]')?.click(); } }
     $("authForm").onsubmit = async e => {
       e.preventDefault(); $("authErr").textContent = ""; $("authOk").textContent = "";
       const email = $("email").value.trim(), pw = $("password").value;
@@ -300,7 +301,10 @@
       }
       const hasRole = admin.length || stores.length;
       const req = hasRole ? null : await api(`access_requests?user_id=eq.${user.id}&select=*`).then(r => r[0]).catch(() => null);
-      const storeList = STORES = await api("stores?select=id,name&order=name");
+      // Hidden stores (owner's switch) are listed only for the store invited with ?negozio=<id> (remembered across the email confirmation).
+      const want = new URLSearchParams(location.search).get("negozio"); if (want) localStorage.setItem("lpr-want-store", want);
+      const invited = localStorage.getItem("lpr-want-store");
+      const storeList = STORES = (await api("stores?select=id,name,active&order=name")).filter(x => x.active !== false || x.id === invited);
       const pending = () => {
         const what = req.kind === "store" ? `negozio <strong>${esc(req.new_store_name ? `${req.new_store_name} (nuovo)` : storeList.find(x => x.id === req.store_id)?.name ?? req.store_id)}</strong>` : "<strong>staff LPR</strong>";
         $("claimBox").innerHTML = `<div class="card"><p style="margin-top:0">Hai chiesto l'accesso come ${what}.</p>
@@ -420,7 +424,7 @@
     function reqForm(k, box, withPlayer) {
       const user = currentUser(), storeList = STORES;
       box.innerHTML = `<form id="reqForm" class="card form">
-        ${k === "store" ? `<label>Quale negozio? <select id="reqStore" required><option value="">— scegli —</option>${storeList.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join("")}
+        ${k === "store" ? `<label>Quale negozio? <select id="reqStore" required><option value="">— scegli —</option>${storeList.map(x => `<option value="${x.id}"${x.id === localStorage.getItem("lpr-want-store") ? " selected" : ""}>${esc(x.name)}</option>`).join("")}
           <option value="__new">Il mio negozio non è nell'elenco</option></select></label>
           <div id="newStore" hidden>
             <label>Nome del negozio <input id="nsName" maxlength="60" placeholder="Come compare all'ingresso"></label>

@@ -2388,3 +2388,22 @@ button.dl-keepbtn:disabled { opacity: .7; }
 .dl-edit input#dlDeck, .dl-edit textarea { font: inherit; color: var(--text); background: var(--field); border: 1px solid var(--line); border-radius: var(--radius-sm, 8px); padding: .7rem .95rem; }
 .dl-edit textarea { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .9rem; line-height: 1.4; }
 .dl-edit input#dlDeck:focus, .dl-edit textarea:focus { outline: none; border-color: var(--gold); }
+.vis-btn { display: flex; align-items: center; gap: .7rem; width: 100%; margin-top: .7rem; padding: .7rem .9rem; border-radius: 10px; text-align: left;
+  background: color-mix(in srgb, var(--green) 12%, var(--card)); border: 1.5px solid color-mix(in srgb, var(--green) 55%, transparent); color: var(--text); }
+.vis-btn svg { width: 1.6rem; height: 1.6rem; flex: none; fill: none; stroke: var(--green); stroke-width: 1.8; stroke-linecap: round; }
+.vis-btn span { display: grid; gap: .1rem; } .vis-btn b { font-size: 1rem; color: var(--green); } .vis-btn small { color: var(--muted); font-size: .8rem; }
+.vis-btn.off { background: color-mix(in srgb, var(--red) 10%, var(--card)); border-color: color-mix(in srgb, var(--red) 55%, transparent); }
+.vis-btn.off svg { stroke: var(--red); } .vis-btn.off b { color: var(--red); }
+.vis-btn[data-sure] { border-style: dashed; }
+.shop-card.is-hidden { opacity: .92; border: 1.5px dashed color-mix(in srgb, var(--red) 45%, transparent); }
+.hid-pill { background: color-mix(in srgb, var(--red) 14%, transparent); color: var(--red); }
+.hidden-note { margin: .6rem 0; padding: .6rem .85rem; border-radius: 10px; border: 1.5px dashed color-mix(in srgb, var(--red) 50%, transparent); background: color-mix(in srgb, var(--red) 8%, var(--card)); font-size: .9rem; }
+.mnav-stats { margin: .5rem .8rem .25rem; padding-top: .55rem; border-top: 1px solid color-mix(in srgb, #c9a25b 35%, transparent);
+  font-size: .78rem; color: color-mix(in srgb, var(--on-red) 70%, transparent); display: flex; align-items: center; gap: .3rem; flex-wrap: wrap; }
+.mnav-stats b { color: color-mix(in srgb, var(--on-red) 92%, transparent); font-weight: 700; }
+.live-dot { width: .5rem; height: .5rem; border-radius: 50%; background: #5fc47a; box-shadow: 0 0 0 0 rgb(95 196 122 / .6); animation: live-pulse 2s ease-out infinite; }
+@keyframes live-pulse { 70% { box-shadow: 0 0 0 .4rem rgb(95 196 122 / 0); } 100% { box-shadow: 0 0 0 0 rgb(95 196 122 / 0); } }
+@media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
+.an-src { margin: .2rem 0 .8rem; }
+.an-src .chip { font-size: 1rem; padding: .5rem 1rem; position: relative; }
+.an-src .chip .news-dot { position: static; display: inline-block; margin-left: .35rem; vertical-align: middle; }

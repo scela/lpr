@@ -23,28 +23,42 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=281">
+  <link rel="stylesheet" href="assets/style.css?v=283">
 </head>
 <body>
 <header class="site"></header>
   <main>
     <h1>Annunci</h1>
+    <div class="chips an-src" id="src" role="tablist" aria-label="Annunci di"></div>
     <div class="controls an-filters">
       <div class="chips" id="kinds" role="group" aria-label="Tipo"></div>
     </div>
     <div id="list"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, loadAllPosts, postCard, loadStaffMarks, esc, showError, locale, focusPost } from "./assets/app.js?v=281";
+    import { renderChrome, loadAllPosts, postCard, loadStaffMarks, loadStoreInfo, esc, showError, locale, focusPost } from "./assets/app.js?v=283";
+    const before = localStorage.getItem("lpr-news-seen") ?? new Date(Date.now() - 14 * 864e5).toISOString();   // read before renderChrome marks them seen
     renderChrome();
     const $ = id => document.getElementById(id);
     try {
-      // Only league posts (staff): store posts live on the store pages and on the home page.
-      const [all] = await Promise.all([loadAllPosts(), loadStaffMarks()]);
-      const posts = all.filter(p => !p.store_id), storeName = {};
-      const KINDS = [["", "Tutti"], ["articolo", "Articoli"], ["evento", "Eventi"], ["avviso", "Avvisi"], ["live", "Live"]].filter(([k]) => !k || posts.some(p => p.kind === k));
-      let kind = "";
-      $("kinds").innerHTML = KINDS.map(([k, l]) => `<button type="button" class="chip" data-k="${k}" aria-pressed="${k === kind}">${l}</button>`).join("");
+      // Two tabs: league posts (staff) and store posts (every store, hidden stores left out by loadAllPosts).
+      const [all, , info] = await Promise.all([loadAllPosts(), loadStaffMarks(), loadStoreInfo().catch(() => ({}))]);
+      const storeName = Object.fromEntries(Object.entries(info).map(([id, x]) => [id, x.name]));
+      const q = new URLSearchParams(location.search), hashPost = all.find(p => location.hash === `#post-${p.id}`);
+      const isNew = p => p.created_at > before;
+      let src = q.get("tab") === "negozi" || hashPost?.store_id ? "negozi" : "lega";
+      // with news only from the stores, open on the stores' tab
+      if (!q.get("tab") && !hashPost && !all.some(p => !p.store_id && isNew(p)) && all.some(p => p.store_id && isNew(p))) src = "negozi";
+      const SRC = [["lega", "Della lega", p => !p.store_id], ["negozi", "Dei negozi", p => !!p.store_id]];
+      const drawSrc = () => { $("src").innerHTML = SRC.map(([k, l, f]) => `<button type="button" class="chip" role="tab" data-s="${k}" aria-selected="${k === src}" aria-pressed="${k === src}">${l}${all.some(p => f(p) && isNew(p)) ? '<span class="news-dot" aria-hidden="true"></span>' : ""}</button>`).join(""); };
+      let posts = [], kind = "";
+      const KINDS_ALL = [["", "Tutti"], ["articolo", "Articoli"], ["evento", "Eventi"], ["avviso", "Avvisi"], ["live", "Live"]];
+      function drawKinds() {
+        posts = all.filter(SRC.find(x => x[0] === src)[2]);
+        const kinds = KINDS_ALL.filter(([k]) => !k || posts.some(p => p.kind === k));
+        if (!kinds.some(([k]) => k === kind)) kind = "";
+        $("kinds").innerHTML = kinds.length > 2 ? kinds.map(([k, l]) => `<button type="button" class="chip" data-k="${k}" aria-pressed="${k === kind}">${l}</button>`).join("") : "";
+      }
       // Grouped by month of publication, newest first; posts still shown on the home page are marked.
       const month = p => new Date(p.created_at).toLocaleDateString(locale, { month: "long", year: "numeric" });
       function draw() {
@@ -53,11 +67,13 @@
         $("list").innerHTML = rows.length ? rows.map(p => {
           const m = month(p), head = m !== last ? `<h2 class="an-month">${esc(m[0].toUpperCase() + m.slice(1))}</h2>` : ""; last = m;
           return head + postCard(p, storeName);
-        }).join("") : `<p class="empty">Ancora nessun annuncio${kind ? " con questo filtro" : ""}.</p>`;
+        }).join("") : `<p class="empty">${src === "negozi" ? "Ancora nessun avviso dai negozi" : "Ancora nessun annuncio"}${kind ? " con questo filtro" : ""}.</p>`;
       }
+      $("src").onclick = e => { const b = e.target.closest("[data-s]"); if (!b) return; src = b.dataset.s;
+        history.replaceState(null, "", src === "negozi" ? "?tab=negozi" : location.pathname.split("/").pop()); drawSrc(); drawKinds(); draw(); };
       $("kinds").onclick = e => { const b = e.target.closest("[data-k]"); if (!b) return; kind = b.dataset.k;
         $("kinds").querySelectorAll("[data-k]").forEach(x => x.setAttribute("aria-pressed", x === b)); draw(); };
-      draw(); focusPost();
+      drawSrc(); drawKinds(); draw(); focusPost();
     } catch (err) { showError($("list"), err); }
   </script>
   <script data-goatcounter="https://albafvcens.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
