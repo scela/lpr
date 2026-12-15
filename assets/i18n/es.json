@@ -837,5 +837,14 @@
   "oggi": "hoy",
   "ieri": "ayer",
   "Gestisci il negozio": "Gestionar la tienda",
-  ": non compare negli elenchi, nelle classifiche e nel calendario. Si trova solo cercandolo.": ": no aparece en listas, clasificaciones ni calendario. Solo se encuentra buscándola."
+  ": non compare negli elenchi, nelle classifiche e nel calendario. Si trova solo cercandolo.": ": no aparece en listas, clasificaciones ni calendario. Solo se encuentra buscándola.",
+  "Cambia con un mio mazzo": "Cambiar por uno de mis mazos",
+  "Sostituisci con un mazzo di I miei mazzi": "Sustituir por un mazo de Mis mazos",
+  "Cambia la lista della tappa {0}": "Cambiar la lista de la etapa {0}",
+  "Scegli un tuo mazzo": "Elige uno de tus mazos",
+  "Carico i tuoi mazzi…": "Cargando tus mazos…",
+  "Non hai ancora mazzi salvati.": "Aún no tienes mazos guardados.",
+  "Creane uno": "Crea uno",
+  "Non riesco a caricare i tuoi mazzi. Riprova.": "No puedo cargar tus mazos. Inténtalo de nuevo.",
+  "Salvo…": "Guardando…"
 }

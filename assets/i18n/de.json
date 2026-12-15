@@ -837,5 +837,14 @@
   "oggi": "heute",
   "ieri": "gestern",
   "Gestisci il negozio": "Laden verwalten",
-  ": non compare negli elenchi, nelle classifiche e nel calendario. Si trova solo cercandolo.": ": er erscheint nicht in Listen, Ranglisten oder im Kalender. Man findet ihn nur über die Suche."
+  ": non compare negli elenchi, nelle classifiche e nel calendario. Si trova solo cercandolo.": ": er erscheint nicht in Listen, Ranglisten oder im Kalender. Man findet ihn nur über die Suche.",
+  "Cambia con un mio mazzo": "Mit einem meiner Decks tauschen",
+  "Sostituisci con un mazzo di I miei mazzi": "Durch ein Deck aus Meine Decks ersetzen",
+  "Cambia la lista della tappa {0}": "Liste der Etappe {0} ändern",
+  "Scegli un tuo mazzo": "Wähle eines deiner Decks",
+  "Carico i tuoi mazzi…": "Lade deine Decks…",
+  "Non hai ancora mazzi salvati.": "Du hast noch keine gespeicherten Decks.",
+  "Creane uno": "Erstelle eins",
+  "Non riesco a caricare i tuoi mazzi. Riprova.": "Deine Decks können nicht geladen werden. Versuch es nochmal.",
+  "Salvo…": "Speichere…"
 }

@@ -1,6 +1,6 @@
 // Decklists: parse a pasted list, look the cards up on Scryfall, draw the list in stacked columns by type.
-import { esc, slugify } from "./app.js?v=284";
-import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js?v=284";
+import { esc, slugify } from "./app.js?v=285";
+import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js?v=285";
 
 // Type groups, in display order (a card goes in the first group its front face matches).
 export const GROUPS = [["land", "Terre", /\bLand\b/], ["creature", "Creature", /\bCreature\b/], ["instant", "Istantanei", /\bInstant\b/],
@@ -178,19 +178,12 @@ export function drawList(dl) {
   </div>`;
 }
 
-// Tap a card: it opens big.
+// Tap a card: it floats big in front, rotates with the finger and turns over ("Gira").
 export function bindZoom(root) {
-  root.addEventListener("click", e => {
+  root.addEventListener("click", async e => {
     const b = e.target.closest(".dl-card"); if (!b) return;
-    const box = document.createElement("div");
-    box.className = "lightbox dl-zoom"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", b.dataset.n);
-    box.innerHTML = `<figure><button type="button" class="lb-x" aria-label="Chiudi"><svg class="ico-x" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button><img src="${esc(b.dataset.img.replace("/normal/", "/large/"))}" alt="${esc(b.dataset.n)}"></figure>`;
-    const close = () => { box.classList.remove("on"); document.removeEventListener("keydown", k); setTimeout(() => box.remove(), 200); b.focus(); };
-    const k = ev => { if (ev.key === "Escape") close(); };
-    box.onclick = ev => { if (ev.target === box || ev.target.closest(".lb-x") || ev.target.tagName === "IMG") close(); };
-    document.addEventListener("keydown", k);
-    document.body.append(box); requestAnimationFrame(() => box.classList.add("on"));
-    box.querySelector(".lb-x").focus();
+    const { zoomCard } = await import("./card3d.js?v=285");
+    zoomCard(b.dataset.img, b.dataset.n, { onClose: () => b.focus({ preventScroll: true }) });
   });
 }
 
@@ -233,8 +226,10 @@ export async function loadList(k, name) {
   const [l] = await get(`decklists?event_id=eq.${k.eventId}&player_id=eq.${p.id}&select=raw,main,side,updated_at`);
   return { playerId: p.id, list: l ?? null };
 }
+// Publish a deck of "I miei mazzi" as the list of this tappa (replaces the one there).
+export const useMyDeck = (k, playerId, name, d) => saveList(k, playerId, name, d.raw, d.main, d.side, d.name);
 async function saveList(k, playerId, name, raw, main = [], side = [], deck = null) {
-  const { rpc } = await import("./sb.js?v=284");
+  const { rpc } = await import("./sb.js?v=285");
   if (k.arch) return rpc("set_archive_decklist", { p_season: k.season, p_store: k.store, p_round: k.round, p_name: name, p_raw: raw, p_main: main, p_side: side, p_deck: deck });
   return rpc("set_decklist", { p_event: k.eventId, p_player: playerId, p_raw: raw, p_main: main, p_side: side, p_deck: deck });
 }
@@ -315,7 +310,7 @@ export function listEditor(el, { key, playerId, name, raw = "", deck = "", done,
     (f.querySelector("#dlDecks").innerHTML = rows.map(r => `<option value="${esc(r.name)}">`).join(""))).catch(() => {});
   // "Carica da I miei mazzi"
   let myDecks = [];
-  if (!mine && signed) import("./mydecks.js?v=284").then(m => m.listMyDecks()).then(l => {
+  if (!mine && signed) import("./mydecks.js?v=285").then(m => m.listMyDecks()).then(l => {
     myDecks = l; if (!l.length) return;
     f.querySelector("#dlMine").insertAdjacentHTML("beforeend", l.map((d, i) => `<option value="${i}">${esc(d.name)}</option>`).join(""));
     f.querySelector(".dl-mine").hidden = false;
@@ -333,7 +328,7 @@ export function listEditor(el, { key, playerId, name, raw = "", deck = "", done,
     let text = f.dlRaw.value.trim(); if (!text) throw new Error("Incolla prima la lista.");
     if (/^https?:\/\/\S+$/i.test(text)) {
       ok.textContent = "Leggo il mazzo dal link…";
-      const { callFunction } = await import("./sb.js?v=284");
+      const { callFunction } = await import("./sb.js?v=285");
       text = (await callFunction("deck-import", { url: text })).text.trim();
       f.dlRaw.value = text;
     }
@@ -401,7 +396,7 @@ export function listEditor(el, { key, playerId, name, raw = "", deck = "", done,
       if (r.problems.length) { ok.textContent = ""; err.innerHTML = r.problems.map(esc).join("<br>"); return; }
       await save(text, r.main, r.side);
       if (!mine && f.querySelector("#dlKeep")?.checked) {
-        const m = await import("./mydecks.js?v=284");
+        const m = await import("./mydecks.js?v=285");
         await m.keepMyDeck(deckName() ?? `${name} · Tappa ${key.round}`, text, r.main, r.side).catch(() => {});
       }
       ok.textContent = mine ? "Mazzo salvato." : "Lista salvata."; done?.();

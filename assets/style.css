@@ -2407,3 +2407,6 @@ button.dl-keepbtn:disabled { opacity: .7; }
 .an-src { margin: .2rem 0 .8rem; }
 .an-src .chip { font-size: 1rem; padding: .5rem 1rem; position: relative; }
 .an-src .chip .news-dot { position: static; display: inline-block; margin-left: .35rem; vertical-align: middle; }
+.dl-swap { display: inline-flex; align-items: center; gap: .4rem; }
+.dl-swap svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.md-arts span small { display: block; color: var(--muted); font-weight: 500; font-size: .72rem; }

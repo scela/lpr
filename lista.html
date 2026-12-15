@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=284">
+  <link rel="stylesheet" href="assets/style.css?v=285">
 </head>
 <body>
 <header class="site"></header>
@@ -29,9 +29,9 @@
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, setCrumbs, loadSeason, esc, showError, av, staffMark, parseIso, seasonQs, whoAmI, locale } from "./assets/app.js?v=284";
-    import { record } from "./assets/league.js?v=284";
-    import { listKey, loadList, drawList, bindZoom, listEditor, listText } from "./assets/decklist.js?v=284";
+    import { renderChrome, setCrumbs, loadSeason, esc, showError, av, staffMark, parseIso, seasonQs, whoAmI, locale } from "./assets/app.js?v=285";
+    import { record } from "./assets/league.js?v=285";
+    import { listKey, loadList, drawList, bindZoom, listEditor, listText } from "./assets/decklist.js?v=285";
     renderChrome();
     const out = document.getElementById("out");
     try {
@@ -60,7 +60,7 @@
           const n = l => l.reduce((s, c) => s + c.q, 0);
           out.innerHTML = headOf(list?.deck_name ?? arch) + (list && !edit ? `
             <div class="dl-bar"><span class="muted">${n(list.main)} carte · sideboard ${n(list.side)}</span>
-              <button type="button" class="dl-copy">Copia la lista</button><button type="button" class="dl-keepbtn">Aggiungi ai miei mazzi</button>${can ? `<button type="button" class="dl-mod">Modifica</button>` : ""}</div>
+              <button type="button" class="dl-copy">Copia la lista</button><button type="button" class="dl-keepbtn">Aggiungi ai miei mazzi</button>${can ? `<button type="button" class="dl-mod">Modifica</button>` : ""}${own ? `<button type="button" class="dl-swap" title="Sostituisci con un mazzo di I miei mazzi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3.5 7.5 7 11M3.5 7.5H17M17 13l3.5 3.5L17 20M20.5 16.5H7"/></svg>Cambia con un mio mazzo</button>` : ""}</div>
             ${drawList(list)}
             <p class="muted dl-note">Tocca una carta per vederla grande. Immagini delle carte da Scryfall.</p>`
             : `${list ? "" : `<p class="muted">${own ? "Non hai ancora pubblicato la lista di questa tappa." : "Per questa tappa la lista non è stata pubblicata."}</p>`}
@@ -72,6 +72,14 @@
               setTimeout(() => (e.target.textContent = "Copia la lista"), 2000);
             };
             out.querySelector(".dl-mod")?.addEventListener("click", () => draw(true));
+            // Own list: replace it with one of "I miei mazzi" in two taps.
+            out.querySelector(".dl-swap")?.addEventListener("click", async e => {
+              const { pickMyDeck } = await import("./assets/mydecks.js?v=285");
+              const deck = await pickMyDeck({ title: `Cambia la lista della tappa ${ev.round}` }); if (!deck) return;
+              const b = e.target.closest(".dl-swap"); b.disabled = true; b.lastChild.textContent = "Salvo…";
+              try { const { useMyDeck } = await import("./assets/decklist.js?v=285"); await useMyDeck(key, playerId, name, deck); await draw(); }
+              catch (x) { b.disabled = false; b.lastChild.textContent = x.message || "Non riuscito, riprova"; }
+            });
             // Copy this list into "I miei mazzi" (signed-in accounts), to edit and reuse it.
             out.querySelector(".dl-keepbtn").onclick = async e => {
               const b = e.currentTarget;
@@ -79,7 +87,7 @@
               b.disabled = true;
               try {
                 const deck = list.deck_name ?? arch ?? "Mazzo";
-                const { saveMyDeck } = await import("./assets/mydecks.js?v=284");
+                const { saveMyDeck } = await import("./assets/mydecks.js?v=285");
                 const saved = await saveMyDeck({ name: own ? deck : `${deck} · ${name}`, raw: list.raw || listText(list), main: list.main, side: list.side });
                 b.outerHTML = `<a class="dl-keepbtn done" href="mazzi.html?id=${encodeURIComponent(saved.id)}">Salvata in I miei mazzi ›</a>`;
               } catch (x) { b.disabled = false; b.textContent = /100/.test(x.message) ? "Hai già 100 mazzi salvati" : "Non riuscito, riprova"; }

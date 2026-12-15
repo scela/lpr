@@ -1,7 +1,7 @@
 // A Magic card that can be rotated with a finger or the mouse and turned over ("Gira").
 // Used by the forgotten card (forgotten.js) and the favourite cards (favcards.js).
 // Scryfall rules: the image itself is never filtered or covered; depth comes from the transform and the shadow.
-import { esc } from "./app.js?v=284";
+import { esc } from "./app.js?v=285";
 
 // Standard Magic card back on Scryfall; if it cannot load, a plain LPR back drawn in CSS is shown instead.
 const STD_BACK = "https://backs.scryfall.io/large/0/a/0aeebaf5-8c7d-4636-9e82-8c27447861f7.jpg";
@@ -51,3 +51,25 @@ export function enable3d(card, { active = () => true, max = 28 } = {}) {
   };
 }
 export const FLIP_ICON = `<svg class="c3-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7"/></svg>`;
+// Any card image big in front of the page: rotate it with the finger or the mouse, "Gira" turns it over,
+// a tap on it (or outside, X, Esc) puts it back. Used by decklists, "I miei mazzi" and anywhere real cards are shown.
+export function zoomCard(url, name, { onClose } = {}) {
+  const big = url.replace(/\/(small|normal|png)\//, "/large/");
+  const box = document.createElement("div");
+  box.className = "lightbox fav-float fg-float";
+  box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", name);
+  box.innerHTML = `<div class="ff-hand fg-hand" data-n="1"><span class="ff-card front" style="--i:0;--d:0s">${faces(big, name)}</span></div>
+    <button type="button" class="btn-alt c3-gira">${FLIP_ICON}Gira</button>
+    <button type="button" class="lb-x fg-x" aria-label="Chiudi"><svg class="ico-x" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>`;
+  const close = () => { box.classList.remove("on"); document.removeEventListener("keydown", k); document.documentElement.classList.remove("ping-open"); setTimeout(() => box.remove(), 250); onClose?.(); };
+  const k = e => { if (e.key === "Escape") close(); };
+  const c3 = enable3d(box.querySelector(".ff-card"));
+  box.onclick = e => {
+    if (e.target.closest(".c3-gira")) { c3.flip(); return; }
+    if (c3.wasDrag()) return;   // the end of a rotation is not a tap
+    close();
+  };
+  document.addEventListener("keydown", k);
+  document.body.append(box); document.documentElement.classList.add("ping-open");
+  requestAnimationFrame(() => { box.classList.add("on"); box.querySelector(".fg-x").focus({ preventScroll: true }); });
+}
