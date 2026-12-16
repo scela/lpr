@@ -341,7 +341,11 @@
       const time = iso => new Date(iso).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Rome" });
       const link = r => {
         const d = r.details ?? {};
-        if (d.event) return `tappa.html?e=${encodeURIComponent(d.event)}`;
+        // Tappa pages use "<store>-<round>" ids (the log keeps the DB uuid): rebuild it from the store and round.
+        const parts = String(r.target ?? "").split(" · ");
+        const st = d.store ?? S.stores.find(x => x.name === parts[0])?.id, rd = d.round ?? +(/Tappa (\d+)/.exec(r.target ?? "")?.[1] ?? 0);
+        const se = d.season ?? (/^\d{4}-(inverno|primavera|autunno)$/.test(parts[2] ?? "") ? parts[2] : null);
+        if ((d.event || d.season) && st && rd) return `tappa.html?e=${encodeURIComponent(`${st}-${rd}`)}${se ? `&season=${encodeURIComponent(se)}` : ""}`;
         if (d.store && !d.player) return `negozio.html?s=${encodeURIComponent(d.store)}`;
         if (d.player) return `giocatore.html?p=${encodeURIComponent(slug(d.player))}${d.season ? `&season=${encodeURIComponent(d.season)}` : ""}`;
         return null;
@@ -359,10 +363,11 @@
         return nameLink(r.actor_name);
       };
       let out = "", cur = "";
-      for (const r of rows) {
+      for (let r of rows) {
         const dd = day(r.at);
         if (dd !== cur) { if (cur) out += "</ol>"; out += `<h3 class="log-day">${esc(dd)}</h3><ol class="log">`; cur = dd; }
         const href = link(r) ?? nameLink(r.target), d = r.details ?? {};
+        if (r.target) r = { ...r, target: r.target.replace(/\b(\d{4})-(inverno|primavera|autunno)\b/g, (_, y, k) => `${k[0].toUpperCase()}${k.slice(1)} ${y}`) };
         // "Mario ha cambiato la foto profilo" (own) / "Francesco ha cambiato la foto profilo · Mario" (someone else's)
         const tgt = r.target && r.target !== r.actor_name ? ` <span class="log-t">· ${href ? `<a href="${esc(href)}">${esc(r.target)}</a>` : esc(r.target)}</span>` : "";
         const extra = (d.cards ? `<span class="log-x">${esc(d.cards)}</span>` : "") + (d.ricostruita ? `<span class="log-x">ricostruita dai dati già salvati</span>` : "");
