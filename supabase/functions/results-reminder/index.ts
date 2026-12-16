@@ -57,6 +57,7 @@ function mail(to: string, e: any, toOwner: boolean) {
 </td></tr>
 <tr><td style="padding:20px 28px 24px;text-align:center;font-family:Arial,sans-serif;font-size:12px;line-height:1.5;color:#574536">
 ${toOwner ? "Ricevi questa email come amministratore di legapauperroma.it." : `Ricevi questa email perché gestisci ${esc(e.storeName)} su legapauperroma.it. Un solo promemoria per tappa.`}
+<br><a href="${SITE}/account.html#mailBox" style="color:#77071b">Scegli quali email ricevere</a>
 </td></tr></table></td></tr></table></body></html>`;
   return { from: FROM, to: [to], subject, html,
     text: `${subject}\n\n${lead.replace(/<[^>]+>/g, "")}\n\nSe la tappa è stata rinviata o annullata, cambia la data dalla gestione del negozio.\n\n${link}` };
@@ -84,11 +85,14 @@ Deno.serve(async req => {
     if (!due.length) return reply({ ok: true, sent: 0, note: "nothing due" });
     const [users, admins, members] = await Promise.all([accounts(), rest("admins?select=user_id,role"), rest("store_members?select=user_id,store_id")]);
     const email = new Map(users.filter(u => u.email && u.email_confirmed_at).map(u => [u.id, u.email]));
+    // Settings › Email: user_metadata.no_reminder turns these reminders off for that account
+    // (a store whose accounts all turned them off gets nothing; it does not fall back to the owner).
+    const off = new Set(users.filter(u => u.user_metadata?.no_reminder).map(u => u.email));
     const owners = admins.filter((a: any) => a.role === "owner").map((a: any) => email.get(a.user_id)).filter(Boolean);
     const plan: any[] = []; let n = 0;
     for (const e of due) {
       const storeMails = [...new Set(members.filter((m: any) => m.store_id === e.store_id).map((m: any) => email.get(m.user_id)).filter(Boolean))] as string[];
-      const toOwner = !storeMails.length, to = toOwner ? owners : storeMails;
+      const toOwner = !storeMails.length, to = (toOwner ? owners : storeMails).filter(a => !off.has(a));
       plan.push({ store: e.store_id, round: e.round, date: e.played_on, to: toOwner ? "owner" : "store", recipients: to.length });
       if (dry || !to.length) continue;
       if (!RESEND) return reply({ ok: false, error: "RESEND_API_KEY secret missing" }, 503);

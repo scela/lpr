@@ -22,7 +22,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=292">
+  <link rel="stylesheet" href="assets/style.css?v=293">
 </head>
 <body>
 <div class="sbar" aria-hidden="true"></div><header class="site"></header>
@@ -101,8 +101,8 @@
     <datalist id="playerList"></datalist>
   </main>
   <script type="module">
-    import { renderChrome, esc, refreshAccountIcon, isInstalled, installButton } from "./assets/app.js?v=292";
-    import { signIn, signUp, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, sessionFromLink, updatePassword, apiAll, setUserMeta } from "./assets/sb.js?v=292";
+    import { renderChrome, esc, refreshAccountIcon, isInstalled, installButton } from "./assets/app.js?v=293";
+    import { signIn, signUp, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, sessionFromLink, updatePassword, apiAll, setUserMeta } from "./assets/sb.js?v=293";
     renderChrome();
     const $ = id => document.getElementById(id);
     // Social profiles: the user types a username or pastes a link; we keep a clean https link.
@@ -289,6 +289,7 @@
         api(`player_claims?user_id=eq.${user.id}&status=eq.approved&select=*,players(id,name,hidden,avatar_url,socials)`),
         api(`admins?user_id=eq.${user.id}&select=role`), api(`store_members?user_id=eq.${user.id}&select=store_id`)]);
       refreshAccountIcon();
+      mailPrefs(user, { staff: admin.length > 0, store: stores.length > 0, owner: admin[0]?.role === "owner" });
       $("delBox").hidden = admin[0]?.role === "owner";   // the site owner's account cannot be deleted
       // Your own area (panel, store, stats) is the icon top right: no extra buttons here.
       if (!claim && stores.length === 1 && !admin.length) {
@@ -355,22 +356,13 @@
         catch (err) { $("photoMsg").className = err.name === "AbortError" ? "ok" : "error"; $("photoMsg").textContent = err.name === "AbortError" ? "" : err.message; }
       };
       $("claimBox").innerHTML = ""; if (req) pending();
-      $("settings").innerHTML += `
+      $("settings").insertAdjacentHTML("beforeend", `
         <h2>Privacy</h2>
         <div class="card form">
           <label class="consent"><span><input type="checkbox" id="hidden"${p.hidden ? " checked" : ""}>
             Nascondi il mio nome nelle pagine pubbliche (comparirò come "Giocatore anonimo").</span></label>
           <p class="muted">I tuoi risultati restano validi per classifiche e inviti.</p>
           <p class="ok" id="privOk"></p>
-        </div>
-        <h2>Email</h2>
-        <div class="card form">
-          <label class="consent"><span><input type="checkbox" id="mailOk"${user.user_metadata?.no_mail ? "" : " checked"}>
-            Avvisami per email quando il riepilogo della stagione (Wrapped) è pronto.</span></label>
-          <label class="consent"><span><input type="checkbox" id="newsOk"${user.user_metadata?.no_news ? "" : " checked"}>
-            Mandami per email gli avvisi della lega.</span></label>
-          <p class="muted">Le email sul tuo account (conferma, password) arrivano comunque.</p>
-          <p class="ok" id="mailMsg"></p>
         </div>
         <h2>App</h2>
         <div class="card form app-box">
@@ -388,7 +380,7 @@
         <div class="card set-list">
           ${p.avatar_url ? `<button type="button" class="set-row" id="noPhoto">Rimuovi la foto profilo</button>` : ""}
           <button type="button" class="set-row" id="unlink">Non sei ${esc(p.name)}? Scollega l'account da questo nome</button>
-        </div>`;
+        </div>`);
       if ($("noPhoto")) $("noPhoto").onclick = async () => { await rpc("set_avatar", { p_kind: "players", p_id: p.id, p_url: null }); show(); };
       $("unlink").onclick = async e => {
         if (!e.target.dataset.sure) { e.target.dataset.sure = 1; e.target.textContent = "Sicuro? Tocca di nuovo per scollegare"; return; }
@@ -411,14 +403,31 @@
         catch (err) { $("privOk").textContent = err.message; }
       };
       if ($("appGo")) installButton($("appGo"), $("appHelp"), () => { $("appGo").outerHTML = "<p>Fatto: trovi la lupa tra le tue app.</p>"; });
-      $("mailOk").onchange = async e => {
-        try { await setUserMeta({ no_mail: !e.target.checked }); $("mailMsg").textContent = "Preferenza salvata."; }
-        catch (err) { $("mailMsg").textContent = err.message; }
-      };
-      $("newsOk").onchange = async e => {
-        try { await setUserMeta({ no_news: !e.target.checked }); $("mailMsg").textContent = "Preferenza salvata."; }
-        catch (err) { $("mailMsg").textContent = err.message; }
-      };
+
+    }
+    // Email preferences, for every account: each kind of email can be turned off (user_metadata no_* flags,
+    // read by the Edge Functions that send them). Staff and stores also see their service emails.
+    function mailPrefs(user, { staff, store, owner }) {
+      const m = user.user_metadata ?? {};
+      const opts = [
+        ["no_news", "Gli avvisi della lega", true],
+        ["no_mail", "Il riepilogo della stagione (Wrapped) quando è pronto", true],
+        ["no_myreport", "La risposta alle segnalazioni di errore che invii", true],
+        ["no_report", "Le segnalazioni di errore dei giocatori (nuove e risolte)", staff || store],
+        ["no_reminder", owner ? "I promemoria per i risultati mancanti dei negozi senza account" : "Il promemoria se i risultati di una tappa mancano dopo 48 ore", store || owner],
+      ].filter(o => o[2]);
+      document.getElementById("mailBox")?.remove();
+      $("settings").insertAdjacentHTML("afterend", `<section id="mailBox"><h2>Email</h2>
+        <div class="card form"><p class="muted" style="margin-top:0">Scegli quali email ricevere.</p>
+          ${opts.map(([k, label]) => `<label class="consent"><span><input type="checkbox" data-mail="${k}"${m[k] ? "" : " checked"}> ${label}</span></label>`).join("")}
+          <p class="muted">Le email sul tuo account (conferma dell'iscrizione, cambio password) arrivano comunque.</p>
+          <p class="ok" id="mailMsg"></p></div></section>`);
+      document.querySelectorAll("[data-mail]").forEach(c => c.onchange = async e => {
+        try { await setUserMeta({ [c.dataset.mail]: !e.target.checked }); $("mailMsg").textContent = "Preferenza salvata."; }
+        catch (err) { $("mailMsg").textContent = err.message; e.target.checked = !e.target.checked; }
+      });
+      // Link "Scegli quali email ricevere" in the emails: the box is drawn after load, so scroll to it here.
+      if (location.hash === "#mailBox") $("mailBox").scrollIntoView({ block: "start" });
     }
     // Ask the owner for store or staff access (first access, or later from the settings).
     function reqForm(k, box, withPlayer) {

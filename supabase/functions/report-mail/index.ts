@@ -8,6 +8,7 @@
 // (flag "closedReporter").
 //   POST            → sends the reports not mailed yet
 //   POST ?dry=1     → only says what it would do
+// Settings › Email opt-outs: user_metadata.no_report (staff/store emails), no_myreport (reporter email).
 // Needs the function secret RESEND_API_KEY (same as post-mail).
 const URL_ = Deno.env.get("SUPABASE_URL")!, KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const RESEND = Deno.env.get("RESEND_API_KEY") ?? "";
@@ -52,7 +53,7 @@ function mail(to: string, r: any, staff: boolean) {
 </td></tr>
 <tr><td style="padding:20px 28px 24px;text-align:center;font-family:Arial,sans-serif;font-size:12px;line-height:1.5;color:#574536">
 Ricevi questa email perché ${staff ? "fai parte dello staff della lega" : `gestisci ${esc(r.storeName)} su legapauperroma.it`}.<br>
-Chi corregge la tappa per primo segna la segnalazione come risolta.
+Chi corregge la tappa per primo segna la segnalazione come risolta.<br><a href="${SITE}/account.html#mailBox" style="color:#77071b">Scegli quali email ricevere</a>
 </td></tr></table></td></tr></table></body></html>`;
   return { from: FROM, to: [to], subject, html,
     text: `Nuova segnalazione di errore\n${where}\n\n${r.message}\n\n${who}${page ? `\nPagina: ${page}` : ""}\n\n${staff ? "Segnalazioni" : "Gestione del negozio"}: ${link}` };
@@ -76,7 +77,7 @@ function closedMail(to: string, r: any, staff: boolean) {
 <p style="font-size:15px;line-height:1.5;margin:0 0 12px;text-align:left;background:#f1e6d2;border-left:3px solid #2f5d55;padding:10px 14px;white-space:pre-wrap;color:#574536">${esc(r.message)}</p>
 </td></tr>
 <tr><td style="padding:16px 28px 24px;text-align:center;font-family:Arial,sans-serif;font-size:12px;line-height:1.5;color:#574536">
-Non serve fare altro. Ricevi questa email perché ${staff ? "fai parte dello staff della lega" : `gestisci ${esc(r.storeName)} su legapauperroma.it`}.
+Non serve fare altro. Ricevi questa email perché ${staff ? "fai parte dello staff della lega" : `gestisci ${esc(r.storeName)} su legapauperroma.it`}.<br><a href="${SITE}/account.html#mailBox" style="color:#77071b">Scegli quali email ricevere</a>
 </td></tr></table></td></tr></table></body></html>`;
   return { from: FROM, to: [to], subject, html, text: `${subject}\n\n${lead}\n\nSegnalazione: ${r.message}\n\nNon serve fare altro.` };
 }
@@ -100,7 +101,7 @@ function reporterMail(to: string, r: any) {
 <p style="margin:18px 0 0"><a href="${esc(link)}" style="display:inline-block;background:#77071b;color:#fbf4e8;text-decoration:none;font-family:Arial,sans-serif;font-weight:bold;font-size:16px;padding:13px 26px;border-radius:999px;border:2px solid #b8842e">Vedi sul sito</a></p>
 </td></tr>
 <tr><td style="padding:16px 28px 24px;text-align:center;font-family:Arial,sans-serif;font-size:12px;line-height:1.5;color:#574536">
-Ricevi questa email perché hai segnalato un errore su legapauperroma.it.
+Ricevi questa email perché hai segnalato un errore su legapauperroma.it.<br><a href="${SITE}/account.html#mailBox" style="color:#77071b">Scegli quali email ricevere</a>
 </td></tr></table></td></tr></table></body></html>`;
   return { from: FROM, to: [to], subject, html, text: `${subject}\n\n${lead}\n\nLa tua segnalazione: ${r.message}\n\n${link}` };
 }
@@ -129,13 +130,15 @@ Deno.serve(async req => {
     const [users, admins, members, stores] = await Promise.all([accounts(), rest("admins?select=user_id"),
       rest("store_members?select=user_id,store_id"), rest("stores?select=id,name")]);
     const email = new Map(users.filter(u => u.email && u.email_confirmed_at).map(u => [u.id, u.email]));
+    // Settings › Email: no_report = no staff/store report emails, no_myreport = no answer to your own reports.
+    const off = (id: string, k: string) => !!users.find(u => u.id === id)?.user_metadata?.[k];
     const staffIds = new Set(admins.map((a: any) => a.user_id));
     const storeName = Object.fromEntries(stores.map((s: any) => [s.id, s.name]));
     const playerOf = async (uid: string) => uid ? ((await rest(`player_claims?user_id=eq.${uid}&status=eq.approved&select=players(name)&limit=1`).catch(() => []))[0]?.players?.name ?? "") : "";
     const recipients = (storeId: string) => {
       const to = new Map<string, boolean>(); // email -> staff?
-      for (const id of staffIds) if (email.has(id)) to.set(email.get(id), true);
-      for (const m of members) if (m.store_id === storeId && email.has(m.user_id) && !to.has(email.get(m.user_id))) to.set(email.get(m.user_id), false);
+      for (const id of staffIds) if (email.has(id) && !off(id, "no_report")) to.set(email.get(id), true);
+      for (const m of members) if (m.store_id === storeId && email.has(m.user_id) && !off(m.user_id, "no_report") && !to.has(email.get(m.user_id))) to.set(email.get(m.user_id), false);
       return to;
     };
     const save = () => rest(`site_content?key=eq.${FLAG}`, { method: "PATCH", body: JSON.stringify({ data: flag }) });
@@ -161,7 +164,7 @@ Deno.serve(async req => {
       plan.push({ report: r.id, kind: r.status, store: r.store_id, recipients: to.size });
       if (dry) continue;
       if (!RESEND) return reply({ ok: false, error: "RESEND_API_KEY secret missing" }, 503);
-      const k = `${r.id}:${r.handled_at}`, mine = r.user_id ? email.get(r.user_id) : null;
+      const k = `${r.id}:${r.handled_at}`, mine = r.user_id && !off(r.user_id, "no_myreport") ? email.get(r.user_id) : null;
       if (!flag.closed?.[k]) {
         flag = { ...flag, closed: { ...(flag.closed ?? {}), [k]: { at: new Date().toISOString(), recipients: to.size } } };
         await save();
@@ -171,7 +174,7 @@ Deno.serve(async req => {
       if (!flag.closedReporter?.[k]) {
         flag = { ...flag, closedReporter: { ...(flag.closedReporter ?? {}), [k]: { at: new Date().toISOString() } } };
         await save();
-        if (mine && !to.has(mine)) { await sendBatch([reporterMail(mine, rr)]); n++; }
+        if (mine && ![...staffIds].some(id => email.get(id) === mine) && !members.some((m: any) => m.store_id === r.store_id && email.get(m.user_id) === mine)) { await sendBatch([reporterMail(mine, rr)]); n++; }
       }
     }
     return reply({ ok: true, dry, reports: plan, sent: n });

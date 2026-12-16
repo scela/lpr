@@ -846,5 +846,13 @@
   "Non hai ancora mazzi salvati.": "You have no saved decks yet.",
   "Creane uno": "Create one",
   "Non riesco a caricare i tuoi mazzi. Riprova.": "Can't load your decks. Try again.",
-  "Salvo…": "Saving…"
+  "Salvo…": "Saving…",
+  "Scegli quali email ricevere.": "Choose which emails you receive.",
+  "Gli avvisi della lega": "League announcements",
+  "Il riepilogo della stagione (Wrapped) quando è pronto": "The season recap (Wrapped) when it is ready",
+  "La risposta alle segnalazioni di errore che invii": "The answer to the error reports you send",
+  "Le segnalazioni di errore dei giocatori (nuove e risolte)": "Players' error reports (new and solved)",
+  "I promemoria per i risultati mancanti dei negozi senza account": "Reminders about missing results of stores without an account",
+  "Il promemoria se i risultati di una tappa mancano dopo 48 ore": "The reminder if a stage's results are still missing after 48 hours",
+  "Le email sul tuo account (conferma dell'iscrizione, cambio password) arrivano comunque.": "Emails about your account (sign-up confirmation, password change) are always sent."
 }
