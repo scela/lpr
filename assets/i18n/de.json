@@ -854,5 +854,9 @@
   "Le segnalazioni di errore dei giocatori (nuove e risolte)": "Fehlermeldungen der Spieler (neu und gelöst)",
   "I promemoria per i risultati mancanti dei negozi senza account": "Erinnerungen an fehlende Ergebnisse von Läden ohne Konto",
   "Il promemoria se i risultati di una tappa mancano dopo 48 ore": "Die Erinnerung, wenn die Ergebnisse einer Etappe nach 48 Stunden fehlen",
-  "Le email sul tuo account (conferma dell'iscrizione, cambio password) arrivano comunque.": "E-Mails zu deinem Konto (Bestätigung der Anmeldung, Passwortänderung) kommen immer."
+  "Le email sul tuo account (conferma dell'iscrizione, cambio password) arrivano comunque.": "E-Mails zu deinem Konto (Bestätigung der Anmeldung, Passwortänderung) kommen immer.",
+  "Salva le preferenze": "Einstellungen speichern",
+  "Salvate ✓": "Gespeichert ✓",
+  "Modifiche non ancora salvate.": "Änderungen noch nicht gespeichert.",
+  "Preferenze salvate: da ora ricevi solo le email spuntate.": "Einstellungen gespeichert: ab jetzt bekommst du nur die angehakten E-Mails."
 }

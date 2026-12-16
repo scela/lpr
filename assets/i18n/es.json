@@ -854,5 +854,9 @@
   "Le segnalazioni di errore dei giocatori (nuove e risolte)": "Los reportes de error de los jugadores (nuevos y resueltos)",
   "I promemoria per i risultati mancanti dei negozi senza account": "Los recordatorios de resultados pendientes de tiendas sin cuenta",
   "Il promemoria se i risultati di una tappa mancano dopo 48 ore": "El recordatorio si faltan los resultados de una etapa tras 48 horas",
-  "Le email sul tuo account (conferma dell'iscrizione, cambio password) arrivano comunque.": "Los correos sobre tu cuenta (confirmación del registro, cambio de contraseña) llegan siempre."
+  "Le email sul tuo account (conferma dell'iscrizione, cambio password) arrivano comunque.": "Los correos sobre tu cuenta (confirmación del registro, cambio de contraseña) llegan siempre.",
+  "Salva le preferenze": "Guardar preferencias",
+  "Salvate ✓": "Guardadas ✓",
+  "Modifiche non ancora salvate.": "Cambios aún sin guardar.",
+  "Preferenze salvate: da ora ricevi solo le email spuntate.": "Preferencias guardadas: desde ahora solo recibes los correos marcados."
 }

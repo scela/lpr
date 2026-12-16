@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-title" content="LPR">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=293">
+  <link rel="stylesheet" href="assets/style.css?v=294">
 </head>
 <body>
 <div class="sbar" aria-hidden="true"></div><header class="site"></header>
@@ -52,12 +52,18 @@
         <button role="tab" data-tab="posts" aria-selected="false">Avvisi</button>
         <button role="tab" data-tab="reports" aria-selected="false">Segnalazioni</button>
         <button role="tab" data-tab="content" aria-selected="false">Staff e Albo d'oro</button>
+        <button role="tab" data-tab="mail" data-owner aria-selected="false">Email</button>
         <button role="tab" data-tab="log" data-owner aria-selected="false">Registro</button>
       </nav>
       <h2 class="tab-title" id="tabTitle"></h2>
       <p class="toast" id="msg" role="status" aria-live="polite"></p>
 
       <div id="tab-home"><p class="muted">Caricamento…</p></div>
+
+      <div id="tab-mail" hidden>
+        <p class="muted">A chi arriva ogni email del sito, oggi. Conta solo gli account con l'email confermata; chi ha tolto la spunta in Impostazioni › Email è nell'elenco "Non la ricevono". Lo vedi solo tu.</p>
+        <div id="mailList"><p class="muted">Caricamento…</p></div>
+      </div>
 
       <div id="tab-log" hidden>
         <p class="muted">Tutto quello che viene fatto sul sito, dal più recente. Lo vedi solo tu. Le voci più vecchie di 12 mesi si cancellano da sole.</p>
@@ -181,11 +187,11 @@
     </section>
   </main>
   <script type="module">
-    import { renderChrome, esc, mediaField, postCard, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=293";
-    import { richEditor } from "./assets/richtext.js?v=293";
-    import { signIn, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, setUserMeta, uploadPostFile } from "./assets/sb.js?v=293";
-    import { specialEditor } from "./assets/special-ed.js?v=293";
-    import { drawLeague } from "./assets/league-cmp.js?v=293";
+    import { renderChrome, esc, mediaField, postCard, whoAmI, ownBar, refreshAccountIcon, getContent } from "./assets/app.js?v=294";
+    import { richEditor } from "./assets/richtext.js?v=294";
+    import { signIn, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, setUserMeta, uploadPostFile } from "./assets/sb.js?v=294";
+    import { specialEditor } from "./assets/special-ed.js?v=294";
+    import { drawLeague } from "./assets/league-cmp.js?v=294";
     renderChrome();
     const $ = id => document.getElementById(id);
     const S = { role: null, stores: [], seasons: [], users: [], requests: [], events: [], season: null, players: null, archs: null };
@@ -216,6 +222,7 @@
       reports: "M5.5 21V4 M5.5 4.5h11.5l-2.2 4 2.2 4H5.5",
       content: "M12 3.5l2.5 5.1 5.6.8-4 4 .9 5.6-5-2.7-5 2.7.9-5.6-4-4 5.6-.8z",
       log: "M12 4a8 8 0 1 0 0 16 8 8 0 1 0 0-16z M12 8v4.3l3 1.9",
+      mail: "M3.5 11.2 20.5 4l-4.2 16-5-6.2z M11.3 13.8 20.5 4",
     };
     const pIco = k => `<svg class="pn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${PI[k]}"/></svg>`;
     document.querySelectorAll("#panelNav [data-tab]").forEach(b => {
@@ -241,10 +248,10 @@
       try { await signIn($("email").value.trim(), $("password").value); start(); }
       catch { $("loginErr").textContent = "Email o password non corretti."; }
     };
-    const loaders = { log: () => loadLog(true), players: () => loadPlayers(), arch: () => loadArchs(), content: () => loadContent(), reports: () => loadReports(), posts: () => drawPosts(), wins: () => loadWins() };
+    const loaders = { mail: () => loadMail(), log: () => loadLog(true), players: () => loadPlayers(), arch: () => loadArchs(), content: () => loadContent(), reports: () => loadReports(), posts: () => drawPosts(), wins: () => loadWins() };
     document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
       document.querySelectorAll("[data-tab]").forEach(x => x.setAttribute("aria-selected", x === b));
-      for (const t of ["home", "req", "users", "shops", "reports", "posts", "wins", "seasons", "arch", "players", "content", "log"]) $(`tab-${t}`).hidden = t !== b.dataset.tab;
+      for (const t of ["home", "req", "users", "shops", "reports", "posts", "wins", "seasons", "arch", "players", "content", "mail", "log"]) $(`tab-${t}`).hidden = t !== b.dataset.tab;
       history.replaceState(null, "", `#${b.dataset.tab}`); say(""); setTitle(b.dataset.tab);
       loaders[b.dataset.tab]?.();
     });
@@ -297,6 +304,54 @@
         lines.push("");
       }
       return lines.join("\n").trim();
+    }
+
+    // Email (owner only): who receives each email of the site today, staff and the others apart.
+    // Same rules as the Edge Functions (post-mail, wrapped-mail, report-mail, results-reminder); choices from owner_mail_prefs (migration 038).
+    async function loadMail() {
+      const box = $("mailList");
+      let prefs;
+      try { prefs = Object.fromEntries((await rpc("owner_mail_prefs", {})).map(r => [r.user_id, r.prefs ?? {}])); }
+      catch { box.innerHTML = `<p class="err">Manca una funzione nel database (migrazione 038): incolla l'SQL che ti ho mandato in chat.</p>`; return; }
+      if (!S.users) { box.innerHTML = `<p class="err">Lista degli account non disponibile.</p>`; return; }
+      const U = S.users.filter(u => u.confirmed);
+      const isStaff = u => !!u.role, off = (u, k) => !!prefs[u.user_id]?.[k];
+      const label = u => u.player_name ?? (u.stores?.length ? storeName(u.stores[0]) : null) ?? u.email.split("@")[0];
+      const chip = u => `<li title="${esc(u.email)}">${esc(label(u))}${u.role === "owner" ? ` <span class="muted">(tu)</span>` : ""}${u.stores?.length && u.player_name ? ` <span class="muted">· ${esc(u.stores.map(storeName).join(", "))}</span>` : ""}</li>`;
+      const list = (us, empty) => us.length ? `<ul class="mail-who">${us.sort((a, b) => label(a).localeCompare(label(b), "it")).map(chip).join("")}</ul>` : `<p class="muted">${empty}</p>`;
+      // One block = staff / others, each with "receive" and "turned off".
+      const split = (us, k, othersLabel = "Gli altri") => {
+        const st = us.filter(isStaff), ot = us.filter(u => !isStaff(u));
+        const part = (title, g) => { const on = g.filter(u => !off(u, k)), no = g.filter(u => off(u, k));
+          return `<div class="mail-part"><h4>${title} <span class="muted">· la ricevono ${on.length}${no.length ? `, non la ricevono ${no.length}` : ""}</span></h4>
+            ${g.length > 40 ? `<details><summary>Vedi chi la riceve (${on.length})</summary>${list(on, "Nessuno.")}</details>` : list(on, "Nessuno.")}
+            ${no.length ? `<p class="mail-off-t">Non la ricevono (spunta tolta):</p>${list(no, "")}` : ""}</div>`; };
+        return part("Staff e admin", st) + (ot.length ? part(othersLabel, ot) : "");
+      };
+      const card = (title, when, body) => `<section class="card mail-card"><h3>${title}</h3><p class="muted">${when}</p>${body}</section>`;
+      const visible = S.stores.filter(x => x.active !== false);
+      const storeAcc = id => U.filter(u => u.stores?.includes(id));
+      const ownerU = U.filter(u => u.role === "owner");
+      const reportsBody = split(U.filter(isStaff), "no_report") + `<div class="mail-part"><h4>Negozi <span class="muted">· solo per le segnalazioni sulle loro tappe</span></h4><ul class="mail-shops">${visible.map(x => {
+          const acc = storeAcc(x.id).filter(u => !isStaff(u)), on = acc.filter(u => !off(u, "no_report"));
+          return `<li><b>${esc(x.name)}</b> ${acc.length ? `${on.map(label).map(esc).join(", ") || ""}${acc.length > on.length ? ` <span class="mail-off">${acc.filter(u => off(u, "no_report")).map(label).map(esc).join(", ")}: spunta tolta</span>` : ""}` : `<span class="muted">nessun account</span>`}</li>`; }).join("")}</ul></div>`;
+      const reminderBody = `<ul class="mail-shops">${visible.map(x => {
+          const acc = storeAcc(x.id), on = acc.filter(u => !off(u, "no_reminder"));
+          const to = acc.length ? (on.length ? on.map(label).map(esc).join(", ") : `<span class="mail-off">nessuno: hanno tolto la spunta</span>`)
+            : (ownerU.some(u => !off(u, "no_reminder")) ? `<span class="muted">nessun account: arriva a te</span>` : `<span class="mail-off">nessun account e tu hai tolto la spunta: non arriva a nessuno</span>`);
+          return `<li><b>${esc(x.name)}</b> ${to}</li>`; }).join("")}</ul>`;
+      // Summary on top: who turned off what, staff first.
+      const NAMES = { no_news: "avvisi della lega", no_mail: "Wrapped", no_myreport: "risposta alle sue segnalazioni", no_report: "segnalazioni di errore", no_reminder: "promemoria dei risultati" };
+      const offRow = u => { const k = Object.keys(NAMES).filter(k => off(u, k)); return k.length ? `<li><b>${esc(label(u))}</b>${isStaff(u) ? ` <span class="muted">(${u.role === "owner" ? "admin" : "staff"})</span>` : ""}: ${k.map(x => NAMES[x]).join(", ")}</li>` : ""; };
+      const offs = [...U.filter(isStaff), ...U.filter(u => !isStaff(u))].map(offRow).join("");
+      const summary = card("Chi ha tolto qualche email", "Tutti gli altri ricevono tutte le email che li riguardano.", offs ? `<ul class="mail-shops">${offs}</ul>` : `<p>Nessuno: tutti ricevono tutte le email.</p>`);
+      box.innerHTML = [summary,
+        card("Avvisi della lega", "Quando lo staff pubblica un avviso della lega con l'invio per email.", split(U, "no_news", "Iscritti")),
+        card("Riepilogo della stagione (Wrapped)", "Una volta a stagione, il giorno dopo l'ultima tappa.", split(U, "no_mail", "Iscritti")),
+        card("Segnalazioni di errore (nuove e risolte)", "Quando un iscritto segnala un errore e quando la segnalazione viene chiusa.", reportsBody),
+        card("Risposta a chi ha segnalato", "Quando la sua segnalazione viene chiusa. Non arriva se chi ha segnalato è dello staff o del negozio (ha già l'email sopra).", split(U, "no_myreport", "Iscritti")),
+        card("Promemoria dei risultati mancanti", "48 ore dopo una tappa ancora senza risultati, al negozio; se il negozio non ha un account, a te.", reminderBody),
+      ].join("");
     }
 
     // Registro (owner only): activity log filled by database triggers (migration 029).
@@ -824,7 +879,7 @@
       $("calcInv").onclick = async () => {
         $("closeInv").innerHTML = `<p class="muted">Calcolo in corso…</p>`;
         try {
-          const { loadSeasonFromDb } = await import("./assets/season-db.js?v=293");
+          const { loadSeasonFromDb } = await import("./assets/season-db.js?v=294");
           const d = await loadSeasonFromDb(s.id), inv = d.invites ?? { stores: {}, viaggiatore: [] };
           const nm = p => d.playerName?.[p] ?? d.players.find(x => x.id === p)?.name ?? p;
           const all = [...Object.values(inv.stores ?? {}).flat(), ...(inv.viaggiatore ?? []), ...(inv.campione ? [inv.campione] : [])];
@@ -1212,7 +1267,7 @@
       const id = b.closest("[data-r]").dataset.r, open = b.dataset.done === "open";
       try {
         await api(`reports?id=eq.${id}`, { method: "PATCH", body: { status: b.dataset.done, handled_by: open ? null : currentUser().id, handled_at: open ? null : new Date().toISOString() } });
-        if (!open) import("./assets/supabase-config.js?v=293").then(({ SUPABASE_URL }) => fetch(`${SUPABASE_URL}/functions/v1/report-mail`, { method: "POST" })).catch(() => {}); // "closed" email to staff + store
+        if (!open) import("./assets/supabase-config.js?v=294").then(({ SUPABASE_URL }) => fetch(`${SUPABASE_URL}/functions/v1/report-mail`, { method: "POST" })).catch(() => {}); // "closed" email to staff + store
         say(open ? "Segnalazione riaperta." : "Segnalazione chiusa."); await loadReports();
         S.reports = await rpc("list_reports", { p_status: "open" }).catch(() => S.reports);
         document.querySelector('[data-tab="reports"]').textContent = `Segnalazioni${S.reports?.length ? ` (${S.reports.length})` : ""}`; drawHome();
@@ -1301,7 +1356,7 @@
           if (!mail) { say("Avviso pubblicato in Annunci, senza email agli iscritti."); await drawPosts(); return; }
           say("Avviso pubblicato in Annunci. Invio l'email agli iscritti…");
           // Email to all members (post-mail function: each post only once).
-          const { SUPABASE_URL } = await import("./assets/supabase-config.js?v=293");
+          const { SUPABASE_URL } = await import("./assets/supabase-config.js?v=294");
           const r = await fetch(`${SUPABASE_URL}/functions/v1/post-mail`, { method: "POST" }).then(x => x.json()).catch(() => null);
           say(r?.ok ? `Avviso pubblicato in Annunci${r.sent ? ` e inviato per email a ${r.sent} iscritti` : ""}.` : "Avviso pubblicato in Annunci. L'email partirà entro un'ora.");
         }

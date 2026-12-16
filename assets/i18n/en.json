@@ -854,5 +854,9 @@
   "Le segnalazioni di errore dei giocatori (nuove e risolte)": "Players' error reports (new and solved)",
   "I promemoria per i risultati mancanti dei negozi senza account": "Reminders about missing results of stores without an account",
   "Il promemoria se i risultati di una tappa mancano dopo 48 ore": "The reminder if a stage's results are still missing after 48 hours",
-  "Le email sul tuo account (conferma dell'iscrizione, cambio password) arrivano comunque.": "Emails about your account (sign-up confirmation, password change) are always sent."
+  "Le email sul tuo account (conferma dell'iscrizione, cambio password) arrivano comunque.": "Emails about your account (sign-up confirmation, password change) are always sent.",
+  "Salva le preferenze": "Save preferences",
+  "Salvate ✓": "Saved ✓",
+  "Modifiche non ancora salvate.": "Changes not saved yet.",
+  "Preferenze salvate: da ora ricevi solo le email spuntate.": "Preferences saved: from now on you only get the ticked emails."
 }

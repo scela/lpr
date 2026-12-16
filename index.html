@@ -24,7 +24,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=293">
+  <link rel="stylesheet" href="assets/style.css?v=294">
 </head>
 <body>
 <div class="sbar" aria-hidden="true"></div><header class="site"></header>
@@ -43,8 +43,8 @@
     <section id="forgot" hidden></section>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, loadStoreInfo, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av, loadPosts, postCard, loadHistory, loadPlayerNames, getContent, slugify, locale, whoAmI, wrappedOpen, wrappedBanner } from "./assets/app.js?v=293";
-    import { loadRsvps, rsvpOf, rsvpPill, myRsvps, isOpen } from "./assets/rsvp.js?v=293";
+    import { renderChrome, loadSeason, loadStoreInfo, todayIso, addDays, parseIso, fmtDay, esc, storeLink, showError, staffMark, suggest, av, loadPosts, postCard, loadHistory, loadPlayerNames, getContent, slugify, locale, whoAmI, wrappedOpen, wrappedBanner } from "./assets/app.js?v=294";
+    import { loadRsvps, rsvpOf, rsvpPill, myRsvps, isOpen } from "./assets/rsvp.js?v=294";
     renderChrome();
     const box = document.getElementById("upcoming");
     try {
@@ -59,7 +59,7 @@
       });
       async function loadFeatured() {
         try {
-          const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=293");
+          const { SUPABASE_URL, SUPABASE_KEY } = await import("./assets/supabase-config.js?v=294");
           const res = await fetch(`${SUPABASE_URL}/rest/v1/posts?published=eq.true&store_id=is.null&featured=eq.true&select=*&order=created_at.desc&limit=6`, { headers: { apikey: SUPABASE_KEY } });
           return res.ok ? await res.json() : [];
         } catch { return []; }
@@ -194,7 +194,7 @@
   </script>
   <script type="module">
     // "La carta dimenticata di oggi", picked every day from Pauper Index (scripts/forgotten-card.mjs).
-    import { mountForgotten } from "./assets/forgotten.js?v=293";
+    import { mountForgotten } from "./assets/forgotten.js?v=294";
     mountForgotten(document.getElementById("forgot"));
   </script>
   <script data-goatcounter="https://albafvcens.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>

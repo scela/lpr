@@ -2419,3 +2419,17 @@ button.dl-keepbtn:disabled { opacity: .7; }
 .dl-swap svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .md-arts span small { display: block; color: var(--muted); font-weight: 500; font-size: .72rem; }
 #mailBox { scroll-margin-top: 5.5rem; }
+/* Admin › Email: who receives each email */
+.mail-card { margin-bottom: 1rem; }
+.mail-card h3 { margin: 0 0 .2rem; }
+.mail-part { margin-top: .8rem; }
+.mail-part h4 { margin: 0 0 .35rem; font-size: .95rem; }
+.mail-part h4 .muted { font-weight: 500; }
+.mail-who { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .3rem; }
+.mail-who li { font-size: .85rem; padding: .2rem .6rem; border-radius: 999px; background: rgb(var(--shade) / .07); border: 1px solid rgb(var(--shade) / .12); }
+.mail-off-t { margin: .6rem 0 .3rem; font-size: .85rem; color: var(--red); font-weight: 600; }
+.mail-off-t + .mail-who li { border-style: dashed; text-decoration: line-through; color: var(--muted); }
+.mail-shops { list-style: none; padding: 0; margin: .4rem 0 0; }
+.mail-shops li { padding: .35rem 0; border-top: 1px solid rgb(var(--shade) / .1); font-size: .9rem; }
+.mail-shops li b { margin-right: .4rem; }
+.mail-off { color: var(--red); }

@@ -22,7 +22,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=293">
+  <link rel="stylesheet" href="assets/style.css?v=294">
 </head>
 <body>
 <div class="sbar" aria-hidden="true"></div><header class="site"></header>
@@ -32,9 +32,9 @@
   <script type="module">
     // "I miei mazzi": the decklists saved by the signed-in account (private). ?id=<deck> opens one,
     // ?id=<deck>&modifica edits it, ?nuovo starts a new one.
-    import { renderChrome, esc, showError, locale, whoAmI } from "./assets/app.js?v=293";
-    import { drawList, bindZoom, listEditor, listText } from "./assets/decklist.js?v=293";
-    import { listMyDecks, getMyDeck, saveMyDeck, deleteMyDeck, setMyDeckCover, artOf } from "./assets/mydecks.js?v=293";
+    import { renderChrome, esc, showError, locale, whoAmI } from "./assets/app.js?v=294";
+    import { drawList, bindZoom, listEditor, listText } from "./assets/decklist.js?v=294";
+    import { listMyDecks, getMyDeck, saveMyDeck, deleteMyDeck, setMyDeckCover, artOf } from "./assets/mydecks.js?v=294";
     renderChrome();
     const out = document.getElementById("out"), q = new URLSearchParams(location.search);
     const n = l => (l ?? []).reduce((s, c) => s + c.q, 0);

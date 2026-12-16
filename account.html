@@ -22,7 +22,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=293">
+  <link rel="stylesheet" href="assets/style.css?v=294">
 </head>
 <body>
 <div class="sbar" aria-hidden="true"></div><header class="site"></header>
@@ -101,8 +101,8 @@
     <datalist id="playerList"></datalist>
   </main>
   <script type="module">
-    import { renderChrome, esc, refreshAccountIcon, isInstalled, installButton } from "./assets/app.js?v=293";
-    import { signIn, signUp, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, sessionFromLink, updatePassword, apiAll, setUserMeta } from "./assets/sb.js?v=293";
+    import { renderChrome, esc, refreshAccountIcon, isInstalled, installButton } from "./assets/app.js?v=294";
+    import { signIn, signUp, signOut, currentUser, api, rpc, uploadImage, requestPasswordReset, sessionFromLink, updatePassword, apiAll, setUserMeta } from "./assets/sb.js?v=294";
     renderChrome();
     const $ = id => document.getElementById(id);
     // Social profiles: the user types a username or pastes a link; we keep a clean https link.
@@ -421,11 +421,19 @@
         <div class="card form"><p class="muted" style="margin-top:0">Scegli quali email ricevere.</p>
           ${opts.map(([k, label]) => `<label class="consent"><span><input type="checkbox" data-mail="${k}"${m[k] ? "" : " checked"}> ${label}</span></label>`).join("")}
           <p class="muted">Le email sul tuo account (conferma dell'iscrizione, cambio password) arrivano comunque.</p>
+          <button type="button" class="primary" id="mailSave">Salva le preferenze</button>
           <p class="ok" id="mailMsg"></p></div></section>`);
-      document.querySelectorAll("[data-mail]").forEach(c => c.onchange = async e => {
-        try { await setUserMeta({ [c.dataset.mail]: !e.target.checked }); $("mailMsg").textContent = "Preferenza salvata."; }
-        catch (err) { $("mailMsg").textContent = err.message; e.target.checked = !e.target.checked; }
-      });
+      // Ticks are saved only with the button (he wants the change to feel deliberate).
+      const boxes = [...document.querySelectorAll("[data-mail]")];
+      boxes.forEach(c => c.onchange = () => { $("mailSave").disabled = false; $("mailSave").textContent = "Salva le preferenze"; $("mailMsg").textContent = "Modifiche non ancora salvate."; });
+      $("mailSave").onclick = async () => {
+        const b = $("mailSave"); b.disabled = true; b.textContent = "Salvo…";
+        try {
+          const meta = Object.fromEntries(boxes.map(c => [c.dataset.mail, !c.checked]));
+          await setUserMeta(meta); Object.assign(m, meta);
+          b.textContent = "Salvate ✓"; $("mailMsg").textContent = "Preferenze salvate: da ora ricevi solo le email spuntate.";
+        } catch (err) { b.disabled = false; b.textContent = "Salva le preferenze"; $("mailMsg").textContent = err.message; }
+      };
       // Link "Scegli quali email ricevere" in the emails: the box is drawn after load, so scroll to it here.
       if (location.hash === "#mailBox") $("mailBox").scrollIntoView({ block: "start" });
     }
