@@ -22,7 +22,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=297">
+  <link rel="stylesheet" href="assets/style.css?v=298">
 </head>
 <body>
 <div class="sbar" aria-hidden="true"></div><header class="site"></header>
@@ -32,10 +32,10 @@
     <div id="out"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { mainColor, applyTheme } from "./assets/brand.js?v=297";
-    import { podium, posLabel, rankList } from "./assets/rank.js?v=297";
-    import { renderChrome, setCrumbs, seasonQs, seasonPicker, reportBlock, whoAmI, ownBar, loadSeason, getJson, todayIso, fmtDay, parseIso, esc, showError, staffMark, loadImages, av, loadPosts, postCard, sectionTabs, loadStoreInfo, zoomable, gl, locale, seasonWith, focusPost } from "./assets/app.js?v=297";
-    import { loadRsvps, rsvpOf, rsvpPill, isOpen } from "./assets/rsvp.js?v=297";
+    import { mainColor, applyTheme } from "./assets/brand.js?v=298";
+    import { podium, posLabel, rankList } from "./assets/rank.js?v=298";
+    import { renderChrome, setCrumbs, seasonQs, seasonPicker, reportBlock, whoAmI, ownBar, loadSeason, getJson, todayIso, fmtDay, parseIso, esc, showError, staffMark, loadImages, av, loadPosts, postCard, sectionTabs, loadStoreInfo, zoomable, gl, locale, seasonWith, focusPost } from "./assets/app.js?v=298";
+    import { loadRsvps, rsvpOf, rsvpPill, isOpen } from "./assets/rsvp.js?v=298";
     renderChrome();
     const $ = id => document.getElementById(id);
     const DAYS = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
@@ -113,7 +113,7 @@
 
       function editStoreImages(s) {
         const upload = (w, h, save) => async f => {
-          const { uploadImage, rpc } = await import("./assets/sb.js?v=297");
+          const { uploadImage, rpc } = await import("./assets/sb.js?v=298");
           const url = await uploadImage(`stores/${s}`, f, w, h);
           await (save === "logo" ? rpc("set_avatar", { p_kind: "stores", p_id: s, p_url: url }) : rpc("set_store_cover", { p_store: s, p_url: url }));
           location.reload();
@@ -244,14 +244,16 @@
             </dl></section>` : ""}
           <div id="postsBox" hidden><h2>Eventi e avvisi</h2><div id="posts"></div></div>
           <h2>Tappe</h2>
-          <ol class="tappe">${evs(s).map(e => {
+          <ol class="tappe">${((usual) => evs(s).map(e => {
             const dt = parseIso(e.date), st = e.players ? "done" : e.off ? "off" : e.date === next?.date ? "next" : e.date < today ? "past" : "todo";
             const link = (e.players && d.results.some(x => x.event === e.id)) || e.off, book = !e.players && !seasonQs(d) && isOpen(e, i.time);
             return `<li class="tappa ${st}${link ? " has-link" : book ? " has-book" : ""}" data-ev="${esc(e.id)}">${link || book ? `<a class="tappa-link" href="tappa.html?e=${encodeURIComponent(e.id)}${seasonQs(d) ? `&${seasonQs(d)}` : ""}" aria-label="Tappa ${e.round}: ${e.off ? "non disputata" : link ? "classifica e metagame" : "prenotati"}"></a>` : ""}
               <span class="tappa-n">${e.round}</span>
-              <span class="tappa-d"><b>${dt.getDate()}</b>${esc(dt.toLocaleDateString(locale, { month: "short" }).replace(".", ""))} <i>${esc(dt.toLocaleDateString(locale, { weekday: "short" }).replace(".", ""))}</i></span>
+              <span class="tappa-d"><b>${dt.getDate()}</b>${esc(dt.toLocaleDateString(locale, { month: "short" }).replace(".", ""))}${dt.getDay() !== usual ? ` <i>${esc(dt.toLocaleDateString(locale, { weekday: "short" }).replace(".", ""))}</i>` : ""}</span>
               <span class="tappa-s">${e.players ? `<b>${e.players}</b> giocatori` : st === "off" ? "non disputata" : st === "next" ? (e.date === today ? "oggi" : "prossima") : st === "past" ? "in attesa" : ""}</span></li>`;
-          }).join("")}</ol>
+          }).join(""))(
+            // Weekday only where it differs from the store's usual day (the usual one is said at the top).
+            (c => [...c].sort((x, y) => y[1] - x[1])[0]?.[0])(evs(s).reduce((m, e) => m.set(parseIso(e.date).getDay(), (m.get(parseIso(e.date).getDay()) ?? 0) + 1), new Map())))}</ol>
           <h2 id="classifica">Classifica</h2>
           <div class="controls" id="seasonCtl"></div>
           <p class="muted">Somma delle 6 migliori tappe di ogni giocatore in questo negozio.${quota ? ` ${quota} ${quota === 1 ? "invito" : "inviti"} alla Finale (provvisori).` : ""}</p>
