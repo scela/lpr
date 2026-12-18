@@ -52,7 +52,7 @@ function mail(to: string, e: any, toOwner: boolean) {
 <div style="color:#a0721f;font-size:13px;letter-spacing:2px">RISULTATI DA INSERIRE</div>
 <h1 style="font-size:22px;margin:10px 0 14px;color:#77071b">${esc(e.storeName)} · Tappa ${e.round}</h1>
 <p style="font-size:16px;line-height:1.5;margin:0 0 12px;text-align:left">${lead}</p>
-<p style="font-size:14px;line-height:1.5;margin:0 0 12px;text-align:left;color:#574536">Se la tappa è stata rinviata o annullata, cambia la data dalla gestione del negozio (Tappe e risultati) e questo promemoria non arriverà più per quella data.</p>
+<p style="font-size:14px;line-height:1.5;margin:0 0 12px;text-align:left;color:#574536">Se la tappa non è partita per pochi giocatori, tocca «Non è partita» nella gestione del negozio; se è stata rinviata, cambiale la data (Tappe e risultati).</p>
 <p style="margin:18px 0 0"><a href="${link}" style="display:inline-block;background:#77071b;color:#fbf4e8;text-decoration:none;font-family:Arial,sans-serif;font-weight:bold;font-size:16px;padding:13px 26px;border-radius:999px;border:2px solid #b8842e">${toOwner ? "Apri la gestione del negozio" : "Inserisci i risultati"}</a></p>
 </td></tr>
 <tr><td style="padding:20px 28px 24px;text-align:center;font-family:Arial,sans-serif;font-size:12px;line-height:1.5;color:#574536">
@@ -60,7 +60,7 @@ ${toOwner ? "Ricevi questa email come amministratore di legapauperroma.it." : `R
 <br><a href="${SITE}/account.html#mailBox" style="color:#77071b">Scegli quali email ricevere</a>
 </td></tr></table></td></tr></table></body></html>`;
   return { from: FROM, to: [to], subject, html,
-    text: `${subject}\n\n${lead.replace(/<[^>]+>/g, "")}\n\nSe la tappa è stata rinviata o annullata, cambia la data dalla gestione del negozio.\n\n${link}` };
+    text: `${subject}\n\n${lead.replace(/<[^>]+>/g, "")}\n\nSe la tappa non è partita, tocca «Non è partita» nella gestione del negozio; se è stata rinviata, cambiale la data.\n\n${link}` };
 }
 
 Deno.serve(async req => {
