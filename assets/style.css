@@ -2445,3 +2445,8 @@ button.dl-keepbtn:disabled { opacity: .7; }
 .tp-off { border-left: 4px solid var(--muted); } .tp-off p { margin: .3rem 0 0; }
 .tappa.off.has-link .tappa-s::after { content: none; }
 .tappa.off .tappa-s { font-style: italic; }
+/* Special event row in the calendar list: long names wrap inside the screen (was pushing the page wider than the phone) */
+.sp-open { width: 100%; display: flex; align-items: center; gap: .7rem; text-align: left; min-width: 0; }
+.sp-open > span:not(.sp-kind):not(.sp-more) { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.sp-open .ev-name { white-space: normal; overflow-wrap: anywhere; }
+.sp-open .ev-meta { overflow-wrap: anywhere; }
