@@ -2,8 +2,8 @@
 // (like the favourite films on a Letterboxd profile). Stored in players.fav_cards, set with rpc set_my_fav_cards.
 // Shown as a small hand of cards next to the name: hover (mouse) spreads and tilts them, a tap/click
 // opens them big, floating in front of the page. Card search and printings come from Scryfall.
-import { esc } from "./app.js?v=294";
-import { faces, enable3d, FLIP_ICON } from "./card3d.js?v=294";
+import { esc } from "./app.js?v=295";
+import { faces, enable3d, FLIP_ICON } from "./card3d.js?v=295";
 
 const API = "https://api.scryfall.com";
 const imgOf = c => c.image_uris?.normal ?? c.card_faces?.[0]?.image_uris?.normal ?? null;
@@ -94,9 +94,16 @@ export function favHand(el, cards, save) {
       timer = setTimeout(async () => {
         const my = ++seq;
         try {
-          const r = await fetch(`${API}/cards/autocomplete?q=${encodeURIComponent(v)}`).then(r => r.json());
+          // Every card ever printed, banned ones too: Scryfall's autocomplete leaves some out (e.g. cards with a
+          // content warning like Invoke Prejudice), so a name search with include:extras is merged in.
+          const words = v.split(/\s+/).map(w => `name:${JSON.stringify(w)}`).join(" ");
+          const [ac, sr] = await Promise.all([
+            fetch(`${API}/cards/autocomplete?q=${encodeURIComponent(v)}&include_extras=true`).then(r => r.json()).catch(() => ({})),
+            fetch(`${API}/cards/search?q=${encodeURIComponent(`${words} include:extras`)}&unique=cards&order=name`).then(r => r.json()).catch(() => ({}))]);
           if (my !== seq) return;
-          names.innerHTML = (r.data ?? []).slice(0, 8).map(n => `<li><button type="button" data-n="${esc(n)}">${esc(n)}</button></li>`).join("")
+          const found = [...new Set([...(ac.data ?? []), ...(sr.data ?? []).map(c => c.name)])]
+            .sort((a, b) => (b.toLowerCase().startsWith(v.toLowerCase()) - a.toLowerCase().startsWith(v.toLowerCase())));
+          names.innerHTML = found.slice(0, 10).map(n => `<li><button type="button" data-n="${esc(n)}">${esc(n)}</button></li>`).join("")
             || `<li class="muted">Nessuna carta trovata</li>`;
         } catch { err.textContent = "Ricerca non riuscita: controlla la connessione."; }
       }, 220);
@@ -109,6 +116,7 @@ export function favHand(el, cards, save) {
         const all = []; let url = `${API}/cards/search?q=${encodeURIComponent(`!"${name}" include:extras`)}&unique=prints&order=released&dir=desc`;
         while (url && all.length < 300) { const r = await fetch(url).then(r => r.json()); all.push(...(r.data ?? [])); url = r.has_more ? r.next_page : null; }
         const ok = all.filter(imgOf);
+        if (!ok.length) { prints.innerHTML = `<p class="muted">Scryfall non ha l'immagine di questa carta.</p>`; return; }
         prints.innerHTML = `<div class="fav-grid">${ok.map((c, k) => `<button type="button" data-k="${k}" title="${esc(c.set_name)}">
             <img src="${esc(smallOf(c))}" alt="" loading="lazy"><span>${esc(c.set.toUpperCase())} · ${esc((c.released_at ?? "").slice(0, 4))}</span></button>`).join("")}</div>`;
         prints.onclick = ev => {
