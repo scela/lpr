@@ -858,5 +858,8 @@
   "Salva le preferenze": "Enregistrer les préférences",
   "Salvate ✓": "Enregistrées ✓",
   "Modifiche non ancora salvate.": "Modifications pas encore enregistrées.",
-  "Preferenze salvate: da ora ricevi solo le email spuntate.": "Préférences enregistrées : désormais tu ne reçois que les e-mails cochés."
+  "Preferenze salvate: da ora ricevi solo le email spuntate.": "Préférences enregistrées : désormais tu ne reçois que les e-mails cochés.",
+  "non disputata, pochi giocatori": "non disputée, trop peu de joueurs",
+  "Tappa non disputata": "Étape non disputée",
+  "Quella sera non c'erano abbastanza giocatori per farla partire, quindi non ci sono risultati e non conta per le classifiche.": "Ce soir-là il n'y avait pas assez de joueurs pour la lancer : pas de résultats, elle ne compte pas pour les classements."
 }

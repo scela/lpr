@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-title" content="LPR">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=295">
+  <link rel="stylesheet" href="assets/style.css?v=296">
 </head>
 <body>
 <div class="sbar" aria-hidden="true"></div><header class="site"></header>
@@ -151,11 +151,11 @@
     </section>
   </main>
   <script type="module">
-    import { renderChrome, esc, mediaField, postCard, av, ownBar, refreshAccountIcon } from "./assets/app.js?v=295";
-    import { richEditor } from "./assets/richtext.js?v=295";
-    import { signIn, signOut, currentUser, api, rpc, uploadImage, apiAll, callFunction } from "./assets/sb.js?v=295";
-    import { loadRsvps, rsvpOf } from "./assets/rsvp.js?v=295";
-    import { parseList, resolveCards } from "./assets/decklist.js?v=295";
+    import { renderChrome, esc, mediaField, postCard, av, ownBar, refreshAccountIcon } from "./assets/app.js?v=296";
+    import { richEditor } from "./assets/richtext.js?v=296";
+    import { signIn, signOut, currentUser, api, rpc, uploadImage, apiAll, callFunction } from "./assets/sb.js?v=296";
+    import { loadRsvps, rsvpOf } from "./assets/rsvp.js?v=296";
+    import { parseList, resolveCards } from "./assets/decklist.js?v=296";
     renderChrome();
     const $ = id => document.getElementById(id);
     // Store channels: key (as saved in stores.links), label, placeholder. Hosts accepted for each.
@@ -312,17 +312,18 @@
     const dayLong = iso => new Date(iso + "T12:00").toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
     const dayShort = iso => new Date(iso + "T12:00").toLocaleDateString("it-IT", { day: "numeric", month: "short" });
     const daysTo = iso => Math.round((new Date(iso + "T12:00") - new Date(today + "T12:00")) / 864e5);
-    const statusOf = e => e.n ? "done" : e.played_on < today ? "todo" : e.played_on === today ? "today" : "future";
+    const statusOf = e => e.n ? "done" : e.not_played ? "off" : e.played_on < today ? "todo" : e.played_on === today ? "today" : "future";
 
     // ---------- overview: what to do now, then the store in numbers ----------
     function drawHome() {
       const evs = state.events.filter(e => e.played_on).sort((a, b) => a.played_on.localeCompare(b.played_on));
       const missing = evs.filter(e => statusOf(e) === "todo");
       const todayEv = evs.find(e => e.played_on === today);
-      const next = evs.find(e => e.played_on > today);
+      const next = evs.find(e => e.played_on > today && !e.not_played);
       const done = evs.filter(e => e.n), presenze = done.reduce((a, e) => a + e.n, 0);
       const resBtn = (e, cls, title, sub) => `<div class="todo-btn todo-split ${cls}"><button type="button" class="todo-main" data-open="${e.id}"><b>${title}</b><span>${sub}</span></button>
-        <button type="button" data-paste="${e.id}" title="Incolla la classifica da Melee o Companion">Incolla da Melee / Companion</button></div>`;
+        <div class="todo-side"><button type="button" data-paste="${e.id}" title="Incolla la classifica da Melee o Companion">Incolla da Melee / Companion</button>
+        <button type="button" data-off="${e.id}" title="Non c'erano abbastanza giocatori">Non è partita</button></div></div>`;
       const actions = [
         ...(state.reports ?? []).map(r => {
           const ev = state.events.find(e => e.round === r.round);
@@ -330,7 +331,7 @@
             <span>«${esc(r.message.length > 90 ? r.message.slice(0, 90) + "…" : r.message)}»${r.reporter_player ? ` · ${esc(r.reporter_player)}` : ""}</span></button>
             <button type="button" data-repdone="${r.id}">Risolta</button></div>`;
         }),
-        state.sheets ? "" : todayEv && !todayEv.n ? resBtn(todayEv, "today", `Oggi c'è la Tappa ${todayEv.round}`, "A fine serata inserisci qui la classifica") : "",
+        state.sheets ? "" : todayEv && !todayEv.n && !todayEv.not_played ? resBtn(todayEv, "today", `Oggi c'è la Tappa ${todayEv.round}`, "A fine serata inserisci qui la classifica") : "",
         ...(state.sheets ? [] : missing).map(e => resBtn(e, "", `Inserisci i risultati della Tappa ${e.round}`, `${esc(dayLong(e.played_on))} · mancano ancora`)),
         evs.length < 6 ? `<button class="todo-btn" data-go="dates"><b>${evs.length ? `Aggiungi le date mancanti (${evs.length} su 6-8)` : "Inserisci le date delle tappe"}</b><span>Servono per il calendario del sito: da 6 a 8 tappe a stagione</span></button>` : "",
       ].filter(Boolean);
@@ -469,10 +470,10 @@
     const slugName = s => s.replace(/\s+/g, " ").trim().normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     const tile = e => {
       const d = new Date(e.played_on + "T12:00"), st = statusOf(e);
-      const cls = { done: "done", todo: "next", today: "next", future: "todo" }[st];
+      const cls = { done: "done", todo: "next", today: "next", future: "todo", off: "off" }[st];
       return `<li class="tappa ${cls}" data-open="${e.id}" role="button" tabindex="0"><span class="tappa-n">${e.round}</span>
         <span class="tappa-d"><b>${d.getDate()}</b>${esc(d.toLocaleDateString("it-IT", { month: "short" }).replace(".", ""))}</span>
-        <span class="tappa-s">${e.n ? `<b>${e.n}</b> giocatori` : st === "todo" ? "da compilare" : st === "today" ? "oggi" : ""}</span></li>`;
+        <span class="tappa-s">${e.n ? `<b>${e.n}</b> giocatori` : st === "off" ? "non partita" : st === "todo" ? "da compilare" : st === "today" ? "oggi" : ""}</span></li>`;
     };
 
     // ---------- tappe: list, dates, results editor ----------
@@ -482,8 +483,8 @@
         const st = statusOf(e);
         return `<li data-open="${e.id}" class="st-${st}" role="button" tabindex="0">
           <span class="tl-n">Tappa ${e.round}</span><span class="tl-d">${esc(dayLong(e.played_on))}</span>
-          <span class="tl-s">${e.n ? `✓ ${e.n} giocatori` : st === "todo" ? "Da compilare" : st === "today" ? "Oggi" : "In programma"}</span>
-          <span class="tl-go">${e.n ? "Modifica" : st === "future" ? "" : "Inserisci →"}</span></li>`;
+          <span class="tl-s">${e.n ? `✓ ${e.n} giocatori` : st === "off" ? "Non è partita (pochi giocatori)" : st === "todo" ? "Da compilare" : st === "today" ? "Oggi" : "In programma"}</span>
+          <span class="tl-go">${st === "off" ? `<button type="button" class="link-btn" data-unoff="${e.id}">Si è giocata</button>` : e.n ? "Modifica" : st === "future" ? "" : "Inserisci →"}</span></li>`;
       }).join("") || `<li class="muted">Nessuna data: aggiungile qui sotto.</li>`;
       $("dates").open = !evs.length;
     }
@@ -702,6 +703,7 @@
         if (newDecks.size) state.archetypes = await apiAll("archetypes?select=id,name,aliases&order=name").catch(() => state.archetypes);
         rows.forEach(r => delete r._arch);
         const n = await rpc("save_tappa", { p_event: $("event").value, p_rounds: rounds, p_top_size: Number($("top").value), p_rows: rows });
+        if (state.events.find(x => x.id === $("event").value)?.not_played) await api(`events?id=eq.${$("event").value}`, { method: "PATCH", body: { not_played: false } }).catch(() => {}); // it was played after all
         if (deck || $("decklist").dataset.had) {
           const [w] = await api(`results?event_id=eq.${$("event").value}&standing=eq.1&select=player_id`);
           if (w) await rpc("set_decklist", { p_event: $("event").value, p_player: w.player_id, p_raw: deck ? listTxt : "", p_main: deck?.main ?? [], p_side: deck?.side ?? [] });
@@ -712,11 +714,26 @@
       } catch (err) { $("resErr").textContent = err.message; }
     };
 
+    // "Non è partita": the tappa did not start (not enough players). Two taps; "Si è giocata" undoes it.
+    document.addEventListener("click", async e => {
+      const b = e.target.closest("[data-off], [data-unoff]"); if (!b) return;
+      e.stopPropagation();
+      const id = b.dataset.off ?? b.dataset.unoff, off = !!b.dataset.off, ev = state.events.find(x => x.id === id);
+      if (off && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Sicuro? Tocca di nuovo"; return; }
+      b.disabled = true;
+      try {
+        await api(`events?id=eq.${id}`, { method: "PATCH", body: { not_played: off } });
+        ev.not_played = off; drawHome(); drawTappe();
+        say(off ? `Tappa ${ev.round} segnata come non partita: sul sito risulta "non disputata". Se la recuperi, cambiale la data.` : `Tappa ${ev.round}: ora puoi inserire i risultati.`);
+        if (!off) openResults(id);
+      } catch (err) { b.disabled = false; say(/not_played/.test(err.message) ? "Funzione non ancora attiva: riprova tra poco." : err.message, true); }
+    }, true);
+
     document.addEventListener("click", async e => {
       const b = e.target.closest("[data-repdone]"); if (!b) return;
       try {
         await api(`reports?id=eq.${b.dataset.repdone}`, { method: "PATCH", body: { status: "done", handled_by: currentUser().id, handled_at: new Date().toISOString() } });
-        import("./assets/supabase-config.js?v=295").then(({ SUPABASE_URL }) => fetch(`${SUPABASE_URL}/functions/v1/report-mail`, { method: "POST" })).catch(() => {}); // "closed" email to staff + store
+        import("./assets/supabase-config.js?v=296").then(({ SUPABASE_URL }) => fetch(`${SUPABASE_URL}/functions/v1/report-mail`, { method: "POST" })).catch(() => {}); // "closed" email to staff + store
         state.reports = state.reports.filter(r => r.id !== b.dataset.repdone); drawHome(); say("Segnalazione segnata come risolta.");
       } catch (err) { say(err.message, true); }
     });

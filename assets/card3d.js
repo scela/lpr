@@ -1,7 +1,7 @@
 // A Magic card that can be rotated with a finger or the mouse and turned over ("Gira").
 // Used by the forgotten card (forgotten.js) and the favourite cards (favcards.js).
 // Scryfall rules: the image itself is never filtered or covered; depth comes from the transform and the shadow.
-import { esc } from "./app.js?v=295";
+import { esc } from "./app.js?v=296";
 
 // Standard Magic card back on Scryfall; if it cannot load, a plain LPR back drawn in CSS is shown instead.
 const STD_BACK = "https://backs.scryfall.io/large/0/a/0aeebaf5-8c7d-4636-9e82-8c27447861f7.jpg";

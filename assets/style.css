@@ -2433,3 +2433,13 @@ button.dl-keepbtn:disabled { opacity: .7; }
 .mail-shops li { padding: .35rem 0; border-top: 1px solid rgb(var(--shade) / .1); font-size: .9rem; }
 .mail-shops li b { margin-right: .4rem; }
 .mail-off { color: var(--red); }
+/* Tappa that did not start (not enough players) */
+.todo-side { display: flex; flex-direction: column; gap: .35rem; }
+.todo-split [data-off] { max-width: 9.5rem; }
+@media (max-width: 520px) { .todo-split:has([data-paste]) .todo-side { flex-direction: row; flex-wrap: wrap; } .todo-split [data-off] { max-width: none; } }
+.tappa.off { opacity: .6; border-style: dashed; }
+.tappa.off .tappa-d b { text-decoration: line-through; }
+.st-off .tl-s { color: var(--muted); font-style: italic; }
+.st-off .tl-d { text-decoration: line-through; color: var(--muted); }
+.ev-off { color: var(--muted); font-style: italic; font-size: .85em; }
+.tp-off { border-left: 4px solid var(--muted); } .tp-off p { margin: .3rem 0 0; }

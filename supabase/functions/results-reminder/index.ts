@@ -73,7 +73,7 @@ Deno.serve(async req => {
     if (!flagRow && !dry) await rest("site_content", { method: "POST", headers: { Prefer: "resolution=merge-duplicates" }, body: JSON.stringify({ key: FLAG, data: flag }) });
     const from = new Date(Date.now() - DAYS_BACK * 864e5).toISOString().slice(0, 10), today = new Date().toISOString().slice(0, 10);
     const [events, stores] = await Promise.all([
-      rest(`events?played_on=gte.${from}&played_on=lte.${today}&select=id,store_id,round,played_on,results(count)`),
+      rest(`events?played_on=gte.${from}&played_on=lte.${today}&not_played=is.false&select=id,store_id,round,played_on,results(count)`),
       rest("stores?select=id,name,active,tappa_time")]);
     const store = Object.fromEntries(stores.map((s: any) => [s.id, s]));
     const now = Date.now();

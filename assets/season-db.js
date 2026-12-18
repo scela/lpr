@@ -1,7 +1,7 @@
 // Builds a season (same shape as data/<season>/season.json) live from the gestionale,
 // so results entered by the stores show up on the site at once.
-import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js?v=295";
-import { computeAll } from "./league.js?v=295";
+import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js?v=296";
+import { computeAll } from "./league.js?v=296";
 
 const slug = s => String(s ?? "").replace(/\s+/g, " ").trim().normalize("NFKD").replace(/[̀-ͯ]/g, "")
   .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -28,7 +28,7 @@ export async function loadSeasonFromDb(seasonId) {
     getAll("stores?select=id,name,active&order=name"),
     getAll("players?select=id,name,hidden"),
     getAll("archetypes?select=id,name"),
-    getAll(`events?season_id=eq.${sid}&select=id,store_id,round,played_on,rounds&order=played_on`),
+    getAll(`events?season_id=eq.${sid}&select=*&order=played_on`),
     getAll(`results_scored?season_id=eq.${sid}&select=event_id,player_id,swiss_points,made_top,standing,archetype_id,store_id,round,rounds,league_points`),
   ]);
   if (!seasonRow) throw new Error(`Season ${seasonId} not found`);
@@ -68,7 +68,7 @@ export async function loadSeasonFromDb(seasonId) {
 
   const events = eventRows.filter(e => e.played_on && !hidden.has(e.store_id)).map(e => {
     const id = `${e.store_id}-${e.round}`;
-    return { id, store: e.store_id, round: e.round, date: e.played_on, players: pos.get(id) ?? 0 };
+    return { id, store: e.store_id, round: e.round, date: e.played_on, players: pos.get(id) ?? 0, ...(e.not_played ? { off: true } : {}) };
   });
   const stores = storeRows.filter(s => !hidden.has(s.id)).map(s => ({ id: s.id, name: s.name }));
 

@@ -858,5 +858,8 @@
   "Salva le preferenze": "Einstellungen speichern",
   "Salvate ✓": "Gespeichert ✓",
   "Modifiche non ancora salvate.": "Änderungen noch nicht gespeichert.",
-  "Preferenze salvate: da ora ricevi solo le email spuntate.": "Einstellungen gespeichert: ab jetzt bekommst du nur die angehakten E-Mails."
+  "Preferenze salvate: da ora ricevi solo le email spuntate.": "Einstellungen gespeichert: ab jetzt bekommst du nur die angehakten E-Mails.",
+  "non disputata, pochi giocatori": "nicht gespielt, zu wenige Spieler",
+  "Tappa non disputata": "Etappe nicht gespielt",
+  "Quella sera non c'erano abbastanza giocatori per farla partire, quindi non ci sono risultati e non conta per le classifiche.": "An diesem Abend gab es nicht genug Spieler, um sie zu starten: keine Ergebnisse, sie zählt nicht für die Ranglisten."
 }

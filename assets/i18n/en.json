@@ -858,5 +858,8 @@
   "Salva le preferenze": "Save preferences",
   "Salvate ✓": "Saved ✓",
   "Modifiche non ancora salvate.": "Changes not saved yet.",
-  "Preferenze salvate: da ora ricevi solo le email spuntate.": "Preferences saved: from now on you only get the ticked emails."
+  "Preferenze salvate: da ora ricevi solo le email spuntate.": "Preferences saved: from now on you only get the ticked emails.",
+  "non disputata, pochi giocatori": "not played, too few players",
+  "Tappa non disputata": "Stage not played",
+  "Quella sera non c'erano abbastanza giocatori per farla partire, quindi non ci sono risultati e non conta per le classifiche.": "That evening there weren't enough players to start it, so there are no results and it doesn't count for the rankings."
 }
