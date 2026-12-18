@@ -2443,3 +2443,5 @@ button.dl-keepbtn:disabled { opacity: .7; }
 .st-off .tl-d { text-decoration: line-through; color: var(--muted); }
 .ev-off { color: var(--muted); font-style: italic; font-size: .85em; }
 .tp-off { border-left: 4px solid var(--muted); } .tp-off p { margin: .3rem 0 0; }
+.tappa.off.has-link .tappa-s::after { content: none; }
+.tappa.off .tappa-s { font-style: italic; }

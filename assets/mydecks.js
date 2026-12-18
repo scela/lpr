@@ -1,5 +1,5 @@
 // "I miei mazzi": decklists kept by each account (table my_decks, private: only the owner reads them).
-import { api } from "./sb.js?v=296";
+import { api } from "./sb.js?v=297";
 
 export const listMyDecks = () => api("my_decks?select=*&order=updated_at.desc");
 export const getMyDeck = id => api(`my_decks?id=eq.${encodeURIComponent(id)}&select=*`).then(r => r[0] ?? null);
@@ -20,7 +20,7 @@ export async function keepMyDeck(name, raw, main, side) {
 
 // Window with the saved decks (image + name); resolves with the deck tapped, or null.
 export async function pickMyDeck({ title = "Scegli un tuo mazzo" } = {}) {
-  const { esc } = await import("./app.js?v=296");
+  const { esc } = await import("./app.js?v=297");
   return new Promise(resolve => {
     const box = document.createElement("div");
     box.className = "lightbox dl-pick"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", title);
