@@ -5,6 +5,9 @@
 // of visible stores. Start = events.played_on + stores.tappa_time (Rome), 21:00 when the time is unknown.
 //   POST            → sends the reminders due
 //   POST ?dry=1     → only says what it would do
+//   POST {store}    → MANUAL send from the admin panel ("Manda email"): signed-in staff/admin only, all the
+//                     store's tappe of the last 60 days still without results, to the store's accounts (no owner
+//                     fallback). At most once every 12 hours per store (flag manual[storeId]).
 // Needs the function secret RESEND_API_KEY (same as post-mail).
 const URL_ = Deno.env.get("SUPABASE_URL")!, KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const RESEND = Deno.env.get("RESEND_API_KEY") ?? "";
@@ -63,10 +66,43 @@ ${toOwner ? "Ricevi questa email come amministratore di legapauperroma.it." : `R
     text: `${subject}\n\n${lead.replace(/<[^>]+>/g, "")}\n\nSe la tappa non è partita, tocca «Non è partita» nella gestione del negozio; se è stata rinviata, cambiale la data.\n\n${link}` };
 }
 
+// Manual send asked by a staff member for one store.
+async function manual(req: Request, storeId: string, reply: (b: unknown, s?: number) => Response) {
+  const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
+  const me = await fetch(`${URL_}/auth/v1/user`, { headers: { apikey: KEY, Authorization: `Bearer ${token}` } }).then(r => r.ok ? r.json() : null).catch(() => null);
+  if (!me?.id || !(await rest(`admins?user_id=eq.${me.id}&select=user_id`)).length) return reply({ ok: false, error: "Solo lo staff può mandare questo promemoria." }, 403);
+  const [st] = await rest(`stores?id=eq.${encodeURIComponent(storeId)}&select=id,name,active`);
+  if (!st) return reply({ ok: false, error: "Negozio non trovato." }, 404);
+  const [flagRow] = await rest(`site_content?key=eq.${FLAG}&select=data`);
+  let flag: Record<string, any> = flagRow?.data ?? { sent: {} };
+  const last = flag.manual?.[storeId]?.at;
+  if (last && Date.now() - Date.parse(last) < 12 * 36e5) return reply({ ok: false, reason: "recent", at: last });
+  const from = new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10), today = new Date().toISOString().slice(0, 10);
+  const evs = (await rest(`events?store_id=eq.${encodeURIComponent(storeId)}&played_on=gte.${from}&played_on=lt.${today}&not_played=is.false&select=id,store_id,round,played_on,results(count)&order=round`))
+    .filter((e: any) => !(e.results?.[0]?.count > 0)).map((e: any) => ({ ...e, storeName: st.name }));
+  if (!evs.length) return reply({ ok: false, reason: "nothing" });
+  const [users, members] = await Promise.all([accounts(), rest(`store_members?store_id=eq.${encodeURIComponent(storeId)}&select=user_id`)]);
+  const ids = new Set(members.map((m: any) => m.user_id));
+  const acc = users.filter(u => ids.has(u.id) && u.email && u.email_confirmed_at);
+  if (!acc.length) return reply({ ok: false, reason: "no_account" });
+  const to = acc.filter(u => !u.user_metadata?.no_reminder).map(u => u.email);
+  if (!to.length) return reply({ ok: false, reason: "opted_out" });
+  if (!RESEND) return reply({ ok: false, error: "RESEND_API_KEY secret missing" }, 503);
+  flag = { ...flag, manual: { ...(flag.manual ?? {}), [storeId]: { at: new Date().toISOString(), by: me.id, tappe: evs.map((e: any) => e.round) } } };
+  if (flagRow) await rest(`site_content?key=eq.${FLAG}`, { method: "PATCH", body: JSON.stringify({ data: flag }) });
+  else await rest("site_content", { method: "POST", headers: { Prefer: "resolution=merge-duplicates" }, body: JSON.stringify({ key: FLAG, data: flag }) });
+  const res = await fetch("https://api.resend.com/emails/batch", { method: "POST",
+    headers: { Authorization: `Bearer ${RESEND}`, "Content-Type": "application/json" }, body: JSON.stringify(to.flatMap(a => evs.map((e: any) => mail(a, e, false)))) });
+  if (!res.ok) throw new Error(`Resend: HTTP ${res.status} ${await res.text()}`);
+  return reply({ ok: true, sent: to.length, tappe: evs.map((e: any) => e.round) });
+}
+
 Deno.serve(async req => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
   try {
+    const body = await req.json().catch(() => ({}));
+    if (body?.store) return await manual(req, String(body.store), reply);
     const dry = new URL(req.url).searchParams.has("dry");
     const [flagRow] = await rest(`site_content?key=eq.${FLAG}&select=data`);
     let flag: Record<string, any> = flagRow?.data ?? { sent: {} };
