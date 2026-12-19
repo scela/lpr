@@ -2,9 +2,9 @@
 // (like the favourite films on a Letterboxd profile). Stored in players.fav_cards, set with rpc set_my_fav_cards.
 // Shown as a small hand of cards next to the name: hover (mouse) spreads and tilts them, a tap/click
 // opens them big, floating in front of the page. Card search and printings come from Scryfall.
-import { esc } from "./app.js?v=304";
-import { faces, enable3d, FLIP_ICON } from "./card3d.js?v=304";
-import { finishesOf, finishLabel, fxClass } from "./foil.js?v=304";
+import { esc } from "./app.js?v=305";
+import { faces, enable3d, FLIP_ICON } from "./card3d.js?v=305";
+import { finishesOf, finishLabel, fxClass, foilVars, foilRest } from "./foil.js?v=305";
 
 const API = "https://api.scryfall.com";
 const imgOf = c => c.image_uris?.normal ?? c.card_faces?.[0]?.image_uris?.normal ?? null;
@@ -28,8 +28,9 @@ export function favHand(el, cards, save) {
     // Mouse: each card tilts towards the pointer.
     hand.querySelectorAll(".h-card").forEach(c => {
       c.onpointermove = e => { if (e.pointerType !== "mouse") return; const r = c.getBoundingClientRect();
-        c.style.setProperty("--rx", `${((e.clientY - r.top) / r.height - .5) * -18}deg`); c.style.setProperty("--ry", `${((e.clientX - r.left) / r.width - .5) * 22}deg`); };
-      c.onpointerleave = () => { c.style.removeProperty("--rx"); c.style.removeProperty("--ry"); };
+        c.style.setProperty("--rx", `${((e.clientY - r.top) / r.height - .5) * -18}deg`); c.style.setProperty("--ry", `${((e.clientX - r.left) / r.width - .5) * 22}deg`);
+        c.classList.add("live"); foilVars(c, (e.clientX - r.left) / r.width - .5, (e.clientY - r.top) / r.height - .5); };
+      c.onpointerleave = () => { c.style.removeProperty("--rx"); c.style.removeProperty("--ry"); c.classList.remove("live"); foilRest(c); };
     });
   };
 
@@ -135,11 +136,17 @@ export function favHand(el, cards, save) {
               <button type="button" class="btn-main ffp-ok">Scegli questa</button>
               <button type="button" class="link-btn ffp-back">← Altre versioni</button></div></div>`;
           const pc = prints.querySelector(".ffp-card");
-          pc.onpointermove = e => { const r = pc.getBoundingClientRect(); pc.style.setProperty("--mx", `${((e.clientX - r.left) / r.width * 100).toFixed(0)}%`); pc.style.setProperty("--my", `${((e.clientY - r.top) / r.height * 100).toFixed(0)}%`); };
-          pc.onpointerleave = () => { pc.style.removeProperty("--mx"); pc.style.removeProperty("--my"); };
+          // Preview: drag a finger / move the mouse on it to see the foil catch the light (it tilts a little too).
+          const move = e => { const r = pc.getBoundingClientRect(), cl = v => Math.max(-.5, Math.min(.5, v));
+            const x = cl((e.clientX - r.left) / r.width - .5), y = cl((e.clientY - r.top) / r.height - .5);
+            pc.classList.add("live"); foilVars(pc, x, y); pc.style.transform = `perspective(700px) rotateY(${x * 30}deg) rotateX(${-y * 30}deg)`; };
+          const rest = () => { pc.classList.remove("live"); foilRest(pc); pc.style.transform = ""; };
+          pc.onpointerdown = e => { try { pc.setPointerCapture(e.pointerId); } catch {} move(e); };
+          pc.onpointermove = e => { if (e.pointerType === "mouse" || e.buttons) move(e); };
+          pc.onpointerup = pc.onpointercancel = pc.onpointerleave = rest;
           prints.onclick = ev => {
             const b = ev.target.closest("[data-f]");
-            if (b) { cur = b.dataset.f; pc.className = `ffp-card${fxClass(cur)}`; prints.querySelectorAll("[data-f]").forEach(x => x.setAttribute("aria-pressed", x === b)); return; }
+            if (b) { cur = b.dataset.f; pc.className = `ffp-card${fxClass(cur)}`; foilRest(pc); prints.querySelectorAll("[data-f]").forEach(x => x.setAttribute("aria-pressed", x === b)); return; }
             if (ev.target.closest(".ffp-ok")) choose(c, cur);
             else if (ev.target.closest(".ffp-back")) { grid(); prints.onclick = pick; }
           };

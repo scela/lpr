@@ -1,7 +1,8 @@
 // A Magic card that can be rotated with a finger or the mouse and turned over ("Gira").
 // Used by the forgotten card (forgotten.js) and the favourite cards (favcards.js).
 // Scryfall rules: the image itself is never filtered or covered; depth comes from the transform and the shadow.
-import { esc } from "./app.js?v=304";
+import { esc } from "./app.js?v=305";
+import { foilVars, foilRest } from "./foil.js?v=305";
 
 // Standard Magic card back on Scryfall; if it cannot load, a plain LPR back drawn in CSS is shown instead.
 const STD_BACK = "https://backs.scryfall.io/large/0/a/0aeebaf5-8c7d-4636-9e82-8c27447861f7.jpg";
@@ -33,9 +34,9 @@ export function enable3d(card, { active = () => true, max = 28 } = {}) {
     const r = card.getBoundingClientRect(), cl = v => Math.max(-.5, Math.min(.5, v));
     const x = cl((e.clientX - r.left) / r.width - .5), y = cl((e.clientY - r.top) / r.height - .5);
     tilt.style.transform = `rotateY(${(x * 2 * max).toFixed(1)}deg) rotateX(${(-y * 2 * max).toFixed(1)}deg)`;
-    card.style.setProperty("--mx", `${((x + .5) * 100).toFixed(0)}%`); card.style.setProperty("--my", `${((y + .5) * 100).toFixed(0)}%`);   // foil sheen follows
+    foilVars(card, x, y);   // a simulated foil catches the light
   };
-  const flat = () => { tilt.classList.remove("live"); tilt.style.transform = ""; card.style.removeProperty("--mx"); card.style.removeProperty("--my"); };
+  const flat = () => { tilt.classList.remove("live"); tilt.style.transform = ""; foilRest(card); };
   card.addEventListener("pointerdown", e => { if (!active()) return; down = [e.clientX, e.clientY]; dragged = false;
     try { card.setPointerCapture(e.pointerId); } catch {} tilt.classList.add("live"); turn(e); });
   card.addEventListener("pointermove", e => {

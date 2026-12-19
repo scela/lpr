@@ -36,3 +36,13 @@ export const finishLabel = f => !f ? "" : f === "foil" ? "Foil" : f === "etched"
   : SPECIAL[f] ?? f.replace(/foil$/, " foil").replace(/^./, x => x.toUpperCase());
 // CSS classes for an element that holds the card image (needs position:relative + overflow:hidden).
 export const fxClass = f => f ? ` fx fx-${FX[f] ?? "foil"}` : "";
+
+// Light on a foil while the card is moved: x, y = pointer position on the card, -0.5..0.5 (0 = centre).
+// The colour bands slide the other way and faster than the pointer; the light spot follows it; --hyp grows with tilt.
+export function foilVars(el, x, y) {
+  const p = v => `${v.toFixed(1)}%`;
+  el.style.setProperty("--bx", p(50 - x * 140)); el.style.setProperty("--by", p(50 - y * 140));
+  el.style.setProperty("--gx", p(50 + x * 100)); el.style.setProperty("--gy", p(50 + y * 100));
+  el.style.setProperty("--hyp", Math.min(1, Math.hypot(x, y) * 1.6).toFixed(2));
+}
+export function foilRest(el) { ["--bx", "--by", "--gx", "--gy", "--hyp"].forEach(k => el.style.removeProperty(k)); }
