@@ -1,7 +1,7 @@
 // Owner-only comparison of one store with the rest of the league (admin.html "Negozi").
 // Removed from the store panel on purpose (owner decision: too competitive to show to stores).
-import { esc } from "./app.js?v=300";
-import { api } from "./sb.js?v=300";
+import { esc } from "./app.js?v=301";
+import { api } from "./sb.js?v=301";
 // ---------- the store compared with the league (selected season) ----------
 // Average players per tappa of every store in the season (ranked bars, league average line), the store's place
 // in the Arene ranking (total attendance) with the gap to the next one, and its place season by season.

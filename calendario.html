@@ -23,7 +23,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
   <script>{const l=localStorage.getItem("lpr-lang");if(l&&l!=="it")document.documentElement.classList.add("i18n-wait")}</script>
-  <link rel="stylesheet" href="assets/style.css?v=300">
+  <link rel="stylesheet" href="assets/style.css?v=301">
 </head>
 <body>
 <div class="sbar" aria-hidden="true"></div><header class="site"></header>
@@ -40,8 +40,8 @@
     <div id="week"><p class="muted">Caricamento…</p></div>
   </main>
   <script type="module">
-    import { renderChrome, loadSeason, todayIso, addDays, parseIso, fmtDay, esc, storeLink, av, getJson, getContent, showError, sectionTabs, loadStoreInfo, locale } from "./assets/app.js?v=300";
-    import { loadRsvps, rsvpOf, rsvpPill, isOpen } from "./assets/rsvp.js?v=300";
+    import { renderChrome, loadSeason, todayIso, addDays, parseIso, fmtDay, esc, storeLink, av, getJson, getContent, showError, sectionTabs, loadStoreInfo, locale } from "./assets/app.js?v=301";
+    import { loadRsvps, rsvpOf, rsvpPill, isOpen } from "./assets/rsvp.js?v=301";
     renderChrome();
     const $ = id => document.getElementById(id);
     const monday = iso => addDays(iso, -((parseIso(iso).getDay() + 6) % 7));
@@ -83,6 +83,9 @@
         if (b.dataset.week) { start = monday(e.date); month = e.date.slice(0, 7) + "-01"; render(); }
         spDialog(e);
       });
+      // Holiday greetings, every year (his request: Christmas on the 25th).
+      const star = `<svg class="fest-star" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2l3.6 12.4L36 11l-8.6 9L36 29l-12.4-3.4L20 38l-3.6-12.4L4 29l8.6-9L4 11l12.4 3.4z"/><circle cx="20" cy="20" r="3.2"/></svg>`;
+      const FEST = { "12-25": { tag: "Natale", card: `<div class="card fest-card">${star}<p><span class="fest-big">Buon Natale</span><span class="fest-sub">dalla Lega Pauper Roma a tutti i giocatori e ai negozi. Buone feste!</span></p></div>` } };
       let start = monday(today);
       function draw() {
         const end = addDays(start, 6);
@@ -106,10 +109,12 @@
               ${i.address ? `<a class="ev-map" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(i.address)}" target="_blank" rel="noopener" title="${esc(i.address)}" aria-label="Indicazioni per ${esc(d.storeName[e.store])}: ${esc(i.address)}">${pin}</a>` :`<span></span>`}
             </li>`;
           };
-          html += `<section class="day${day === today ? " is-today" : ""}${evs.length || sps.length ? "" : " empty-day"}"><h2 class="day-h">${esc(fmtDay(day))}</h2>${
+          const fest = FEST[day.slice(5)];
+          html += `<section class="day${day === today ? " is-today" : ""}${evs.length || sps.length || fest ? "" : " empty-day"}"><h2 class="day-h">${esc(fmtDay(day))}</h2>${
+            fest ? fest.card : ""}${
             sps.length ? `<ol class="card evs sp-evs">${sps.map(spRow).join("")}</ol>` : ""}${
             evs.length ? `<ol class="card evs">${evs.sort((a, b) => (info[a.store]?.time ?? "").localeCompare(info[b.store]?.time ?? "")).map(row).join("")}</ol>`
-            : sps.length ? "" : `<p class="muted">Nessuna tappa</p>`}</section>`;
+            : sps.length || fest ? "" : `<p class="muted">Nessuna tappa</p>`}</section>`;
         }
         $("week").innerHTML = html;
       }
@@ -129,12 +134,12 @@
         for (let n = 1; n <= days; n++) {
           const day = `${month.slice(0, 8)}${String(n).padStart(2, "0")}`;
           const evs = d.events.filter(e => e.date === day).sort((a, b) => (info[a.store]?.time ?? "").localeCompare(info[b.store]?.time ?? ""));
-          const sps = SP.filter(e => e.date === day);
+          const sps = SP.filter(e => e.date === day), fest = FEST[day.slice(5)];
           const items = [...sps.map(e => `<span class="cg-ev cg-sp">${esc(e.kind)}</span>`),
             ...evs.map(e => `<span class="cg-ev${e.off ? " ev-off" : ""}"><span class="cg-t">${esc(info[e.store]?.time ?? "")}</span> ${esc(d.storeName[e.store])}</span>`)].join("");
           const count = evs.length ? `<span class="cg-n" aria-label="${evs.length === 1 ? "1 tappa" : `${evs.length} tappe`}">${"<i></i>".repeat(Math.min(evs.length, 6))}</span>` : "";
-          cells += `<button type="button" class="cg-cell${day === today ? " is-today" : ""}${day < today ? " is-past" : ""}${evs.length || sps.length ? "" : " cg-empty"}" data-day="${day}"${evs.length || sps.length ? "" : " disabled"}>
-            <span class="cg-d">${n}</span>${sps.length ? `<span class="cg-spdot" title="${esc(sps.map(e => e.name).join(" · "))}">${esc(sps.map(e => e.kind).join(" · "))}</span>` : ""}${count}<span class="cg-list">${items}</span></button>`;
+          cells += `<button type="button" class="cg-cell${day === today ? " is-today" : ""}${day < today ? " is-past" : ""}${evs.length || sps.length || fest ? "" : " cg-empty"}${fest ? " cg-fest" : ""}" data-day="${day}"${evs.length || sps.length || fest ? "" : " disabled"}>
+            <span class="cg-d">${n}</span>${fest ? `<span class="cg-festtag">${star}${esc(fest.tag)}</span>` : ""}${sps.length ? `<span class="cg-spdot" title="${esc(sps.map(e => e.name).join(" · "))}">${esc(sps.map(e => e.kind).join(" · "))}</span>` : ""}${count}<span class="cg-list">${items}</span></button>`;
         }
         $("week").innerHTML = `<div class="cal-grid" role="grid"><div class="cg-head">${head.map(h => `<span>${esc(h)}</span>`).join("")}</div><div class="cg-body">${cells}</div></div>
           <p class="muted cg-hint">Tocca un giorno per vedere le tappe.</p>`;

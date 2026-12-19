@@ -2460,3 +2460,15 @@ button.dl-keepbtn:disabled { opacity: .7; }
 .miss-btns { display: flex; flex-wrap: wrap; gap: .5rem; }
 .miss-btns > * { width: auto; flex: 0 0 auto; }
 .miss-btns button:disabled { opacity: .45; cursor: not-allowed; }
+/* Holiday greeting in the calendar (Christmas on the 25th) */
+.fest-card { display: flex; align-items: center; gap: .9rem; padding: .9rem 1.1rem; margin: 0 0 .5rem; border-color: #c9a25b;
+  background: radial-gradient(circle at 12% 50%, color-mix(in srgb, var(--gold) 26%, var(--card)), var(--card) 70%); }
+.fest-card p { margin: 0; display: flex; flex-direction: column; gap: .15rem; }
+.fest-star { flex: none; width: 2.6rem; height: 2.6rem; fill: var(--gold); stroke: color-mix(in srgb, var(--gold) 60%, #5a3b0c); stroke-width: .8; }
+.fest-star circle { fill: var(--cream, #fbf4e8); stroke: none; }
+.fest-big { font-family: Fraunces, serif; font-size: 1.45rem; font-weight: 700; line-height: 1.1; color: var(--red); }
+.fest-sub { font-size: .9rem; color: var(--muted); }
+.cg-festtag { display: inline-flex; align-items: center; gap: .2em; align-self: flex-start; max-width: 100%; font-size: .6rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--red); }
+.cg-festtag .fest-star { width: 1.05em; height: 1.05em; stroke-width: 1.5; }
+.cg-fest { background: color-mix(in srgb, var(--gold) 14%, var(--card)); }
+@media (max-width: 759px) { .cg-festtag { font-size: 0; } .cg-festtag .fest-star { width: 1.1rem; height: 1.1rem; } }
