@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-title" content="LPR">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#7d0f23">
-  <link rel="stylesheet" href="assets/style.css?v=302">
+  <link rel="stylesheet" href="assets/style.css?v=303">
 </head>
 <body>
 <div class="sbar" aria-hidden="true"></div><header class="site"></header>
@@ -151,11 +151,11 @@
     </section>
   </main>
   <script type="module">
-    import { renderChrome, esc, mediaField, postCard, av, ownBar, refreshAccountIcon } from "./assets/app.js?v=302";
-    import { richEditor } from "./assets/richtext.js?v=302";
-    import { signIn, signOut, currentUser, api, rpc, uploadImage, apiAll, callFunction } from "./assets/sb.js?v=302";
-    import { loadRsvps, rsvpOf } from "./assets/rsvp.js?v=302";
-    import { parseList, resolveCards } from "./assets/decklist.js?v=302";
+    import { renderChrome, esc, mediaField, postCard, av, ownBar, refreshAccountIcon } from "./assets/app.js?v=303";
+    import { richEditor } from "./assets/richtext.js?v=303";
+    import { signIn, signOut, currentUser, api, rpc, uploadImage, apiAll, callFunction } from "./assets/sb.js?v=303";
+    import { loadRsvps, rsvpOf } from "./assets/rsvp.js?v=303";
+    import { parseList, resolveCards } from "./assets/decklist.js?v=303";
     renderChrome();
     const $ = id => document.getElementById(id);
     // Store channels: key (as saved in stores.links), label, placeholder. Hosts accepted for each.
@@ -733,7 +733,7 @@
       const b = e.target.closest("[data-repdone]"); if (!b) return;
       try {
         await api(`reports?id=eq.${b.dataset.repdone}`, { method: "PATCH", body: { status: "done", handled_by: currentUser().id, handled_at: new Date().toISOString() } });
-        import("./assets/supabase-config.js?v=302").then(({ SUPABASE_URL }) => fetch(`${SUPABASE_URL}/functions/v1/report-mail`, { method: "POST" })).catch(() => {}); // "closed" email to staff + store
+        import("./assets/supabase-config.js?v=303").then(({ SUPABASE_URL }) => fetch(`${SUPABASE_URL}/functions/v1/report-mail`, { method: "POST" })).catch(() => {}); // "closed" email to staff + store
         state.reports = state.reports.filter(r => r.id !== b.dataset.repdone); drawHome(); say("Segnalazione segnata come risolta.");
       } catch (err) { say(err.message, true); }
     });
