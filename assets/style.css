@@ -2472,3 +2472,4 @@ button.dl-keepbtn:disabled { opacity: .7; }
 .cg-festtag .fest-star { width: 1.05em; height: 1.05em; stroke-width: 1.5; }
 .cg-fest { background: color-mix(in srgb, var(--gold) 14%, var(--card)); }
 @media (max-width: 759px) { .cg-festtag { font-size: 0; } .cg-festtag .fest-star { width: 1.1rem; height: 1.1rem; } }
+.rsvp-warn.soft { animation: rsvp-warn-in .4s ease-out; }
