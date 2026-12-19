@@ -2,13 +2,14 @@
 // (like the favourite films on a Letterboxd profile). Stored in players.fav_cards, set with rpc set_my_fav_cards.
 // Shown as a small hand of cards next to the name: hover (mouse) spreads and tilts them, a tap/click
 // opens them big, floating in front of the page. Card search and printings come from Scryfall.
-import { esc } from "./app.js?v=303";
-import { faces, enable3d, FLIP_ICON } from "./card3d.js?v=303";
+import { esc } from "./app.js?v=304";
+import { faces, enable3d, FLIP_ICON } from "./card3d.js?v=304";
+import { finishesOf, finishLabel, fxClass } from "./foil.js?v=304";
 
 const API = "https://api.scryfall.com";
 const imgOf = c => c.image_uris?.normal ?? c.card_faces?.[0]?.image_uris?.normal ?? null;
 const smallOf = c => c.image_uris?.small ?? c.card_faces?.[0]?.image_uris?.small ?? imgOf(c);
-const pack = c => ({ name: c.name, set: c.set, cn: c.collector_number, img: imgOf(c) });
+const pack = (c, f) => ({ name: c.name, set: c.set, cn: c.collector_number, img: imgOf(c), ...(f ? { f } : {}) });
 
 // el: an empty element next to the name; cards: saved list; save(list) => Promise (own profile only, else null).
 export function favHand(el, cards, save) {
@@ -20,7 +21,7 @@ export function favHand(el, cards, save) {
     el.hidden = false;
     const list = saved.length ? saved : [null, null, null], n = list.length;
     el.innerHTML = `<button type="button" class="hand${saved.length ? "" : " empty"}" data-n="${n}" aria-label="${saved.length ? "Carte preferite" : "Scegli le tue carte preferite"}">
-      ${list.map((c, i) => `<span class="h-card" style="--i:${i - (n - 1) / 2}">${c ? `<img src="${esc(c.img)}" alt="${esc(c.name)}" loading="lazy" draggable="false">` : "<i>+</i>"}</span>`).join("")}
+      ${list.map((c, i) => `<span class="h-card${fxClass(c?.f)}" style="--i:${i - (n - 1) / 2}">${c ? `<img src="${esc(c.img)}" alt="${esc(c.name)}" loading="lazy" draggable="false">` : "<i>+</i>"}</span>`).join("")}
     </button>`;
     const hand = el.querySelector(".hand");
     hand.onclick = () => saved.length ? float() : editor();
@@ -37,7 +38,7 @@ export function favHand(el, cards, save) {
     const box = document.createElement("div");
     box.className = "lightbox fav-float"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Carte preferite");
     const n = saved.length;
-    box.innerHTML = `<div class="ff-hand" data-n="${n}">${saved.map((c, i) => `<button type="button" class="ff-card" style="--i:${i - (n - 1) / 2};--d:${(i * .7).toFixed(1)}s" aria-label="${esc(c.name)}">${faces(c.img.replace("/normal/", "/large/"), c.name)}</button>`).join("")}</div>
+    box.innerHTML = `<div class="ff-hand" data-n="${n}">${saved.map((c, i) => `<button type="button" class="ff-card" style="--i:${i - (n - 1) / 2};--d:${(i * .7).toFixed(1)}s" aria-label="${esc(c.name)}">${faces(c.img.replace("/normal/", "/large/"), c.name, fxClass(c.f))}</button>`).join("")}</div>
       <div class="ff-acts"><button type="button" class="btn-alt c3-gira" hidden>${FLIP_ICON}Gira</button>${save ? `<button type="button" class="btn-alt ff-edit">✎ Modifica</button>` : ""}</div>`;
     // One card brought forward can be rotated with a finger/the mouse and turned over with "Gira".
     const c3 = new Map([...box.querySelectorAll(".ff-card")].map(el => [el, enable3d(el, { active: () => el.classList.contains("front") })]));
@@ -78,7 +79,8 @@ export function favHand(el, cards, save) {
       prints = ed.querySelector(".fav-prints"), err = ed.querySelector(".fav-err");
     const slots = () => {
       row.innerHTML = [0, 1, 2].map(i => { const c = draft[i], sel = i === slot ? " sel" : "";
-        return c ? `<div class="fav-slot${sel}"><button type="button" class="fav-card" data-i="${i}" aria-label="${esc(c.name)}"><img src="${esc(c.img)}" alt="${esc(c.name)}"></button>
+        return c ? `<div class="fav-slot${sel}"><button type="button" class="fav-card${fxClass(c.f)}" data-i="${i}" aria-label="${esc(c.name)}"><img src="${esc(c.img)}" alt="${esc(c.name)}"></button>
+            ${c.f ? `<span class="fav-fin">${esc(finishLabel(c.f))}</span>` : ""}
             <button type="button" class="fav-x" data-x="${i}" aria-label="Togli"><svg class="ico-x" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>`
           : `<div class="fav-slot${sel}"><button type="button" class="fav-empty" data-i="${i}" aria-label="Scegli una carta">+</button></div>`; }).join("");
     };
@@ -117,13 +119,37 @@ export function favHand(el, cards, save) {
         while (url && all.length < 300) { const r = await fetch(url).then(r => r.json()); all.push(...(r.data ?? [])); url = r.has_more ? r.next_page : null; }
         const ok = all.filter(imgOf);
         if (!ok.length) { prints.innerHTML = `<p class="muted">Scryfall non ha l'immagine di questa carta.</p>`; return; }
-        prints.innerHTML = `<div class="fav-grid">${ok.map((c, k) => `<button type="button" data-k="${k}" title="${esc(c.set_name)}">
-            <img src="${esc(smallOf(c))}" alt="" loading="lazy"><span>${esc(c.set.toUpperCase())} · ${esc((c.released_at ?? "").slice(0, 4))}</span></button>`).join("")}</div>`;
-        prints.onclick = ev => {
-          const p = ev.target.closest("[data-k]"); if (!p) return;
-          draft[slot] = pack(ok[+p.dataset.k]); draft = draft.filter(Boolean);
-          slot = Math.min(draft.length, 2); slots(); prints.innerHTML = ""; q.value = "";
+        const grid = () => {
+          prints.innerHTML = `<div class="fav-grid">${ok.map((c, k) => { const fo = finishesOf(c).filter(x => x.f).length;
+            return `<button type="button" data-k="${k}" title="${esc(c.set_name)}">
+            <img src="${esc(smallOf(c))}" alt="" loading="lazy"><span>${esc(c.set.toUpperCase())} · ${esc((c.released_at ?? "").slice(0, 4))}${fo ? `<b class="fav-has" title="Esiste in foil">✦</b>` : ""}</span></button>`; }).join("")}</div>`;
         };
+        const choose = (c, f) => { draft[slot] = pack(c, f); draft = draft.filter(Boolean); slot = Math.min(draft.length, 2); slots(); prints.innerHTML = ""; q.value = ""; };
+        // A printing that exists in more finishes: pick normal / foil / surge foil… with a live preview.
+        const finish = c => {
+          const fins = finishesOf(c); let cur = fins[0].f;
+          prints.innerHTML = `<div class="fav-fin-pick">
+            <div class="ffp-card${fxClass(cur)}"><img src="${esc(imgOf(c))}" alt="${esc(c.name)}"></div>
+            <div class="ffp-side"><p class="ffp-set">${esc(c.set_name)} · ${esc((c.released_at ?? "").slice(0, 4))}</p>
+              <div class="chips ffp-chips" role="group" aria-label="Finitura">${fins.map(x => `<button type="button" class="chip" data-f="${esc(x.f)}" aria-pressed="${x.f === cur}">${esc(x.label)}</button>`).join("")}</div>
+              <button type="button" class="btn-main ffp-ok">Scegli questa</button>
+              <button type="button" class="link-btn ffp-back">← Altre versioni</button></div></div>`;
+          const pc = prints.querySelector(".ffp-card");
+          pc.onpointermove = e => { const r = pc.getBoundingClientRect(); pc.style.setProperty("--mx", `${((e.clientX - r.left) / r.width * 100).toFixed(0)}%`); pc.style.setProperty("--my", `${((e.clientY - r.top) / r.height * 100).toFixed(0)}%`); };
+          pc.onpointerleave = () => { pc.style.removeProperty("--mx"); pc.style.removeProperty("--my"); };
+          prints.onclick = ev => {
+            const b = ev.target.closest("[data-f]");
+            if (b) { cur = b.dataset.f; pc.className = `ffp-card${fxClass(cur)}`; prints.querySelectorAll("[data-f]").forEach(x => x.setAttribute("aria-pressed", x === b)); return; }
+            if (ev.target.closest(".ffp-ok")) choose(c, cur);
+            else if (ev.target.closest(".ffp-back")) { grid(); prints.onclick = pick; }
+          };
+        };
+        const pick = ev => {
+          const p = ev.target.closest("[data-k]"); if (!p) return;
+          const c = ok[+p.dataset.k];
+          finishesOf(c).length > 1 ? finish(c) : choose(c, finishesOf(c)[0]?.f);
+        };
+        grid(); prints.onclick = pick;
       } catch { prints.innerHTML = ""; err.textContent = "Non riesco a caricare le versioni: riprova."; }
     };
     const close = () => { box.classList.remove("on"); document.removeEventListener("keydown", k); setTimeout(() => box.remove(), 200); };

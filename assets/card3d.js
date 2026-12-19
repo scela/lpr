@@ -1,15 +1,16 @@
 // A Magic card that can be rotated with a finger or the mouse and turned over ("Gira").
 // Used by the forgotten card (forgotten.js) and the favourite cards (favcards.js).
 // Scryfall rules: the image itself is never filtered or covered; depth comes from the transform and the shadow.
-import { esc } from "./app.js?v=303";
+import { esc } from "./app.js?v=304";
 
 // Standard Magic card back on Scryfall; if it cannot load, a plain LPR back drawn in CSS is shown instead.
 const STD_BACK = "https://backs.scryfall.io/large/0/a/0aeebaf5-8c7d-4636-9e82-8c27447861f7.jpg";
 
 // front: image URL (cards.scryfall.io/.../front/...). The back face of double-faced cards is the same URL with /back/.
-export function faces(front, name) {
+// cls: extra classes for the front face (e.g. a simulated foil, foil.js fxClass).
+export function faces(front, name, cls = "") {
   return `<span class="c3-tilt"><span class="c3-flip">
-      <span class="c3-face c3-front"><img src="${esc(front)}" alt="${esc(name)}" draggable="false"></span>
+      <span class="c3-face c3-front${cls}"><img src="${esc(front)}" alt="${esc(name)}" draggable="false"></span>
       <span class="c3-face c3-back" data-front="${esc(front)}"><img alt="" draggable="false" hidden><i class="c3-plain" hidden></i></span>
     </span></span>`;
 }
@@ -32,8 +33,9 @@ export function enable3d(card, { active = () => true, max = 28 } = {}) {
     const r = card.getBoundingClientRect(), cl = v => Math.max(-.5, Math.min(.5, v));
     const x = cl((e.clientX - r.left) / r.width - .5), y = cl((e.clientY - r.top) / r.height - .5);
     tilt.style.transform = `rotateY(${(x * 2 * max).toFixed(1)}deg) rotateX(${(-y * 2 * max).toFixed(1)}deg)`;
+    card.style.setProperty("--mx", `${((x + .5) * 100).toFixed(0)}%`); card.style.setProperty("--my", `${((y + .5) * 100).toFixed(0)}%`);   // foil sheen follows
   };
-  const flat = () => { tilt.classList.remove("live"); tilt.style.transform = ""; };
+  const flat = () => { tilt.classList.remove("live"); tilt.style.transform = ""; card.style.removeProperty("--mx"); card.style.removeProperty("--my"); };
   card.addEventListener("pointerdown", e => { if (!active()) return; down = [e.clientX, e.clientY]; dragged = false;
     try { card.setPointerCapture(e.pointerId); } catch {} tilt.classList.add("live"); turn(e); });
   card.addEventListener("pointermove", e => {
